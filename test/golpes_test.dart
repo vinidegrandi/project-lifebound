@@ -1,0 +1,141 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifebound/arena.dart';
+import 'package:lifebound/atividades.dart';
+import 'package:lifebound/avatar.dart';
+import 'package:lifebound/avatar_arte.dart';
+import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/golpes.dart';
+import 'package:lifebound/luta.dart';
+import 'package:lifebound/poses.dart';
+
+Avatar armado(Arma arma) {
+  final v = Avatar(classe: arma.classe);
+  return v.vestindo(v.equipamento.com(arma));
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('o especial sai uma vez por luta e segue a condição da arma', () {
+    for (final arma in Arma.values) {
+      for (var i = 0; i < 100; i++) {
+        final golpes = Luta.simular(
+          forca: 5 + i,
+          inteligencia: 5,
+          estamina: 5,
+          nivel: 3,
+          equipamento: Equipamento.inicial(arma.classe).com(arma),
+          sorte: Random(i),
+        ).golpes;
+        final n = golpes.indexWhere((g) => g.especial);
+        expect(golpes.where((g) => g.especial), hasLength(1));
+        final especial = golpes[n];
+        // Nunca sai mais fraco que um golpe comum.
+        for (final g in golpes.where((g) => g.doHeroi && !g.critico)) {
+          expect(especial.dano, greaterThanOrEqualTo(g.dano));
+        }
+        final depois = golpes.sublist(n + 1);
+        final motivo = '${arma.name}, luta $i';
+        if (arma.condicao == Condicao.raio) {
+          expect(especial.critico, isTrue, reason: motivo);
+        }
+        // Envenena garantido: o monstro sempre sobra para o veneno.
+        if (arma.condicao == Condicao.veneno) {
+          expect(depois.first.condicao, Condicao.veneno, reason: motivo);
+        }
+        if (especial.vidaRestante == 0) continue;
+        switch (arma.condicao) {
+          case Condicao.sangramento || Condicao.fogo || Condicao.dreno:
+            expect(depois.first.condicao, arma.condicao, reason: motivo);
+          case Condicao.gelo:
+            // Perde duas vezes: a do especial e a seguinte.
+            expect(depois.first.condicao, Condicao.gelo, reason: motivo);
+            expect(depois.take(3).every((g) => g.doHeroi), isTrue);
+          case _:
+            break;
+        }
+      }
+    }
+  });
+
+  test('quanto mais rara a arma, mais forte é o especial', () {
+    final nomes = {for (final a in Arma.values) nomeDoEspecial(a)};
+    expect(nomes, hasLength(Arma.values.length));
+    for (final a in Arma.values) {
+      for (final b in Arma.values) {
+        if (a.raridade.index < b.raridade.index) {
+          expect(forcaDoEspecial(a), lessThanOrEqualTo(forcaDoEspecial(b)));
+        }
+      }
+    }
+  });
+
+  test('o herói cabe no quadro em todos os golpes', () {
+    for (final arma in Arma.values) {
+      for (final altura in [Altura.baixa, Altura.alta]) {
+        final v = armado(arma).com(altura: altura, largura: Largura.larga);
+        for (final g in arma.tipo.gestos) {
+          for (var i = 0; i < g.quadros; i++) {
+            final t = desenharGesto(v, g, i);
+            bool cheio(int x, int y) => t.px[(y * t.largura + x) * 4 + 3] > 0;
+            final corta = [
+              for (var x = 0; x < t.largura; x++) cheio(x, 0),
+              for (var y = 0; y < t.altura; y++) ...[
+                cheio(0, y),
+                cheio(t.largura - 1, y),
+              ],
+            ];
+            expect(
+              corta,
+              everyElement(isFalse),
+              reason: '${arma.name} ${altura.name} ${g.name} $i',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  for (final classe in Classe.values) {
+    test(
+      '${classe.name}: todo especial termina e devolve tudo ao lugar',
+      () async {
+        for (final arma in Arma.values.where((a) => a.classe == classe)) {
+          final avatar = armado(arma);
+          final arena = Arena(alturaPainel: 420, avatar: avatar)
+            ..onGameResize(Vector2(390, 844));
+          // ignore: invalid_use_of_internal_member
+          await arena.load();
+          // ignore: invalid_use_of_internal_member
+          arena.mount();
+          final luta = Luta.amostra(avatar.equipamento);
+          var fim = false;
+          unawaited(
+            arena.lutar(luta, Monstro.brutamontes).then((_) => fim = true),
+          );
+          var quadros = 0;
+          while (!fim && quadros < 60 * 20) {
+            await Future<void>.delayed(Duration.zero);
+            arena.update(1 / 60);
+            quadros++;
+          }
+          expect(fim, isTrue, reason: arma.name);
+          expect(quadros / 60, lessThan(14), reason: arma.name);
+          final heroi = arena.heroi;
+          expect(
+            Offset(heroi.position.x, heroi.position.y),
+            Offset(arena.casaDoHeroi, arena.chaoY),
+            reason: arma.name,
+          );
+          expect(heroi.visivel && !heroi.deCostas && heroi.comBarra, isTrue);
+          expect(arena.zoom, 1);
+          expect(arena.ritmo, 1);
+        }
+      },
+    );
+  }
+}

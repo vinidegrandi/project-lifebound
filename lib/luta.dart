@@ -16,6 +16,7 @@ class Golpe {
 
   final bool doHeroi;
 
+  /// No golpe especial, pode passar da vida que o monstro tinha.
   final int dano;
 
   /// Vida de quem levou o golpe, já descontado o dano.
@@ -46,6 +47,29 @@ class Luta {
   /// Ataque em que o especial sai, se o monstro não estiver para cair antes.
   static const rodadaDoEspecial = 3;
 
+  /// Uma luta só com o golpe especial da arma, para mostrar como ele é.
+  factory Luta.amostra(Equipamento equipamento) {
+    final arma = equipamento.arma;
+    final condicao = arma.condicao;
+    final poder = 10 + arma.dano;
+    final dano = (poder * forcaDoEspecial(arma)).round();
+    return Luta._(60, dano * 3 ~/ 2, [
+      Golpe(
+        doHeroi: true,
+        dano: dano,
+        vidaRestante: dano ~/ 2,
+        critico: condicao == Condicao.raio,
+        especial: true,
+      ),
+      Golpe(
+        doHeroi: true,
+        dano: condicao == Condicao.gelo ? 0 : dano ~/ 2,
+        vidaRestante: 0,
+        condicao: condicao == Condicao.raio ? null : condicao,
+      ),
+    ]);
+  }
+
   /// Luta de um treino. O herói sempre vence: ela é a recompensa por treinar,
   /// e perder fica reservado ao boss da semana. Força é o dano, inteligência é
   /// a chance de golpe crítico e estamina é a vida. O [equipamento] soma dano,
@@ -74,6 +98,9 @@ class Luta {
     // Depois do especial, o efeito da arma fica mais forte.
     var marcado = false;
     var turnosCongelado = 0;
+    // Sobra sempre um terço da vida do monstro para o especial.
+    int guarda() =>
+        arma == null || marcado ? 0 : min(monstro - 1, vidaMonstro ~/ 3);
     final golpes = <Golpe>[];
     while (true) {
       rodada++;
@@ -85,18 +112,17 @@ class Luta {
           rng.nextInt(100) < chanceDeCritico ||
           (especial && condicao == Condicao.raio);
       final base = (poder + rng.nextInt(3)) * (critico ? 2 : 1);
-      var dano = min(
-        monstro,
-        especial ? (base * forcaDoEspecial(arma)).round() : base,
-      );
+      final int dano;
       if (especial) {
         marcado = true;
-        // Deixa o fim para o veneno.
-        if (condicao == Condicao.veneno && dano == monstro) {
-          dano = max(1, monstro - 1);
-        }
+        // Mostra a força toda, mesmo que passe da vida do monstro.
+        dano = (base * forcaDoEspecial(arma)).round();
+        // O fim fica para o veneno.
+        monstro = max(condicao == Condicao.veneno ? 1 : 0, monstro - dano);
+      } else {
+        dano = min(base, monstro - guarda());
+        monstro -= dano;
       }
-      monstro -= dano;
       golpes.add(
         Golpe(
           doHeroi: true,
@@ -119,7 +145,7 @@ class Luta {
         _ => 0,
       };
       if (extra > 0) {
-        final tirado = min(monstro, extra);
+        final tirado = min(extra, monstro - guarda());
         monstro -= tirado;
         final cura = condicao == Condicao.dreno
             ? min(vidaHeroi - heroi, tirado)

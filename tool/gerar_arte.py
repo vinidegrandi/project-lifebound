@@ -350,7 +350,7 @@ def salva_momentos(desenha, nome):
     Image.fromarray(np.hstack(quadros)).save(IMAGENS / nome)
 
 
-def cenario(m):
+def cenario(m, com_lua=True):
     rng = np.random.default_rng(7)
     a = np.zeros((H, W, 3), np.uint8)
     ceu = CEUS.get(m, ("0d0b1e", "14112b", "1d1839", "2b2049", "432a58", "653562", "8f4663", "b96060"))
@@ -359,7 +359,8 @@ def cenario(m):
     estrelas(a, rng, 90, 1.5, 230, ("6f6a9c", "b9b4d8", "fff4d0"), m)
     # O alto do céu fica atrás da barra: sol e lua precisam estar abaixo de y = 180.
     if m == NOITE:
-        lua(a, 214, 203, 19, "4b3566")
+        if com_lua:
+            lua(a, 214, 203, 19, "4b3566")
     else:
         sol(a, m, *{AMANHECER: (172, 226), DIA: (208, 206), ENTARDECER: (232, 244)}[m])
     if m == DIA:
@@ -783,6 +784,8 @@ if __name__ == "__main__":
     IMAGENS.mkdir(parents=True, exist_ok=True)
     folha(quadros_bruto(), "brutamontes.png")
     salva_momentos(cenario, "cenario.png")
+    # Cobre a lua cheia quando um golpe especial põe outra lua no céu.
+    Image.fromarray(cenario(NOITE, com_lua=False)[167:239, 178:250]).save(IMAGENS / "ceu_sem_lua.png")
     tocha()
     folha(fogueira(), "fogueira.png")
     salva_momentos(ruinas, "refugio_ruinas.png")

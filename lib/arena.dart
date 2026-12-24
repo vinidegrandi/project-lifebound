@@ -42,6 +42,7 @@ class Arena extends Cena {
 
   late final fx = Efeitos(chaoY);
   late final _veu = Veu();
+  late final Fundo _fundo;
   late Image _folhaDoHeroi;
   Image get folhaDoHeroi => _folhaDoHeroi;
 
@@ -54,7 +55,15 @@ class Arena extends Cena {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    await world.add(Fundo(await images.load('cenario.png')));
+    await world.add(
+      _fundo = Fundo(
+        await images.load('cenario.png'),
+        ceuSemLua: (
+          await images.load('ceu_sem_lua.png'),
+          const Offset(178, 167),
+        ),
+      ),
+    );
     for (final (x, atraso) in [(100.0, 0.0), (222.0, .27)]) {
       final chama = SpriteAnimation.fromFrameData(
         await images.load('tocha.png'),
@@ -104,6 +113,7 @@ class Arena extends Cena {
   /// Os quadros dos golpes só são desenhados quando alguém vai lutar.
   Future<void> _aprenderGolpes(Lutador quem, Avatar v) async {
     final gestos = v.equipamento.arma.tipo.gestos;
+    if (quem.sabe(gestos.first)) return;
     quem.juntar(await folhaDosGestos(v, gestos), {
       for (final (i, g) in gestos.indexed)
         g: (
@@ -177,6 +187,9 @@ class Arena extends Cena {
   void escurecer(double quanto, [int cor = 0x07050f]) => _veu
     ..alvo = quanto
     ..cor = cor;
+
+  /// Tira a lua do cenário, para o céu não ficar com duas.
+  set semLua(bool v) => _fundo.semLua = v;
 
   void clarao(double quanto, [int cor = 0xfff4d0]) =>
       _veu.piscar(calma ? quanto * .25 : quanto, cor);

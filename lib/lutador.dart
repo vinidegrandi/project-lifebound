@@ -47,6 +47,9 @@ class Lutador extends PositionComponent {
   int _vidaMaxima = 0;
   double _vidaNaBarra = 0;
 
+  /// Mostra a barra de vida, se [mostrarVida] já a ligou.
+  bool comBarra = true;
+
   /// Some da cena, como no golpe do rogue.
   bool visivel = true;
 
@@ -95,6 +98,8 @@ class Lutador extends PositionComponent {
       );
     }
   }
+
+  bool sabe(Enum p) => _animacoes.containsKey(p);
 
   void pose(Enum p, {Enum? depois}) {
     _atual = p;
@@ -232,7 +237,7 @@ class Lutador extends PositionComponent {
           : _tingida(tinta),
       deCostas,
     );
-    if (_vidaMaxima > 0) {
+    if (_vidaMaxima > 0 && comBarra) {
       const largura = 40.0;
       final topo = altura - alturaBarra - 9;
       void barra(double x, double y, double w, double h, int cor) =>

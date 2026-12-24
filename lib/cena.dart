@@ -142,12 +142,19 @@ abstract class Cena extends FlameGame {
 /// Arte de fundo, com um quadro por [Momento] lado a lado na mesma imagem.
 /// Acompanha o relógio do celular, também com o jogo aberto.
 class Fundo extends PositionComponent {
-  Fundo(this._folha);
+  Fundo(this._folha, {this.ceuSemLua});
 
   /// Segundos que um momento leva para dar lugar ao outro.
   static const _transicao = 3.0;
 
   final Image _folha;
+
+  /// O pedaço do céu da noite onde fica a lua, sem ela, e onde ele começa.
+  final (Image, Offset)? ceuSemLua;
+
+  bool semLua = false;
+  double _cobertura = 0;
+
   Momento _atual = Momento.de(DateTime.now());
   Momento? _anterior;
   double _mudanca = 0;
@@ -155,6 +162,7 @@ class Fundo extends PositionComponent {
 
   @override
   void update(double dt) {
+    _cobertura = (_cobertura + (semLua ? dt : -dt) * 4).clamp(0, 1);
     if (_anterior != null) {
       _mudanca += dt / _transicao;
       if (_mudanca >= 1) _anterior = null;
@@ -175,6 +183,10 @@ class Fundo extends PositionComponent {
     final anterior = _anterior;
     if (anterior != null) _quadro(canvas, anterior, 1);
     _quadro(canvas, _atual, anterior == null ? 1 : _mudanca);
+    if (ceuSemLua case (final ceu, final onde)?
+        when _cobertura > 0 && _atual == Momento.noite) {
+      canvas.drawImage(ceu, onde, _tinta(_cobertura));
+    }
   }
 
   void _quadro(Canvas canvas, Momento m, double opacidade) {
@@ -184,9 +196,11 @@ class Fundo extends PositionComponent {
       _folha,
       Rect.fromLTWH(largura * m.index, 0, largura, altura),
       Rect.fromLTWH(0, 0, largura, altura),
-      Paint()
-        ..filterQuality = FilterQuality.none
-        ..color = Color.fromRGBO(0, 0, 0, opacidade),
+      _tinta(opacidade),
     );
   }
+
+  static Paint _tinta(double opacidade) => Paint()
+    ..filterQuality = FilterQuality.none
+    ..color = Color.fromRGBO(0, 0, 0, opacidade);
 }

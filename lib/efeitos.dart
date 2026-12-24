@@ -1011,7 +1011,14 @@ class Lua extends Visual {
       final e = x - meia, d = x + sombra;
       if (d - e < 1) continue;
       q.malha.retangulo(e, y + dy, (d - e).round(), 1, cor[2]);
-      q.malha.retangulo(e, y + dy, max(1, ((d - e) * .45).round()), 1, cor[3]);
+      final claro = fase > .9 ? .22 : .45;
+      q.malha.retangulo(
+        e,
+        y + dy,
+        max(1, ((d - e) * claro).round()),
+        1,
+        cor[3],
+      );
     }
     if (fase > .2) {
       for (final (cx, cy, cr) in const [

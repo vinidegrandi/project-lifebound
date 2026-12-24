@@ -69,6 +69,9 @@ abstract class Coreografia {
     return (heroi.position.x + x, heroi.position.y + y);
   }
 
+  /// Quanto [dano] tira da barra de vida.
+  int tira(int dano) => dano;
+
   /// O monstro leva [dano]. A [forca] vai de 1, um golpe comum, a 3.
   void acertar(
     int dano, {
@@ -83,7 +86,7 @@ abstract class Coreografia {
     final c = cor ?? this.cor;
     final x = mx - 8 + dx, y = my + dy;
     monstro
-      ..vida = max(0, monstro.vida - dano)
+      ..vida = max(0, monstro.vida - tira(dano))
       ..piscar(Color(0xFF000000 | (forca > 1.4 ? c[3] : 0xfff4d0)), .07);
     if (!monstro.congelado) {
       monstro.pose(Pose.ferido, depois: Pose.parado);
@@ -118,6 +121,15 @@ abstract class Coreografia {
     if (forca > 1.2) som(Efeito.pancada, .5, .9);
     if (empurra && forca >= 1) empurrar(2 + 2 * forca);
   }
+
+  /// Um aviso acima da barra de vida do monstro.
+  void avisar(String texto, int cor) => arena.numero(
+    texto,
+    mx,
+    monstro.position.y - arena.tipo.altura - 12,
+    cor,
+    fixo: true,
+  );
 
   /// O monstro escorrega para trás e volta depois.
   void empurrar(double quanto) {
@@ -484,12 +496,11 @@ class Ataques extends Coreografia {
           );
         }
     }
-    arena.numero(
-      condicao == Condicao.gelo ? 'Congelado!' : '${g.dano}',
-      mx + 4,
-      my - 14,
-      cor[2],
-    );
+    if (condicao == Condicao.gelo) {
+      avisar('Congelado!', cor[2]);
+    } else {
+      arena.numero('${g.dano}', mx + 4, my - 10, cor[2]);
+    }
     if (g.cura > 0) {
       await espera(.4);
       heroi
