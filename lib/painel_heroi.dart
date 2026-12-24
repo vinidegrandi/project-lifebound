@@ -131,6 +131,8 @@ class _PainelHeroiState extends State<PainelHeroi> {
     ]),
     const SizedBox(height: 8),
     Text(_v.classe.descricao, style: _texto),
+    const SizedBox(height: 4),
+    _Bonus(_v.classe),
     ..._grupo(
       'Corpo',
       Sexo.values,
@@ -320,6 +322,25 @@ class _Grade extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+    ],
+  );
+}
+
+/// Os prós e os contras da classe, em cada atributo.
+class _Bonus extends StatelessWidget {
+  const _Bonus(this.classe);
+
+  final Classe classe;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 14,
+    children: [
+      for (final MapEntry(:key, :value) in classe.bonus.entries)
+        Text(
+          '${comSinal(value)}% ${key.nome}',
+          style: _texto.copyWith(color: value > 0 ? Cores.bom : Cores.perigo),
         ),
     ],
   );

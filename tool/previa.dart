@@ -29,7 +29,7 @@ Salvo _pronto() {
     treino: Treino.misto,
     agendaDoTreino: agenda,
     esportes: const [
-      (nome: 'Futebol', atributo: Atributo.estamina, agenda: agenda),
+      (nome: 'Vôlei', atributo: Atributo.destreza, agenda: agenda),
     ],
     estudos: const {Estudo.lingua: agenda},
     habitos: const {Atividade.leitura, Atividade.alimentacao, Atividade.sono},

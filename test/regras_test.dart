@@ -6,6 +6,7 @@ import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/ficha.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/momento.dart';
@@ -280,10 +281,9 @@ void main() {
       var total = 0;
       for (var i = 0; i < 500; i++) {
         final luta = Luta.simular(
-          forca: p.valor(Atributo.forca),
-          inteligencia: p.valor(Atributo.inteligencia),
-          estamina: p.valor(Atributo.estamina),
-          nivel: p.nivel,
+          Ficha({
+            for (final a in Atributo.values) a: p.valor(a),
+          }, nivel: p.nivel),
           sorte: Random(i),
         );
         expect(luta.golpes.last.doHeroi, isTrue);
@@ -377,6 +377,7 @@ void main() {
     // Os treinos de antes da loja também rendem moedas.
     expect(lido.progresso.moedas, 20);
     expect(lido.progresso.pontosLivres, 3);
+    expect(lido.progresso.valor(Atributo.destreza), 5);
     expect(lido.diasPulados, 1);
     expect(lido.nome, isNull);
     expect(lido.avatar, isNull);
@@ -534,13 +535,13 @@ void main() {
 
   test('armas e roupas fortalecem o herói na luta', () {
     Luta lutar(int semente, Item? item) => Luta.simular(
-      forca: 9,
-      inteligencia: 5,
-      estamina: 5,
-      nivel: 2,
-      equipamento: item == null
-          ? null
-          : Equipamento.inicial(item.classe).com(item),
+      Ficha(
+        const {Atributo.forca: 9},
+        nivel: 2,
+        equipamento: item == null
+            ? null
+            : Equipamento.inicial(item.classe).com(item),
+      ),
       sorte: Random(semente),
     );
     for (final arma in Arma.values) {
@@ -566,6 +567,86 @@ void main() {
     expect(golpes(Arma.montante), lessThan(golpes(null)));
     const torso = Peca(Conjunto.dragao, Vaga.torso);
     expect(lutar(1, torso).vidaHeroi, lutar(1, null).vidaHeroi + 16);
+  });
+
+  test('cada classe fortalece os seus atributos e cobra em outros', () {
+    const iniciais = {
+      Classe.guerreiro: [6, 4, 4, 6],
+      Classe.rogue: [5, 7, 5, 3],
+      Classe.feiticeiro: [5, 5, 7, 4],
+      Classe.barbaro: [7, 3, 5, 5],
+      Classe.arqueiro: [5, 6, 6, 3],
+    };
+    for (final c in Classe.values) {
+      final ficha = Ficha(const {}, nivel: 1, classe: c);
+      expect(
+        [for (final a in Atributo.values) ficha.valor(a)],
+        iniciais[c],
+        reason: c.name,
+      );
+      expect(c.bonus.values, contains(greaterThan(0)));
+      expect(c.bonus.values, contains(lessThan(0)));
+    }
+    // Resistência pedida: guerreiro, depois feiticeiro, depois os dois ágeis.
+    int vida(Classe c) =>
+        Ficha(const {Atributo.estamina: 30}, nivel: 5, classe: c).vida;
+    expect(vida(Classe.guerreiro), greaterThan(vida(Classe.feiticeiro)));
+    expect(vida(Classe.feiticeiro), greaterThan(vida(Classe.rogue)));
+    expect(vida(Classe.rogue), vida(Classe.arqueiro));
+    // O bônus é da classe em uso; os pontos da pessoa não mudam.
+    final p = comTreinos(5);
+    int forca(Classe c) => Ficha.de(p, Avatar(classe: c)).valor(Atributo.forca);
+    expect(p.valor(Atributo.forca), 15);
+    expect(forca(Classe.guerreiro), 18);
+    expect(forca(Classe.feiticeiro), 15);
+  });
+
+  test('a destreza faz o herói atacar mais vezes antes do monstro', () {
+    Ficha com(int destreza) => Ficha({Atributo.destreza: destreza}, nivel: 1);
+    expect(com(5).velocidade, 100);
+    expect(com(3).velocidade, 90);
+    expect(com(15).velocidade, 150);
+    expect(com(80).velocidade, 200);
+    List<Golpe> lutar(int destreza, int semente) =>
+        Luta.simular(com(destreza), sorte: Random(semente)).golpes;
+    // Ataques do herói para cada vez do monstro, enquanto ele revida.
+    double ritmo(int destreza) {
+      var (heroi, monstro) = (0, 0);
+      for (var i = 0; i < 1000; i++) {
+        final golpes = lutar(destreza, i);
+        expect(golpes.first.doHeroi, isTrue);
+        expect(golpes.last.vidaRestante, 0);
+        final ultimo = golpes.lastIndexWhere((g) => !g.doHeroi);
+        for (final g in golpes.take(ultimo + 1)) {
+          g.doHeroi ? heroi++ : monstro++;
+        }
+        for (final (n, g) in golpes.indexed.take(ultimo + 1)) {
+          expect(g.extra, g.doHeroi && n > 0 && golpes[n - 1].doHeroi);
+        }
+      }
+      return heroi / monstro;
+    }
+
+    expect(ritmo(3), closeTo(.9, .08));
+    expect(ritmo(5), 1);
+    expect(ritmo(15), closeTo(1.5, .08));
+    expect(ritmo(80), 2);
+  });
+
+  test('os esportes de agilidade passam a dar destreza', () {
+    final antiga = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.estudante,
+      esportes: const [
+        (nome: 'Vôlei', atributo: Atributo.estamina, agenda: Agenda({2})),
+        (nome: 'Skate', atributo: Atributo.estamina, agenda: Agenda({4})),
+      ],
+    );
+    final lida = Rotina.deJson(antiga.paraJson());
+    expect(lida.tarefas.map((t) => t.atributo), [
+      Atributo.destreza,
+      Atributo.estamina,
+    ]);
   });
 
   test('a roupa de cada classe volta com ela', () {
@@ -737,6 +818,7 @@ void main() {
             height: PainelAtributos.altura,
             child: PainelAtributos(
               progresso: comTreinos(2),
+              avatar: const Avatar(),
               aoConfirmar: (p) => confirmado = p,
               aoVoltar: () {},
             ),
@@ -751,6 +833,8 @@ void main() {
     }
     await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
     await tester.pump();
+    // 5 pontos e 2 do rascunho, menos 20% do guerreiro: 7 - 1.
+    expect(find.textContaining('Crítico 22%'), findsOneWidget);
     expect(find.text('1 ponto livre'), findsOneWidget);
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));

@@ -270,7 +270,18 @@ class Arena extends Cena {
     await espera(.35);
 
     final ataques = Ataques(this);
+    // Quem tem mais destreza também se mexe mais depressa.
+    final agilidade = 1 + (luta.velocidade - 100) / 200;
     for (final g in luta.golpes) {
+      if (g.extra) {
+        numero(
+          'Golpe extra!',
+          heroi.position.x,
+          chaoY - heroi.alturaBarra - 12,
+          0x8ccb7a,
+          fixo: true,
+        );
+      }
       if (g.condicao != null) {
         await ataques.condicao(g);
       } else if (!g.doHeroi) {
@@ -278,7 +289,9 @@ class Arena extends Cena {
       } else if (g.especial) {
         await Especial(this, g).executar();
       } else {
+        ritmo = agilidade;
         await ataques.doHeroi(g);
+        ritmo = 1;
       }
       if (g.vidaRestante == 0) break;
       await espera(.2);

@@ -10,6 +10,7 @@ import 'avatar.dart';
 import 'cena.dart';
 import 'formulario.dart';
 import 'equipamento.dart';
+import 'ficha.dart';
 import 'luta.dart';
 import 'painel_atributos.dart';
 import 'painel_heroi.dart';
@@ -243,13 +244,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     final antes = _salvo.progresso;
     final monstro = tarefa.monstro;
     final depois = antes.comRegistro(tarefa, agora);
-    final luta = Luta.simular(
-      forca: antes.valor(Atributo.forca),
-      inteligencia: antes.valor(Atributo.inteligencia),
-      estamina: antes.valor(Atributo.estamina),
-      nivel: antes.nivel,
-      equipamento: _avatar.equipamento,
-    );
+    final luta = Luta.simular(Ficha.de(antes, _avatar));
     _lutando = true;
     _subiuDeNivel = false;
     _mensagem = monstro.chegou;
@@ -444,6 +439,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                   _Lugar.santuario => _painelDoSantuario(),
                   _Lugar.atributos => PainelAtributos(
                     progresso: _salvo.progresso,
+                    avatar: _avatar,
                     aoConfirmar: _distribuir,
                     aoVoltar: () => setState(() => _lugar = _Lugar.santuario),
                   ),

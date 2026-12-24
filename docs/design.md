@@ -52,8 +52,21 @@ Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para que
 | Bárbaro | Peles e elmo de chifres | Machado de duas mãos | Perto |
 | Arqueiro | Túnica, gorro e aljava | Arco e flecha | Longe |
 
-- A classe não muda os atributos: ela decide a animação e quais armas e roupas dá para usar. Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
+- A classe decide a animação, quais armas e roupas dá para usar e um bônus em alguns atributos, com um contraponto em outros. Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
 - O herói é desenhado pelo jogo em peças separadas (corpo, cabelo, traje, chapéu e arma). Uma peça nova já se move em todas as animações, como as da loja.
+
+Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mais resistente, mago com mais inteligência e menos resistente, rogue e arqueiro com mais destreza e menos resistentes ainda. Os números, os contrapontos do guerreiro e a linha do bárbaro são sugestão do Claude.
+
+| Classe | Força | Destreza | Inteligência | Estamina |
+|---|---:|---:|---:|---:|
+| Guerreiro | +20% | −20% | −20% | +20% |
+| Rogue | | +30% | | −30% |
+| Feiticeiro | | | +30% | −20% |
+| Bárbaro | +30% | −30% | | |
+| Arqueiro | | +20% | +10% | −30% |
+
+- O bônus é em porcento, e não em pontos fixos, porque uma semana comum já rende uns 30 pontos: um "+3" sumiria logo. O resultado é arredondado para pontos inteiros.
+- Ele vale sobre os pontos da pessoa, sem mudá-los, e nada disso é salvo. O que mais deve acontecer ao trocar de classe ainda está em aberto.
 
 ### Formulário inicial
 
@@ -80,7 +93,7 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Musculação | 2 de força | 40 | 10 | Brutamontes, um monstro musculoso |
 | Cardio | 2 de estamina | 40 | 10 | Sofá Faminto |
 | Musculação e cardio | 1 de força e 1 de estamina | 40 | 10 | Brutamontes |
-| Esporte | 2 de força ou de estamina, conforme o esporte | 40 | 10 | Bola Endiabrada |
+| Esporte | 2 de força, de destreza ou de estamina, conforme o esporte | 40 | 10 | Bola Endiabrada |
 | Trabalho braçal | 2 de força | 30 | 8 | Golem de Tijolos |
 | Trabalho em pé, com gente ou na rua | 2 de estamina | 30 | 8 | Bota de Chumbo |
 | Trabalho mental | 2 de inteligência | 30 | 8 | Golem de Papelada |
@@ -92,6 +105,8 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Dormir bem | 1 de inteligência | 20 | 5 | Insônia |
 
 O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
+
+A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava.
 
 ### Boss semanal
 
@@ -205,7 +220,8 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 
 - Os limites por dia valem pelo dia do calendário.
 - Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
-- Os três atributos começam em 5. Força é o dano, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida. A arma soma dano e as roupas somam vida.
+- Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida. A arma soma dano e as roupas somam vida.
+- Velocidade de ataque: com 5 de destreza ela é de 100%, e o herói e o monstro se alternam. Cada ponto soma 5%, até 200%. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam.
 - O herói sempre vence a luta de um registro. Perder fica reservado ao boss da semana.
 - Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
@@ -230,7 +246,8 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Que atributos cada roupa deve ter? Vestir o conjunto inteiro deve dar um bônus?
-- A classe deve mudar algo além do visual e do arsenal, como um bônus de atributo? E trocar de classe deve ter custo?
+- O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
+- A força é o dano de todas as classes, também da magia e das flechas. No balanceamento, o dano poderia vir do atributo de cada classe (sugestão do Claude).
 - Semana ruim tira experiência ou só dá menos?
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.

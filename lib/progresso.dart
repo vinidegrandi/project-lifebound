@@ -8,8 +8,10 @@ import 'avatar.dart';
 import 'equipamento.dart';
 import 'rotina.dart';
 
+/// O `name` de cada valor é gravado no aparelho: não renomeie.
 enum Atributo {
   forca('força'),
+  destreza('destreza'),
   inteligencia('inteligência'),
   estamina('estamina');
 
@@ -221,6 +223,7 @@ class Salvo {
     final json = jsonDecode(texto) as Map<String, dynamic>;
     // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar' e 'compras' não
     // existem no que as primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
+    // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
