@@ -47,6 +47,22 @@ class _PainelLojaState extends State<PainelLoja> {
   Vaga _vaga = Vaga.arma;
   late Equipamento _prova = widget.avatar.equipamento;
 
+  /// Abre a lista perto do que está vestido.
+  late ScrollController _rolagem = _rolar();
+
+  ScrollController _rolar() {
+    final onde = itensDaLoja(widget.avatar.classe, _vaga).indexOf(_escolhido);
+    return ScrollController(
+      initialScrollOffset: max(0, onde - 1) * _Cartao.altura,
+    );
+  }
+
+  @override
+  void dispose() {
+    _rolagem.dispose();
+    super.dispose();
+  }
+
   Item get _escolhido => _prova.em(_vaga);
 
   void _provar(Item item) {
@@ -61,7 +77,13 @@ class _PainelLojaState extends State<PainelLoja> {
 
   void _abrir(Vaga vaga) {
     Som.jogo.tocar(Efeito.toque, volume: .4);
-    setState(() => _vaga = vaga);
+    if (vaga == _vaga) return;
+    final antiga = _rolagem;
+    setState(() {
+      _vaga = vaga;
+      _rolagem = _rolar();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => antiga.dispose());
   }
 
   @override
@@ -88,8 +110,8 @@ class _PainelLojaState extends State<PainelLoja> {
             dragDevices: PointerDeviceKind.values.toSet(),
           ),
           child: ListView(
-            // Cada aba começa do alto.
             key: ValueKey(_vaga),
+            controller: _rolagem,
             padding: EdgeInsets.zero,
             children: [
               for (final item in itensDaLoja(widget.avatar.classe, _vaga))
@@ -237,6 +259,9 @@ class _Cartao extends StatelessWidget {
 
   /// Cada desenho ocupa o mesmo espaço, com pixels de tamanho inteiro.
   static const _lado = ladoDoIcone * 2.0;
+
+  /// De um cartão ao começo do próximo, quando o texto não passa do desenho.
+  static const altura = _lado + 24;
 
   Widget _desenho() {
     if (item case final Arma arma) {
