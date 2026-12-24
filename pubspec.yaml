@@ -1,0 +1,31 @@
+name: lifebound
+description: "RPG idle em que a vida real fortalece o herói."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flame: ^1.38.2
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  assets:
+    - assets/images/
+  fonts:
+    - family: Jersey
+      fonts:
+        - asset: assets/fonts/Jersey10-Regular.ttf
+    - family: Jacquard
+      fonts:
+        - asset: assets/fonts/Jacquard12-Regular.ttf

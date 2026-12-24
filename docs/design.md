@@ -68,6 +68,15 @@ Escopo sugerido pelo Claude:
 - [ ] Boss semanal simples, comparando os atributos e mostrando a luta
 - [ ] Tudo salvo no próprio celular, sem servidor e sem login
 
+### Protótipo (24/12/2026)
+
+Uma tela, só com a academia. Valores provisórios, escolhidos pelo Claude:
+
+- Um treino por dia do calendário.
+- Cada treino dá 40 XP e 1 de força. Subir de nível dá mais 1 de força e custa 50 XP vezes o nível atual.
+- O herói sempre vence a luta do treino. Perder fica reservado ao boss da semana.
+- Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
+
 **Fica para depois:** integrações, loja de equipamentos, builds flexíveis, milestones e eventos.
 
 ## Decisões
@@ -78,6 +87,7 @@ Escopo sugerido pelo Claude:
 | Tecnologia | Flutter + Flame, escolhida por voz em 23/12/2026 |
 | Custo | Ferramentas e assets gratuitos ou open source; uso do Claude dentro do limite mensal |
 | Dados | Locais na primeira versão (sugestão do Claude) |
+| Publicação | Repositório público e página no GitHub Pages, instalada pela tela de início do iPhone. Decidido em 24/12/2026 |
 | App Store | Fica para depois. Primeiro, fazer a ideia funcionar |
 
 ## Em aberto

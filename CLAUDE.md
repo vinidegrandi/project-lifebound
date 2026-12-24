@@ -17,6 +17,9 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 - Antes de usar código ou arte de terceiros, confira a licença. A do código e a da arte costumam ser diferentes. Registre a origem e o crédito de cada asset.
 - As ideias ainda estão abertas. Quando uma decisão mudar, atualize `docs/design.md`.
 
-## Situação em 23/12/2026
+## Situação em 24/12/2026
 
-Só existe a documentação, ainda não há código. Computador: Windows 11, com VS Code (extensão do Flutter), Git e Flutter 3.50.4 em `%USERPROFILE%\develop\flutter`. Dá para rodar o app no Edge com `flutter run -d edge`. Para Android, ainda falta instalar o Android Studio.
+- Há um protótipo de uma tela: tocar em "Academia" faz o herói lutar e ganhar força. Regras em `lib/progresso.dart` e `lib/luta.dart`, animação em `lib/arena.dart`, tela em `lib/main.dart`.
+- A arte é gerada por `tool/gerar_arte.py`. Mude o script, não os PNGs.
+- O repositório é público e a `main` é publicada no GitHub Pages. Não coloque aqui nada privado nem arte que proíba redistribuição. Registre a origem de cada asset em `docs/creditos.md`.
+- Computador do Vini: Windows 11, com VS Code (extensão do Flutter), Git e Flutter 3.50.4 em `%USERPROFILE%\develop\flutter`. Dá para rodar no Edge com `flutter run -d edge`. Para Android, falta instalar o Android Studio e gerar a pasta com `flutter create --platforms=android .`.
