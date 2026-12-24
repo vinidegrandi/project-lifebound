@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 
+import 'momento.dart';
+
 /// Base dos cenários: enquadra a arte em pixels inteiros, acima do painel.
 /// As posições são pixels da arte.
 abstract class Cena extends FlameGame {
@@ -87,6 +89,58 @@ abstract class Cena extends FlameGame {
     camera.viewfinder.position = Vector2(
       _cameraX + treme(),
       _cameraY + treme(),
+    );
+  }
+}
+
+/// Arte de fundo, com um quadro por [Momento] lado a lado na mesma imagem.
+/// Acompanha o relógio do celular, também com o jogo aberto.
+class Fundo extends PositionComponent {
+  Fundo(this._folha);
+
+  /// Segundos que um momento leva para dar lugar ao outro.
+  static const _transicao = 3.0;
+
+  final Image _folha;
+  Momento _atual = Momento.de(DateTime.now());
+  Momento? _anterior;
+  double _mudanca = 0;
+  double _semOlhar = 0;
+
+  @override
+  void update(double dt) {
+    if (_anterior != null) {
+      _mudanca += dt / _transicao;
+      if (_mudanca >= 1) _anterior = null;
+      return;
+    }
+    _semOlhar += dt;
+    if (_semOlhar < 1) return;
+    _semOlhar = 0;
+    final agora = Momento.de(DateTime.now());
+    if (agora == _atual) return;
+    _anterior = _atual;
+    _atual = agora;
+    _mudanca = 0;
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final anterior = _anterior;
+    if (anterior != null) _quadro(canvas, anterior, 1);
+    _quadro(canvas, _atual, anterior == null ? 1 : _mudanca);
+  }
+
+  void _quadro(Canvas canvas, Momento m, double opacidade) {
+    final largura = _folha.width / Momento.values.length;
+    final altura = _folha.height.toDouble();
+    canvas.drawImageRect(
+      _folha,
+      Rect.fromLTWH(largura * m.index, 0, largura, altura),
+      Rect.fromLTWH(0, 0, largura, altura),
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..color = Color.fromRGBO(0, 0, 0, opacidade),
     );
   }
 }

@@ -31,12 +31,7 @@ class Arena extends Cena {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    await world.add(
-      SpriteComponent(
-        sprite: await loadSprite('cenario.png'),
-        paint: Cena.pixelado,
-      ),
-    );
+    await world.add(Fundo(await images.load('cenario.png')));
     for (final (x, atraso) in [(100.0, 0.0), (222.0, .27)]) {
       final chama = SpriteAnimation.fromFrameData(
         await images.load('tocha.png'),
