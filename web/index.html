@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <title>Lifebound</title>
+  <meta name="description" content="RPG idle em que a vida real fortalece o herói.">
+  <!-- viewport-fit=cover: o jogo ocupa a tela toda, e o SafeArea desvia do recorte do iPhone. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0b1e">
+
+  <!-- Tela de início do iPhone -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lifebound">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0d0b1e; overscroll-behavior: none; }
+    #carregando {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #c9c2da; font: 18px ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div id="carregando" role="status">Carregando...</div>
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('carregando')?.remove());
+
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', async () => {
+        await navigator.serviceWorker.register('sw.js');
+        await navigator.serviceWorker.ready;
+        // Na primeira visita, os arquivos chegam antes de o sw.js estar ativo.
+        // Pede que ele guarde o que já foi baixado, para o jogo abrir sem internet.
+        setTimeout(async () => {
+          const reg = await navigator.serviceWorker.ready;
+          const urls = performance.getEntriesByType('resource').map((r) => r.name);
+          reg.active.postMessage([document.baseURI, ...urls]);
+        }, 5000);
+      });
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
