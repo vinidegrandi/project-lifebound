@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'som.dart';
+
 /// As mesmas cores usadas em tool/gerar_arte.py.
 abstract final class Cores {
   static const noite = Color(0xFF0D0B1E);
@@ -13,6 +15,9 @@ abstract final class Cores {
   static const ouroClaro = Color(0xFFFFDF83);
   static const ouroEscuro = Color(0xFFA8692A);
   static const perigo = Color(0xFFFF8A6B);
+  static const forca = ouro;
+  static const inteligencia = Color(0xFF8FB8E8);
+  static const estamina = Color(0xFFE8705A);
 }
 
 /// Retângulo com os cantos recortados em degraus, como numa caixa em pixel art.
@@ -143,6 +148,11 @@ class Botao extends StatefulWidget {
 class _BotaoState extends State<Botao> {
   bool _apertado = false;
 
+  void _tocar() {
+    Som.jogo.tocar(Efeito.toque, volume: .5);
+    widget.aoTocar?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ativo = widget.aoTocar != null;
@@ -162,10 +172,10 @@ class _BotaoState extends State<Botao> {
       label: widget.selo > 0
           ? '${widget.rotulo}, ${widget.selo} para distribuir'
           : widget.rotulo,
-      onTap: widget.aoTocar,
+      onTap: ativo ? _tocar : null,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: widget.aoTocar,
+        onTap: ativo ? _tocar : null,
         onTapDown: (_) => setState(() => _apertado = true),
         onTapUp: (_) => setState(() => _apertado = false),
         onTapCancel: () => setState(() => _apertado = false),
@@ -289,6 +299,85 @@ abstract final class Desenhos {
     '.#.#.....',
     '.##......',
     '#........',
+  ];
+  static const espadas = [
+    '##.......##',
+    '###.....###',
+    '.###...###.',
+    '..###.###..',
+    '...#####...',
+    '....###....',
+    '#..#####..#',
+    '.####.####.',
+    '..##...##..',
+    '.#.##.##.#.',
+    '#...#.#...#',
+  ];
+  static const pergaminho = [
+    '.#########.',
+    '#.#.......#',
+    '###.####..#',
+    '..#.......#',
+    '..#.#####.#',
+    '..#.......#',
+    '..#.####..#',
+    '..#.......#',
+    '..#.....###',
+    '..#.....#.#',
+    '...#######.',
+  ];
+  static const bota = [
+    '..#####....',
+    '..#...#....',
+    '..#...#....',
+    '..#...#....',
+    '..#...#....',
+    '..#....##..',
+    '.#.......#.',
+    '.#........#',
+    '.##########',
+    '.###..#####',
+  ];
+  static const maca = [
+    '......##...',
+    '.....##....',
+    '..###.###..',
+    '.#########.',
+    '##.########',
+    '##.########',
+    '###########',
+    '.#########.',
+    '.#########.',
+    '..###.###..',
+  ];
+  static const lua = [
+    '...####....',
+    '..###......',
+    '.###.....#.',
+    '.###....###',
+    '.###.....#.',
+    '.####......',
+    '..####...#.',
+    '...#######.',
+    '.....###...',
+  ];
+  static const som = [
+    '....#...#..',
+    '...##.#..#.',
+    '.####..#.#.',
+    '.####..#.#.',
+    '.####..#.#.',
+    '...##.#..#.',
+    '....#...#..',
+  ];
+  static const semSom = [
+    '....#......',
+    '...##.#...#',
+    '.####..#.#.',
+    '.####...#..',
+    '.####..#.#.',
+    '...##.#...#',
+    '....#......',
   ];
   static const mais = [
     '...##...', '...##...', '...##...', '########', //

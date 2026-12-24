@@ -26,19 +26,26 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 
 Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o clima do Firelink Shrine de Dark Souls 1. A arte é própria.
 
-- O personagem fica no centro, em destaque, com um cenário de fundo.
+- O personagem fica no centro, com um cenário de fundo. A câmera é afastada e ele aparece sem o elmo, sentado, alternando pequenas atividades: descasca batata, come, atiça a fogueira e afia a espada.
+- O cenário muda conforme o nível: Santuário em Ruínas (1), Clareira (4), Taverna (8) e Salão do Castelo (13). Os lugares e níveis são sugestão do Claude. Mais para frente, a pessoa escolhe o cenário nas configurações.
 - Uma barra no alto mostra o nome que a pessoa deu ao personagem e o nível.
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
+- O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali.
+- Música e efeitos sonoros fazem parte do jogo. Há um botão para desligar o som.
 - Os outros botões entram aos poucos.
 
 ### Atividades, atributos e monstros
 
-| Na vida real | Atributo | Monstro |
-|---|---|---|
-| Academia | Força | Monstro musculoso |
-| Leitura | Inteligência | Monstro de óculos, como uma "lesma wizard" |
-| Trabalho | Estamina (exemplo, não decidido) | A definir |
-| Alimentação | A definir | A definir |
+| Na vida real | Atributo | XP | Por dia | Monstro |
+|---|---|---:|---:|---|
+| Academia | Força | 40 | 1 | Brutamontes, um monstro musculoso |
+| Trabalhar | Estamina | 30 | 2 | Golem de Papelada |
+| Ler um livro | Inteligência | 30 | 1 | Lesma Maga, de óculos |
+| Correr ou caminhar | Estamina | 40 | 1 | Sofá Faminto |
+| Comer bem | Força | 20 | 1 | Hambúrguer Maldito |
+| Dormir bem | Inteligência | 20 | 1 | Insônia |
+
+O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. O resto da tabela é sugestão do Claude.
 
 ### Boss semanal
 
@@ -79,13 +86,13 @@ Escopo sugerido pelo Claude:
 
 ### Protótipo (24/12/2026)
 
-Santuário, atributos e luta, com a academia como única atividade. Valores provisórios, escolhidos pelo Claude:
+Hub, atributos e luta, com as seis atividades da tabela. Valores provisórios, escolhidos pelo Claude:
 
-- Um treino por dia do calendário.
-- Cada treino dá 40 XP e 1 de força, o bônus natural da academia. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
+- Os limites por dia valem pelo dia do calendário.
+- Cada registro dá 1 ponto no atributo da atividade, o bônus natural dela. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
 - Os três atributos começam em 5. Força é o dano, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida.
 - Pontos confirmados não voltam.
-- O herói sempre vence a luta do treino. Perder fica reservado ao boss da semana.
+- O herói sempre vence a luta de um registro. Perder fica reservado ao boss da semana.
 - Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
 
 **Fica para depois:** integrações, loja de equipamentos, builds flexíveis, milestones e eventos.
@@ -105,7 +112,7 @@ Santuário, atributos e luta, com a academia como única atividade. Valores prov
 
 - Nome definitivo. Lifebound é provisório; falta checar se já existe app ou marca com esse nome.
 - Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
-- Atributo do trabalho e da alimentação.
+- Os atributos das atividades são sugestão; falta o autor confirmar.
 - Semana ruim tira experiência ou só dá menos?
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.

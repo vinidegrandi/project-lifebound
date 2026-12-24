@@ -1,22 +1,52 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifebound/atividades.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/progresso.dart';
+import 'package:lifebound/refugios.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
-  Progresso comTreinos(int n) =>
-      Progresso([for (var i = 0; i < n; i++) DateTime(2026, 1, 1 + i, 7)]);
+  Progresso comTreinos(int n) => Progresso([
+    for (var i = 0; i < n; i++)
+      (atividade: Atividade.academia, quando: DateTime(2026, 1, 1 + i, 7)),
+  ]);
 
-  test('só um treino por dia do calendário', () {
-    final p = const Progresso([]).comTreino(DateTime(2026, 12, 24, 23, 50));
-    expect(p.podeTreinar(DateTime(2026, 12, 24, 23, 59)), isFalse);
-    expect(p.podeTreinar(DateTime(2026, 12, 25, 0, 1)), isTrue);
+  test('cada atividade tem o seu limite por dia do calendário', () {
+    final noite = DateTime(2026, 12, 24, 23, 50);
+    var p = const Progresso([]).comRegistro(Atividade.academia, noite);
+    expect(p.podeRegistrar(Atividade.academia, noite), isFalse);
+    expect(p.podeRegistrar(Atividade.leitura, noite), isTrue);
+    expect(
+      p.podeRegistrar(Atividade.academia, DateTime(2026, 12, 25, 0, 1)),
+      isTrue,
+    );
+    // Dois empregos no mesmo dia, mas não três.
+    p = p.comRegistro(Atividade.trabalho, noite);
+    expect(p.podeRegistrar(Atividade.trabalho, noite), isTrue);
+    p = p.comRegistro(Atividade.trabalho, noite);
+    expect(p.podeRegistrar(Atividade.trabalho, noite), isFalse);
+  });
+
+  test('cada atividade fortalece o próprio atributo', () {
+    final p = const Progresso([])
+        .comRegistro(Atividade.leitura, DateTime(2026, 1, 1));
+    expect(p.valor(Atributo.inteligencia), 6);
+    expect(p.valor(Atributo.forca), 5);
+    expect(p.xp, Atividade.leitura.xp);
+  });
+
+  test('os refúgios se abrem com o nível', () {
+    expect(Refugio.doNivel(1), Refugio.ruinas);
+    expect(Refugio.doNivel(4), Refugio.clareira);
+    expect(Refugio.doNivel(99), Refugio.castelo);
+    expect(Refugio.depoisDoNivel(4), Refugio.taverna);
+    expect(Refugio.depoisDoNivel(13), isNull);
   });
 
   test('treinos viram XP, nível, força e pontos livres', () {
@@ -38,7 +68,12 @@ void main() {
     expect(p.pontosLivres, 1);
     // Não dá para gastar mais do que tem.
     expect(p.comPontos({Atributo.estamina: 2}).valor(Atributo.estamina), 5);
-    expect(p.comTreino(DateTime(2026, 2)).valor(Atributo.inteligencia), 7);
+    expect(
+      p
+          .comRegistro(Atividade.academia, DateTime(2026, 2))
+          .valor(Atributo.inteligencia),
+      7,
+    );
   });
 
   test('o herói sempre vence, e vence mais rápido quando está mais forte', () {
@@ -70,14 +105,14 @@ void main() {
   test('o que foi salvo volta igual', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
-    expect((await Salvo.carregar()).progresso.treinos, isEmpty);
+    expect((await Salvo.carregar()).progresso.registros, isEmpty);
     await Salvo(
       progresso: comTreinos(3).comPontos({Atributo.estamina: 1}),
       diasPulados: 2,
       nome: 'Artur',
     ).salvar();
     final lido = await Salvo.carregar();
-    expect(lido.progresso.treinos, comTreinos(3).treinos);
+    expect(lido.progresso.registros, comTreinos(3).registros);
     expect(lido.progresso.valor(Atributo.estamina), 6);
     expect(lido.diasPulados, 2);
     expect(lido.nome, 'Artur');

@@ -12,6 +12,7 @@ abstract class Cena extends FlameGame {
     required this.centroX,
     required this.chaoY,
     required this.folga,
+    this.larguraMinima = 170,
   });
 
   /// Espaço, em pontos da tela, que o painel cobre embaixo. Ao mudar, a câmera
@@ -25,7 +26,9 @@ abstract class Cena extends FlameGame {
   /// Distância, em pontos da tela, entre os pés do herói e o painel.
   final double folga;
 
-  static const _larguraMinima = 170.0;
+  /// Quantos pixels da arte cabem na largura da tela, no mínimo.
+  final double larguraMinima;
+
   static final pixelado = Paint()..filterQuality = FilterQuality.none;
 
   final sorte = Random();
@@ -63,7 +66,7 @@ abstract class Cena extends FlameGame {
   void _enquadrar() {
     // Zoom em pixels físicos inteiros, para todo pixel da arte ter o mesmo tamanho.
     final densidade = PlatformDispatcher.instance.views.first.devicePixelRatio;
-    final escala = max(1, (size.x * densidade / _larguraMinima).floor());
+    final escala = max(1, (size.x * densidade / larguraMinima).floor());
     _pontosPorPixel = escala / densidade;
     camera.viewfinder.zoom = _pontosPorPixel;
     _cameraY = _alvoY;

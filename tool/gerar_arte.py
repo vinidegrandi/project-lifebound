@@ -289,12 +289,16 @@ def bruto(quadril=(46, 60), tronco=0, perna_f=(-14, 4), perna_t=(16, 2),
         p = anda(m, clava, d)
         t.membro(anda(p, clava + 90, r), anda(p, clava - 90, r), 2, 2, FERRO)
     braco(ombro_f, braco_f, PELE)
-    img = t.fecha()
+    return tomba(t.fecha(), (q[0] + 20, 60), gira, some)
+
+
+def tomba(img, centro, gira=0, some=0):
+    """Gira o monstro que cai e, com `some`, desfaz o corpo em pontinhos."""
     if gira:
-        img = img.rotate(-gira, Image.NEAREST, center=(q[0] + 20, 60), translate=(-gira * .1, 0))
+        img = img.rotate(-gira, Image.NEAREST, center=centro, translate=(-gira * .1, 0))
         base = img.getbbox()[3]  # apoia o corpo no chão
         img = img.transform(img.size, Image.AFFINE, (1, 0, 0, 0, 1, base - 91))
-    if some:  # desfaz em pontinhos
+    if some:
         a = np.array(img)
         bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
         a[np.tile(bayer, (23, 32)) < some * 16] = 0
@@ -480,75 +484,6 @@ def tocha():
 
 
 # ----------------------------------------------------------------- santuário
-def heroi_descanso(sopro=0, vento=0.0):
-    """Herói de frente, mãos no pomo da espada fincada. A origem fica entre os pés."""
-    t = Tela(96, 116, 48, 110)
-    s = sopro  # o corpo sobe um pixel ao respirar; pernas e espada não saem do lugar
-    v = vento
-    # Capa, atrás de tudo
-    t.poligono([(-14, -72 + s), (14, -72 + s), (19 + v, -34), (22 + 2 * v, -5), (15 + 2 * v, -2),
-                (8 + v, -5), (-8 + v, -4), (-15 + 2 * v, -2), (-22 + 2 * v, -6), (-19 + v, -34)], CAPA, 0)
-    for x in (-17, 15):
-        t.poligono([(x * .8, -60 + s), (x * .8 + 3, -60 + s), (x + 3 + 2 * v, -7), (x - 1 + 2 * v, -5)], CAPA, .5)
-    # Pernas
-    for l, r in ((1, ACO_ESCURO), (-1, ACO)):
-        t.membro((5 * l, -40), (7 * l, -23), 5.2, 4.2, r)
-        t.membro((7 * l, -20), (8 * l, -5), 4.2, 3.2, r)
-        t.elipse((9 * l, -2.4), 5, 3, r)
-        t.elipse((7 * l, -21.5), 4, 3.6, r)
-    # Saiote de placas e tabardo
-    for l, r in ((1, ACO_ESCURO), (-1, ACO)):
-        t.poligono([(2 * l, -47), (10 * l, -46), (13 * l, -33), (8 * l, -29), (3 * l, -32)], r, .4)
-    t.poligono([(-5, -46), (5, -46), (6, -23), (0, -18), (-6, -23)], OURO, 0)
-    t.poligono([(-4, -46), (4, -46), (5, -24), (0, -20), (-5, -24)], CAPA, .4)
-    # Tronco
-    t.membro((0, -46 + s), (0, -62 + s), 8.6, 12.6, ACO)
-    t.poligono([(0, -72 + s), (1, -72 + s), (1, -51 + s), (0, -51 + s)], ACO, 0)
-    t.membro((-8, -47), (8, -47), 1.8, 1.8, COURO)
-    t.elipse((0, -72 + s), 7.5, 4, ACO_ESCURO)
-    # Elmo e penacho
-    y = -84 + s
-    t.membro((0, y - 9), (9 + v, y - 15), 2.6, 3.4, CAPA)
-    t.membro((9 + v, y - 15), (17 + 2 * v, y - 6), 3.4, 1.2, CAPA)
-    t.elipse((0, y), 9, 11, ACO)
-    t.poligono([(-8, y - 1), (8, y - 1), (6, y + 9), (0, y + 13), (-6, y + 9)], ACO, .5)
-    t.poligono([(0, y + 1), (8, y + 1), (6, y + 9), (0, y + 13)], ACO, 0)
-    for x in range(-7, 8):
-        for d in (-3, -2):
-            t.ponto(x, y + d, CONTORNO)
-    for x in (-4, -3, 3, 4):
-        t.ponto(x, y - 2, OURO[3])
-    for d in range(-11, 13):
-        t.ponto(0, y + d, OURO[2 if d < 4 else 1])
-    for x in (-4, -2, 2, 4):
-        for d in (4, 6, 8):
-            if abs(x) + d < 11:
-                t.ponto(x, y + d, ACO[0])
-    # Espada fincada
-    t.membro((0, -38), (0, -4), 2.6, 2.2, LAMINA)
-    t.membro((0, -4), (0, 2), 2.0, .6, LAMINA)
-    for d in range(-36, -8):
-        t.ponto(0, d, LAMINA[0])
-    t.membro((-9, -40), (9, -40), 1.5, 1.5, OURO)
-    t.membro((0, -42), (0, -51), 1.4, 1.4, COURO)
-    t.elipse((0, -54), 2.6, 2.6, OURO)
-    # Braços até o cabo
-    for l, r in ((1, ACO_ESCURO), (-1, ACO)):
-        c = (18 * l, -54 + s)
-        t.membro((15 * l, -67 + s), c, 4.4, 3.8, r)
-        t.membro(c, (3 * l, -47), 3.8, 3, r)
-        t.elipse(c, 3.8, 3.6, r)
-        t.elipse((2 * l, -46.5 - l), 3.6, 3, r)
-        t.elipse((14.5 * l, -68 + s), 7.6, 6.6, OURO)
-        t.elipse((14.5 * l, -69 + s), 7, 5.8, r)
-    return t.fecha()
-
-
-def quadros_descanso():
-    return [heroi_descanso(s, v) for s, v in
-            ((0, 0), (0, .7), (-1, 1.3), (-1, 1), (-1, .2), (0, -.4))]
-
-
 def fogueira():
     """6 quadros de 40x56. A base da chama fica em y = 50."""
     q = []
@@ -570,8 +505,67 @@ def fogueira():
     return q
 
 
-def santuario():
-    """Ruína a céu aberto, com a fogueira à esquerda e o herói no centro (x = 160, y = 372)."""
+FOGO = (104, 376)  # onde a fogueira fica em todos os refúgios
+
+
+def pedregulho(a, cx, cy, rx, ry, rampa=("1c242e", "36424c", "505f69", "76868d")):
+    yy, xx = np.mgrid[0:H, 0:W]
+    nx, ny = (xx - cx) / rx, (yy - cy) / ry
+    m = nx * nx + ny * ny < 1
+    luz = np.digitize(nx * LUZ[0] + ny * LUZ[1], [-.3, .3, .75])
+    a[m] = np.array([cor(c) for c in rampa], np.uint8)[luz][m]
+
+
+def cola(a, tela, x, y):
+    """Desenha uma Tela sobre o cenário, com o canto em (x, y)."""
+    img = Image.fromarray(a)
+    peca = tela.fecha()
+    img.paste(peca, (x, y), peca)
+    return np.array(img)
+
+
+def roda_de_fogo(a, rng):
+    """Roda de pedras com brasas e lenha."""
+    fx, fy = FOGO
+    yy, xx = np.mgrid[0:H, 0:W]
+    for g in range(180, 361, 30):
+        pedregulho(a, fx + 19 * math.cos(math.radians(g)), fy + 6 * math.sin(math.radians(g)), 5, 4)
+    m = ((xx - fx) / 16) ** 2 + ((yy - fy) / 6) ** 2 < 1
+    a[m] = cor("1b1216")
+    a[m & (rng.random((H, W)) < .3)] = cor("ad2c36")
+    a[m & (rng.random((H, W)) < .12)] = cor("f58a3c")
+    t = Tela(48, 24)
+    t.membro((9, 17), (36, 9), 2.4, 2, COURO)
+    t.membro((39, 17), (12, 9), 2.4, 2, COURO)
+    a = cola(a, t, fx - 24, fy - 14)
+    for g in range(0, 181, 30):
+        pedregulho(a, fx + 19 * math.cos(math.radians(g)), fy + 7 * math.sin(math.radians(g)), 5.4, 4.4)
+    return a
+
+
+def luz_quente(a, solido, alcance=105):
+    """Luz do fogo sobre o que é sólido, em degraus pontilhados."""
+    yy, xx = np.mgrid[0:H, 0:W]
+    trama = np.tile(BAYER, (H // 4, W // 4))
+    d = np.hypot(xx - FOGO[0], (yy - FOGO[1]) * np.where(yy > 346, 1.9, 1.0))
+    f = np.clip((1 - d / alcance) * 4 + trama - .5, 0, 3).astype(int)
+    ganho = np.array([[1, 1, 1], [1.22, 1.06, .92], [1.55, 1.18, .88], [1.95, 1.32, .86]])[f]
+    quente = np.clip(a * ganho, 0, 255).astype(np.uint8)
+    a[solido] = quente[solido]
+
+
+def salva_refugio(a, nome, topo, rng=None):
+    """Acrescenta 80 linhas em cima, para telas altas. O herói pisa em y = 452."""
+    extra = np.zeros((80, W, 3), np.uint8)
+    extra[:] = topo
+    if rng is not None:
+        for _ in range(26):
+            extra[rng.integers(0, 80), rng.integers(0, W)] = cor("6f8aa0")
+    Image.fromarray(np.vstack([extra, a])).save(IMAGENS / nome)
+
+
+def ruinas():
+    """Primeiro refúgio: ruína a céu aberto, com a lua atrás do arco."""
     rng = np.random.default_rng(11)
     yy, xx = np.mgrid[0:H, 0:W]
     trama = np.tile(BAYER, (H // 4, W // 4))
@@ -691,12 +685,6 @@ def santuario():
                 if 0 <= gx < W:
                     a[py - i, gx] = musgo[min(2, i // 2)]
 
-    def pedregulho(cx, cy, rx, ry):
-        nx, ny = (xx - cx) / rx, (yy - cy) / ry
-        m = nx * nx + ny * ny < 1
-        luz = np.digitize(nx * LUZ[0] + ny * LUZ[1], [-.3, .3, .75])
-        a[m] = np.array([cor(c) for c in ("1c242e", "36424c", "505f69", "76868d")], np.uint8)[luz][m]
-
     # Era no muro e nos pilares
     for px, y0, comp in ((97, 250, 40), (103, 249, 24), (216, 250, 52), (222, 250, 30),
                          (62, 236, 34), (270, 254, 30), (12, 226, 44), (304, 218, 50)):
@@ -711,9 +699,9 @@ def santuario():
     for px, py in ((72, 366), (130, 356), (196, 358), (244, 372), (262, 356), (40, 372), (290, 380)):
         mato(px, py, 4)
     # Coluna tombada e pedras à direita, com o escudo apoiado
-    pedregulho(238, 364, 13, 8)
-    pedregulho(224, 369, 7, 5)
-    pedregulho(253, 370, 8, 5)
+    pedregulho(a, 238, 364, 13, 8)
+    pedregulho(a, 224, 369, 7, 5)
+    pedregulho(a, 253, 370, 8, 5)
     t = Tela(24, 32)
     t.poligono([(3, 3), (20, 5), (20, 17), (11, 28), (2, 16)], OURO, .4)
     t.poligono([(5, 5), (18, 7), (18, 16), (11, 25), (4, 15)], CAPA, .4)
@@ -724,32 +712,10 @@ def santuario():
     img.paste(esc, (207, 346), esc)
     a = np.array(img)
 
-    # Roda de pedras da fogueira, com brasas e lenha
-    fx, fy = 104, 376
-    for ang_ in range(180, 361, 30):
-        pedregulho(fx + 19 * math.cos(math.radians(ang_)), fy + 6 * math.sin(math.radians(ang_)), 5, 4)
-    m = ((xx - fx) / 16) ** 2 + ((yy - fy) / 6) ** 2 < 1
-    a[m] = cor("1b1216")
-    a[m & (rng.random((H, W)) < .3)] = cor("ad2c36")
-    a[m & (rng.random((H, W)) < .12)] = cor("f58a3c")
-    t = Tela(48, 24)
-    t.membro((9, 17), (36, 9), 2.4, 2, COURO)
-    t.membro((39, 17), (12, 9), 2.4, 2, COURO)
-    img = Image.fromarray(a)
-    lenha = t.fecha()
-    img.paste(lenha, (fx - 24, fy - 14), lenha)
-    a = np.array(img)
-    for ang_ in range(0, 181, 30):
-        pedregulho(fx + 19 * math.cos(math.radians(ang_)), fy + 7 * math.sin(math.radians(ang_)), 5.4, 4.4)
-
-    # Luz quente do fogo, em degraus pontilhados
-    d = np.hypot(xx - fx, (yy - fy) * np.where(yy > chao, 1.9, 1.0))
+    a = roda_de_fogo(a, rng)
     solido = (yy >= chao) | muro | aro | ((np.abs(xx - 100) < 12) & (yy > 242))
-    f = np.clip((1 - d / 105) * 4 + trama - .5, 0, 3).astype(int)
-    ganho = np.array([[1, 1, 1], [1.22, 1.06, .92], [1.55, 1.18, .88], [1.95, 1.32, .86]])[f]
-    quente = np.clip(a * ganho, 0, 255).astype(np.uint8)
-    a[solido] = quente[solido]
-    Image.fromarray(a).save(IMAGENS / "santuario.png")
+    luz_quente(a, solido)
+    salva_refugio(a, "refugio_ruinas.png", ceu[0], rng)
 
 
 def icone():
@@ -788,7 +754,12 @@ if __name__ == "__main__":
     folha(quadros_bruto(), "brutamontes.png")
     cenario()
     tocha()
-    folha(quadros_descanso(), "heroi_descanso.png")
     folha(fogueira(), "fogueira.png")
-    santuario()
+    ruinas()
+    import arte_heroi
+    import arte_monstros
+    import arte_refugios
+    arte_heroi.gerar()
+    arte_monstros.gerar()
+    arte_refugios.gerar()
     icone()

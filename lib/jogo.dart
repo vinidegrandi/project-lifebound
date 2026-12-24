@@ -4,14 +4,18 @@ import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'arena.dart';
+import 'atividades.dart';
 import 'cena.dart';
 import 'luta.dart';
 import 'painel_atributos.dart';
+import 'painel_lutar.dart';
 import 'progresso.dart';
+import 'refugios.dart';
 import 'santuario.dart';
+import 'som.dart';
 import 'visual.dart';
 
-enum _Lugar { santuario, atributos, luta }
+enum _Lugar { santuario, atributos, lutar }
 
 /// O santuário é o ponto de partida; a luta e os atributos se abrem a partir dele.
 class Jogo extends StatefulWidget {
@@ -30,11 +34,17 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   /// O que a barra mostra. Só alcança o salvo quando o monstro cai.
   late Progresso _visivel = widget.salvo.progresso;
-  Cena _cena = Santuario(alturaPainel: _alturaPainel);
+  late Cena _cena = _refugio(_alturaPainel);
   _Lugar _lugar = _Lugar.santuario;
   bool _lutando = false;
   bool _subiuDeNivel = false;
-  String _mensagem = '';
+  Refugio? _refugioNovo;
+  String? _mensagem;
+
+  Santuario _refugio(double alturaPainel) => Santuario(
+    alturaPainel: alturaPainel,
+    refugio: Refugio.doNivel(_salvo.progresso.nivel),
+  );
 
   DateTime get _agora {
     final hoje = DateTime.now();
@@ -53,6 +63,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Som.jogo
+      ..ligar(_salvo.som)
+      ..preparar()
+      ..trilha(Trilha.refugio);
     if (_salvo.nome == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _nomear());
     }
@@ -83,48 +97,71 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (nome != null && mounted) _guardar(_salvo.com(nome: nome));
   }
 
-  Future<void> _treinar() async {
+  void _irLutar() {
+    Som.jogo.trilha(Trilha.luta);
+    setState(() {
+      _cena = Arena(alturaPainel: _cena.alturaPainel);
+      _lugar = _Lugar.lutar;
+      _mensagem = null;
+    });
+  }
+
+  Future<void> _registrar(Atividade atividade) async {
     final agora = _agora;
-    if (_lutando || !_salvo.progresso.podeTreinar(agora)) return;
+    final arena = _cena;
+    if (_lutando ||
+        arena is! Arena ||
+        !_salvo.progresso.podeRegistrar(atividade, agora)) {
+      return;
+    }
     final antes = _salvo.progresso;
-    final depois = antes.comTreino(agora);
+    final depois = antes.comRegistro(atividade, agora);
     final luta = Luta.simular(
       forca: antes.valor(Atributo.forca),
       inteligencia: antes.valor(Atributo.inteligencia),
       estamina: antes.valor(Atributo.estamina),
       nivel: antes.nivel,
     );
-    final arena = Arena(alturaPainel: _cena.alturaPainel);
-    _cena = arena;
-    _lugar = _Lugar.luta;
     _lutando = true;
     _subiuDeNivel = false;
-    _mensagem = 'Você treinou. Um Brutamontes apareceu!';
-    // Salva antes da luta: fechar o app no meio não perde o treino.
+    _mensagem = atividade.monstro.chegou;
+    // Salva antes da luta: fechar o app no meio não perde o registro.
     _guardar(_salvo.com(progresso: depois));
-    await arena.lutar(luta);
+    await arena.lutar(luta, atividade.monstro);
     if (!mounted) return;
-    final pontos = depois.pontosLivres - antes.pontosLivres;
+    final antigo = Refugio.doNivel(antes.nivel);
+    final novo = Refugio.doNivel(depois.nivel);
     setState(() {
       _visivel = depois;
       _lutando = false;
       _subiuDeNivel = depois.nivel > antes.nivel;
+      _refugioNovo = novo == antigo ? null : novo;
       _mensagem =
-          'O Brutamontes caiu! +1 de força e +${Progresso.xpPorTreino} de XP'
-          '${pontos > 0 ? ', e $pontos pontos para distribuir' : ''}.';
+          '${atividade.monstro.caiu} +1 de ${atividade.atributo.nome} '
+          'e +${atividade.xp} de XP.';
+    });
+    if (_subiuDeNivel) Som.jogo.tocar(Efeito.nivel, volume: .8);
+  }
+
+  void _voltar() {
+    Som.jogo.trilha(Trilha.refugio);
+    setState(() {
+      _cena = _refugio(_cena.alturaPainel);
+      _lugar = _Lugar.santuario;
+      _subiuDeNivel = false;
     });
   }
 
-  void _voltar() => setState(() {
-    _cena = Santuario(alturaPainel: _cena.alturaPainel);
-    _lugar = _Lugar.santuario;
-    _subiuDeNivel = false;
-  });
+  void _alternarSom() {
+    Som.jogo.ligar(!_salvo.som);
+    _guardar(_salvo.com(som: !_salvo.som));
+  }
 
   void _distribuir(Map<Atributo, int> pontos) {
     _visivel = _salvo.progresso.comPontos(pontos);
     _lugar = _Lugar.santuario;
     _guardar(_salvo.com(progresso: _visivel));
+    Som.jogo.tocar(Efeito.confirmar);
   }
 
   Future<void> _recomecar() async {
@@ -135,7 +172,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         shape: const RoundedRectangleBorder(),
         title: const Text('Recomeçar do zero?'),
         content: const Text(
-          'Os treinos, os pontos e o nome do herói serão apagados deste aparelho.',
+          'Os registros, os pontos e o nome do herói serão apagados deste aparelho.',
         ),
         actions: [
           TextButton(
@@ -151,7 +188,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     );
     if (sim != true || !mounted) return;
     _visivel = const Progresso([]);
-    _guardar(const Salvo());
+    _guardar(Salvo(som: _salvo.som));
+    setState(() => _cena = _refugio(_cena.alturaPainel));
     await _nomear();
   }
 
@@ -160,7 +198,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     final margem = MediaQuery.paddingOf(context);
     final altura =
         margem.bottom +
-        (_lugar == _Lugar.atributos ? PainelAtributos.altura : _alturaPainel);
+        switch (_lugar) {
+          _Lugar.santuario => _alturaPainel,
+          _Lugar.atributos => PainelAtributos.altura,
+          _Lugar.lutar => PainelLutar.altura,
+        };
     _cena.alturaPainel = altura;
 
     return Stack(
@@ -187,10 +229,12 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                 nome: _salvo.nome,
                 progresso: _visivel,
                 aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
+                som: _salvo.som,
+                aoTocarSom: _alternarSom,
               ),
               if (_subiuDeNivel) ...[
                 const SizedBox(height: 14),
-                _SubiuDeNivel(nivel: _visivel.nivel),
+                _SubiuDeNivel(nivel: _visivel.nivel, refugio: _refugioNovo),
               ],
             ],
           ),
@@ -217,7 +261,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     aoConfirmar: _distribuir,
                     aoVoltar: () => setState(() => _lugar = _Lugar.santuario),
                   ),
-                  _Lugar.luta => _painelDaLuta(),
+                  _Lugar.lutar => PainelLutar(
+                    progresso: _salvo.progresso,
+                    agora: _agora,
+                    lutando: _lutando,
+                    mensagem: _mensagem,
+                    aoEscolher: _registrar,
+                    aoVoltar: _voltar,
+                  ),
                 },
               ),
             ),
@@ -228,16 +279,27 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   }
 
   Widget _painelDoSantuario() {
-    final livre = _salvo.progresso.podeTreinar(_agora);
+    final proximo = Refugio.depoisDoNivel(_salvo.progresso.nivel);
+    final hoje = Atividade.values.any(
+      (a) => _salvo.progresso.vezesNoDia(a, _agora) > 0,
+    );
     return Column(
       children: [
         Expanded(
-          child: _Aviso(
-            livre
-                ? 'Foi à academia hoje? Registre e veja seu herói lutar.'
-                : 'Treino de hoje registrado. Descanse.',
+          child: Center(
+            child: Text(
+              'O que você fez hoje? Registre e veja seu herói lutar.'
+              '${proximo == null ? '' : ' Novo refúgio no nível ${proximo.nivel}.'}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 21,
+                height: 1.1,
+                color: Cores.texto,
+              ),
+            ),
           ),
         ),
+        const SizedBox(height: 6),
         Row(
           children: [
             Expanded(
@@ -251,10 +313,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             const SizedBox(width: 14),
             Expanded(
               child: Botao(
-                rotulo: livre ? 'Academia' : 'Amanhã',
-                desenho: Desenhos.halter,
+                rotulo: 'Lutar',
+                desenho: Desenhos.espadas,
                 principal: true,
-                aoTocar: livre ? _treinar : null,
+                aoTocar: _irLutar,
               ),
             ),
           ],
@@ -266,15 +328,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             children: [
               _Discreto(
                 'Teste: pular para amanhã',
-                livre
-                    ? null
-                    : () => _guardar(
+                hoje
+                    ? () => _guardar(
                         _salvo.com(diasPulados: _salvo.diasPulados + 1),
-                      ),
+                      )
+                    : null,
               ),
               _Discreto(
                 'Recomeçar',
-                _salvo.progresso.treinos.isEmpty ? null : _recomecar,
+                _salvo.progresso.registros.isEmpty ? null : _recomecar,
               ),
             ],
           ),
@@ -282,19 +344,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ],
     );
   }
-
-  Widget _painelDaLuta() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(child: _Aviso(_mensagem)),
-      Botao(
-        rotulo: _lutando ? 'Lutando...' : 'Voltar ao santuário',
-        principal: true,
-        aoTocar: _lutando ? null : _voltar,
-      ),
-      const SizedBox(height: 16),
-    ],
-  );
 }
 
 /// Nome, nível e XP, sempre no alto da tela.
@@ -303,11 +352,15 @@ class _Barra extends StatelessWidget {
     required this.nome,
     required this.progresso,
     required this.aoTocarNome,
+    required this.som,
+    required this.aoTocarSom,
   });
 
   final String? nome;
   final Progresso progresso;
   final VoidCallback? aoTocarNome;
+  final bool som;
+  final VoidCallback aoTocarSom;
 
   @override
   Widget build(BuildContext context) {
@@ -357,6 +410,25 @@ class _Barra extends StatelessWidget {
                   'Nível ${progresso.nivel}',
                   style: forte.copyWith(color: Cores.ouroClaro),
                 ),
+                Semantics(
+                  button: true,
+                  label: som ? 'Desligar o som' : 'Ligar o som',
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: aoTocarSom,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Icone(
+                          som ? Desenhos.som : Desenhos.semSom,
+                          cor: som ? Cores.texto : Cores.apagado,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -378,21 +450,6 @@ class _Barra extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Aviso extends StatelessWidget {
-  const _Aviso(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Text(
-      texto,
-      textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 22, height: 1.1, color: Cores.texto),
-    ),
-  );
 }
 
 class _DialogoDoNome extends StatefulWidget {
@@ -453,9 +510,12 @@ class _DialogoDoNomeState extends State<_DialogoDoNome> {
 }
 
 class _SubiuDeNivel extends StatelessWidget {
-  const _SubiuDeNivel({required this.nivel});
+  const _SubiuDeNivel({required this.nivel, required this.refugio});
 
   final int nivel;
+
+  /// Refúgio que se abriu com este nível, se houver.
+  final Refugio? refugio;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -467,10 +527,22 @@ class _SubiuDeNivel extends StatelessWidget {
       color: const Color(0xE61D1830),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(
-          'Você chegou ao nível $nivel!',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 32, color: Cores.ouroClaro),
+        child: Column(
+          children: [
+            Text(
+              'Você chegou ao nível $nivel!',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 32, color: Cores.ouroClaro),
+            ),
+            Text(
+              refugio == null
+                  ? '+${Progresso.pontosPorNivel} pontos de atributo'
+                  : '+${Progresso.pontosPorNivel} pontos. '
+                        'Novo refúgio: ${refugio!.nome}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 21, color: Cores.osso),
+            ),
+          ],
         ),
       ),
     ),

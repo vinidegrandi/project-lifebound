@@ -6,8 +6,10 @@ import 'package:flame/components.dart';
 import 'package:flame/sprite.dart';
 import 'package:flutter/painting.dart' show TextStyle, Shadow;
 
+import 'atividades.dart';
 import 'cena.dart';
 import 'luta.dart';
+import 'som.dart';
 
 enum Pose { parado, correndo, atacando, ferido, vitoria, caindo }
 
@@ -16,13 +18,12 @@ typedef Quadros = ({int de, int ate, double tempo, bool repete});
 /// Cenário e lutadores.
 class Arena extends Cena {
   Arena({required super.alturaPainel})
-    : super(centroX: 160, chaoY: 353, folga: 44);
+    : super(centroX: 160, chaoY: 353, folga: 26);
 
   static const _heroiX = 121.0;
   static const _monstroX = 199.0;
 
   late final Lutador _heroi;
-  late final Sprite _folhaMonstro;
   final _esperas = <({double fim, Completer<void> pronto})>[];
   double _proximoTreino = 5;
   bool _lutando = false;
@@ -54,7 +55,6 @@ class Arena extends Cena {
         ),
       );
     }
-    _folhaMonstro = await loadSprite('brutamontes.png');
     _heroi = Lutador(
       folha: (await loadSprite('heroi.png')).image,
       quadro: Vector2(92, 80),
@@ -91,14 +91,15 @@ class Arena extends Cena {
   }
 
   /// Reproduz a luta e termina quando o monstro cai.
-  Future<void> lutar(Luta luta) async {
+  Future<void> lutar(Luta luta, Monstro tipo) async {
     await loaded;
     _lutando = true;
+    _heroi.irPara(centroX - 6, .1, Pose.parado);
     final monstro = Lutador(
-      folha: _folhaMonstro.image,
+      folha: (await loadSprite(tipo.arquivo)).image,
       quadro: Vector2(128, 92),
       pe: const Offset(62, 91),
-      alturaBarra: 74,
+      alturaBarra: tipo.altura,
       poses: const {
         Pose.parado: (de: 0, ate: 3, tempo: .22, repete: true),
         Pose.correndo: (de: 4, ate: 9, tempo: .11, repete: true),
@@ -108,11 +109,13 @@ class Arena extends Cena {
       },
     )..position = Vector2(bordaDireita + 50, chaoY);
     await world.add(monstro);
+    final (voz, tom) = _vozes[tipo]!;
 
     monstro.irPara(_monstroX, 1.3, Pose.correndo);
     await _espera(.5);
     // Recua de frente para o monstro.
     _heroi.irPara(_heroiX, .6, Pose.parado);
+    Som.jogo.tocar(voz, velocidade: tom);
     await _espera(.9);
     _heroi.mostrarVida(luta.vidaHeroi);
     monstro.mostrarVida(luta.vidaMonstro);
@@ -125,8 +128,12 @@ class Arena extends Cena {
       quem.irPara(casa + (g.doHeroi ? 34 : -30), .16, Pose.correndo);
       await _espera(.16);
       quem.pose(Pose.atacando);
+      Som.jogo.tocar(Efeito.golpe, volume: .6, velocidade: g.doHeroi ? 1 : .7);
       await _espera(g.doHeroi ? .17 : .22);
       _acertar(alvo, g);
+      if (g.vidaRestante == 0) {
+        Som.jogo.tocar(voz, volume: .8, velocidade: tom * .75);
+      }
       await _espera(.32);
       quem.irPara(casa, .22, Pose.parado);
       if (g.vidaRestante == 0) break;
@@ -136,6 +143,7 @@ class Arena extends Cena {
     _heroi.esconderVida();
     await _espera(.35);
     _heroi.pose(Pose.vitoria);
+    Som.jogo.tocar(Efeito.vitoria, volume: .8);
     await _espera(.6);
     monstro.removeFromParent();
     unawaited(_descansar());
@@ -149,7 +157,28 @@ class Arena extends Cena {
     _lutando = false;
   }
 
+  /// Som que cada monstro faz ao chegar e ao cair, e em que velocidade.
+  static const _vozes = {
+    Monstro.brutamontes: (Efeito.rugido, .9),
+    Monstro.papelada: (Efeito.papel, .8),
+    Monstro.lesma: (Efeito.gosma, .8),
+    Monstro.sofa: (Efeito.madeira, .8),
+    Monstro.hamburguer: (Efeito.mastigar, .8),
+    Monstro.insonia: (Efeito.fantasma, 1.2),
+  };
+
   void _acertar(Lutador alvo, Golpe g) {
+    // Varia um pouco o tom, para golpes seguidos não soarem iguais.
+    final tom = .92 + sorte.nextDouble() * .16;
+    Som.jogo.tocar(
+      g.doHeroi ? Efeito.corte : Efeito.pancada,
+      volume: .8,
+      velocidade: tom,
+    );
+    if (g.critico) {
+      Som.jogo.tocar(Efeito.corteForte, volume: .5, velocidade: tom);
+    }
+    if (g.vidaRestante == 0) Som.jogo.tocar(Efeito.queda);
     alvo.vida = g.vidaRestante;
     alvo.piscar();
     if (g.vidaRestante == 0) {

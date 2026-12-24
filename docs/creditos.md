@@ -2,8 +2,24 @@
 
 | O quê | Origem | Licença |
 |---|---|---|
-| Herói, Brutamontes, cenários, fogueira, tochas e ícone | Originais do projeto, feitos pelo Claude em `tool/gerar_arte.py` | Do projeto |
+| Herói, monstros, cenários, fogueira, tochas e ícones | Originais do projeto, feitos pelo Claude em `tool/gerar_arte.py` e `tool/arte_*.py` | Do projeto |
 | Fonte Jersey 10 | [Soft Type Project](https://github.com/scfried/soft-type-jersey), via Google Fonts | [OFL 1.1](../assets/fonts/OFL-Jersey10.txt) |
 | Fonte Jacquard 12 | [Soft Type Project](https://github.com/scfried/soft-type-jacquard), via Google Fonts | [OFL 1.1](../assets/fonts/OFL-Jacquard12.txt) |
+
+## Sons
+
+As músicas (`musica_refugio`, `musica_luta`) são originais do projeto, compostas pelo Claude em `tool/gerar_musica.py`.
+
+Os efeitos estão em domínio público ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)): o crédito não é obrigatório, mas fica registrado.
+
+Eles vieram do pacote [game-sound-effects 0.2.2](https://www.npmjs.com/package/game-sound-effects), que reúne sons CC0 do [Kenney](https://kenney.nl) e de autores do [OpenGameArt](https://opengameart.org).
+
+| Arquivos em `assets/sons` | Original no pacote |
+|---|---|
+| corte, faca, amolar, abrir, madeira | Kenney, RPG Audio: knifeSlice2, knifeSlice, drawKnife2, bookOpen, creak2 |
+| pancada | Kenney, Impact Sounds: impactPlate_heavy_000 |
+| toque, confirmar | Kenney, Interface Sounds: click_001, confirmation_001 |
+| vitoria, nivel | Kenney, Music Jingles: jingles_PIZZI02, jingles_STEEL02 |
+| golpe, corte_forte, queda, rugido, gosma, papel, mastigar, fantasma, fogueira, comer, graveto | OpenGameArt: whoosh-5, clang-4, ground_slam-1, roar-5, squish-2, paper-3, eat-2, zombie-3, campfire-1, eat-4, twig_snap-1 |
 
 O repositório é público: arte que proíbe redistribuição não pode entrar aqui.

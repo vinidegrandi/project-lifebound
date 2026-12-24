@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'progresso.dart';
+import 'som.dart';
 import 'visual.dart';
 
 /// Distribui os pontos livres. Nada é gasto antes de confirmar.
@@ -27,8 +28,10 @@ class _PainelAtributosState extends State<PainelAtributos> {
 
   int get _gastos => _rascunho.values.fold(0, (soma, n) => soma + n);
 
-  void _mudar(Atributo a, int quanto) =>
-      setState(() => _rascunho[a] = _rascunho[a]! + quanto);
+  void _mudar(Atributo a, int quanto) {
+    Som.jogo.tocar(Efeito.toque, volume: .4, velocidade: quanto > 0 ? 1.2 : .9);
+    setState(() => _rascunho[a] = _rascunho[a]! + quanto);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,19 +122,19 @@ class _Linha extends StatelessWidget {
         'Força',
         'Dano dos golpes',
         Desenhos.halter,
-        Cores.ouro,
+        Cores.forca,
       ),
       Atributo.inteligencia => (
         'Inteligência',
         'Chance de crítico',
         Desenhos.livro,
-        const Color(0xFF8FB8E8),
+        Cores.inteligencia,
       ),
       Atributo.estamina => (
         'Estamina',
         'Vida do herói',
         Desenhos.coracao,
-        const Color(0xFFE8705A),
+        Cores.estamina,
       ),
     };
     return Row(

@@ -51,6 +51,19 @@ Quando chegar a hora do iPhone, o Flutter também compila na nuvem. A [Codemagic
 - **Mistura de estilos:** escalas e ângulos variam. Coloque herói, monstro e boss lado a lado antes de decidir.
 - **Monstro musculoso:** nenhum foi identificado nas páginas dos pacotes. Pode ser preciso adaptar um sprite CC0.
 
+## Som gratuito
+
+Pesquisado em 23/12/2026.
+
+| Uso | Pacote | Licença |
+|---|---|---|
+| Efeitos, já em uso | [game-sound-effects](https://www.npmjs.com/package/game-sound-effects), com sons do Kenney e do OpenGameArt | CC0 |
+| Música do refúgio | [Medieval: The Old Tower Inn](https://opengameart.org/content/medieval-the-old-tower-inn), de RandomMind | CC0 |
+| Música de luta | [Medieval: Battle](https://opengameart.org/content/medieval-battle), de RandomMind | CC0 |
+| Vitória | [Medieval: Victory Theme](https://opengameart.org/content/medieval-victory-theme), de RandomMind | CC0 |
+
+O `robots.txt` do OpenGameArt proíbe ferramentas de IA, o Claude incluído. Uma pessoa precisa baixar de lá. Por isso a trilha atual é composta pelo próprio projeto.
+
 ## Lojas e integrações
 
 - **Google Play:** [US$ 25, uma vez](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en). Conta pessoal nova precisa de [12 testadores por 14 dias seguidos](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) antes de publicar.
