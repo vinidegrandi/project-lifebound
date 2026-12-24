@@ -2,36 +2,151 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/atividades.dart';
+import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/momento.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
+import 'package:lifebound/rotina.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
-  Progresso comTreinos(int n) => Progresso([
-    for (var i = 0; i < n; i++)
-      (atividade: Atividade.academia, quando: DateTime(2026, 1, 1 + i, 7)),
-  ]);
+  Tarefa tarefa(
+    Atividade a, {
+    Agenda agenda = const Agenda(todosOsDias),
+    Atributo? atributo,
+    String? id,
+  }) => Tarefa(atividade: a, agenda: agenda, atributo: atributo, id: id);
 
-  test('cada atividade tem o seu limite por dia do calendário', () {
-    final noite = DateTime(2026, 12, 24, 23, 50);
-    var p = const Progresso([]).comRegistro(Atividade.academia, noite);
-    expect(p.podeRegistrar(Atividade.academia, noite), isFalse);
-    expect(p.podeRegistrar(Atividade.leitura, noite), isTrue);
-    expect(
-      p.podeRegistrar(Atividade.academia, DateTime(2026, 12, 25, 0, 1)),
-      isTrue,
+  Progresso comTreinos(int n) {
+    var p = const Progresso([]);
+    for (var i = 0; i < n; i++) {
+      p = p.comRegistro(
+        tarefa(Atividade.academia),
+        DateTime(2026, 1, 1 + i, 7),
+      );
+    }
+    return p;
+  }
+
+  /// Dias a partir da segunda-feira 21/12/2026, sempre ao meio-dia.
+  DateTime dia(int n) => DateTime(2026, 12, 21 + n, 12);
+
+  /// Registra tudo o que a tarefa deixar em cada dia, menos nos que a pessoa
+  /// [falta]. X registrou, R repôs, - faltou e . estava fechada.
+  String simular(
+    Tarefa t,
+    int dias, {
+    Set<int> falta = const {},
+    int desde = 0,
+  }) {
+    var p = const Progresso([]);
+    final resultado = StringBuffer();
+    for (var i = desde; i < dias; i++) {
+      if (i > desde && i % 7 == 0) resultado.write(' ');
+      final s = Semana(t, p.registros, dia(desde), dia(i)).situacao;
+      if (!s.podeRegistrar) {
+        resultado.write('.');
+      } else if (falta.contains(i)) {
+        resultado.write('-');
+      } else {
+        resultado.write(s == Situacao.reposicao ? 'R' : 'X');
+        p = p.comRegistro(t, dia(i));
+      }
+    }
+    return resultado.toString();
+  }
+
+  test('com dias fixos, a atividade só abre neles', () {
+    final treino = tarefa(Atividade.academia, agenda: const Agenda({1, 3, 5}));
+    expect(simular(treino, 14), 'X.X.X.. X.X.X..');
+  });
+
+  test('um dia perdido pode ser reposto até domingo, mas não adiantado', () {
+    final treino = tarefa(Atividade.academia, agenda: const Agenda({1, 3, 5}));
+    expect(simular(treino, 14, falta: {0}), '-RX.X.. X.X.X..');
+    expect(simular(treino, 14, falta: {4, 5}), 'X.X.--R X.X.X..');
+    // O que ficou para trás não passa para a outra semana.
+    expect(simular(treino, 14, falta: {4, 5, 6}), 'X.X.--- X.X.X..');
+    // Quem responde na quinta não repõe a segunda e a quarta.
+    expect(simular(treino, 7, desde: 3), '.X..');
+  });
+
+  test('com dias que variam, os treinos têm descanso', () {
+    String vezes(Atividade a, int n) =>
+        simular(tarefa(a, agenda: Agenda(const {1}, vezes: n)), 14);
+    expect(vezes(Atividade.academia, 3), 'X.X.X.. X.X.X..');
+    expect(vezes(Atividade.esporte, 4), 'XX.XX.. XX.XX..');
+    expect(vezes(Atividade.corrida, 5), 'XXXXX.. XXXXX..');
+    expect(vezes(Atividade.trabalho, 3), 'XXX.... XXX....');
+  });
+
+  test('a semana mostra os dias e quando a atividade volta', () {
+    final treino = tarefa(Atividade.academia, agenda: const Agenda({1, 3, 5}));
+    final p = const Progresso([]).comRegistro(treino, dia(2));
+    Semana em(int n) => Semana(treino, p.registros, dia(0), dia(n));
+    expect(em(2).situacao, Situacao.feita);
+    expect(em(2).feitas, 1);
+    // A segunda perdida abre a quinta.
+    expect(em(2).volta, 'amanhã');
+    expect(em(2).casas, [
+      Casa.perdida, Casa.vazia, Casa.feita, Casa.vazia, //
+      Casa.marcada, Casa.vazia, Casa.vazia,
+    ]);
+    // Virou meia-noite, virou o dia.
+    Semana as(DateTime quando) => Semana(
+      tarefa(Atividade.leitura),
+      const Progresso([])
+          .comRegistro(
+            tarefa(Atividade.leitura),
+            DateTime(2026, 12, 24, 23, 50),
+          )
+          .registros,
+      dia(0),
+      quando,
     );
-    // Dois empregos no mesmo dia, mas não três.
-    p = p.comRegistro(Atividade.trabalho, noite);
-    expect(p.podeRegistrar(Atividade.trabalho, noite), isTrue);
-    p = p.comRegistro(Atividade.trabalho, noite);
-    expect(p.podeRegistrar(Atividade.trabalho, noite), isFalse);
+    expect(as(DateTime(2026, 12, 24, 23, 59)).situacao, Situacao.feita);
+    expect(as(DateTime(2026, 12, 25, 0, 1)).situacao, Situacao.aberta);
+  });
+
+  test('dois empregos são lutas separadas, cada uma com o seu atributo', () {
+    final rotina = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.trabalho,
+      empregos: const [
+        (
+          nome: 'Construção civil',
+          atributo: Atributo.forca,
+          agenda: Agenda(diasUteis),
+        ),
+        (
+          nome: 'Motorista',
+          atributo: Atributo.estamina,
+          agenda: Agenda({1, 6}),
+        ),
+      ],
+    );
+    final [obra, volante] = rotina.tarefas;
+    expect(obra.nome, 'Trabalho: Construção civil');
+    expect(obra.monstro, isNot(volante.monstro));
+    final p = const Progresso([]).comRegistro(obra, dia(0));
+    Situacao depois(Tarefa t) =>
+        Semana(t, p.registros, dia(0), dia(0)).situacao;
+    expect(depois(obra), Situacao.feita);
+    expect(depois(volante), Situacao.aberta);
+    expect(p.valor(Atributo.forca), 7);
+    expect(p.valor(Atributo.estamina), 5);
+  });
+
+  test('o treino misto dá um ponto inteiro em cada atributo', () {
+    final p = const Progresso([]).comRegistro(tarefa(Atividade.misto), dia(0));
+    expect(p.valor(Atributo.forca), 6);
+    expect(p.valor(Atributo.estamina), 6);
+    expect(p.xp, 40);
   });
 
   test('o cenário segue a hora do relógio', () {
@@ -51,8 +166,8 @@ void main() {
 
   test('cada atividade fortalece o próprio atributo', () {
     final p = const Progresso([])
-        .comRegistro(Atividade.leitura, DateTime(2026, 1, 1));
-    expect(p.valor(Atributo.inteligencia), 6);
+        .comRegistro(tarefa(Atividade.leitura), DateTime(2026, 1, 1));
+    expect(p.valor(Atributo.inteligencia), 7);
     expect(p.valor(Atributo.forca), 5);
     expect(p.xp, Atividade.leitura.xp);
   });
@@ -72,21 +187,21 @@ void main() {
     }
 
     expect(resumo(0), (1, 0, 5, 0));
-    expect(resumo(1), (1, 40, 6, 0));
+    expect(resumo(1), (1, 40, 7, 0));
     // 80 XP: 50 para o nível 2, sobram 30.
-    expect(resumo(2), (2, 30, 7, 3));
+    expect(resumo(2), (2, 30, 9, 3));
   });
 
   test('pontos livres vão para o atributo escolhido e continuam lá', () {
     final p = comTreinos(2).comPontos({Atributo.inteligencia: 2});
     expect(p.valor(Atributo.inteligencia), 7);
-    expect(p.valor(Atributo.forca), 7);
+    expect(p.valor(Atributo.forca), 9);
     expect(p.pontosLivres, 1);
     // Não dá para gastar mais do que tem.
     expect(p.comPontos({Atributo.estamina: 2}).valor(Atributo.estamina), 5);
     expect(
       p
-          .comRegistro(Atividade.academia, DateTime(2026, 2))
+          .comRegistro(tarefa(Atividade.academia), DateTime(2026, 2))
           .valor(Atributo.inteligencia),
       7,
     );
@@ -122,16 +237,41 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     expect((await Salvo.carregar()).progresso.registros, isEmpty);
+    final rotina = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.trabalho,
+      empregos: const [
+        (nome: 'Luthier', atributo: Atributo.forca, agenda: Agenda(diasUteis)),
+      ],
+      treino: Treino.misto,
+      agendaDoTreino: const Agenda({2, 4}, vezes: 3),
+      esportes: const [
+        (nome: 'Boxe', atributo: Atributo.forca, agenda: Agenda({6})),
+      ],
+      estudos: const {
+        Estudo.lingua: Agenda({1, 2}),
+      },
+      habitos: const {Atividade.sono},
+    );
+    final progresso = comTreinos(3)
+        .comPontos({Atributo.estamina: 1})
+        .comRegistro(rotina.tarefas.first, dia(0));
     await Salvo(
-      progresso: comTreinos(3).comPontos({Atributo.estamina: 1}),
+      progresso: progresso,
       diasPulados: 2,
       nome: 'Artur',
+      rotina: rotina,
     ).salvar();
     final lido = await Salvo.carregar();
-    expect(lido.progresso.registros, comTreinos(3).registros);
+    expect(lido.progresso.registros, progresso.registros);
     expect(lido.progresso.valor(Atributo.estamina), 6);
+    expect(lido.progresso.valor(Atributo.forca), 13);
     expect(lido.diasPulados, 2);
     expect(lido.nome, 'Artur');
+    expect(lido.rotina!.paraJson(), rotina.paraJson());
+    expect(lido.rotina!.tarefas.map((t) => t.id), [
+      'trabalho', 'misto', 'esporte:Boxe', 'estudo:lingua', 'sono', //
+    ]);
   });
 
   test('o progresso da primeira versão continua valendo', () async {
@@ -148,6 +288,12 @@ void main() {
     expect(lido.progresso.pontosLivres, 3);
     expect(lido.diasPulados, 1);
     expect(lido.nome, isNull);
+    // Falta responder o formulário, e os treinos antigos contam na semana.
+    expect(lido.rotina, isNull);
+    final treino = tarefa(Atividade.academia);
+    final semana = Semana(treino, lido.progresso.registros, dia(3), dia(4));
+    expect(semana.feitas, 2);
+    expect(semana.situacao, Situacao.feita);
   });
 
   testWidgets('só gasta os pontos depois de confirmar', (tester) async {
@@ -178,5 +324,92 @@ void main() {
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));
     expect(confirmado![Atributo.inteligencia], 2);
+  });
+
+  testWidgets('o formulário só avança com resposta e monta a rotina', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Rotina? pronta;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Formulario(
+            atual: null,
+            jaJoga: false,
+            agora: dia(0),
+            aoTerminar: (r) => pronta = r,
+            aoCancelar: () {},
+            aoMudarDePasso: (_) {},
+          ),
+        ),
+      ),
+    );
+    Future<void> tocar(String rotulo) async {
+      final alvo = find.bySemanticsLabel(rotulo).last;
+      await tester.ensureVisible(alvo);
+      await tester.pumpAndSettle();
+      await tester.tap(alvo);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> escolher(String campo, String opcao) async {
+      await tocar(campo);
+      await tester.scrollUntilVisible(
+        find.text(opcao),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(opcao).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tocar('Começar');
+    await tocar('Continuar');
+    expect(find.text('Com o que você trabalha?'), findsOneWidget);
+    await escolher('Trabalho principal: escolha na lista', 'Construção civil');
+    await tocar('sexta');
+    await tocar('Tenho dois empregos');
+    await tocar('Continuar');
+    // Falta dizer qual é o segundo emprego.
+    expect(find.text('Com o que você trabalha?'), findsOneWidget);
+    await escolher(
+      'Segundo emprego: escolha na lista',
+      'Outro, quero escrever',
+    );
+    await tester.enterText(find.byType(TextField), 'DJ');
+    await tester.pumpAndSettle();
+    await tocar('Continuar');
+    expect(find.text('Com o que você trabalha?'), findsOneWidget);
+    await tocar('A cabeça');
+    await tocar('Continuar');
+    await tocar('Não treino');
+    await tocar('Continuar');
+    await escolher('Esporte: escolha na lista', 'Boxe');
+    await tocar('Meus dias variam');
+    await tocar('Mais vezes');
+    await tocar('Continuar');
+    await tocar('Outra língua');
+    await tocar('Continuar');
+    await tocar('Dormir bem');
+    await tocar('Ver minhas batalhas');
+    expect(pronta, isNull);
+    await tocar('Entrar no refúgio');
+
+    final tarefas = pronta!.tarefas;
+    expect(tarefas.map((t) => t.nome), [
+      'Trabalho: Construção civil',
+      'Trabalho: DJ',
+      'Boxe',
+      'Estudar outra língua',
+      'Dormir bem',
+    ]);
+    expect(tarefas[0].agenda.dias, {1, 2, 3, 4});
+    expect(tarefas[1].atributo, Atributo.inteligencia);
+    expect(tarefas[2].agenda.vezes, 3);
   });
 }

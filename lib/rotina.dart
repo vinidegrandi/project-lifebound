@@ -1,0 +1,434 @@
+import 'atividades.dart';
+import 'progresso.dart';
+
+/// Dias da semana, de segunda a domingo, na ordem de [DateTime.weekday].
+const diasCurtos = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const diasLongos = [
+  'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo', //
+];
+
+const todosOsDias = {1, 2, 3, 4, 5, 6, 7};
+const diasUteis = {1, 2, 3, 4, 5};
+
+/// Quando a pessoa faz uma atividade: em dias fixos ou, se eles mudam de uma
+/// semana para outra, só quantas [vezes] por semana.
+class Agenda {
+  const Agenda(this.dias, {this.vezes});
+
+  /// De 1 (segunda) a 7 (domingo).
+  final Set<int> dias;
+  final int? vezes;
+
+  int get porSemana => vezes ?? dias.length;
+
+  Map<String, Object?> paraJson() => {
+    'dias': dias.toList()..sort(),
+    if (vezes != null) 'vezes': vezes,
+  };
+
+  static Agenda deJson(Object? json) {
+    final mapa = json as Map<String, dynamic>;
+    return Agenda({
+      ...(mapa['dias'] as List).cast<int>(),
+    }, vezes: mapa['vezes'] as int?);
+  }
+}
+
+/// Os `name` destes enums também são gravados no aparelho.
+enum Ocupacao {
+  trabalho('Trabalho'),
+  desempregado('Desempregado'),
+  casa('Cuido da casa ou da família'),
+  estudante('Só estudo'),
+  aposentado('Aposentado');
+
+  const Ocupacao(this.nome);
+
+  final String nome;
+}
+
+enum Treino {
+  nenhum('Não treino', null),
+  musculacao('Musculação', Atividade.academia),
+  cardio('Cardio: corrida, caminhada, bike...', Atividade.corrida),
+  misto('Misto: musculação e cardio', Atividade.misto);
+
+  const Treino(this.nome, this.atividade);
+
+  final String nome;
+  final Atividade? atividade;
+}
+
+enum Estudo {
+  escola('Escola', 'Estudar para a escola'),
+  faculdade('Faculdade ou pós', 'Estudar para a faculdade'),
+  lingua('Outra língua', 'Estudar outra língua'),
+  curso('Curso ou concurso', 'Estudar para o curso');
+
+  const Estudo(this.nome, this.tarefa);
+
+  final String nome;
+  final String tarefa;
+}
+
+/// As profissões da lista e o atributo que cada grupo fortalece.
+const profissoes = {
+  'Trabalho braçal': (
+    Atributo.forca,
+    [
+      'Agricultura e jardinagem',
+      'Construção civil',
+      'Eletricista ou encanador',
+      'Estoque e carga',
+      'Indústria e produção',
+      'Limpeza',
+      'Mecânica',
+    ],
+  ),
+  'Em pé, com gente ou na rua': (
+    Atributo.estamina,
+    [
+      'Beleza e estética',
+      'Cozinha',
+      'Enfermagem e cuidados',
+      'Entregas',
+      'Garçom ou bar',
+      'Motorista',
+      'Segurança e polícia',
+      'Vendas e atendimento',
+    ],
+  ),
+  'Trabalho mental': (
+    Atributo.inteligencia,
+    [
+      'Administrativo e escritório',
+      'Arte, design e vídeo',
+      'Contabilidade e finanças',
+      'Direito',
+      'Educação',
+      'Empresa própria e gestão',
+      'Engenharia e arquitetura',
+      'Marketing e comunicação',
+      'Medicina, odonto e psicologia',
+      'Tecnologia',
+    ],
+  ),
+};
+
+/// Atributo da profissão, ou nulo se ela não está na lista.
+Atributo? atributoDaProfissao(String nome) {
+  for (final (atributo, nomes) in profissoes.values) {
+    if (nomes.contains(nome)) return atributo;
+  }
+  return null;
+}
+
+const esportes = {
+  'Artes marciais': Atributo.forca,
+  'Basquete': Atributo.estamina,
+  'Boxe': Atributo.forca,
+  'Ciclismo': Atributo.estamina,
+  'Crossfit': Atributo.forca,
+  'Dança': Atributo.estamina,
+  'Escalada': Atributo.forca,
+  'Futebol': Atributo.estamina,
+  'Natação': Atributo.estamina,
+  'Tênis ou beach tennis': Atributo.estamina,
+  'Vôlei': Atributo.estamina,
+};
+
+const habitos = [Atividade.leitura, Atividade.alimentacao, Atividade.sono];
+
+/// Um emprego ou um esporte, com o atributo que ele fortalece.
+typedef Pratica = ({String nome, Atributo atributo, Agenda agenda});
+
+/// As respostas do formulário inicial, de onde sai o que dá para registrar.
+class Rotina {
+  const Rotina({
+    required this.desde,
+    required this.ocupacao,
+    this.empregos = const [],
+    this.treino = Treino.nenhum,
+    this.agendaDoTreino,
+    this.esportes = const [],
+    this.estudos = const {},
+    this.habitos = const {},
+  });
+
+  /// Dia em que a pessoa respondeu pela primeira vez. Antes dele, nenhum dia
+  /// conta como perdido.
+  final DateTime desde;
+  final Ocupacao ocupacao;
+
+  /// Vazio, um ou dois.
+  final List<Pratica> empregos;
+  final Treino treino;
+  final Agenda? agendaDoTreino;
+  final List<Pratica> esportes;
+  final Map<Estudo, Agenda> estudos;
+  final Set<Atividade> habitos;
+
+  List<Tarefa> get tarefas {
+    final iguais =
+        empregos.length == 2 &&
+        empregos[0].nome.toLowerCase() == empregos[1].nome.toLowerCase();
+    return [
+      for (final (i, e) in empregos.indexed)
+        Tarefa(
+          id: i == 0 ? Atividade.trabalho.name : '${Atividade.trabalho.name}2',
+          atividade: Atividade.trabalho,
+          nome: empregos.length == 1
+              ? null
+              : 'Trabalho: ${e.nome}${iguais ? ' (${i + 1})' : ''}',
+          atributo: e.atributo,
+          agenda: e.agenda,
+        ),
+      if (ocupacao == Ocupacao.desempregado)
+        Tarefa(atividade: Atividade.procura, agenda: const Agenda(diasUteis)),
+      if (ocupacao == Ocupacao.casa)
+        Tarefa(atividade: Atividade.casa, agenda: const Agenda(todosOsDias)),
+      if (treino.atividade case final atividade?)
+        Tarefa(atividade: atividade, agenda: agendaDoTreino!),
+      for (final e in esportes)
+        Tarefa(
+          id: '${Atividade.esporte.name}:${e.nome}',
+          atividade: Atividade.esporte,
+          nome: e.nome,
+          atributo: e.atributo,
+          agenda: e.agenda,
+        ),
+      for (final MapEntry(key: estudo, value: agenda) in estudos.entries)
+        Tarefa(
+          id: '${Atividade.estudo.name}:${estudo.name}',
+          atividade: Atividade.estudo,
+          nome: estudo.tarefa,
+          agenda: agenda,
+        ),
+      for (final h in habitos)
+        Tarefa(atividade: h, agenda: const Agenda(todosOsDias)),
+    ];
+  }
+
+  Map<String, Object?> paraJson() {
+    List<Object?> lista(List<Pratica> praticas) => [
+      for (final p in praticas)
+        {
+          'nome': p.nome,
+          'atributo': p.atributo.name,
+          'agenda': p.agenda.paraJson(),
+        },
+    ];
+    return {
+      'desde': desde.toIso8601String(),
+      'ocupacao': ocupacao.name,
+      'empregos': lista(empregos),
+      'treino': treino.name,
+      'agendaDoTreino': agendaDoTreino?.paraJson(),
+      'esportes': lista(esportes),
+      'estudos': {
+        for (final MapEntry(:key, :value) in estudos.entries)
+          key.name: value.paraJson(),
+      },
+      'habitos': [for (final h in habitos) h.name],
+    };
+  }
+
+  static Rotina deJson(Map<String, dynamic> json) {
+    List<Pratica> lista(String chave) => [
+      for (final p in json[chave] as List)
+        (
+          nome: p['nome'] as String,
+          atributo: Atributo.values.byName(p['atributo'] as String),
+          agenda: Agenda.deJson(p['agenda']),
+        ),
+    ];
+    final agenda = json['agendaDoTreino'];
+    return Rotina(
+      desde: DateTime.parse(json['desde'] as String),
+      ocupacao: Ocupacao.values.byName(json['ocupacao'] as String),
+      empregos: lista('empregos'),
+      treino: Treino.values.byName(json['treino'] as String),
+      agendaDoTreino: agenda == null ? null : Agenda.deJson(agenda),
+      esportes: lista('esportes'),
+      estudos: {
+        for (final MapEntry(:key, :value)
+            in (json['estudos'] as Map<String, dynamic>).entries)
+          Estudo.values.byName(key): Agenda.deJson(value),
+      },
+      habitos: {
+        for (final h in json['habitos'] as List)
+          Atividade.values.byName(h as String),
+      },
+    );
+  }
+}
+
+/// Uma atividade da rotina da pessoa, que ela registra e vira luta.
+class Tarefa {
+  Tarefa({
+    required this.atividade,
+    required this.agenda,
+    this.atributo,
+    String? id,
+    String? nome,
+  }) : id = id ?? atividade.name,
+       nome = nome ?? atividade.nome;
+
+  /// Gravado em cada registro, para separar um emprego ou esporte do outro.
+  final String id;
+  final String nome;
+  final Atividade atividade;
+  final Agenda agenda;
+
+  /// Só quando depende da pessoa, como no trabalho e no esporte.
+  final Atributo? atributo;
+
+  Map<Atributo, int> get pontos => atividade.pontosEm(atributo);
+
+  Monstro get monstro => atividade != Atividade.trabalho
+      ? atividade.monstro
+      : switch (atributo) {
+          Atributo.forca => Monstro.tijolos,
+          Atributo.estamina => Monstro.bota,
+          _ => Monstro.papelada,
+        };
+
+  /// Com dias que variam, quantos dias seguidos dá para registrar antes de um
+  /// descanso. Assim ninguém gasta os treinos da semana logo no começo.
+  int get _seguidos => switch (atividade) {
+    Atividade.academia ||
+    Atividade.corrida ||
+    Atividade.misto ||
+    Atividade.esporte => diasSeguidos(agenda.porSemana),
+    _ => 7,
+  };
+}
+
+/// Quantos treinos seguidos cabem para quem treina [vezes] por semana.
+int diasSeguidos(int vezes) => vezes <= 3
+    ? 1
+    : vezes == 4
+    ? 2
+    : 7;
+
+enum Situacao {
+  aberta('Lutar'),
+
+  /// Hoje não era dia, mas dá para repor um dia perdido nesta semana.
+  reposicao('Repor'),
+  feita('Feito hoje'),
+  completa('Semana completa'),
+  folga('Folga'),
+  descanso('Descanso');
+
+  const Situacao(this.rotulo);
+
+  final String rotulo;
+
+  bool get podeRegistrar => this == aberta || this == reposicao;
+}
+
+enum Casa { vazia, marcada, feita, perdida }
+
+/// A semana de uma [tarefa], de segunda a domingo, vista no dia [agora].
+class Semana {
+  Semana(this.tarefa, List<Registro> registros, DateTime desde, DateTime agora)
+    : _desde = _numero(desde),
+      _hoje = _numero(agora),
+      _feitos = {
+        for (final r in registros)
+          if (r.tarefa == tarefa.id) _numero(r.quando),
+      };
+
+  final Tarefa tarefa;
+  final int _desde;
+  final int _hoje;
+  final Set<int> _feitos;
+
+  /// Conta os dias do calendário, sem depender do horário de verão.
+  static int _numero(DateTime d) =>
+      DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
+
+  /// O dia 0 dessa conta, 1/1/1970, foi uma quinta-feira.
+  static int _diaDaSemana(int dia) => (dia + 3) % 7 + 1;
+  static int _segunda(int dia) => dia - _diaDaSemana(dia) + 1;
+
+  int _registrosNaSemana(int dia) {
+    final inicio = _segunda(dia);
+    return _feitos.where((d) => d >= inicio && d < inicio + 7).length;
+  }
+
+  bool _marcado(int dia) =>
+      tarefa.agenda.vezes == null &&
+      tarefa.agenda.dias.contains(_diaDaSemana(dia));
+
+  /// Se, antes de [dia], um dia marcado passou sem registro nem reposição.
+  bool _temDiaPerdido(int dia) {
+    final segunda = _segunda(dia);
+    final inicio = _desde > segunda ? _desde : segunda;
+    var falta = 0;
+    for (var d = inicio; d < dia; d++) {
+      if (_marcado(d)) falta++;
+      if (_feitos.contains(d)) falta--;
+    }
+    return falta > 0;
+  }
+
+  Situacao _em(int dia) {
+    if (_feitos.contains(dia)) return Situacao.feita;
+    if (_registrosNaSemana(dia) >= tarefa.agenda.porSemana) {
+      return Situacao.completa;
+    }
+    if (tarefa.agenda.vezes == null) {
+      return _marcado(dia)
+          ? Situacao.aberta
+          : _temDiaPerdido(dia)
+          ? Situacao.reposicao
+          : Situacao.folga;
+    }
+    var seguidos = 0;
+    while (seguidos < 7 && _feitos.contains(dia - 1 - seguidos)) {
+      seguidos++;
+    }
+    return tarefa._seguidos < 7 && seguidos >= tarefa._seguidos
+        ? Situacao.descanso
+        : Situacao.aberta;
+  }
+
+  Situacao get situacao => _em(_hoje);
+
+  int get feitas => _registrosNaSemana(_hoje);
+
+  /// Quando a tarefa abre de novo: 'amanhã' ou o dia da semana.
+  String get volta {
+    var dia = _hoje + 1;
+    while (!_em(dia).podeRegistrar) {
+      dia++;
+    }
+    return dia == _hoje + 1
+        ? 'amanhã'
+        : diasCurtos[_diaDaSemana(dia) - 1].toLowerCase();
+  }
+
+  List<Casa> get casas {
+    final segunda = _segunda(_hoje);
+    return [
+      for (var d = segunda; d < segunda + 7; d++)
+        _feitos.contains(d)
+            ? Casa.feita
+            : !_marcado(d)
+            ? Casa.vazia
+            : d >= _hoje
+            ? Casa.marcada
+            : d >= _desde
+            ? Casa.perdida
+            : Casa.vazia,
+    ];
+  }
+}
+
+/// Exemplo: '+1 força, +1 estamina'.
+String descreverPontos(Map<Atributo, int> pontos) =>
+    [for (final MapEntry(:key, :value) in pontos.entries) '+$value ${key.nome}']
+        .join(', ');

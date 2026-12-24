@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'progresso.dart';
 import 'som.dart';
 
 /// As mesmas cores usadas em tool/gerar_arte.py.
@@ -18,6 +19,15 @@ abstract final class Cores {
   static const forca = ouro;
   static const inteligencia = Color(0xFF8FB8E8);
   static const estamina = Color(0xFFE8705A);
+  static const cartao = Color(0xFF332D49);
+  static const perdido = Color(0xFF8C4A4A);
+  static const tintaNoOuro = Color(0xFF2A1408);
+
+  static Color de(Atributo a) => switch (a) {
+    Atributo.forca => forca,
+    Atributo.inteligencia => inteligencia,
+    Atributo.estamina => estamina,
+  };
 }
 
 /// Retângulo com os cantos recortados em degraus, como numa caixa em pixel art.
@@ -360,6 +370,72 @@ abstract final class Desenhos {
     '..####...#.',
     '...#######.',
     '.....###...',
+  ];
+  static const casa = [
+    '.....#.....',
+    '....###....',
+    '...#####...',
+    '..#######..',
+    '.#########.',
+    '###########',
+    '.#.......#.',
+    '.#..###..#.',
+    '.#..#.#..#.',
+    '.#..#.#..#.',
+    '.####.####.',
+  ];
+  static const lupa = [
+    '..####.....',
+    '.#....#....',
+    '#......#...',
+    '#......#...',
+    '#......#...',
+    '#......#...',
+    '.#....##...',
+    '..####.##..',
+    '........##.',
+    '.........##',
+    '..........#',
+  ];
+  static const taca = [
+    '.#########.',
+    '###.#######',
+    '#.#.#####.#',
+    '#.#.#####.#',
+    '.##.######.',
+    '..#######..',
+    '...#####...',
+    '....###....',
+    '.....#.....',
+    '...#####...',
+    '..#######..',
+  ];
+  static const capelo = [
+    '.....#.....',
+    '...#####...',
+    '.#########.',
+    '###########',
+    '.#########.',
+    '...#####..#',
+    '..#.###.#.#',
+    '..#.....#.#',
+    '..##...##.#',
+    '....###...#',
+  ];
+  static const certo = [
+    '.......##',
+    '......##.',
+    '##...##..',
+    '.##.##...',
+    '..###....',
+    '...#.....',
+  ];
+  static const seta = [
+    '#########',
+    '.#######.',
+    '..#####..',
+    '...###...',
+    '....#....',
   ];
   static const som = [
     '....#...#..',

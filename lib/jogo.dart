@@ -1,23 +1,26 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'arena.dart';
-import 'atividades.dart';
 import 'cena.dart';
+import 'formulario.dart';
 import 'luta.dart';
 import 'painel_atributos.dart';
 import 'painel_lutar.dart';
 import 'progresso.dart';
 import 'refugios.dart';
+import 'rotina.dart';
 import 'santuario.dart';
 import 'som.dart';
 import 'visual.dart';
 
-enum _Lugar { santuario, atributos, lutar }
+enum _Lugar { formulario, santuario, atributos, lutar }
 
-/// O santuário é o ponto de partida; a luta e os atributos se abrem a partir dele.
+/// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
+/// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
 class Jogo extends StatefulWidget {
   const Jogo({super.key, required this.salvo});
 
@@ -35,7 +38,13 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   /// O que a barra mostra. Só alcança o salvo quando o monstro cai.
   late Progresso _visivel = widget.salvo.progresso;
   late Cena _cena = _refugio(_alturaPainel);
-  _Lugar _lugar = _Lugar.santuario;
+  late _Lugar _lugar = _salvo.rotina == null
+      ? _Lugar.formulario
+      : _Lugar.santuario;
+  int _passoDoFormulario = 0;
+
+  /// A ordem da lista de lutas, que não muda enquanto ela está aberta.
+  List<Tarefa> _tarefas = const [];
   bool _lutando = false;
   bool _subiuDeNivel = false;
   Refugio? _refugioNovo;
@@ -67,7 +76,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ..ligar(_salvo.som)
       ..preparar()
       ..trilha(Trilha.refugio);
-    if (_salvo.nome == null) {
+    if (_salvo.rotina != null && _salvo.nome == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _nomear());
     }
   }
@@ -97,25 +106,46 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (nome != null && mounted) _guardar(_salvo.com(nome: nome));
   }
 
+  void _abrirRotina() => setState(() {
+    _passoDoFormulario = 1;
+    _lugar = _Lugar.formulario;
+  });
+
+  void _concluirFormulario(Rotina rotina) {
+    Som.jogo.tocar(Efeito.confirmar);
+    _lugar = _Lugar.santuario;
+    _guardar(_salvo.com(rotina: rotina));
+    if (_salvo.nome == null) unawaited(_nomear());
+  }
+
+  Semana _semana(Tarefa t) =>
+      Semana(t, _salvo.progresso.registros, _salvo.rotina!.desde, _agora);
+
   void _irLutar() {
     Som.jogo.trilha(Trilha.luta);
+    final (abertas, fechadas) = (<Tarefa>[], <Tarefa>[]);
+    for (final t in _salvo.rotina!.tarefas) {
+      (_semana(t).situacao.podeRegistrar ? abertas : fechadas).add(t);
+    }
     setState(() {
+      _tarefas = [...abertas, ...fechadas];
       _cena = Arena(alturaPainel: _cena.alturaPainel);
       _lugar = _Lugar.lutar;
       _mensagem = null;
     });
   }
 
-  Future<void> _registrar(Atividade atividade) async {
+  Future<void> _registrar(Tarefa tarefa) async {
     final agora = _agora;
     final arena = _cena;
     if (_lutando ||
         arena is! Arena ||
-        !_salvo.progresso.podeRegistrar(atividade, agora)) {
+        !_semana(tarefa).situacao.podeRegistrar) {
       return;
     }
     final antes = _salvo.progresso;
-    final depois = antes.comRegistro(atividade, agora);
+    final monstro = tarefa.monstro;
+    final depois = antes.comRegistro(tarefa, agora);
     final luta = Luta.simular(
       forca: antes.valor(Atributo.forca),
       inteligencia: antes.valor(Atributo.inteligencia),
@@ -124,10 +154,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     );
     _lutando = true;
     _subiuDeNivel = false;
-    _mensagem = atividade.monstro.chegou;
+    _mensagem = monstro.chegou;
     // Salva antes da luta: fechar o app no meio não perde o registro.
     _guardar(_salvo.com(progresso: depois));
-    await arena.lutar(luta, atividade.monstro);
+    await arena.lutar(luta, monstro);
     if (!mounted) return;
     final antigo = Refugio.doNivel(antes.nivel);
     final novo = Refugio.doNivel(depois.nivel);
@@ -137,8 +167,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       _subiuDeNivel = depois.nivel > antes.nivel;
       _refugioNovo = novo == antigo ? null : novo;
       _mensagem =
-          '${atividade.monstro.caiu} +1 de ${atividade.atributo.nome} '
-          'e +${atividade.xp} de XP.';
+          '${monstro.caiu} ${descreverPontos(tarefa.pontos)} '
+          'e +${tarefa.atividade.xp}\u00A0XP.';
     });
     if (_subiuDeNivel) Som.jogo.tocar(Efeito.nivel, volume: .8);
   }
@@ -172,7 +202,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         shape: const RoundedRectangleBorder(),
         title: const Text('Recomeçar do zero?'),
         content: const Text(
-          'Os registros, os pontos e o nome do herói serão apagados deste aparelho.',
+          'Os registros, os pontos, a rotina e o nome do herói serão apagados '
+          'deste aparelho.',
         ),
         actions: [
           TextButton(
@@ -189,19 +220,35 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (sim != true || !mounted) return;
     _visivel = const Progresso([]);
     _guardar(Salvo(som: _salvo.som));
-    setState(() => _cena = _refugio(_cena.alturaPainel));
-    await _nomear();
+    setState(() {
+      _cena = _refugio(_cena.alturaPainel);
+      _passoDoFormulario = 0;
+      _lugar = _Lugar.formulario;
+    });
+  }
+
+  /// O formulário deixa à mostra o herói na fogueira. Com o teclado aberto,
+  /// usa a tela toda.
+  double _alturaDoFormulario(double tela, EdgeInsets margem) {
+    final livre = tela - margem.vertical;
+    if (livre < 480) return livre;
+    return _passoDoFormulario == 0 ? min(340, livre - 150) : livre - 150;
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, espaco) => _tela(context, espaco.maxHeight),
+  );
+
+  Widget _tela(BuildContext context, double alturaDaTela) {
     final margem = MediaQuery.paddingOf(context);
     final altura =
         margem.bottom +
         switch (_lugar) {
+          _Lugar.formulario => _alturaDoFormulario(alturaDaTela, margem),
           _Lugar.santuario => _alturaPainel,
           _Lugar.atributos => PainelAtributos.altura,
-          _Lugar.lutar => PainelLutar.altura,
+          _Lugar.lutar => PainelLutar.altura(alturaDaTela),
         };
     _cena.alturaPainel = altura;
 
@@ -225,13 +272,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Barra(
-                nome: _salvo.nome,
-                progresso: _visivel,
-                aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
-                som: _salvo.som,
-                aoTocarSom: _alternarSom,
-              ),
+              if (_lugar != _Lugar.formulario)
+                _Barra(
+                  nome: _salvo.nome,
+                  progresso: _visivel,
+                  aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
+                  som: _salvo.som,
+                  aoTocarSom: _alternarSom,
+                ),
               if (_subiuDeNivel) ...[
                 const SizedBox(height: 14),
                 _SubiuDeNivel(nivel: _visivel.nivel, refugio: _refugioNovo),
@@ -255,6 +303,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                 minHeight: 0,
                 maxHeight: altura - margem.bottom - 20,
                 child: switch (_lugar) {
+                  _Lugar.formulario => Formulario(
+                    atual: _salvo.rotina,
+                    jaJoga: _salvo.progresso.registros.isNotEmpty,
+                    agora: _agora,
+                    aoTerminar: _concluirFormulario,
+                    aoCancelar: () => setState(() => _lugar = _Lugar.santuario),
+                    aoMudarDePasso: (passo) =>
+                        setState(() => _passoDoFormulario = passo),
+                  ),
                   _Lugar.santuario => _painelDoSantuario(),
                   _Lugar.atributos => PainelAtributos(
                     progresso: _salvo.progresso,
@@ -262,7 +319,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     aoVoltar: () => setState(() => _lugar = _Lugar.santuario),
                   ),
                   _Lugar.lutar => PainelLutar(
-                    progresso: _salvo.progresso,
+                    semanas: [for (final t in _tarefas) _semana(t)],
                     agora: _agora,
                     lutando: _lutando,
                     mensagem: _mensagem,
@@ -280,9 +337,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   Widget _painelDoSantuario() {
     final proximo = Refugio.depoisDoNivel(_salvo.progresso.nivel);
-    final hoje = Atividade.values.any(
-      (a) => _salvo.progresso.vezesNoDia(a, _agora) > 0,
-    );
     return Column(
       children: [
         Expanded(
@@ -327,13 +381,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _Discreto(
-                'Teste: pular para amanhã',
-                hoje
-                    ? () => _guardar(
-                        _salvo.com(diasPulados: _salvo.diasPulados + 1),
-                      )
-                    : null,
+                'Teste: pular o dia',
+                () => _guardar(_salvo.com(diasPulados: _salvo.diasPulados + 1)),
               ),
+              _Discreto('Minha rotina', _abrirRotina),
               _Discreto(
                 'Recomeçar',
                 _salvo.progresso.registros.isEmpty ? null : _recomecar,

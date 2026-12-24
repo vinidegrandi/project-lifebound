@@ -19,7 +19,7 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 
 ## Situação em 24/12/2026
 
-- O protótipo abre no santuário (hub), com nome, nível e XP no alto. Dali se registram as atividades, que viram lutas, e se distribuem os atributos. Regras em `lib/progresso.dart`, `lib/atividades.dart`, `lib/refugios.dart` e `lib/luta.dart`, cenários em `lib/santuario.dart` e `lib/arena.dart` (base em `lib/cena.dart`, hora do dia em `lib/momento.dart`), telas em `lib/jogo.dart` e `lib/painel_*.dart`.
+- Na primeira vez, o protótipo abre no formulário inicial (`lib/formulario.dart`), que monta a rotina da pessoa: o que ela pode registrar e em quais dias (`lib/rotina.dart`). Depois, abre no santuário (hub), com nome, nível e XP no alto. Dali se registram as atividades, que viram lutas, e se distribuem os atributos. Regras em `lib/progresso.dart`, `lib/atividades.dart`, `lib/refugios.dart` e `lib/luta.dart`, cenários em `lib/santuario.dart` e `lib/arena.dart` (base em `lib/cena.dart`, hora do dia em `lib/momento.dart`), telas em `lib/jogo.dart` e `lib/painel_*.dart`.
 - O som usa a Web Audio do navegador (`lib/som_web.dart`). Fora da web o jogo fica mudo: a versão de loja vai precisar de outra implementação de `Som`.
 - Já existe progresso salvo no iPhone do Vini. Mudanças no formato salvo precisam continuar lendo o antigo.
 - A arte é gerada por `tool/gerar_arte.py`, que chama os outros `tool/arte_*.py`. Mude o script, não os PNGs. A música é gerada por `tool/gerar_musica.py`.

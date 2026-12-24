@@ -16,7 +16,7 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 ## Como funciona
 
 1. **Criar o avatar.** O personagem é customizável.
-2. **Responder um questionário.** Com o que trabalha, se vai à academia, o que come etc. As respostas montam o perfil.
+2. **Responder um formulário.** Com o que trabalha, se treina, pratica esporte ou estuda. As respostas decidem o que dá para registrar.
 3. **Registrar o dia.** Parte manual, parte automática, para a pessoa não ter que anotar tudo.
 4. **Ganhar recompensas.** Experiência, níveis, moedas e pontos de atributo.
 5. **Assistir às lutas.** O personagem enfrenta monstros ligados ao que foi registrado.
@@ -35,18 +35,42 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - Música e efeitos sonoros fazem parte do jogo. Há um botão para desligar o som.
 - Os outros botões entram aos poucos.
 
+### Formulário inicial
+
+Pedido do autor em 24/12/2026. É obrigatório ao abrir o jogo, também para quem já jogava, e pode ser revisto depois em "Minha rotina". Só aparece na lista de lutas o que a pessoa marcou.
+
+1. **Trabalho:** lista de profissões, com "Desempregado" e a opção de escrever. Quem escreve diz se o trabalho exige força, fôlego ou cabeça. Quem tem dois empregos escolhe os dois, e cada um vira uma luta.
+2. **Treino:** musculação, cardio ou misto.
+3. **Esporte:** lista, com a opção de escrever.
+4. **Estudo:** escola, faculdade, outra língua, curso ou concurso. Rende 50% mais XP.
+5. **Hábitos, opcional:** ler, comer bem e dormir bem.
+
+A semana da pessoa (proposta do Claude, a pedido do autor):
+
+- Cada atividade tem seus dias da semana e só abre neles. A semana vai de segunda a domingo.
+- Um dia perdido pode ser reposto até domingo. Adiantar não dá. Dias anteriores à primeira resposta não contam como perdidos.
+- Quem marca "Meus dias variam" informa só quantas vezes por semana. Nesse caso, treinos e esportes têm descanso: até 3 vezes, um dia depois de cada registro; com 4, depois de dois dias seguidos; com 5 ou mais, nenhum.
+- Mais para frente, a agenda do celular ou o Outlook pode preencher os mesmos dias.
+
 ### Atividades, atributos e monstros
 
-| Na vida real | Atributo | XP | Por dia | Monstro |
-|---|---|---:|---:|---|
-| Academia | Força | 40 | 1 | Brutamontes, um monstro musculoso |
-| Trabalhar | Estamina | 30 | 2 | Golem de Papelada |
-| Ler um livro | Inteligência | 30 | 1 | Lesma Maga, de óculos |
-| Correr ou caminhar | Estamina | 40 | 1 | Sofá Faminto |
-| Comer bem | Força | 20 | 1 | Hambúrguer Maldito |
-| Dormir bem | Inteligência | 20 | 1 | Insônia |
+| Na vida real | Pontos por registro | XP | Monstro |
+|---|---|---:|---|
+| Musculação | 2 de força | 40 | Brutamontes, um monstro musculoso |
+| Cardio | 2 de estamina | 40 | Sofá Faminto |
+| Musculação e cardio | 1 de força e 1 de estamina | 40 | Brutamontes |
+| Esporte | 2 de força ou de estamina, conforme o esporte | 40 | Bola Endiabrada |
+| Trabalho braçal | 2 de força | 30 | Golem de Tijolos |
+| Trabalho em pé, com gente ou na rua | 2 de estamina | 30 | Bota de Chumbo |
+| Trabalho mental | 2 de inteligência | 30 | Golem de Papelada |
+| Procurar emprego | 2 de estamina | 30 | Porta Trancada |
+| Cuidar da casa | 2 de estamina | 30 | Torre de Louça |
+| Estudar | 2 de inteligência | 45 | Grimório Faminto |
+| Ler um livro | 2 de inteligência | 30 | Lesma Maga, de óculos |
+| Comer bem | 1 de força | 20 | Hambúrguer Maldito |
+| Dormir bem | 1 de inteligência | 20 | Insônia |
 
-O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. O resto da tabela é sugestão do Claude.
+O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
 ### Boss semanal
 
@@ -64,7 +88,8 @@ O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizar
 ### Anti-trapaça
 
 - Soft lock: limite de registros por período. Três academias no mesmo dia não contam.
-- O limite varia por categoria, porque ter dois empregos no mesmo dia é perfeitamente possível.
+- O limite sai da rotina de cada pessoa: uma vez por dia, nos dias que ela marcou no formulário.
+- Em aberto: nada impede de mentir no formulário ou de registrar o que não foi feito. O limite só reduz o ganho.
 
 ### Registro sem chatice
 
@@ -78,7 +103,7 @@ Ficar registrando tudo é o maior risco de abandono.
 Escopo sugerido pelo Claude:
 
 - [ ] Criação de personagem com poucas opções de visual e uma classe inicial
-- [ ] Questionário curto que já sugere as atividades da pessoa
+- [x] Questionário curto que já sugere as atividades da pessoa
 - [ ] Registro manual em um toque, com 5 ou 6 tipos de atividade, cada um ligado a um atributo
 - [ ] Experiência, níveis e limite anti-trapaça
 - [ ] Idle simples: um cenário, o personagem e 3 ou 4 monstros temáticos
@@ -87,10 +112,10 @@ Escopo sugerido pelo Claude:
 
 ### Protótipo (24/12/2026)
 
-Hub, atributos e luta, com as seis atividades da tabela. Valores provisórios, escolhidos pelo Claude:
+Formulário, hub, atributos e luta, com as atividades da tabela. Valores provisórios, escolhidos pelo Claude:
 
 - Os limites por dia valem pelo dia do calendário.
-- Cada registro dá 1 ponto no atributo da atividade, o bônus natural dela. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
+- Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
 - Os três atributos começam em 5. Força é o dano, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida.
 - Pontos confirmados não voltam.
 - O herói sempre vence a luta de um registro. Perder fica reservado ao boss da semana.

@@ -5,66 +5,103 @@ import 'progresso.dart';
 /// O `name` de cada valor é gravado no aparelho: não renomeie.
 enum Atividade {
   academia(
-    'Academia',
-    atributo: Atributo.forca,
+    'Musculação',
+    pontos: {Atributo.forca: 2},
     xp: 40,
     monstro: Monstro.brutamontes,
   ),
-  trabalho(
-    'Trabalhar',
-    atributo: Atributo.estamina,
-    xp: 30,
-    // Dá para ter dois empregos no mesmo dia.
-    porDia: 2,
-    monstro: Monstro.papelada,
-  ),
-  leitura(
-    'Ler um livro',
-    atributo: Atributo.inteligencia,
-    xp: 30,
-    monstro: Monstro.lesma,
-  ),
   corrida(
-    'Correr ou caminhar',
-    atributo: Atributo.estamina,
+    'Cardio',
+    pontos: {Atributo.estamina: 2},
     xp: 40,
     monstro: Monstro.sofa,
   ),
+  misto(
+    'Musculação e cardio',
+    pontos: {Atributo.forca: 1, Atributo.estamina: 1},
+    xp: 40,
+    monstro: Monstro.brutamontes,
+  ),
+  esporte(
+    'Esporte',
+    pontos: {Atributo.estamina: 2},
+    xp: 40,
+    monstro: Monstro.bola,
+  ),
+  trabalho(
+    'Trabalhar',
+    pontos: {Atributo.estamina: 2},
+    xp: 30,
+    monstro: Monstro.papelada,
+  ),
+  procura(
+    'Procurar emprego',
+    pontos: {Atributo.estamina: 2},
+    xp: 30,
+    monstro: Monstro.porta,
+  ),
+  casa(
+    'Cuidar da casa',
+    pontos: {Atributo.estamina: 2},
+    xp: 30,
+    monstro: Monstro.louca,
+  ),
+  estudo(
+    'Estudar',
+    pontos: {Atributo.inteligencia: 2},
+    // Metade a mais que o trabalho e a leitura.
+    xp: 45,
+    monstro: Monstro.grimorio,
+  ),
+  leitura(
+    'Ler um livro',
+    pontos: {Atributo.inteligencia: 2},
+    xp: 30,
+    monstro: Monstro.lesma,
+  ),
   alimentacao(
     'Comer bem',
-    atributo: Atributo.forca,
+    pontos: {Atributo.forca: 1},
     xp: 20,
     monstro: Monstro.hamburguer,
   ),
   sono(
     'Dormir bem',
-    atributo: Atributo.inteligencia,
+    pontos: {Atributo.inteligencia: 1},
     xp: 20,
     monstro: Monstro.insonia,
   );
 
   const Atividade(
     this.nome, {
-    required this.atributo,
+    required this.pontos,
     required this.xp,
     required this.monstro,
-    this.porDia = 1,
   });
 
   final String nome;
 
-  /// Recebe 1 ponto a cada registro.
-  final Atributo atributo;
+  /// O que cada registro soma, sempre em pontos inteiros.
+  final Map<Atributo, int> pontos;
   final int xp;
-
-  /// Limite anti-trapaça de registros por dia do calendário.
-  final int porDia;
   final Monstro monstro;
+
+  /// Os mesmos pontos, todos em [atributo] quando ele depende da pessoa, como
+  /// no trabalho e no esporte.
+  Map<Atributo, int> pontosEm(Atributo? atributo) => atributo == null
+      ? pontos
+      : {atributo: pontos.values.fold(0, (soma, n) => soma + n)};
 }
 
 enum Monstro {
   brutamontes('Brutamontes', altura: 74),
   papelada('Golem de Papelada', altura: 76),
+  tijolos('Golem de Tijolos', altura: 70),
+  bota('Bota de Chumbo', altura: 68, feminino: true),
+  porta('Porta Trancada', altura: 78, feminino: true),
+  louca('Torre de Louça', altura: 86, feminino: true),
+  bola('Bola Endiabrada', altura: 73, feminino: true),
+  grimorio('Grimório Faminto', altura: 66),
   lesma('Lesma Maga', altura: 78, feminino: true),
   sofa('Sofá Faminto', altura: 66),
   hamburguer('Hambúrguer Maldito', altura: 66),

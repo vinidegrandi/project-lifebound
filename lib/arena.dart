@@ -156,6 +156,12 @@ class Arena extends Cena {
   static const _vozes = {
     Monstro.brutamontes: (Efeito.rugido, .9),
     Monstro.papelada: (Efeito.papel, .8),
+    Monstro.tijolos: (Efeito.rugido, .7),
+    Monstro.bota: (Efeito.pancada, .7),
+    Monstro.porta: (Efeito.madeira, .6),
+    Monstro.louca: (Efeito.corteForte, 1.3),
+    Monstro.bola: (Efeito.rugido, 1.3),
+    Monstro.grimorio: (Efeito.papel, .6),
     Monstro.lesma: (Efeito.gosma, .8),
     Monstro.sofa: (Efeito.madeira, .8),
     Monstro.hamburguer: (Efeito.mastigar, .8),

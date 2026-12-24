@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'atividades.dart';
+import 'rotina.dart';
 
 enum Atributo {
   forca('força'),
@@ -15,7 +16,14 @@ enum Atributo {
   final String nome;
 }
 
-typedef Registro = ({Atividade atividade, DateTime quando});
+/// Um registro guarda a [Tarefa.id] e o atributo próprio dela, porque o emprego
+/// e os esportes da pessoa podem mudar depois.
+typedef Registro = ({
+  Atividade atividade,
+  DateTime quando,
+  String tarefa,
+  Atributo? atributo,
+});
 
 /// O que a pessoa acumulou, sempre calculado a partir da lista de registros.
 ///
@@ -52,11 +60,11 @@ class Progresso {
   /// XP já ganho dentro do nível atual.
   int get xp => _nivelEXp.$2;
 
-  /// Cada registro fortalece um pouco o atributo natural da atividade.
-  int valor(Atributo a) =>
-      valorInicial +
-      (distribuidos[a] ?? 0) +
-      registros.where((r) => r.atividade.atributo == a).length;
+  /// Cada registro fortalece um pouco o atributo da atividade.
+  int valor(Atributo a) => registros.fold(
+    valorInicial + (distribuidos[a] ?? 0),
+    (soma, r) => soma + (r.atividade.pontosEm(r.atributo)[a] ?? 0),
+  );
 
   /// Pontos ganhos ao subir de nível que ainda não foram aplicados.
   int get pontosLivres => max(
@@ -78,23 +86,9 @@ class Progresso {
     );
   }
 
-  /// Quantas vezes a atividade já foi registrada no dia do calendário.
-  int vezesNoDia(Atividade a, DateTime dia) => registros
-      .where(
-        (r) =>
-            r.atividade == a &&
-            r.quando.year == dia.year &&
-            r.quando.month == dia.month &&
-            r.quando.day == dia.day,
-      )
-      .length;
-
-  bool podeRegistrar(Atividade a, DateTime agora) =>
-      vezesNoDia(a, agora) < a.porDia;
-
-  Progresso comRegistro(Atividade a, DateTime agora) => Progresso([
+  Progresso comRegistro(Tarefa t, DateTime agora) => Progresso([
     ...registros,
-    (atividade: a, quando: agora),
+    (atividade: t.atividade, quando: agora, tarefa: t.id, atributo: t.atributo),
   ], distribuidos: distribuidos);
 }
 
@@ -104,6 +98,7 @@ class Salvo {
     this.progresso = const Progresso([]),
     this.diasPulados = 0,
     this.nome,
+    this.rotina,
     this.som = true,
   });
 
@@ -116,17 +111,22 @@ class Salvo {
   /// Nome do herói. Nulo enquanto a pessoa não escolher um.
   final String? nome;
 
+  /// Nula enquanto a pessoa não preencher o formulário.
+  final Rotina? rotina;
+
   static const _chave = 'lifebound.v1';
 
   Salvo com({
     Progresso? progresso,
     int? diasPulados,
     String? nome,
+    Rotina? rotina,
     bool? som,
   }) => Salvo(
     progresso: progresso ?? this.progresso,
     diasPulados: diasPulados ?? this.diasPulados,
     nome: nome ?? this.nome,
+    rotina: rotina ?? this.rotina,
     som: som ?? this.som,
   );
 
@@ -134,15 +134,22 @@ class Salvo {
     final texto = await SharedPreferencesAsync().getString(_chave);
     if (texto == null) return const Salvo();
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome' e 'som' não existem no que as primeiras versões salvaram.
+    // 'pontos', 'nome', 'som' e 'rotina' não existem no que as primeiras versões
+    // salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     final atividades = Atividade.values.asNameMap();
+    final atributos = Atributo.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
     return Salvo(
       progresso: Progresso(
         [
           for (final r in json['registros'] as List)
             if (atividades[r['atividade']] case final atividade?)
-              (atividade: atividade, quando: DateTime.parse(r['quando'])),
+              (
+                atividade: atividade,
+                quando: DateTime.parse(r['quando']),
+                tarefa: r['tarefa'] as String? ?? atividade.name,
+                atributo: atributos[r['atributo']],
+              ),
         ],
         distribuidos: {
           for (final a in Atributo.values) a: pontos[a.name] as int? ?? 0,
@@ -150,6 +157,10 @@ class Salvo {
       ),
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
+      rotina: switch (json['rotina']) {
+        final Map<String, dynamic> rotina => Rotina.deJson(rotina),
+        _ => null,
+      },
       som: json['som'] as bool? ?? true,
     );
   }
@@ -159,7 +170,12 @@ class Salvo {
     jsonEncode({
       'registros': [
         for (final r in progresso.registros)
-          {'atividade': r.atividade.name, 'quando': r.quando.toIso8601String()},
+          {
+            'atividade': r.atividade.name,
+            'quando': r.quando.toIso8601String(),
+            'tarefa': r.tarefa,
+            if (r.atributo != null) 'atributo': r.atributo!.name,
+          },
       ],
       'pontos': {
         for (final MapEntry(:key, :value) in progresso.distribuidos.entries)
@@ -167,6 +183,7 @@ class Salvo {
       },
       'diasPulados': diasPulados,
       'nome': nome,
+      'rotina': rotina?.paraJson(),
       'som': som,
     }),
   );
