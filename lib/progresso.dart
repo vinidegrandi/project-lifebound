@@ -93,6 +93,9 @@ class Progresso {
   ], distribuidos: distribuidos);
 }
 
+/// Respostas novas do formulário, que só valem a partir do [inicio].
+typedef Troca = ({Rotina rotina, DateTime inicio});
+
 /// O que fica salvo no aparelho.
 class Salvo {
   const Salvo({
@@ -100,6 +103,7 @@ class Salvo {
     this.diasPulados = 0,
     this.nome,
     this.rotina,
+    this.troca,
     this.som = true,
     this.avatar,
   });
@@ -113,19 +117,25 @@ class Salvo {
   /// Nome do herói. Nulo enquanto a pessoa não escolher um.
   final String? nome;
 
-  /// Nula enquanto a pessoa não preencher o formulário.
+  /// Nula enquanto a pessoa não preencher o formulário. Para saber a que vale
+  /// num dia, use [rotinaEm].
   final Rotina? rotina;
 
   /// Nulo enquanto a pessoa não criar o herói.
   final Avatar? avatar;
 
+  /// Mudança mais recente nas respostas, mesmo depois de já estar valendo.
+  final Troca? troca;
+
   static const _chave = 'lifebound.v1';
 
+  /// A [troca] vem numa função porque nulo também é uma resposta: a apaga.
   Salvo com({
     Progresso? progresso,
     int? diasPulados,
     String? nome,
     Rotina? rotina,
+    Troca? Function()? troca,
     bool? som,
     Avatar? avatar,
   }) => Salvo(
@@ -133,16 +143,46 @@ class Salvo {
     diasPulados: diasPulados ?? this.diasPulados,
     nome: nome ?? this.nome,
     rotina: rotina ?? this.rotina,
+    troca: troca == null ? this.troca : troca(),
     som: som ?? this.som,
     avatar: avatar ?? this.avatar,
   );
+
+  Rotina? rotinaEm(DateTime agora) => switch (troca) {
+    (:final rotina, :final inicio) when !agora.isBefore(inicio) => rotina,
+    _ => rotina,
+  };
+
+  /// Quando respostas dadas [agora] começam a valer. Nulo se for na hora.
+  ///
+  /// Depois do primeiro registro, só na segunda-feira seguinte. Senão, bastaria
+  /// trocar de treino, de esporte ou de dias para registrar de novo na mesma
+  /// semana, ou para escapar de um dia perdido.
+  DateTime? inicioDaTroca(DateTime agora) {
+    final atual = rotinaEm(agora);
+    final jaRegistrou =
+        atual != null &&
+        progresso.registros.any((r) => !r.quando.isBefore(atual.desde));
+    return jaRegistrou ? proximaSegunda(agora) : null;
+  }
+
+  Salvo comRotina(Rotina nova, DateTime agora) {
+    final atual = rotinaEm(agora);
+    final inicio = inicioDaTroca(agora);
+    final mudou = jsonEncode(nova.paraJson()) != jsonEncode(atual?.paraJson());
+    return com(
+      rotina: inicio == null ? nova : atual,
+      troca: () =>
+          inicio == null || !mudou ? null : (rotina: nova, inicio: inicio),
+    );
+  }
 
   static Future<Salvo> carregar() async {
     final texto = await SharedPreferencesAsync().getString(_chave);
     if (texto == null) return const Salvo();
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som', 'rotina' e 'avatar' não existem no que as primeiras versões
-    // salvaram, nem 'tarefa' e 'atributo' nos registros delas.
+    // 'pontos', 'nome', 'som', 'rotina', 'troca' e 'avatar' não existem no que as
+    // primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
@@ -166,6 +206,14 @@ class Salvo {
       nome: json['nome'] as String?,
       rotina: switch (json['rotina']) {
         final Map<String, dynamic> rotina => Rotina.deJson(rotina),
+        _ => null,
+      },
+      troca: switch (json['troca']) {
+        {
+          'rotina': final Map<String, dynamic> rotina,
+          'inicio': final String inicio,
+        } =>
+          (rotina: Rotina.deJson(rotina), inicio: DateTime.parse(inicio)),
         _ => null,
       },
       som: json['som'] as bool? ?? true,
@@ -195,6 +243,11 @@ class Salvo {
       'diasPulados': diasPulados,
       'nome': nome,
       'rotina': rotina?.paraJson(),
+      if (troca case (:final rotina, :final inicio))
+        'troca': {
+          'rotina': rotina.paraJson(),
+          'inicio': inicio.toIso8601String(),
+        },
       'som': som,
       'avatar': avatar?.paraJson(),
     }),

@@ -68,7 +68,8 @@ Pedido do autor em 24/12/2026. É obrigatório ao abrir o jogo, também para que
 A semana da pessoa (proposta do Claude, a pedido do autor):
 
 - Cada atividade tem seus dias da semana e só abre neles. A semana vai de segunda a domingo.
-- Um dia perdido pode ser reposto até domingo. Adiantar não dá. Dias anteriores à primeira resposta não contam como perdidos.
+- Um dia perdido não volta, nem dá para adiantar: "se perdeu, perdeu, faz parte do jogo" (decisão do autor em 24/12/2026). Dias anteriores à primeira resposta não contam como perdidos.
+- Mudar as respostas em "Minha rotina" só vale na segunda-feira seguinte. Assim, trocar de treino, de esporte ou de dias não rende registros a mais na mesma semana, e o que já foi ganho fica. Antes do primeiro registro, a mudança vale na hora, para corrigir um erro. O autor pediu um limite; este é sugestão do Claude.
 - Quem marca "Meus dias variam" informa só quantas vezes por semana. Nesse caso, treinos e esportes têm descanso: até 3 vezes, um dia depois de cada registro; com 4, depois de dois dias seguidos; com 5 ou mais, nenhum.
 - Mais para frente, a agenda do celular ou o Outlook pode preencher os mesmos dias.
 

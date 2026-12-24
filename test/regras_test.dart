@@ -41,7 +41,7 @@ void main() {
   DateTime dia(int n) => DateTime(2026, 12, 21 + n, 12);
 
   /// Registra tudo o que a tarefa deixar em cada dia, menos nos que a pessoa
-  /// [falta]. X registrou, R repôs, - faltou e . estava fechada.
+  /// [falta]. X registrou, - faltou e . estava fechada.
   String simular(
     Tarefa t,
     int dias, {
@@ -52,13 +52,13 @@ void main() {
     final resultado = StringBuffer();
     for (var i = desde; i < dias; i++) {
       if (i > desde && i % 7 == 0) resultado.write(' ');
-      final s = Semana(t, p.registros, dia(desde), dia(i)).situacao;
-      if (!s.podeRegistrar) {
+      final semana = Semana(t, p.registros, dia(desde), dia(i));
+      if (semana.situacao != Situacao.aberta) {
         resultado.write('.');
       } else if (falta.contains(i)) {
         resultado.write('-');
       } else {
-        resultado.write(s == Situacao.reposicao ? 'R' : 'X');
+        resultado.write('X');
         p = p.comRegistro(t, dia(i));
       }
     }
@@ -70,14 +70,68 @@ void main() {
     expect(simular(treino, 14), 'X.X.X.. X.X.X..');
   });
 
-  test('um dia perdido pode ser reposto até domingo, mas não adiantado', () {
+  test('um dia perdido não volta', () {
     final treino = tarefa(Atividade.academia, agenda: const Agenda({1, 3, 5}));
-    expect(simular(treino, 14, falta: {0}), '-RX.X.. X.X.X..');
-    expect(simular(treino, 14, falta: {4, 5}), 'X.X.--R X.X.X..');
-    // O que ficou para trás não passa para a outra semana.
-    expect(simular(treino, 14, falta: {4, 5, 6}), 'X.X.--- X.X.X..');
-    // Quem responde na quinta não repõe a segunda e a quarta.
-    expect(simular(treino, 7, desde: 3), '.X..');
+    expect(simular(treino, 14, falta: {0}), '-.X.X.. X.X.X..');
+    expect(simular(treino, 14, falta: {4}), 'X.X.-.. X.X.X..');
+    // Quem responde na quinta não perdeu a segunda e a quarta.
+    expect(
+      Semana(treino, const [], dia(3), dia(3)).casas,
+      isNot(contains(Casa.perdida)),
+    );
+  });
+
+  test('mudar as respostas só vale na segunda e não rende registros', () {
+    Rotina com(Treino treino, Set<int> dias) => Rotina(
+      desde: dia(1),
+      ocupacao: Ocupacao.estudante,
+      treino: treino,
+      agendaDoTreino: Agenda(dias),
+    );
+    Salvo registrar(Salvo s, DateTime quando) => s.com(
+      progresso: s.progresso.comRegistro(
+        s.rotinaEm(quando)!.tarefas.single,
+        quando,
+      ),
+    );
+    Situacao treino(Salvo s, int n) => Semana(
+      s.rotinaEm(dia(n))!.tarefas.single,
+      s.progresso.registros,
+      dia(1),
+      dia(n),
+    ).situacao;
+
+    // Antes do primeiro registro, dá para corrigir na hora.
+    var s = const Salvo(
+      nome: 'Artur',
+      diasPulados: 1,
+    ).comRotina(com(Treino.cardio, {2, 4}), dia(1));
+    expect(s.inicioDaTroca(dia(1)), isNull);
+    s = s.comRotina(com(Treino.musculacao, {2, 4}), dia(1));
+    expect(s.rotinaEm(dia(1))!.treino, Treino.musculacao);
+
+    s = registrar(s, dia(1));
+    s = s.comRotina(com(Treino.cardio, {2, 3, 6}), dia(1));
+    expect(s.troca!.inicio, DateTime(2026, 12, 28));
+    // Na mesma semana, continua a musculação já feita, nos mesmos dias.
+    expect(treino(s, 1), Situacao.feita);
+    expect(treino(s, 2), Situacao.folga);
+    expect(
+      s.rotinaEm(DateTime(2026, 12, 27, 23, 59))!.treino.name,
+      'musculacao',
+    );
+    expect(s.rotinaEm(DateTime(2026, 12, 28))!.treino, Treino.cardio);
+    expect(treino(s, 8), Situacao.aberta);
+    // O que já foi ganho fica, e o resto do que estava salvo também.
+    expect(s.progresso.valor(Atributo.forca), 7);
+    expect((s.nome, s.diasPulados), ('Artur', 1));
+
+    // Depois que a mudança vale, a próxima também espera a segunda.
+    final outra = s.comRotina(com(Treino.misto, {1}), dia(8));
+    expect(outra.rotinaEm(dia(8))!.treino, Treino.cardio);
+    expect(outra.troca!.inicio, DateTime(2027, 1, 4));
+    // Voltar às respostas de antes desfaz a mudança.
+    expect(s.comRotina(s.rotina!, dia(2)).troca, isNull);
   });
 
   test('com dias que variam, os treinos têm descanso', () {
@@ -95,8 +149,14 @@ void main() {
     Semana em(int n) => Semana(treino, p.registros, dia(0), dia(n));
     expect(em(2).situacao, Situacao.feita);
     expect(em(2).feitas, 1);
-    // A segunda perdida abre a quinta.
-    expect(em(2).volta, 'amanhã');
+    // A segunda perdida não abre a quinta.
+    expect(em(2).volta, 'sex');
+    expect(em(4).volta, 'seg');
+    // Na segunda, já vale outra rotina.
+    expect(
+      Semana(treino, p.registros, dia(0), dia(4), ate: dia(7)).volta,
+      isNull,
+    );
     expect(em(2).casas, [
       Casa.perdida, Casa.vazia, Casa.feita, Casa.vazia, //
       Casa.marcada, Casa.vazia, Casa.vazia,
@@ -257,6 +317,11 @@ void main() {
       },
       habitos: const {Atividade.sono},
     );
+    final outra = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.aposentado,
+      habitos: const {Atividade.leitura},
+    );
     final progresso = comTreinos(3)
         .comPontos({Atributo.estamina: 1})
         .comRegistro(rotina.tarefas.first, dia(0));
@@ -270,6 +335,7 @@ void main() {
         cabelo: Cabelo.tranca,
         classe: Classe.arqueiro,
       ),
+      troca: (rotina: outra, inicio: dia(7)),
     ).salvar();
     final lido = await Salvo.carregar();
     expect(lido.progresso.registros, progresso.registros);
@@ -281,6 +347,10 @@ void main() {
     expect(lido.avatar!.cabelo, Cabelo.tranca);
     expect(lido.avatar!.sexo, Sexo.mulher);
     expect(lido.rotina!.paraJson(), rotina.paraJson());
+    expect(lido.troca!.rotina.paraJson(), outra.paraJson());
+    expect(lido.troca!.inicio, dia(7));
+    // Mudar a rotina não mexe no herói.
+    expect(lido.comRotina(rotina, dia(0)).avatar, lido.avatar);
     expect(lido.rotina!.tarefas.map((t) => t.id), [
       'trabalho', 'misto', 'esporte:Boxe', 'estudo:lingua', 'sono', //
     ]);
