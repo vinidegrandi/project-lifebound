@@ -2,7 +2,10 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/luta.dart';
+import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/progresso.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -16,20 +19,26 @@ void main() {
     expect(p.podeTreinar(DateTime(2026, 12, 25, 0, 1)), isTrue);
   });
 
-  test('treinos viram XP, nível e força', () {
-    expect(
-      (comTreinos(0).nivel, comTreinos(0).xp, comTreinos(0).forca),
-      (1, 0, 5),
-    );
-    expect(
-      (comTreinos(1).nivel, comTreinos(1).xp, comTreinos(1).forca),
-      (1, 40, 6),
-    );
+  test('treinos viram XP, nível, força e pontos livres', () {
+    (int, int, int, int) resumo(int treinos) {
+      final p = comTreinos(treinos);
+      return (p.nivel, p.xp, p.valor(Atributo.forca), p.pontosLivres);
+    }
+
+    expect(resumo(0), (1, 0, 5, 0));
+    expect(resumo(1), (1, 40, 6, 0));
     // 80 XP: 50 para o nível 2, sobram 30.
-    expect(
-      (comTreinos(2).nivel, comTreinos(2).xp, comTreinos(2).forca),
-      (2, 30, 8),
-    );
+    expect(resumo(2), (2, 30, 7, 3));
+  });
+
+  test('pontos livres vão para o atributo escolhido e continuam lá', () {
+    final p = comTreinos(2).comPontos({Atributo.inteligencia: 2});
+    expect(p.valor(Atributo.inteligencia), 7);
+    expect(p.valor(Atributo.forca), 7);
+    expect(p.pontosLivres, 1);
+    // Não dá para gastar mais do que tem.
+    expect(p.comPontos({Atributo.estamina: 2}).valor(Atributo.estamina), 5);
+    expect(p.comTreino(DateTime(2026, 2)).valor(Atributo.inteligencia), 7);
   });
 
   test('o herói sempre vence, e vence mais rápido quando está mais forte', () {
@@ -38,7 +47,9 @@ void main() {
       var total = 0;
       for (var i = 0; i < 500; i++) {
         final luta = Luta.simular(
-          forca: p.forca,
+          forca: p.valor(Atributo.forca),
+          inteligencia: p.valor(Atributo.inteligencia),
+          estamina: p.valor(Atributo.estamina),
           nivel: p.nivel,
           sorte: Random(i),
         );
@@ -60,9 +71,61 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     expect((await Salvo.carregar()).progresso.treinos, isEmpty);
-    await Salvo(progresso: comTreinos(3), diasPulados: 2).salvar();
+    await Salvo(
+      progresso: comTreinos(3).comPontos({Atributo.estamina: 1}),
+      diasPulados: 2,
+      nome: 'Artur',
+    ).salvar();
     final lido = await Salvo.carregar();
     expect(lido.progresso.treinos, comTreinos(3).treinos);
+    expect(lido.progresso.valor(Atributo.estamina), 6);
     expect(lido.diasPulados, 2);
+    expect(lido.nome, 'Artur');
+  });
+
+  test('o progresso da primeira versão continua valendo', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    await SharedPreferencesAsync().setString(
+      'lifebound.v1',
+      '{"registros":[{"atividade":"academia","quando":"2026-12-24T07:00:00.000"},'
+          '{"atividade":"academia","quando":"2026-12-25T07:00:00.000"}],'
+          '"diasPulados":1}',
+    );
+    final lido = await Salvo.carregar();
+    expect(lido.progresso.nivel, 2);
+    expect(lido.progresso.pontosLivres, 3);
+    expect(lido.diasPulados, 1);
+    expect(lido.nome, isNull);
+  });
+
+  testWidgets('só gasta os pontos depois de confirmar', (tester) async {
+    Map<Atributo, int>? confirmado;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 390,
+            height: PainelAtributos.altura,
+            child: PainelAtributos(
+              progresso: comTreinos(2),
+              aoConfirmar: (p) => confirmado = p,
+              aoVoltar: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final por = find.bySemanticsLabel('Pôr ponto em Inteligência');
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(por);
+      await tester.pump();
+    }
+    await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
+    await tester.pump();
+    expect(find.text('1 ponto livre'), findsOneWidget);
+    expect(confirmado, isNull);
+    await tester.tap(find.bySemanticsLabel('Confirmar'));
+    expect(confirmado![Atributo.inteligencia], 2);
   });
 }

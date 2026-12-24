@@ -3,49 +3,38 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
-import 'package:flame/game.dart';
 import 'package:flame/sprite.dart';
 import 'package:flutter/painting.dart' show TextStyle, Shadow;
 
+import 'cena.dart';
 import 'luta.dart';
 
 enum Pose { parado, correndo, atacando, ferido, vitoria, caindo }
 
 typedef Quadros = ({int de, int ate, double tempo, bool repete});
 
-/// Cenário e lutadores. Os números de posição são pixels da arte.
-class Arena extends FlameGame {
-  Arena({required this.alturaPainel});
+/// Cenário e lutadores.
+class Arena extends Cena {
+  Arena({required super.alturaPainel})
+    : super(centroX: 160, chaoY: 353, folga: 44);
 
-  /// Espaço, em pontos da tela, que o painel cobre embaixo.
-  double alturaPainel;
-
-  static const _larguraMinima = 170.0;
-  static const _chaoY = 353.0;
-  static const _centroX = 160.0;
   static const _heroiX = 121.0;
   static const _monstroX = 199.0;
 
   late final Lutador _heroi;
   late final Sprite _folhaMonstro;
   final _esperas = <({double fim, Completer<void> pronto})>[];
-  final _sorte = Random();
-  double _tempo = 0;
-  double _tremor = 0;
   double _proximoTreino = 5;
-  double _pontosPorPixel = 1;
-  Vector2 _camera = Vector2.zero();
   bool _lutando = false;
 
   @override
-  Color backgroundColor() => const Color(0xFF0D0B1E);
-
-  @override
   Future<void> onLoad() async {
-    camera.viewfinder.anchor = Anchor.topLeft;
-    final pixelado = Paint()..filterQuality = FilterQuality.none;
+    await super.onLoad();
     await world.add(
-      SpriteComponent(sprite: await loadSprite('cenario.png'), paint: pixelado),
+      SpriteComponent(
+        sprite: await loadSprite('cenario.png'),
+        paint: Cena.pixelado,
+      ),
     );
     for (final (x, atraso) in [(100.0, 0.0), (222.0, .27)]) {
       final chama = SpriteAnimation.fromFrameData(
@@ -61,7 +50,7 @@ class Arena extends FlameGame {
           animation: chama,
           position: Vector2(x, 296),
           anchor: Anchor.topCenter,
-          paint: pixelado,
+          paint: Cena.pixelado,
         ),
       );
     }
@@ -78,62 +67,26 @@ class Arena extends FlameGame {
         Pose.ferido: (de: 16, ate: 17, tempo: .14, repete: false),
         Pose.vitoria: (de: 18, ate: 19, tempo: .3, repete: true),
       },
-    )..position = Vector2(_centroX - 6, _chaoY);
+    )..position = Vector2(centroX - 6, chaoY);
     await world.add(_heroi);
-    _enquadrar();
-  }
-
-  @override
-  void onGameResize(Vector2 size) {
-    super.onGameResize(size);
-    if (isLoaded) _enquadrar();
-  }
-
-  void _enquadrar() {
-    // Zoom em pixels físicos inteiros, para todo pixel da arte ter o mesmo tamanho.
-    final densidade = PlatformDispatcher.instance.views.first.devicePixelRatio;
-    final escala = max(1, (size.x * densidade / _larguraMinima).floor());
-    final zoom = escala / densidade;
-    _pontosPorPixel = zoom;
-    camera.viewfinder.zoom = zoom;
-    final chaoNaTela = size.y - alturaPainel - 44;
-    _camera = Vector2(
-      _centroX - size.x / zoom / 2,
-      max(0, _chaoY - chaoNaTela / zoom),
-    );
-    camera.viewfinder.position = _camera;
   }
 
   @override
   void update(double dt) {
-    // Depois de voltar do segundo plano, não pula a animação inteira.
-    dt = min(dt, .05);
     super.update(dt);
-    _tempo += dt;
-    for (final e in _esperas.where((e) => e.fim <= _tempo).toList()) {
+    for (final e in _esperas.where((e) => e.fim <= tempo).toList()) {
       _esperas.remove(e);
       e.pronto.complete();
     }
-    if (_tremor > 0) {
-      _tremor = max(0, _tremor - dt);
-      final f = _tremor > 0 ? 1 : 0;
-      final passo = 1 / _pontosPorPixel;
-      camera.viewfinder.position =
-          _camera +
-          Vector2(
-            (_sorte.nextInt(5) - 2) * f * passo,
-            (_sorte.nextInt(5) - 2) * f * passo,
-          );
-    }
-    if (!_lutando && isLoaded && _tempo > _proximoTreino) {
-      _proximoTreino = _tempo + 5 + _sorte.nextDouble() * 4;
+    if (!_lutando && isLoaded && tempo > _proximoTreino) {
+      _proximoTreino = tempo + 5 + sorte.nextDouble() * 4;
       _heroi.pose(Pose.atacando, depois: Pose.parado);
     }
   }
 
   Future<void> _espera(double segundos) {
     final pronto = Completer<void>();
-    _esperas.add((fim: _tempo + segundos, pronto: pronto));
+    _esperas.add((fim: tempo + segundos, pronto: pronto));
     return pronto.future;
   }
 
@@ -153,7 +106,7 @@ class Arena extends FlameGame {
         Pose.ferido: (de: 16, ate: 17, tempo: .14, repete: false),
         Pose.caindo: (de: 18, ate: 22, tempo: .16, repete: false),
       },
-    )..position = Vector2(_camera.x + size.x / _pontosPorPixel + 50, _chaoY);
+    )..position = Vector2(bordaDireita + 50, chaoY);
     await world.add(monstro);
 
     monstro.irPara(_monstroX, 1.3, Pose.correndo);
@@ -190,14 +143,11 @@ class Arena extends FlameGame {
 
   Future<void> _descansar() async {
     await _espera(1.6);
-    _heroi.irPara(_centroX - 6, .6, Pose.correndo);
+    _heroi.irPara(centroX - 6, .6, Pose.correndo);
     await _espera(.6);
-    _proximoTreino = _tempo + 4;
+    _proximoTreino = tempo + 4;
     _lutando = false;
   }
-
-  /// Verdadeiro até o herói voltar ao centro, pronto para outra luta.
-  bool get ocupada => _lutando;
 
   void _acertar(Lutador alvo, Golpe g) {
     alvo.vida = g.vidaRestante;
@@ -208,7 +158,7 @@ class Arena extends FlameGame {
     } else {
       alvo.pose(Pose.ferido, depois: Pose.parado);
     }
-    _tremor = g.critico || g.vidaRestante == 0 ? .28 : .12;
+    tremor = g.critico || g.vidaRestante == 0 ? .28 : .12;
     final centro = alvo.position + Vector2(g.doHeroi ? -10 : 6, -34);
     world.add(
       _Numero(
@@ -223,8 +173,8 @@ class Arena extends FlameGame {
       ),
     );
     for (var i = 0; i < (g.critico ? 16 : 9); i++) {
-      final angulo = -pi / 2 + (_sorte.nextDouble() - .5) * 2.6;
-      final forca = 40 + _sorte.nextDouble() * 70;
+      final angulo = -pi / 2 + (sorte.nextDouble() - .5) * 2.6;
+      final forca = 40 + sorte.nextDouble() * 70;
       world.add(
         _Faisca(
           centro.clone(),

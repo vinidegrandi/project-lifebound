@@ -60,24 +60,33 @@ class _BordaPixel extends OutlinedBorder {
   ShapeBorder scale(double t) => this;
 }
 
-/// Painel de baixo, preso às bordas da tela.
+/// Painel preso à borda de baixo da tela ou, com [noTopo], à de cima.
 class Moldura extends StatelessWidget {
-  const Moldura({super.key, required this.padding, required this.child});
+  const Moldura({
+    super.key,
+    required this.padding,
+    required this.child,
+    this.noTopo = false,
+  });
 
   final EdgeInsets padding;
   final Widget child;
+  final bool noTopo;
+
+  Border _linha(Color cor) {
+    final lado = BorderSide(color: cor, width: 3);
+    return noTopo ? Border(bottom: lado) : Border(top: lado);
+  }
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       color: Cores.painel,
-      border: Border(top: BorderSide(color: Cores.contorno, width: 3)),
+      border: _linha(Cores.contorno),
     ),
     child: Container(
-      margin: const EdgeInsets.only(top: 3),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Cores.borda, width: 3)),
-      ),
+      margin: EdgeInsets.only(top: noTopo ? 0 : 3, bottom: noTopo ? 3 : 0),
+      decoration: BoxDecoration(border: _linha(Cores.borda)),
       padding: padding,
       child: child,
     ),
@@ -108,30 +117,51 @@ class BarraDeXp extends StatelessWidget {
   );
 }
 
-class BotaoAcademia extends StatefulWidget {
-  const BotaoAcademia({super.key, required this.rotulo, required this.aoTocar});
+/// Botão de pedra ou, quando é a ação [principal], de ouro.
+class Botao extends StatefulWidget {
+  const Botao({
+    super.key,
+    required this.rotulo,
+    required this.aoTocar,
+    this.desenho,
+    this.principal = false,
+    this.selo = 0,
+  });
 
   final String rotulo;
   final VoidCallback? aoTocar;
+  final List<String>? desenho;
+  final bool principal;
+
+  /// Número em destaque no canto. Zero não aparece.
+  final int selo;
 
   @override
-  State<BotaoAcademia> createState() => _BotaoAcademiaState();
+  State<Botao> createState() => _BotaoState();
 }
 
-class _BotaoAcademiaState extends State<BotaoAcademia> {
+class _BotaoState extends State<Botao> {
   bool _apertado = false;
 
   @override
   Widget build(BuildContext context) {
     final ativo = widget.aoTocar != null;
-    final face = ativo ? Cores.ouro : const Color(0xFF342E4C);
-    final lado = ativo ? Cores.ouroEscuro : const Color(0xFF262138);
-    final tinta = ativo ? const Color(0xFF2A1408) : const Color(0xFFA9A1C2);
+    final (face, lado, tinta) = !ativo
+        ? (
+            const Color(0xFF292340),
+            const Color(0xFF211C34),
+            const Color(0xFFA9A1C2),
+          )
+        : widget.principal
+        ? (Cores.ouro, Cores.ouroEscuro, const Color(0xFF2A1408))
+        : (const Color(0xFF494263), const Color(0xFF312B47), Cores.osso);
     final desce = _apertado && ativo ? 5.0 : 0.0;
     return Semantics(
       button: true,
       enabled: ativo,
-      label: widget.rotulo,
+      label: widget.selo > 0
+          ? '${widget.rotulo}, ${widget.selo} para distribuir'
+          : widget.rotulo,
       onTap: widget.aoTocar,
       excludeSemantics: true,
       child: GestureDetector(
@@ -139,53 +169,73 @@ class _BotaoAcademiaState extends State<BotaoAcademia> {
         onTapDown: (_) => setState(() => _apertado = true),
         onTapUp: (_) => setState(() => _apertado = false),
         onTapCancel: () => setState(() => _apertado = false),
-        child: Container(
-          height: 66,
-          decoration: ShapeDecoration(shape: const _BordaPixel(), color: lado),
-          padding: EdgeInsets.only(top: desce, bottom: 6 - desce),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              shape: const _BordaPixel(),
-              color: face,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Halter(cor: tinta, pixel: 3),
-                const SizedBox(width: 14),
-                Text(
-                  widget.rotulo,
-                  style: TextStyle(fontSize: 34, height: 1, color: tinta),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 62,
+              decoration: ShapeDecoration(
+                shape: const _BordaPixel(),
+                color: lado,
+              ),
+              padding: EdgeInsets.only(top: desce, bottom: 6 - desce),
+              child: Container(
+                decoration: ShapeDecoration(
+                  shape: const _BordaPixel(),
+                  color: face,
                 ),
-              ],
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    children: [
+                      if (widget.desenho case final desenho?) ...[
+                        Icone(desenho, cor: tinta, pixel: 2),
+                        const SizedBox(width: 10),
+                      ],
+                      Text(
+                        widget.rotulo,
+                        style: TextStyle(fontSize: 29, height: 1, color: tinta),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
+            if (widget.selo > 0)
+              Positioned(
+                top: -9,
+                right: -5,
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 28),
+                  height: 28,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: const ShapeDecoration(
+                    shape: _BordaPixel(),
+                    color: Cores.ouroClaro,
+                  ),
+                  child: Text(
+                    '${widget.selo}',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      height: 1,
+                      color: Color(0xFF2A1408),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-class Halter extends StatelessWidget {
-  const Halter({super.key, required this.cor, required this.pixel});
-
-  final Color cor;
-  final double pixel;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size(13 * pixel, 7 * pixel),
-    painter: _PintorHalter(cor, pixel),
-  );
-}
-
-class _PintorHalter extends CustomPainter {
-  _PintorHalter(this.cor, this.pixel);
-
-  final Color cor;
-  final double pixel;
-
-  static const _desenho = [
+/// Desenhos de um bit: cada '#' é um pixel.
+abstract final class Desenhos {
+  static const halter = [
     '..##.....##..',
     '..##.....##..',
     '#.##.....##.#',
@@ -194,13 +244,86 @@ class _PintorHalter extends CustomPainter {
     '..##.....##..',
     '..##.....##..',
   ];
+  static const livro = [
+    '.####...####.',
+    '#....#.#....#',
+    '#.##..#..##.#',
+    '#.....#.....#',
+    '#.##..#..##.#',
+    '#.....#.....#',
+    '#.##..#..##.#',
+    '#....###....#',
+    '.####...####.',
+  ];
+  static const coracao = [
+    '..##...##..',
+    '.####.####.',
+    '####.######',
+    '###.#######',
+    '###########',
+    '.#########.',
+    '..#######..',
+    '...#####...',
+    '....###....',
+    '.....#.....',
+  ];
+  static const escudo = [
+    '###########',
+    '#....#....#',
+    '#....#....#',
+    '#....#....#',
+    '###########',
+    '#....#....#',
+    '#....#....#',
+    '.#...#...#.',
+    '..#..#..#..',
+    '...#####...',
+    '.....#.....',
+  ];
+  static const lapis = [
+    '......##.',
+    '.....#.##',
+    '....#.##.',
+    '...#.#...',
+    '..#.#....',
+    '.#.#.....',
+    '.##......',
+    '#........',
+  ];
+  static const mais = [
+    '...##...', '...##...', '...##...', '########', //
+    '########', '...##...', '...##...', '...##...',
+  ];
+  static const menos = ['########', '########'];
+}
+
+class Icone extends StatelessWidget {
+  const Icone(this.desenho, {super.key, required this.cor, this.pixel = 2});
+
+  final List<String> desenho;
+  final Color cor;
+  final double pixel;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size(desenho.first.length * pixel, desenho.length * pixel),
+    painter: _PintorIcone(desenho, cor, pixel),
+  );
+}
+
+class _PintorIcone extends CustomPainter {
+  _PintorIcone(this.desenho, this.cor, this.pixel);
+
+  final List<String> desenho;
+  final Color cor;
+  final double pixel;
 
   @override
   void paint(Canvas canvas, Size size) {
     final tinta = Paint()
       ..color = cor
       ..isAntiAlias = false;
-    for (final (y, linha) in _desenho.indexed) {
+    for (final (y, linha) in desenho.indexed) {
       for (var x = 0; x < linha.length; x++) {
         if (linha[x] == '#') {
           canvas.drawRect(
@@ -213,6 +336,6 @@ class _PintorHalter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorHalter antigo) =>
-      antigo.cor != cor || antigo.pixel != pixel;
+  bool shouldRepaint(_PintorIcone antigo) =>
+      antigo.desenho != desenho || antigo.cor != cor || antigo.pixel != pixel;
 }

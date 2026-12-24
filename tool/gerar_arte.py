@@ -1,4 +1,4 @@
-"""Gera toda a arte em pixel do Lifebound (herói, monstro, cenário e ícones).
+"""Gera toda a arte em pixel do Lifebound (herói, monstro, cenários e ícones).
 
 A arte é original deste projeto: nenhum sprite de terceiros é usado.
 Uso, na raiz do repositório:  python tool/gerar_arte.py   (precisa de numpy e Pillow)
@@ -479,6 +479,279 @@ def tocha():
     folha(q, "tocha.png")
 
 
+# ----------------------------------------------------------------- santuário
+def heroi_descanso(sopro=0, vento=0.0):
+    """Herói de frente, mãos no pomo da espada fincada. A origem fica entre os pés."""
+    t = Tela(96, 116, 48, 110)
+    s = sopro  # o corpo sobe um pixel ao respirar; pernas e espada não saem do lugar
+    v = vento
+    # Capa, atrás de tudo
+    t.poligono([(-14, -72 + s), (14, -72 + s), (19 + v, -34), (22 + 2 * v, -5), (15 + 2 * v, -2),
+                (8 + v, -5), (-8 + v, -4), (-15 + 2 * v, -2), (-22 + 2 * v, -6), (-19 + v, -34)], CAPA, 0)
+    for x in (-17, 15):
+        t.poligono([(x * .8, -60 + s), (x * .8 + 3, -60 + s), (x + 3 + 2 * v, -7), (x - 1 + 2 * v, -5)], CAPA, .5)
+    # Pernas
+    for l, r in ((1, ACO_ESCURO), (-1, ACO)):
+        t.membro((5 * l, -40), (7 * l, -23), 5.2, 4.2, r)
+        t.membro((7 * l, -20), (8 * l, -5), 4.2, 3.2, r)
+        t.elipse((9 * l, -2.4), 5, 3, r)
+        t.elipse((7 * l, -21.5), 4, 3.6, r)
+    # Saiote de placas e tabardo
+    for l, r in ((1, ACO_ESCURO), (-1, ACO)):
+        t.poligono([(2 * l, -47), (10 * l, -46), (13 * l, -33), (8 * l, -29), (3 * l, -32)], r, .4)
+    t.poligono([(-5, -46), (5, -46), (6, -23), (0, -18), (-6, -23)], OURO, 0)
+    t.poligono([(-4, -46), (4, -46), (5, -24), (0, -20), (-5, -24)], CAPA, .4)
+    # Tronco
+    t.membro((0, -46 + s), (0, -62 + s), 8.6, 12.6, ACO)
+    t.poligono([(0, -72 + s), (1, -72 + s), (1, -51 + s), (0, -51 + s)], ACO, 0)
+    t.membro((-8, -47), (8, -47), 1.8, 1.8, COURO)
+    t.elipse((0, -72 + s), 7.5, 4, ACO_ESCURO)
+    # Elmo e penacho
+    y = -84 + s
+    t.membro((0, y - 9), (9 + v, y - 15), 2.6, 3.4, CAPA)
+    t.membro((9 + v, y - 15), (17 + 2 * v, y - 6), 3.4, 1.2, CAPA)
+    t.elipse((0, y), 9, 11, ACO)
+    t.poligono([(-8, y - 1), (8, y - 1), (6, y + 9), (0, y + 13), (-6, y + 9)], ACO, .5)
+    t.poligono([(0, y + 1), (8, y + 1), (6, y + 9), (0, y + 13)], ACO, 0)
+    for x in range(-7, 8):
+        for d in (-3, -2):
+            t.ponto(x, y + d, CONTORNO)
+    for x in (-4, -3, 3, 4):
+        t.ponto(x, y - 2, OURO[3])
+    for d in range(-11, 13):
+        t.ponto(0, y + d, OURO[2 if d < 4 else 1])
+    for x in (-4, -2, 2, 4):
+        for d in (4, 6, 8):
+            if abs(x) + d < 11:
+                t.ponto(x, y + d, ACO[0])
+    # Espada fincada
+    t.membro((0, -38), (0, -4), 2.6, 2.2, LAMINA)
+    t.membro((0, -4), (0, 2), 2.0, .6, LAMINA)
+    for d in range(-36, -8):
+        t.ponto(0, d, LAMINA[0])
+    t.membro((-9, -40), (9, -40), 1.5, 1.5, OURO)
+    t.membro((0, -42), (0, -51), 1.4, 1.4, COURO)
+    t.elipse((0, -54), 2.6, 2.6, OURO)
+    # Braços até o cabo
+    for l, r in ((1, ACO_ESCURO), (-1, ACO)):
+        c = (18 * l, -54 + s)
+        t.membro((15 * l, -67 + s), c, 4.4, 3.8, r)
+        t.membro(c, (3 * l, -47), 3.8, 3, r)
+        t.elipse(c, 3.8, 3.6, r)
+        t.elipse((2 * l, -46.5 - l), 3.6, 3, r)
+        t.elipse((14.5 * l, -68 + s), 7.6, 6.6, OURO)
+        t.elipse((14.5 * l, -69 + s), 7, 5.8, r)
+    return t.fecha()
+
+
+def quadros_descanso():
+    return [heroi_descanso(s, v) for s, v in
+            ((0, 0), (0, .7), (-1, 1.3), (-1, 1), (-1, .2), (0, -.4))]
+
+
+def fogueira():
+    """6 quadros de 40x56. A base da chama fica em y = 50."""
+    q = []
+    for i in range(6):
+        f = i / 6 * math.tau
+        img = np.zeros((56, 40, 4), np.uint8)
+        for r, c, alt, fase in ((9, "ad2c36", 40, 0), (7.6, "d6503f", 34, .5),
+                                (5.8, "f58a3c", 26, 1.1), (3.6, "ffdf83", 16, 1.8)):
+            for dx, k, sub in ((0, 1, 0), (-6, .55, 2), (6, .62, 4)):
+                a = alt * k * (1 + .1 * math.sin(f + fase + sub))
+                for y in range(int(a)):
+                    p = y / a
+                    larg = r * (.62 if dx else 1) * math.sin(min(1, (1 - p) * 1.3) * math.pi / 2) * min(1, .6 + y * .12)
+                    xc = 20 + dx * (1 - p * .5) + math.sin(f + fase + sub - p * 4) * 3.2 * p
+                    for x in range(40):
+                        if abs(x - xc) <= larg:
+                            img[50 - y, x] = (*cor(c), 255)
+        q.append(Image.fromarray(img))
+    return q
+
+
+def santuario():
+    """Ruína a céu aberto, com a fogueira à esquerda e o herói no centro (x = 160, y = 372)."""
+    rng = np.random.default_rng(11)
+    yy, xx = np.mgrid[0:H, 0:W]
+    trama = np.tile(BAYER, (H // 4, W // 4))
+    chao = 346
+    a = np.zeros((H, W, 3), np.uint8)
+    ceu = [cor(c) for c in ("0b1020", "101a30", "162840", "1f3a50", "2f5160", "4a6b70", "76897f", "b3a585")]
+    a[:chao] = degrade(ceu, W, chao, .9)
+    for _ in range(80):
+        x, y = rng.integers(0, W), int(rng.random() ** 1.4 * 210)
+        a[y, x] = [cor("50708a"), cor("9fc0c8"), cor("fff4d0")][rng.integers(0, 3)]
+    # Lua cheia atrás do herói, como auréola
+    lx, ly = 160, 232
+    d = np.hypot(xx - lx, yy - ly)
+    a[(d < 66) & (trama < (66 - d) / 66)] = cor("4a6b70")
+    a[(d < 50) & (trama < (50 - d) / 34)] = cor("76897f")
+    a[d < 33] = cor("e9dfc0")
+    a[(d < 33) & (np.hypot(xx - lx + 5, yy - ly + 5) > 33)] = cor("c4b99c")
+    for cx, cy, r in ((148, 222, 6), (172, 214, 4), (176, 238, 5), (152, 246, 3)):
+        a[np.hypot(xx - cx, yy - cy) < r] = cor("d4c9a8")
+    # Nuvens finas
+    for cy, x0, l, c in ((168, 20, 90, "2f5160"), (186, 210, 100, "2f5160"), (250, 0, 120, "5c7a7a"),
+                         (243, 176, 90, "8b9a88"), (276, 190, 130, "5c7a7a")):
+        for i, k in enumerate((.5, 1, .8, .35)):
+            m = int(l * (1 - k) / 2)
+            a[cy + i, x0 + m:min(W, x0 + l - m)] = cor(c)
+    # Serras com neblina entre elas
+    x = np.arange(W)
+    for base, amp, f, c in ((282, 20, 1.0, "3a5a64"), (302, 14, 1.8, "28444f"), (322, 8, 2.9, "1b313c")):
+        topo = base - amp * (np.sin(x * .02 * f + 2.4) + .5 * np.sin(x * .061 * f) + .25 * np.sin(x * .23))
+        m = (yy > topo) & (yy < chao)
+        a[m] = cor(c)
+        a[m & (trama < (yy - base) / 90)] = cor("4a6b70")
+
+    pedra = [cor(c) for c in ("2b3440", "323d49", "384450", "2f3945")]
+    musgo = [cor(c) for c in ("2b4032", "3b5a3c", "56793f")]
+
+    def alvenaria(mask, claro=0):
+        """Blocos de pedra dentro da máscara, com luz na beirada de cima e da esquerda."""
+        fiada = yy // 9
+        col = (xx + (fiada % 2) * 9) // 18
+        cores = np.array(pedra)[(fiada * 7 + col * 5 + fiada * col) % 4] + claro
+        junta = (yy % 9 == 0) | ((xx + (fiada % 2) * 9) % 18 == 0)
+        cores[junta] = np.array(cor("1a212b")) + claro
+        a[mask] = np.clip(cores, 0, 255)[mask]
+        cima = mask & ~np.roll(mask, 1, 0)
+        esq = mask & ~np.roll(mask, 1, 1)
+        dire = mask & ~np.roll(mask, -1, 1)
+        a[dire] = cor("161c26")
+        a[esq] = cor("5a6975")
+        a[cima] = cor("6e7f88")
+
+    # Muro do fundo: baixo e quebrado, com vãos em arco nas pontas
+    quebra = np.interp(x, [0, 26, 40, 64, 78, 104, 105, 215, 216, 240, 262, 284, 300, 319],
+                       [226, 220, 238, 232, 262, 268, 318, 320, 262, 250, 262, 226, 214, 220])
+    quebra = (quebra // 5 * 5 + (x // 9 % 2) * 3)
+    muro = (yy > quebra) & (yy < chao)
+    for cx in (34, 286):
+        muro &= ~((np.abs(xx - cx) < 15) & (yy > 276) & (yy < 338))
+        muro &= ~((np.hypot(xx - cx, (yy - 277) * .8) < 15.5) & (yy <= 277))
+    alvenaria(muro, -8)
+    # Arco central: aro de aduelas, quebrado à direita
+    r = np.hypot(xx - 160, (yy - 246) * .92)
+    aro = (r > 52) & (r < 67) & (yy <= 246)
+    ang = np.degrees(np.arctan2(246 - yy, xx - 160))
+    aro &= ~((ang > 28) & (ang < 72 + 3 * np.sin(yy * .9)))
+    a[aro] = np.array(pedra)[((ang // 11).astype(int) * 3) % 4][aro] + 8
+    a[aro & (np.abs(ang % 11) < 1.1)] = cor("1a212b")
+    a[aro & (r < 53.4)] = cor("161c26")
+    a[aro & (r > 65.6)] = cor("6e7f88")
+    # Pilares do arco, com capitel e base
+    for x0 in (93, 212):
+        alvenaria((xx >= x0) & (xx < x0 + 15) & (yy >= 246) & (yy < chao + 4), 8)
+        for y0, y1, e in ((242, 248, 3), (chao - 4, chao + 6, 4)):
+            m = (xx >= x0 - e) & (xx < x0 + 15 + e) & (yy >= y0) & (yy < y1)
+            a[m] = cor("4b5965")
+            a[m & (yy == y0)] = cor("7f9098")
+            a[m & (yy == y1 - 1)] = cor("161c26")
+
+    # Árvore seca atrás do muro da direita
+    def galho(x, y, ang, comp, esp):
+        for i in range(int(comp)):
+            ang += rng.normal(0, 3.2)
+            x += math.sin(math.radians(ang))
+            y -= math.cos(math.radians(ang))
+            e = esp * (1 - .45 * i / comp)
+            x0, x1 = int(round(x - e)), int(round(x + e))
+            for px in range(max(0, x0), min(W, x1 + 1)):
+                if 0 <= y < H:
+                    a[int(y), px] = cor("3c3a3f") if px == x0 and e > 1 else cor("1c1f28")
+        if esp > .7:
+            for _ in range(3 if esp > 2 else 2):
+                galho(x, y, ang + rng.uniform(-48, 48), comp * rng.uniform(.55, .8), esp * .55)
+
+    galho(250, chao, -6, 74, 6)
+
+    # Chão de lajes, com mato nas juntas
+    terra = [cor(c) for c in ("4c5654", "424c4d", "374145", "2b343b", "202830", "171d26", "11151d", "0d1018")]
+    a[chao:] = degrade(terra, W, H - chao, .8)
+    a[chao:chao + 2] = cor("65706a")
+    y, passo, l = chao + 8, 9, 0
+    while y < H:
+        a[y] = (a[y] * .66).astype(np.uint8)
+        for px in range(-30 + (l % 2) * 17, W + 30, 34):
+            k = int(160 + (px - 160) * (1 + l * .16))
+            if 0 <= k < W:
+                a[max(y - passo, chao + 2):y, k] = (a[max(y - passo, chao + 2):y, k] * .7).astype(np.uint8)
+        passo += 3
+        y += passo
+        l += 1
+
+    def mato(px, py, n=5):
+        for _ in range(n):
+            bx, alt = px + rng.integers(-4, 5), rng.integers(2, 7)
+            inc = rng.uniform(-.5, .5)
+            for i in range(alt):
+                gx = int(bx + inc * i)
+                if 0 <= gx < W:
+                    a[py - i, gx] = musgo[min(2, i // 2)]
+
+    def pedregulho(cx, cy, rx, ry):
+        nx, ny = (xx - cx) / rx, (yy - cy) / ry
+        m = nx * nx + ny * ny < 1
+        luz = np.digitize(nx * LUZ[0] + ny * LUZ[1], [-.3, .3, .75])
+        a[m] = np.array([cor(c) for c in ("1c242e", "36424c", "505f69", "76868d")], np.uint8)[luz][m]
+
+    # Era no muro e nos pilares
+    for px, y0, comp in ((97, 250, 40), (103, 249, 24), (216, 250, 52), (222, 250, 30),
+                         (62, 236, 34), (270, 254, 30), (12, 226, 44), (304, 218, 50)):
+        gx = px
+        for i in range(comp):
+            gx += rng.integers(-1, 2)
+            for e in range(-1, 2):
+                if 0 <= gx + e < W and rng.random() < .75 - .5 * i / comp:
+                    a[y0 + i, gx + e] = musgo[rng.integers(0, 3)]
+    for px in (4, 18, 50, 66, 84, 114, 206, 236, 254, 274, 306, 314):
+        mato(px, chao + rng.integers(1, 5), 7)
+    for px, py in ((72, 366), (130, 356), (196, 358), (244, 372), (262, 356), (40, 372), (290, 380)):
+        mato(px, py, 4)
+    # Coluna tombada e pedras à direita, com o escudo apoiado
+    pedregulho(238, 364, 13, 8)
+    pedregulho(224, 369, 7, 5)
+    pedregulho(253, 370, 8, 5)
+    t = Tela(24, 32)
+    t.poligono([(3, 3), (20, 5), (20, 17), (11, 28), (2, 16)], OURO, .4)
+    t.poligono([(5, 5), (18, 7), (18, 16), (11, 25), (4, 15)], CAPA, .4)
+    t.membro((11, 8), (11, 20), 1, 1, OURO)
+    t.membro((7, 12), (15, 13), 1, 1, OURO)
+    img = Image.fromarray(a)
+    esc = t.fecha()
+    img.paste(esc, (207, 346), esc)
+    a = np.array(img)
+
+    # Roda de pedras da fogueira, com brasas e lenha
+    fx, fy = 104, 376
+    for ang_ in range(180, 361, 30):
+        pedregulho(fx + 19 * math.cos(math.radians(ang_)), fy + 6 * math.sin(math.radians(ang_)), 5, 4)
+    m = ((xx - fx) / 16) ** 2 + ((yy - fy) / 6) ** 2 < 1
+    a[m] = cor("1b1216")
+    a[m & (rng.random((H, W)) < .3)] = cor("ad2c36")
+    a[m & (rng.random((H, W)) < .12)] = cor("f58a3c")
+    t = Tela(48, 24)
+    t.membro((9, 17), (36, 9), 2.4, 2, COURO)
+    t.membro((39, 17), (12, 9), 2.4, 2, COURO)
+    img = Image.fromarray(a)
+    lenha = t.fecha()
+    img.paste(lenha, (fx - 24, fy - 14), lenha)
+    a = np.array(img)
+    for ang_ in range(0, 181, 30):
+        pedregulho(fx + 19 * math.cos(math.radians(ang_)), fy + 7 * math.sin(math.radians(ang_)), 5.4, 4.4)
+
+    # Luz quente do fogo, em degraus pontilhados
+    d = np.hypot(xx - fx, (yy - fy) * np.where(yy > chao, 1.9, 1.0))
+    solido = (yy >= chao) | muro | aro | ((np.abs(xx - 100) < 12) & (yy > 242))
+    f = np.clip((1 - d / 105) * 4 + trama - .5, 0, 3).astype(int)
+    ganho = np.array([[1, 1, 1], [1.22, 1.06, .92], [1.55, 1.18, .88], [1.95, 1.32, .86]])[f]
+    quente = np.clip(a * ganho, 0, 255).astype(np.uint8)
+    a[solido] = quente[solido]
+    Image.fromarray(a).save(IMAGENS / "santuario.png")
+
+
 def icone():
     """Ícone do app: o elmo do herói sobre o céu do jogo."""
     n = 32
@@ -515,4 +788,7 @@ if __name__ == "__main__":
     folha(quadros_bruto(), "brutamontes.png")
     cenario()
     tocha()
+    folha(quadros_descanso(), "heroi_descanso.png")
+    folha(fogueira(), "fogueira.png")
+    santuario()
     icone()
