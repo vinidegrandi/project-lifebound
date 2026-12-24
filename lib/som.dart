@@ -20,7 +20,18 @@ enum Efeito {
   faca,
   comer,
   graveto,
-  amolar;
+  amolar,
+
+  // Sintetizados por tool/gerar_efeitos.py
+  vento,
+  estrondo,
+  carga,
+  sino,
+  trovao,
+  gelo,
+  labareda,
+  magia,
+  corda;
 
   const Efeito([this._arquivo]);
 

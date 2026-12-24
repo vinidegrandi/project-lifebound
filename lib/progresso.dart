@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'atividades.dart';
 import 'avatar.dart';
+import 'equipamento.dart';
 import 'rotina.dart';
 
 enum Atributo {
@@ -26,12 +27,19 @@ typedef Registro = ({
   Atributo? atributo,
 });
 
+/// Guarda o preço pago, para uma mudança na tabela não mexer no saldo.
+typedef Compra = ({String item, int preco});
+
 /// O que a pessoa acumulou, sempre calculado a partir da lista de registros.
 ///
 /// Guardar só os registros e as escolhas permite mudar as regras depois, sem
 /// precisar corrigir o que já foi salvo.
 class Progresso {
-  const Progresso(this.registros, {this.distribuidos = const {}});
+  const Progresso(
+    this.registros, {
+    this.distribuidos = const {},
+    this.compras = const [],
+  });
 
   static const valorInicial = 5;
   static const pontosPorNivel = 3;
@@ -40,6 +48,7 @@ class Progresso {
 
   /// Pontos livres que a pessoa já aplicou em cada atributo.
   final Map<Atributo, int> distribuidos;
+  final List<Compra> compras;
 
   int get _xpTotal => registros.fold(0, (soma, r) => soma + r.atividade.xp);
 
@@ -74,6 +83,25 @@ class Progresso {
         distribuidos.values.fold(0, (soma, n) => soma + n),
   );
 
+  /// Moedas de todos os registros, também os de antes de a loja existir, menos
+  /// o que já foi gasto.
+  int get moedas => max(
+    0,
+    registros.fold(0, (soma, r) => soma + r.atividade.moedas) -
+        compras.fold(0, (soma, c) => soma + c.preco),
+  );
+
+  bool tem(Item item) => item.inicial || compras.any((c) => c.item == item.id);
+
+  /// Compra o [item], ou não muda nada se já for da pessoa ou faltar moeda.
+  Progresso comCompra(Item item) => tem(item) || item.preco > moedas
+      ? this
+      : Progresso(
+          registros,
+          distribuidos: distribuidos,
+          compras: [...compras, (item: item.id, preco: item.preco)],
+        );
+
   /// Aplica [pontos], ou não muda nada se passarem dos pontos livres.
   Progresso comPontos(Map<Atributo, int> pontos) {
     final total = pontos.values.fold(0, (soma, n) => soma + n);
@@ -84,13 +112,23 @@ class Progresso {
         for (final a in Atributo.values)
           a: (distribuidos[a] ?? 0) + (pontos[a] ?? 0),
       },
+      compras: compras,
     );
   }
 
-  Progresso comRegistro(Tarefa t, DateTime agora) => Progresso([
-    ...registros,
-    (atividade: t.atividade, quando: agora, tarefa: t.id, atributo: t.atributo),
-  ], distribuidos: distribuidos);
+  Progresso comRegistro(Tarefa t, DateTime agora) => Progresso(
+    [
+      ...registros,
+      (
+        atividade: t.atividade,
+        quando: agora,
+        tarefa: t.id,
+        atributo: t.atributo,
+      ),
+    ],
+    distribuidos: distribuidos,
+    compras: compras,
+  );
 }
 
 /// Respostas novas do formulário, que só valem a partir do [inicio].
@@ -181,8 +219,8 @@ class Salvo {
     final texto = await SharedPreferencesAsync().getString(_chave);
     if (texto == null) return const Salvo();
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som', 'rotina', 'troca' e 'avatar' não existem no que as
-    // primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
+    // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar' e 'compras' não
+    // existem no que as primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
@@ -201,6 +239,10 @@ class Salvo {
         distribuidos: {
           for (final a in Atributo.values) a: pontos[a.name] as int? ?? 0,
         },
+        compras: [
+          for (final c in json['compras'] as List? ?? const [])
+            (item: c['item'] as String, preco: c['preco'] as int),
+        ],
       ),
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
@@ -240,6 +282,9 @@ class Salvo {
         for (final MapEntry(:key, :value) in progresso.distribuidos.entries)
           key.name: value,
       },
+      'compras': [
+        for (final c in progresso.compras) {'item': c.item, 'preco': c.preco},
+      ],
       'diasPulados': diasPulados,
       'nome': nome,
       'rotina': rotina?.paraJson(),

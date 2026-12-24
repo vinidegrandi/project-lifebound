@@ -2,8 +2,11 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'arte_itens.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
+import 'equipamento.dart';
+import 'poses.dart';
 import 'tela.dart';
 
 /// Imagem com as [telas] do mesmo tamanho, em linhas de [colunas].
@@ -39,15 +42,36 @@ Future<Image> imagemDe(List<Tela> telas, {int? colunas}) {
 Future<Image> folhaDaLuta(Avatar v) =>
     imagemDe([for (var i = 0; i < quadrosDaLuta; i++) desenharLuta(v, i)]);
 
+/// Os [Gesto]s que [v] usa para lutar, um por linha. Abre mão da vez de tempos
+/// em tempos, para a tela não travar enquanto desenha.
+Future<Image> folhaDosGestos(Avatar v, List<Gesto> gestos) async {
+  final telas = <Tela>[];
+  final vazia = Tela(larguraDaLuta, alturaDaLuta, 0, 0);
+  for (final g in gestos) {
+    for (var i = 0; i < quadrosPorLinha; i++) {
+      telas.add(i < g.quadros ? desenharGesto(v, g, i) : vazia);
+    }
+    await Future<void>.delayed(Duration.zero);
+  }
+  return imagemDe(telas, colunas: quadrosPorLinha);
+}
+
+/// Colunas da folha dos gestos.
+const quadrosPorLinha = 8;
+
+/// A arma sozinha, apontada para cima, para os golpes em que ela fica gigante.
+Future<Image> imagemDaArma(Arma arma) {
+  final t = Tela(48, 48, 24, 34);
+  desenharArma(t, arma, (0, 0), 180, forca: 2);
+  t.contornar();
+  return imagemDe([t]);
+}
+
 /// Uma linha para cada [Descanso], na ordem do enum.
 Future<Image> folhaDoDescanso(Avatar v) => imagemDe([
   for (final d in Descanso.values)
     for (var i = 0; i < quadrosDoDescanso; i++) desenharDescanso(v, d, i),
 ], colunas: quadrosDoDescanso);
-
-/// Só para quem ataca de longe.
-Future<Image> folhaDoProjetil(Avatar v) =>
-    imagemDe([for (var i = 0; i < 2; i++) desenharProjetil(v, i)!]);
 
 /// Pixels do chão até o ponto mais alto do herói parado, com o chapéu.
 double alturaNaLuta(Avatar v) {

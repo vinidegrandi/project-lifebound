@@ -8,42 +8,49 @@ enum Atividade {
     'Musculação',
     pontos: {Atributo.forca: 2},
     xp: 40,
+    moedas: 10,
     monstro: Monstro.brutamontes,
   ),
   corrida(
     'Cardio',
     pontos: {Atributo.estamina: 2},
     xp: 40,
+    moedas: 10,
     monstro: Monstro.sofa,
   ),
   misto(
     'Musculação e cardio',
     pontos: {Atributo.forca: 1, Atributo.estamina: 1},
     xp: 40,
+    moedas: 10,
     monstro: Monstro.brutamontes,
   ),
   esporte(
     'Esporte',
     pontos: {Atributo.estamina: 2},
     xp: 40,
+    moedas: 10,
     monstro: Monstro.bola,
   ),
   trabalho(
     'Trabalhar',
     pontos: {Atributo.estamina: 2},
     xp: 30,
+    moedas: 8,
     monstro: Monstro.papelada,
   ),
   procura(
     'Procurar emprego',
     pontos: {Atributo.estamina: 2},
     xp: 30,
+    moedas: 8,
     monstro: Monstro.porta,
   ),
   casa(
     'Cuidar da casa',
     pontos: {Atributo.estamina: 2},
     xp: 30,
+    moedas: 8,
     monstro: Monstro.louca,
   ),
   estudo(
@@ -51,24 +58,28 @@ enum Atividade {
     pontos: {Atributo.inteligencia: 2},
     // Metade a mais que o trabalho e a leitura.
     xp: 45,
+    moedas: 12,
     monstro: Monstro.grimorio,
   ),
   leitura(
     'Ler um livro',
     pontos: {Atributo.inteligencia: 2},
     xp: 30,
+    moedas: 8,
     monstro: Monstro.lesma,
   ),
   alimentacao(
     'Comer bem',
     pontos: {Atributo.forca: 1},
     xp: 20,
+    moedas: 5,
     monstro: Monstro.hamburguer,
   ),
   sono(
     'Dormir bem',
     pontos: {Atributo.inteligencia: 1},
     xp: 20,
+    moedas: 5,
     monstro: Monstro.insonia,
   );
 
@@ -76,6 +87,7 @@ enum Atividade {
     this.nome, {
     required this.pontos,
     required this.xp,
+    required this.moedas,
     required this.monstro,
   });
 
@@ -84,6 +96,9 @@ enum Atividade {
   /// O que cada registro soma, sempre em pontos inteiros.
   final Map<Atributo, int> pontos;
   final int xp;
+
+  /// Para gastar na loja.
+  final int moedas;
   final Monstro monstro;
 
   /// Os mesmos pontos, todos em [atributo] quando ele depende da pessoa, como

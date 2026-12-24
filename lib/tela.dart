@@ -108,6 +108,39 @@ class Tela {
     );
   }
 
+  /// Cápsulas em sequência, pintadas como uma peça só. Com um [membro] atrás do
+  /// outro, cada emenda ficaria escura.
+  void tira(List<(Ponto, double)> eixo, List<int> rampa) {
+    final folga = eixo.map((e) => e.$2).reduce(max);
+    final xs = eixo.map((e) => e.$1.$1), ys = eixo.map((e) => e.$1.$2);
+    _pinta(
+      xs.reduce(min) - folga,
+      ys.reduce(min) - folga,
+      xs.reduce(max) + folga,
+      ys.reduce(max) + folga,
+      rampa,
+      (x, y) {
+        var perto = 1.0;
+        double? luz;
+        for (var i = 1; i < eixo.length; i++) {
+          final ((ax, ay), ra) = eixo[i - 1];
+          final ((bx, by), rb) = eixo[i];
+          final dx = bx - ax, dy = by - ay;
+          final t =
+              (((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy + 1e-6))
+                  .clamp(0.0, 1.0);
+          final nx = x - ax - t * dx, ny = y - ay - t * dy;
+          final raio = max(ra + (rb - ra) * t, .1);
+          final longe = (nx * nx + ny * ny) / (raio * raio);
+          if (longe > perto) continue;
+          perto = longe;
+          luz = (nx * -.55 + ny * -.83) / raio;
+        }
+        return luz;
+      },
+    );
+  }
+
   void elipse(Ponto c, double rx, double ry, List<int> rampa) =>
       _pinta(c.$1 - rx, c.$2 - ry, c.$1 + rx, c.$2 + ry, rampa, (x, y) {
         final u = (x - c.$1) / rx, v = (y - c.$2) / ry;
@@ -140,6 +173,38 @@ class Tela {
   void ponto(double x, double y, int cor) {
     final a = x.round() + ox, b = y.round() + oy;
     if (a >= 0 && a < largura && b >= 0 && b < altura) _cor(a, b, cor);
+  }
+
+  /// Uma cópia girada em volta de [centro], pixel a pixel.
+  Tela girada(double graus, Ponto centro) {
+    final r = graus * pi / 180, s = sin(r), c = cos(r);
+    final (cx, cy) = centro;
+    return _copia((x, y) {
+      final dx = x - ox - cx, dy = y - oy - cy;
+      return (
+        (cx + dx * c + dy * s).round() + ox,
+        (cy - dx * s + dy * c).round() + oy,
+      );
+    });
+  }
+
+  /// Uma cópia virada para o outro lado, com o eixo em [x].
+  Tela espelhada(double x) => _copia((a, b) => ((2 * (x + ox)).round() - a, b));
+
+  /// Cada ponto da cópia vem do ponto que [de] indica.
+  Tela _copia((int, int) Function(int x, int y) de) {
+    final nova = Tela(largura, altura, ox, oy);
+    for (var y = 0; y < altura; y++) {
+      for (var x = 0; x < largura; x++) {
+        final (a, b) = de(x, y);
+        if (a < 0 || a >= largura || b < 0 || b >= altura) continue;
+        final i = (y * largura + x) * 4, j = (b * largura + a) * 4;
+        for (var c = 0; c < 4; c++) {
+          nova.px[i + c] = px[j + c];
+        }
+      }
+    }
+    return nova;
   }
 
   /// Contorno escuro em volta de tudo o que foi desenhado.

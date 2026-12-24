@@ -6,119 +6,40 @@ library;
 
 import 'dart:math';
 
+import 'arte_itens.dart';
 import 'avatar.dart';
+import 'equipamento.dart';
+import 'poses.dart';
 import 'tela.dart';
 
-const _aco = [0x2b3145, 0x4b566f, 0x7f8ea6, 0xc3d0dc];
-const _acoEscuro = [0x1d2133, 0x343c54, 0x566179, 0x8593a8];
-const _vermelho = [0x4a1026, 0x7a1a2f, 0xad2c36, 0xd6503f];
-const _couro = [0x2e1a1c, 0x4e2e26, 0x764a33, 0xa06f45];
-const _ouro = [0x6b3d1c, 0xa8692a, 0xdca03f, 0xffdf83];
-const _lamina = [0x5b6b88, 0x9fb2c8, 0xdbe8ee, 0xffffff];
-const _veneno = [0x1f6b3a, 0x3aa84a, 0x86dc55, 0xdcff9a];
-const _petroleo = [0x15262f, 0x234350, 0x356671, 0x5c949a];
-const _petroleoEscuro = [0x101c25, 0x1a313c, 0x284b57, 0x406c75];
-const _mostarda = [0x6b3f14, 0xa56a1e, 0xd29a35, 0xf0c968];
-const _cinza = [0x3b3f5c, 0x5c6483, 0x8790ab, 0xb9c1d2];
-const _cinzaEscuro = [0x2c2f48, 0x464c69, 0x687089, 0x929bb0];
-const _cristal = [0x1b6f8f, 0x35b6cf, 0x8ff0f0, 0xffffff];
-const _madeira = [0x33201a, 0x5a3a26, 0x855a36, 0xb5854f];
-const _pelo = [0x46404e, 0x6f6774, 0xa1989f, 0xd8d0cc];
-const _verde = [0x1f3a24, 0x335c30, 0x528a3e, 0x82b856];
-const _verdeEscuro = [0x182c20, 0x274629, 0x3d6833, 0x5e8b46];
-const _calca = [0x2a1b2e, 0x46293f, 0x693c4c, 0x8f5757];
-const _osso = [0x77604e, 0xb39a73, 0xe2d0a0, 0xfff4d0];
+export 'poses.dart' show quadrosDaLuta;
+
 const _batata = [0x6b4a26, 0x9a7038, 0xc79d55, 0xe6c684];
 const _miolo = [0xb59a4e, 0xd9c274, 0xf1e2a0, 0xfff6cf];
 const _carne = [0x5a2417, 0x8f4222, 0xc06a30, 0xe39a4e];
-const _pedra = [0x3b4048, 0x5a626c, 0x838d97, 0xaeb7bd];
 
-/// Cores de cada parte do traje. O que é nulo fica à mostra.
-class _Tecidos {
-  const _Tecidos({
-    required this.tronco,
-    required this.manga,
-    required this.mangaDeTras,
-    required this.perna,
-    required this.pernaDeTras,
-    required this.bota,
-    this.punho,
-    this.luva,
-    this.capa,
-    this.ombreira,
-    this.saia,
-  });
-
-  final List<int>? tronco, manga, mangaDeTras, punho, luva, capa, ombreira;
-  final List<int> perna, pernaDeTras, bota;
-
-  /// Cor e comprimento: 1 vai até os pés.
-  final (List<int>, double)? saia;
-
-  static _Tecidos de(Traje t) => switch (t) {
-    Traje.armadura => const _Tecidos(
-      tronco: _aco,
-      manga: _aco,
-      mangaDeTras: _acoEscuro,
-      perna: _aco,
-      pernaDeTras: _acoEscuro,
-      bota: _aco,
-      luva: _aco,
-      capa: _vermelho,
-      ombreira: _aco,
-    ),
-    Traje.couroLeve => const _Tecidos(
-      tronco: _petroleo,
-      manga: _petroleo,
-      mangaDeTras: _petroleoEscuro,
-      perna: _calca,
-      pernaDeTras: _calca,
-      bota: _couro,
-      punho: _couro,
-      capa: _petroleoEscuro,
-      saia: (_petroleo, .3),
-    ),
-    Traje.manto => const _Tecidos(
-      tronco: _cinza,
-      manga: _cinza,
-      mangaDeTras: _cinzaEscuro,
-      perna: _cinza,
-      pernaDeTras: _cinzaEscuro,
-      bota: _couro,
-      saia: (_cinza, 1),
-    ),
-    Traje.peles => const _Tecidos(
-      tronco: null,
-      manga: null,
-      mangaDeTras: null,
-      perna: _couro,
-      pernaDeTras: _couro,
-      bota: _pelo,
-      punho: _couro,
-      ombreira: _pelo,
-      saia: (_pelo, .36),
-    ),
-    Traje.tunica => const _Tecidos(
-      tronco: _verde,
-      manga: _verde,
-      mangaDeTras: _verdeEscuro,
-      perna: _couro,
-      pernaDeTras: _couro,
-      bota: _madeira,
-      punho: _couro,
-      saia: (_verde, .34),
-    ),
-  };
-}
+/// A mesma cor na sombra, para o braço e a perna de trás.
+Rampa _naSombra(Rampa cor) => [
+  for (final c in cor)
+    (c >> 16) * 7 ~/ 10 << 16 |
+        (c >> 8 & 255) * 7 ~/ 10 << 8 |
+        (c & 255) * 3 ~/ 4,
+];
 
 class _Corpo {
   _Corpo(this.v)
-    : roupa = _Tecidos.de(v.equipamento.traje),
+    : eq = v.equipamento,
+      torso = visualDo(v.equipamento.torso).torso,
+      pernas = visualDo(v.equipamento.pernas).pernas,
+      pes = visualDo(v.equipamento.pes).pes,
       alto = v.altura.escala * (v.sexo == Sexo.mulher ? .97 : 1),
       largo = v.largura.escala * (v.sexo == Sexo.mulher ? .92 : 1);
 
   final Avatar v;
-  final _Tecidos roupa;
+  final Equipamento eq;
+  final VisualDoTorso torso;
+  final VisualDasPernas pernas;
+  final VisualDosPes pes;
   final double alto, largo;
 
   List<int> get pele => v.pele.rampa;
@@ -129,46 +50,52 @@ class _Corpo {
 
   /// Manga, mão e punho. O manto abre no pulso.
   void braco(Tela t, Ponto o, Ponto c, Ponto m, double k, {bool tras = false}) {
-    final cor = (tras ? roupa.mangaDeTras : roupa.manga) ?? pele;
+    final manga = torso.manga;
+    final cor = manga == null
+        ? pele
+        : tras
+        ? torso.mangaDeTras ?? _naSombra(manga)
+        : manga;
     final g = membros * k;
-    final largaNoPulso = v.equipamento.traje == Traje.manto;
+    final largaNoPulso = torso.pulsoLargo;
     t.membro(o, c, 2.6 * g, 2.3 * g, cor);
     if (largaNoPulso) t.elipse(m, 1.9 * k, 1.9 * k, pele);
     final pulso = largaNoPulso
         ? (c.$1 + (m.$1 - c.$1) * .72, c.$2 + (m.$2 - c.$2) * .72)
         : m;
     t.membro(c, pulso, 2.3 * g, largaNoPulso ? 3.2 * k : 2.0 * g, cor);
-    if (roupa.punho case final punho?) {
+    if (torso.punho case final punho?) {
       Ponto entre(double f) =>
           (c.$1 + (m.$1 - c.$1) * f, c.$2 + (m.$2 - c.$2) * f);
       t.membro(entre(.35), entre(.7), 2.3 * g, 2.2 * g, punho);
     }
     if (!largaNoPulso) {
-      t.elipse(m, 1.9 * k, 1.8 * k, roupa.luva ?? pele);
+      t.elipse(m, 1.9 * k, 1.8 * k, torso.luva ?? pele);
     }
   }
 
   /// [q] é o quadril e [p], o peito. [d] é para onde ele olha: 1 é a direita.
   void tronco(Tela t, Ponto q, Ponto p, int d, double k) {
-    final couroNoPeito = v.equipamento.traje == Traje.peles;
-    final cor = roupa.tronco ?? pele;
+    final aMostra = torso.tronco == null;
+    final cor = torso.tronco ?? pele;
+    final peito = torso.peito ?? cor;
     final l = largo * k;
     Ponto entre(double f, [double x = 0]) =>
         (q.$1 + (p.$1 - q.$1) * f + d * x, q.$2 + (p.$2 - q.$2) * f);
     if (mulher) {
       final c = entre(.45);
       t.membro(q, c, 4.5 * l, 3.7 * l, cor);
-      t.membro(c, p, 3.7 * l, 4.8 * l, couroNoPeito ? _couro : cor);
+      t.membro(c, p, 3.7 * l, 4.8 * l, peito);
       t.membro(
         entre(.9, 1.2 * l),
         entre(.75, 1.6 * l),
         3.6 * l,
         3.4 * l,
-        couroNoPeito ? _couro : cor,
+        peito,
       );
     } else {
       t.membro(q, p, 4.2 * l, 5.6 * l, cor);
-      if (couroNoPeito) {
+      if (aMostra) {
         // Peitoral e abdômen
         final (x, y) = entre(.62, 1);
         for (final i in [0, 1, 2, 3]) {
@@ -178,49 +105,199 @@ class _Corpo {
         t.ponto(x + d * 2, y + 5, pele[1]);
       }
     }
-    switch (v.equipamento.traje) {
-      case Traje.couroLeve || Traje.peles:
-        t.membro(entre(1.15, -3 * l), entre(.1, 3.4 * l), .9, .9, _couro);
-      case Traje.tunica:
-        t.membro(entre(1.15, 3 * l), entre(.1, -3.4 * l), .9, .9, _couro);
-      case Traje.manto:
-        t.membro(entre(.95, 3.2 * l), entre(.1, 2.6 * l), .8, .8, _cinzaEscuro);
-      case Traje.armadura:
-        break;
+    if (torso.marca case final marca?) _marca(t, marca, entre, l);
+    if (torso.tira case final tira?) {
+      final s = torso.tiraParaTras ? -1 : 1;
+      if (torso.pulsoLargo) {
+        t.membro(entre(.95, 3.2 * l), entre(.1, 2.6 * l), .8, .8, tira);
+      } else {
+        t.membro(entre(1.15, 3 * l * s), entre(.1, -3.4 * l * s), .9, .9, tira);
+      }
     }
     t.membro(
       (q.$1 - 3 * l, q.$2 - .5),
       (q.$1 + 3 * l, q.$2 - .5),
       1.5,
       1.5,
-      v.equipamento.traje == Traje.manto ? _mostarda : _couro,
+      torso.cinto,
     );
-    t.ponto(q.$1 + d * 2, q.$2 - 1, _ouro[3]);
+    t.ponto(q.$1 + d * 2, q.$2 - 1, Tintas.ouro[3]);
   }
 
-  void ombro(Tela t, Ponto o, double k) {
-    final cor = roupa.ombreira ?? roupa.manga;
+  /// O desenho do peito. Em [entre], a altura vai de 0, no quadril, a 1.
+  void _marca(
+    Tela t,
+    Marca marca,
+    Ponto Function(double, [double]) entre,
+    double l,
+  ) {
+    final cor = torso.corDaMarca;
+    void p(double f, double x, int tom) {
+      final (a, b) = entre(f, x);
+      t.ponto(a, b, cor[tom]);
+    }
+
+    switch (marca) {
+      case Marca.cruz:
+        for (var y = .3; y < 1.05; y += .1) {
+          p(y, 2 * l, 2);
+          p(y, 2 * l + 1, 2);
+        }
+        for (var x = -.5; x < 4.5; x++) {
+          p(.8, x * l, 2);
+          p(.7, x * l, 2);
+        }
+      case Marca.sol:
+        final c = entre(.72, 2 * l);
+        for (var a = 0; a < 360; a += 45) {
+          final (x, y) = anda(c, a.toDouble(), 3);
+          t.ponto(x, y, cor[2]);
+        }
+        t.elipse(c, 1.5, 1.5, cor);
+      case Marca.escamas:
+        for (var i = 0; i < 4; i++) {
+          for (var x = -2.0; x <= 4; x += 2) {
+            p(.25 + i * .24, x + (i.isEven ? 0 : 1), i == 3 ? 3 : 2);
+          }
+        }
+      case Marca.botoes:
+        for (final f in const [.3, .55, .8, 1.05]) {
+          p(f, 3 * l, 3);
+        }
+      case Marca.malha:
+        for (var i = 0; i < 5; i++) {
+          for (var x = -3.0; x <= 4; x += 2) {
+            p(.2 + i * .2, x + (i.isEven ? 0 : 1), 1);
+          }
+        }
+      case Marca.estrelas:
+        for (final (f, x) in const [(.95, 1.0), (.65, 3.0), (.4, 0.0)]) {
+          p(f, x * l, 3);
+          p(f, x * l + 1, 1);
+          p(f, x * l - 1, 1);
+        }
+      case Marca.costelas:
+        for (final f in const [.4, .62, .84]) {
+          for (var x = 0.0; x <= 4; x++) {
+            p(f + (x > 2 ? .06 : 0), x * l, x == 4 ? 1 : 2);
+          }
+        }
+      case Marca.laco:
+        for (final f in const [.6, .8, 1.0]) {
+          p(f, 2 * l, 3);
+          p(f - .1, 3 * l, 2);
+          p(f, 4 * l, 3);
+        }
+      case Marca.folhas:
+        for (final (f, x) in const [
+          (.35, 2.0),
+          (.5, 1.0),
+          (.65, 2.0),
+          (.8, 3.0),
+          (.95, 2.0),
+        ]) {
+          p(f, x * l, 2);
+          p(f + .08, x * l + 1, 3);
+        }
+    }
+  }
+
+  void ombro(Tela t, Ponto o, int d, double k) {
+    final cor = torso.ombreira ?? torso.manga;
     if (cor == null) return;
-    if (cor == _pelo) {
-      for (final (x, y) in [(-3.0, 1.0), (2.6, 1.2), (0.0, -.6)]) {
-        t.elipse((o.$1 + x * k, o.$2 + y * k), 3 * k, 2.8 * k, _pelo);
-      }
-    } else {
-      final r = roupa.ombreira == null ? 2.9 : 3.7;
-      t.elipse((o.$1, o.$2 + .5), r * membros * k, (r - .4) * membros * k, cor);
+    if (torso.ombreira == null) {
+      t.elipse((o.$1, o.$2 + .5), 2.9 * membros * k, 2.5 * membros * k, cor);
+      return;
+    }
+    switch (torso.tipoDeOmbreira) {
+      case Ombreira.pelo:
+        for (final (x, y) in [(-3.0, 1.0), (2.6, 1.2), (0.0, -.6)]) {
+          t.elipse((o.$1 + x * k, o.$2 + y * k), 3 * k, 2.8 * k, cor);
+        }
+      case Ombreira.placa:
+        t.elipse((o.$1, o.$2 + .5), 3.7 * membros * k, 3.3 * membros * k, cor);
+      case Ombreira.espinhos:
+        for (final (x, y) in const [(-5.0, -4.0), (0.0, -6.0)]) {
+          t.membro(
+            o,
+            (o.$1 + d * x * k, o.$2 + y * k),
+            1.6 * k,
+            .4,
+            cor == Tintas.breu ? Tintas.ferro : cor,
+          );
+        }
+        t.elipse((o.$1, o.$2 + .5), 3.7 * membros * k, 3.3 * membros * k, cor);
+      case Ombreira.penas:
+        for (final (x, y) in const [(-6.0, 5.0), (-3.0, 7.0), (0.6, 7.6)]) {
+          t.membro(o, (o.$1 + d * x * k, o.$2 + y * k), 2.4 * k, .9 * k, cor);
+        }
+        t.elipse((o.$1, o.$2), 3.4 * k, 2.8 * k, cor);
     }
   }
 
   /// Gola ou cachecol, que cobre o pescoço.
   void gola(Tela t, Ponto o, int d, double k) {
-    if (v.equipamento.traje != Traje.couroLeve) return;
+    if (torso.gola case final cor?) {
+      t.membro(
+        (o.$1 - d * 3 * k, o.$2 - 1.6 * k),
+        (o.$1 + d * 3 * k, o.$2 - 1 * k),
+        2 * k,
+        2 * k,
+        cor,
+      );
+    }
+  }
+
+  /// Da coxa ao pé. [q], [j] e [pe] são quadril, joelho e pé. Os raios seguem
+  /// a [medida] de cada cena.
+  void perna(
+    Tela t,
+    Ponto q,
+    Ponto j,
+    Ponto pe,
+    int d, {
+    required bool tras,
+    required ({double coxa, double joelho, double canela, double pe}) medida,
+  }) {
+    final cor = tras ? pernas.tras ?? _naSombra(pernas.cor) : pernas.cor;
+    final bota = tras ? pes.tras ?? _naSombra(pes.cor) : pes.cor;
+    final g = membros;
+    final m = medida;
+    t.membro(q, j, m.coxa * g, m.joelho * g, cor);
+    t.membro(j, pe, (m.joelho - .1) * g, m.canela * g, cor);
+    if (pernas.joelheira case final joelheira?) {
+      t.elipse(
+        (j.$1 + d * .6, j.$2),
+        (m.joelho - .3) * g,
+        (m.joelho - .1) * g,
+        tras ? _naSombra(joelheira) : joelheira,
+      );
+    }
+    final meio = ((j.$1 + pe.$1) / 2, (j.$2 + pe.$2) / 2);
+    if (!identical(pes.cor, pernas.cor)) {
+      t.membro(meio, pe, (m.canela + .4) * g, (m.canela + .2) * g, bota);
+    }
+    if (pes.cano case final cano?) {
+      t.membro(
+        (meio.$1 - 1.6 * g, meio.$2),
+        (meio.$1 + 1.6 * g, meio.$2),
+        1.3,
+        1.3,
+        tras ? _naSombra(cano) : cano,
+      );
+    }
     t.membro(
-      (o.$1 - d * 3 * k, o.$2 - 1.6 * k),
-      (o.$1 + d * 3 * k, o.$2 - 1 * k),
-      2 * k,
-      2 * k,
-      _mostarda,
+      (pe.$1 - d * .5, pe.$2 + 1),
+      (pe.$1 + d * m.pe, pe.$2 + 1.4),
+      1.7,
+      1.4,
+      bota,
     );
+    if (pes.garras) {
+      final (x, y) = (pe.$1 + d * (m.pe + 1.4), pe.$2 + 2);
+      t.ponto(x, y, Tintas.osso[3]);
+      t.ponto(x - d * 2, y, Tintas.osso[3]);
+    }
   }
 
   // ------------------------------------------------------------------ cabeça
@@ -248,7 +325,7 @@ class _Corpo {
           1.1 * k,
           cor,
         );
-        t.elipse(em(-6.8, -3.6), 1.4 * k, 1.6 * k, _vermelho);
+        t.elipse(em(-6.8, -3.6), 1.4 * k, 1.6 * k, Tintas.vermelho);
       case Cabelo.tranca:
         for (var i = 0; i < 5; i++) {
           t.elipse(
@@ -258,7 +335,7 @@ class _Corpo {
             cor,
           );
         }
-        t.elipse(em(-6 - vento * 1.7, 18.6), 1.3 * k, 1.5 * k, _vermelho);
+        t.elipse(em(-6 - vento * 1.7, 18.6), 1.3 * k, 1.5 * k, Tintas.vermelho);
       case _:
         break;
     }
@@ -274,8 +351,10 @@ class _Corpo {
     double boca = 0,
     double vento = 0,
   }) {
-    final chapeu = coberta ? v.equipamento.chapeu : null;
-    if (chapeu == Chapeu.elmo) return _elmo(t, h, d, k, vento);
+    final chapeu = coberta ? eq.cabeca : null;
+    if (chapeu != null && elmoFechado(chapeu)) {
+      return desenharChapeu(t, chapeu, h, d, k, vento: vento);
+    }
     Ponto em(double x, double y) => (h.$1 + d * x * k, h.$2 + y * k);
     void p(double x, double y, int c) {
       final (a, b) = em(x, y);
@@ -348,7 +427,7 @@ class _Corpo {
     p(6.6, 2, pele[1]);
     p(4, 0, pisca ? pele[1] : contorno);
     // Em pele escura, o olho some sem o branco.
-    if (!pisca && v.pele.index >= Pele.negra.index) p(5, 0, _osso[2]);
+    if (!pisca && v.pele.index >= Pele.negra.index) p(5, 0, Tintas.osso[2]);
     if (mulher) {
       if (!pisca) p(4, 1, contorno);
       p(3, 0, pisca ? pele[1] : contorno);
@@ -361,358 +440,11 @@ class _Corpo {
     }
     if (boca > 0) p(5, 3, contorno);
 
-    switch (chapeu) {
-      case Chapeu.capuz:
-        t.membro(em(-3.6, -2.4), em(-5, 6), 4.8 * k, 3.2 * k, _petroleo);
-        t.membro(em(-3, -5.6), em(3.6, -6), 3 * k, 2 * k, _petroleo);
-        t.membro(em(-7, -4), em(-9.4, -1.6), 2.4 * k, 1 * k, _petroleo);
-        // Lenço no rosto
-        t.membro(em(5, 4.4), em(-1, 4.4), 1.7 * k, 2.6 * k, _mostarda);
-      case Chapeu.chapeu:
-        t.membro(em(-9.5, -4), em(8.5, -5.4), 1.3 * k, 1 * k, _cinza);
-        t.membro(em(-.8, -7), em(-3, -14), 5 * k, 2.8 * k, _cinza);
-        t.membro(em(-3, -14), em(-8 - vento, -18), 2.8 * k, .8 * k, _cinza);
-        t.membro(em(-5, -6.6), em(3.6, -7.4), 1 * k, 1 * k, _mostarda);
-      case Chapeu.elmoDeChifres:
-        t.membro(em(-4, -5), em(2.6, -5.4), 3.4 * k, 3 * k, _aco);
-        t.membro(em(-6, -3), em(5, -3.6), 1 * k, 1 * k, _ouro);
-        t.membro(em(-2.4, -6), em(-6.4, -9), 2 * k, 1.5 * k, _osso);
-        t.membro(em(-6.4, -9), em(-6, -14), 1.5 * k, .5 * k, _osso);
-        t.membro(em(3, -7), em(6.4, -9.6), 1.6 * k, 1.2 * k, _osso);
-        t.membro(em(6.4, -9.6), em(6, -13.6), 1.2 * k, .5 * k, _osso);
-      case Chapeu.gorro:
-        t.membro(em(-5, -5.4), em(3, -6), 3.2 * k, 2 * k, _verde);
-        t.membro(em(-6, -3.6), em(8, -4.6), 1.1 * k, .7 * k, _verdeEscuro);
-        t.membro(em(-3, -6), em(-10 - vento, -11), 1.1 * k, .6 * k, _vermelho);
-      case Chapeu.elmo || null:
-        break;
-    }
-  }
-
-  void _elmo(Tela t, Ponto h, int d, double k, double vento) {
-    final (hx, hy) = h;
-    double x(double a) => hx + d * a;
-    t.membro((x(-1), hy - 6), (x(-8 - vento), hy - 4), 1.9, 1, _vermelho);
-    t.elipse(h, 5.2, 6, _aco);
-    t.poligono(
-      [(x(1), hy - 1), (x(6), hy - 1), (x(5.5), hy + 5), (x(1), hy + 6)],
-      _aco,
-      .5,
-    );
-    for (var i = 1; i < 6; i++) {
-      t.ponto(x(i.toDouble()), hy - 1, contorno);
-    }
-    t.ponto(x(4), hy - 1, _ouro[3]);
-    for (var i = 0; i < 3; i++) {
-      t.ponto(x(3), hy + 1 + i, _aco[0]);
-    }
-  }
-
-  /// O que cobre a cabeça na luta, no chão, ao lado do tronco de árvore.
-  void chapeuNoChao(Tela t) {
-    switch (v.equipamento.chapeu) {
-      case Chapeu.elmo:
-        t.membro((32, -10), (37, -8), 1.6, 1, _vermelho);
-        t.elipse((30, -5), 4.8, 5.4, _aco);
-        t.poligono([(25, -5), (30, -5), (30, 0), (26, 0)], _aco, 0);
-        for (var x = 26.0; x < 30; x++) {
-          t.ponto(x, -6, contorno);
-        }
-      case Chapeu.capuz:
-        t.membro((27, -2), (35, -2), 2.6, 1.8, _petroleo);
-        t.elipse((30, -4.4), 3.6, 2.6, _petroleo);
-        t.membro((27, -1), (32, -1.4), 1, 1, _mostarda);
-      case Chapeu.chapeu:
-        t.membro((30, -3), (32, -11), 4.6, 2.4, _cinza);
-        t.membro((32, -11), (36.4, -13), 2.4, .7, _cinza);
-        t.membro((26.4, -4), (34, -4), 1, 1, _mostarda);
-        t.membro((23, -1), (38, -1), 1.3, 1.3, _cinza);
-      case Chapeu.elmoDeChifres:
-        t.membro((26, -4), (22.6, -9), 1.5, .5, _osso);
-        t.membro((34, -4), (37.4, -9), 1.5, .5, _osso);
-        t.elipse((30, -4), 4.8, 4.6, _aco);
-        t.membro((26, -1), (34, -1), 1, 1, _ouro);
-      case Chapeu.gorro:
-        t.membro((32, -4), (38, -10), 1.1, .6, _vermelho);
-        t.membro((28, -3.4), (33, -3), 2.8, 2, _verde);
-        t.membro((25, -1), (36, -1), 1, .8, _verdeEscuro);
-    }
+    if (chapeu != null) desenharChapeu(t, chapeu, h, d, k, vento: vento);
   }
 }
 
 // ----------------------------------------------------------------------- luta
-
-/// Ângulos do boneco, virado para a direita.
-class _Pose {
-  const _Pose(
-    this.q,
-    this.tronco,
-    this.pernaF,
-    this.pernaT,
-    this.bracoF,
-    this.bracoT,
-    this.arma, {
-    this.capa = 0,
-    this.rastro,
-    this.forca = 0,
-    this.corda,
-  });
-
-  /// Quadril, com as pernas de altura média.
-  final Ponto q;
-  final double tronco;
-  final Ponto pernaF, pernaT, bracoF, bracoT;
-
-  /// Ângulo da arma. No arco, para onde ele aponta.
-  final double arma;
-  final double capa;
-  final Ponto? rastro;
-
-  /// Brilho do cajado, de 0 a 2.
-  final double forca;
-
-  /// Arco: se a corda está puxada até a mão da frente, com a flecha.
-  final bool? corda;
-
-  _Pose com({
-    double? tronco,
-    Ponto? bracoF,
-    Ponto? bracoT,
-    double? arma,
-    bool semRastro = false,
-    Ponto? rastro,
-    double forca = 0,
-    bool? corda,
-  }) => _Pose(
-    q,
-    tronco ?? this.tronco,
-    pernaF,
-    pernaT,
-    bracoF ?? this.bracoF,
-    bracoT ?? this.bracoT,
-    arma ?? this.arma,
-    capa: capa,
-    rastro: semRastro ? null : rastro ?? this.rastro,
-    forca: forca,
-    corda: corda,
-  );
-}
-
-/// 0-3 parado, 4-9 correndo, 10-15 ataque, 16-17 ferido, 18-19 vitória.
-/// O golpe acerta, ou o projétil sai, no quadro 12.
-const quadrosDaLuta = 20;
-
-_Pose _pose(int i, Arma arma) {
-  final _Pose base;
-  if (i < 4) {
-    final s = sin(i / 4 * 2 * pi);
-    base = _Pose(
-      (30, 43 + .5 * s),
-      2,
-      (12, 2 - 4 * s),
-      (-14, -16 - 4 * s),
-      (18 + 3 * s, 75),
-      (25, 70),
-      140 + 3 * s,
-      capa: 1 + s,
-    );
-  } else if (i < 10) {
-    final f = (i - 4) / 6 * 2 * pi;
-    final a = sin(f), b = sin(f + pi), c = cos(f);
-    base = _Pose(
-      (30, 42.5 - c.abs() * 1.5),
-      14,
-      (38 * a + 6, 38 * a - 18 - 26 * max(0.0, c)),
-      (38 * b + 6, 38 * b - 18 - 26 * max(0.0, -c)),
-      (-25 * a, 55 - 20 * a),
-      (25 * a + 10, 80),
-      118 - 12 * a,
-      capa: 7 + 2 * sin(2 * f),
-    );
-  } else {
-    base = const [
-      _Pose((28, 43.5), -8, (16, 4), (-14, -22), (-60, -110), (40, 80), -160),
-      _Pose(
-        (28, 44),
-        -12,
-        (20, 4),
-        (-12, -26),
-        (-140, -170),
-        (45, 80),
-        -130,
-        capa: -1,
-      ),
-      _Pose(
-        (34, 45),
-        16,
-        (48, 0),
-        (-30, -38),
-        (95, 90),
-        (-10, 30),
-        98,
-        capa: 8,
-        rastro: (200, 98),
-      ),
-      _Pose(
-        (35, 45.5),
-        22,
-        (52, 0),
-        (-34, -40),
-        (60, 50),
-        (-20, 20),
-        50,
-        capa: 9,
-        rastro: (120, 50),
-      ),
-      _Pose(
-        (34, 45),
-        18,
-        (46, 0),
-        (-30, -36),
-        (50, 50),
-        (-10, 40),
-        56,
-        capa: 5,
-      ),
-      _Pose(
-        (31, 43.5),
-        8,
-        (24, 0),
-        (-18, -24),
-        (25, 70),
-        (15, 60),
-        110,
-        capa: 2,
-      ),
-      _Pose(
-        (27, 44),
-        -18,
-        (30, 10),
-        (-4, -26),
-        (-20, 40),
-        (60, 110),
-        110,
-        capa: -3,
-      ),
-      _Pose(
-        (28, 43.5),
-        -9,
-        (22, 6),
-        (-8, -20),
-        (0, 60),
-        (50, 100),
-        125,
-        capa: -1,
-      ),
-      _Pose(
-        (30, 43),
-        -3,
-        (12, 0),
-        (-14, -14),
-        (165, 178),
-        (20, 60),
-        180,
-        capa: 2,
-      ),
-      _Pose(
-        (30, 42.4),
-        -3,
-        (12, 0),
-        (-14, -14),
-        (165, 178),
-        (20, 60),
-        180,
-        capa: 4,
-      ),
-    ][i - 10];
-  }
-  final ataque = i - 10;
-  final s = i < 4 ? sin(i / 4 * 2 * pi) : 0.0;
-  switch (arma) {
-    case Arma.espada || Arma.machado:
-      return base;
-    case Arma.adagaEnvenenada:
-      return switch (ataque) {
-        0 => base.com(tronco: 6, bracoF: (-50, 50), arma: 95),
-        1 => base.com(tronco: 2, bracoF: (-75, 40), arma: 95),
-        2 => base.com(bracoF: (85, 90), arma: 92, rastro: (150, 92)),
-        3 => base.com(bracoF: (70, 80), arma: 84, semRastro: true),
-        4 => base.com(bracoF: (50, 70), arma: 90),
-        8 || 9 => base,
-        _ => base.com(
-          tronco: i < 4 ? 8 : null,
-          arma: 105 + s * 3,
-          bracoT: (30, 100),
-        ),
-      };
-    case Arma.cajado:
-      return switch (ataque) {
-        0 => base.com(bracoF: (50, 120), arma: 182, forca: .5),
-        1 => base.com(bracoF: (90, 150), arma: 188, forca: 1),
-        2 => base.com(
-          tronco: 10,
-          bracoF: (85, 95),
-          arma: 135,
-          semRastro: true,
-          forca: 2,
-        ),
-        3 => base.com(
-          tronco: 12,
-          bracoF: (80, 90),
-          arma: 130,
-          semRastro: true,
-          forca: 2,
-        ),
-        4 => base.com(tronco: 8, bracoF: (60, 80), arma: 150, forca: 1),
-        6 || 7 => base.com(arma: 165),
-        8 || 9 => base.com(bracoF: (120, 160), arma: 180, forca: 1),
-        _ => base.com(
-          bracoF: (28 + 2 * s, 62),
-          bracoT: (-6, 24),
-          arma: i < 4 ? 178 : 165,
-        ),
-      };
-    case Arma.arco:
-      return switch (ataque) {
-        0 => base.com(
-          tronco: -2,
-          bracoT: (70, 86),
-          bracoF: (30, 105),
-          arma: 88,
-          corda: true,
-        ),
-        1 => base.com(
-          tronco: -6,
-          bracoT: (86, 90),
-          bracoF: (-92, 104),
-          arma: 90,
-          corda: true,
-        ),
-        2 => base.com(
-          tronco: -4,
-          bracoT: (86, 90),
-          bracoF: (-88, 150),
-          arma: 90,
-          semRastro: true,
-        ),
-        3 => base.com(
-          tronco: -4,
-          bracoT: (84, 90),
-          bracoF: (-84, 160),
-          arma: 89,
-          semRastro: true,
-        ),
-        4 => base.com(tronco: 0, bracoT: (70, 80), bracoF: (-30, 60), arma: 86),
-        5 => base.com(bracoT: (45, 75), bracoF: (-6, 40), arma: 80),
-        8 || 9 => base.com(bracoT: (150, 172), bracoF: (-8, 20), arma: 90),
-        _ => base.com(
-          bracoT: (30 + 2 * s, 66),
-          bracoF: i < 4 ? (-8, 26) : null,
-          arma: 76,
-        ),
-      };
-  }
-}
 
 const larguraDaLuta = 112, alturaDaLuta = 94;
 
@@ -722,42 +454,118 @@ const peNaLuta = (50.0, 92.0);
 /// De onde sai a flecha ou a magia, a partir do pé, no quadro 12 do ataque.
 Ponto saidaDoProjetil(Avatar v) {
   final alto = (v.altura.escala - 1) * 38;
-  return v.equipamento.arma == Arma.cajado
+  return v.equipamento.arma.tipo == TipoDeArma.cajado
       ? (38, -44 - alto)
       : (30, -41 - alto);
 }
 
-Tela desenharLuta(Avatar v, int quadro) {
+Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) =>
+    _desenharPostura(
+      v,
+      posturaDaLuta(quadro, v.equipamento.arma),
+      soRoupa: soRoupa,
+    );
+
+Tela desenharGesto(Avatar v, Gesto gesto, int quadro) =>
+    _desenharPostura(v, posturaDoGesto(gesto, quadro, v.equipamento.arma));
+
+/// Onde os pés mais baixos encostam, no quadro da luta.
+const _chao = 60.0;
+
+/// O boneco sem a pele: onde fica cada junta em uma postura.
+class _Juntas {
+  _Juntas(Postura p, double alto, {required bool duasMaos})
+    : osso = 8.5 * alto {
+    final (x, y) = p.q;
+    double desce(Ponto a) => anda(anda((0, 0), a.$1, osso), a.$2, osso).$2;
+    // O quadril sobe ou desce com as pernas, para os pés ficarem no chão.
+    q = p.apoiado
+        ? (x, _chao - max(desce(p.pernaF), desce(p.pernaT)))
+        : (x, y - (osso - 8.5) * 2);
+    peito = anda(q, 180 - p.tronco, 10 * alto);
+    ombro = anda(q, 180 - p.tronco, 14 * alto);
+    cabeca = anda(q, 180 - p.tronco * 1.1, 14 * alto + 7);
+    cotoveloF = anda(ombro, p.bracoF.$1, 6.5 * alto);
+    maoF = anda(cotoveloF, p.bracoF.$2, 6 * alto);
+    if (duasMaos) {
+      maoT = anda(maoF, p.arma + 180, 7);
+      cotoveloT = _cotovelo(ombro, maoT, 6.4 * alto);
+    } else {
+      cotoveloT = anda(ombro, p.bracoT.$1, 6.5 * alto);
+      maoT = anda(cotoveloT, p.bracoT.$2, 6 * alto);
+    }
+  }
+
+  final double osso;
+  late final Ponto q, peito, ombro, cabeca;
+  late final Ponto cotoveloF, maoF, cotoveloT, maoT;
+}
+
+/// Do pé do herói à ponta da arma, no quadro do gesto. No arco, à mão dele.
+Ponto pontaDaArma(Avatar v, Gesto gesto, int quadro) {
+  final arma = v.equipamento.arma;
+  final p = posturaDoGesto(gesto, quadro, arma);
+  final j = _Juntas(
+    p,
+    _Corpo(v).alto,
+    duasMaos: arma.tipo == TipoDeArma.machado,
+  );
+  final (x, y) = arma.tipo == TipoDeArma.arco
+      ? anda(j.maoT, p.arma, 6)
+      : anda(j.maoF, p.arma, comprimentoDaArma(arma));
+  return (x - _origemX, y - _origemY);
+}
+
+/// Do pé do herói ao ombro.
+Ponto ombroNoGesto(Avatar v, Gesto gesto, int quadro) {
+  final tipo = v.equipamento.arma.tipo;
+  final (x, y) = _Juntas(
+    posturaDoGesto(gesto, quadro, v.equipamento.arma),
+    _Corpo(v).alto,
+    duasMaos: tipo == TipoDeArma.machado,
+  ).ombro;
+  return (x - _origemX, y - _origemY);
+}
+
+/// O pé do herói, nas coordenadas do boneco.
+const _origemX = 30.0, _origemY = 62.0;
+
+/// Com [soRoupa], sem arma, escudo e aljava, para mostrar uma peça na loja.
+Tela _desenharPostura(Avatar v, Postura p, {bool soRoupa = false}) {
   final eq = v.equipamento;
   final corpo = _Corpo(v);
-  final roupa = corpo.roupa;
-  final p = _pose(quadro, eq.arma);
+  final torso = corpo.torso;
+  final tipo = eq.arma.tipo;
   final t = Tela(larguraDaLuta, alturaDaLuta, 20, 30);
-  final alto = corpo.alto, g = corpo.membros;
-  final osso = 8.5 * alto;
-  // O quadril sobe ou desce com as pernas, para os pés ficarem no chão.
-  final q = (p.q.$1, p.q.$2 - (osso - 8.5) * 2);
-  final peito = anda(q, 180 - p.tronco, 10 * alto);
-  final ombro = anda(q, 180 - p.tronco, 14 * alto);
-  final cabeca = anda(q, 180 - p.tronco * 1.1, 14 * alto + 7);
+  final alto = corpo.alto;
+  final juntas = _Juntas(p, alto, duasMaos: tipo == TipoDeArma.machado);
+  final _Juntas(:osso, :q, :peito, :ombro, :cabeca) = juntas;
+  final _Juntas(:cotoveloF, :maoF, :cotoveloT, :maoT) = juntas;
   final vento = p.capa * .5;
   const k = .9;
 
   if (v.cabelo.index < Cabelo.medio.index ||
-      eq.chapeu != Chapeu.elmo ||
+      !elmoFechado(eq.cabeca) ||
       !v.cobreCabeca ||
       v.cabelo == Cabelo.longo) {
     corpo.cabeloDeTras(t, cabeca, 1, k, vento);
   }
   final (cx, cy) = ombro;
-  if (roupa.capa case final capa?) {
-    final c = p.capa, a = alto * (eq.traje == Traje.couroLeve ? .6 : 1);
+  if (torso.capa case final capa?) {
+    final c = p.capa, a = alto * (torso.capaCurta ? .6 : 1);
     t.poligono(
       [
         (cx - 1, cy - 1),
         (cx - 5, cy + 1),
         (cx - 10 - c, cy + 22 * a),
-        (cx - 5 - c * .6, cy + 25 * a),
+        if (torso.capaRasgada) ...[
+          (cx - 9 - c, cy + 26 * a),
+          (cx - 7.6 - c * .8, cy + 20 * a),
+          (cx - 6 - c * .6, cy + 27 * a),
+          (cx - 4.4 - c * .5, cy + 20 * a),
+          (cx - 3, cy + 24 * a),
+        ] else
+          (cx - 5 - c * .6, cy + 25 * a),
         (cx - 2, cy + 21 * a),
         (cx + 2, cy + 8),
       ],
@@ -775,7 +583,7 @@ Tela desenharLuta(Avatar v, int quadro) {
       .5,
     );
   }
-  if (eq.arma == Arma.arco) {
+  if (tipo == TipoDeArma.arco && !soRoupa) {
     // Aljava
     final topo = (cx - 6.5, cy - 3);
     for (final x in const [-1.6, 0.4, 2.0]) {
@@ -784,10 +592,10 @@ Tela desenharLuta(Avatar v, int quadro) {
         (topo.$1 + x - 1.6, topo.$2 - 5),
         .6,
         .9,
-        _osso,
+        Tintas.osso,
       );
     }
-    t.membro(topo, (cx - 3, cy + 9), 2.7, 2.3, _couro);
+    t.membro(topo, (cx - 3, cy + 9), 2.7, 2.3, Tintas.couro);
   }
 
   (Ponto, Ponto) perna(Ponto a) {
@@ -795,40 +603,20 @@ Tela desenharLuta(Avatar v, int quadro) {
     return (j, anda(j, a.$2, osso));
   }
 
-  void desenhaPerna((Ponto, Ponto) p, List<int> cor) {
-    final (j, pe) = p;
-    t.membro(q, j, 3.4 * g, 2.8 * g, cor);
-    t.membro(j, pe, 2.7 * g, 2.2 * g, cor);
-    if (roupa.bota != cor && eq.traje != Traje.armadura) {
-      t.membro(
-        ((j.$1 + pe.$1) / 2, (j.$2 + pe.$2) / 2),
-        pe,
-        2.6 * g,
-        2.4 * g,
-        roupa.bota,
-      );
-    }
-    t.membro(
-      (pe.$1 - .5, pe.$2 + 1),
-      (pe.$1 + 3, pe.$2 + 1.4),
-      1.7,
-      1.4,
-      eq.traje == Traje.armadura ? cor : roupa.bota,
-    );
-  }
+  void desenhaPerna((Ponto, Ponto) p, {required bool tras}) => corpo.perna(
+    t,
+    q,
+    p.$1,
+    p.$2,
+    1,
+    tras: tras,
+    medida: (coxa: 3.4, joelho: 2.8, canela: 2.2, pe: 3),
+  );
 
-  final cotoveloF = anda(ombro, p.bracoF.$1, 6.5 * alto);
-  final maoF = anda(cotoveloF, p.bracoF.$2, 6 * alto);
-  var cotoveloT = anda(ombro, p.bracoT.$1, 6.5 * alto);
-  var maoT = anda(cotoveloT, p.bracoT.$2, 6 * alto);
-  if (eq.arma == Arma.machado) {
-    maoT = anda(maoF, p.arma + 180, 7);
-    cotoveloT = _cotovelo(ombro, maoT, 6.4 * alto);
-  }
   corpo.braco(t, ombro, cotoveloT, maoT, 1, tras: true);
   final pf = perna(p.pernaF), pt = perna(p.pernaT);
-  desenhaPerna(pt, roupa.pernaDeTras);
-  if (eq.escudo) {
+  desenhaPerna(pt, tras: true);
+  if (eq.escudo && !soRoupa) {
     final (x, y) = maoT;
     t.poligono(
       [
@@ -838,7 +626,7 @@ Tela desenharLuta(Avatar v, int quadro) {
         (x + 2, y + 8),
         (x - 2.4, y + 2),
       ],
-      _ouro,
+      identical(torso.brasao, Tintas.branco) ? Tintas.vermelho : Tintas.ouro,
       0,
     );
     t.poligono(
@@ -849,12 +637,12 @@ Tela desenharLuta(Avatar v, int quadro) {
         (x + 2, y + 6),
         (x - 1.2, y + 1.6),
       ],
-      _vermelho,
+      torso.brasao,
       .5,
     );
   }
-  desenhaPerna(pf, roupa.perna);
-  if (roupa.saia case (final cor, final comprimento)?) {
+  desenhaPerna(pf, tras: false);
+  void saia(Rampa cor, double comprimento) {
     final l = corpo.largo;
     Ponto barra((Ponto, Ponto) p) {
       final f = comprimento * 2;
@@ -891,15 +679,21 @@ Tela desenharLuta(Avatar v, int quadro) {
       .5,
     );
   }
+
+  if (corpo.pernas.longa case final longa?) saia(longa, 1);
+  if (torso.saia case final barra?) saia(barra, .34);
   corpo.tronco(t, q, peito, 1, 1);
   t.membro(ombro, cabeca, 2.2, 2.2, corpo.pele);
   corpo.gola(t, ombro, 1, 1);
   corpo.cabeca(t, cabeca, 1, k, coberta: v.cobreCabeca, vento: vento);
 
   if (p.rastro case (final de, final ate)?) {
-    final (fora, dentro, cor) = eq.arma == Arma.adagaEnvenenada
-        ? (14.0, 8.0, _veneno)
-        : (23.0, 12.0, _lamina);
+    final (fora, dentro) = tipo == TipoDeArma.adaga
+        ? (
+            eq.arma == Arma.florete || eq.arma.curva ? 20.0 : 14.0,
+            eq.arma.curva ? 11.0 : 8.0,
+          )
+        : (23.0, 12.0);
     t.poligono(
       [
         for (var i = 0; i <= 10; i++)
@@ -911,22 +705,28 @@ Tela desenharLuta(Avatar v, int quadro) {
             dentro + (fora - dentro - 2) * (1 - i / 10),
           ),
       ],
-      cor,
+      brilhoDaArma(eq.arma),
       .5,
     );
   }
-  if (eq.arma == Arma.arco) {
-    _arco(t, maoT, p.arma, p.corda == true ? maoF : null);
+  if (soRoupa) {
+    // Mãos vazias
+  } else if (tipo == TipoDeArma.arco) {
+    desenharArco(t, eq.arma, maoT, p.arma, p.corda == true ? maoF : null);
   } else {
-    _arma(t, eq.arma, maoF, p.arma, forca: p.forca);
-    if (eq.arma == Arma.machado) {
-      t.elipse(maoT, 1.9, 1.8, roupa.luva ?? corpo.pele);
+    desenharArma(t, eq.arma, maoF, p.arma, forca: p.forca, virada: p.virada);
+    if (tipo == TipoDeArma.machado) {
+      t.elipse(maoT, 1.9, 1.8, torso.luva ?? corpo.pele);
     }
   }
   corpo.braco(t, ombro, cotoveloF, maoF, 1);
-  corpo.ombro(t, ombro, 1);
-  t.contornar();
-  return t;
+  corpo.ombro(t, ombro, 1, 1);
+  final pronta = p.giro != 0
+      ? t.girada(p.giro, (q.$1 + 3, q.$2 - 6))
+      : p.deCostas
+      ? t.espelhada(_origemX)
+      : t;
+  return pronta..contornar();
 }
 
 /// Onde dobra um braço de dois ossos iguais que vai do ombro à mão.
@@ -943,107 +743,6 @@ Ponto _cotovelo(Ponto o, Ponto m, double osso) {
 
 /// O cotovelo dobra sempre para baixo e para trás.
 double _dobra(double dx) => dx > 0 ? -1 : 1;
-
-void _arma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
-  Ponto em(double d, [double lado = 0]) => anda(anda(m, a, d), a + 90, lado);
-  switch (arma) {
-    case Arma.espada:
-      t.membro(em(3), em(18), 1.6, 1.4, _lamina);
-      t.membro(em(18), em(21), 1.2, .5, _lamina);
-      t.membro(em(2.5, 3.4), em(2.5, -3.4), 1, 1, _ouro);
-      t.membro(m, em(-3), 1, 1.2, _couro);
-    case Arma.adagaEnvenenada:
-      t.membro(em(3), em(9), 1.7, 1.5, _veneno);
-      t.membro(em(9), em(12.5), 1.4, .4, _veneno);
-      t.membro(em(2.4, 2.6), em(2.4, -2.6), .9, .9, _ouro);
-      t.membro(m, em(-2.6), 1, 1.1, _couro);
-      final (x, y) = em(10);
-      t.ponto(x, y + 3, _veneno[2]);
-    case Arma.cajado:
-      t.membro(em(-18), em(15), 1.1, 1.3, _madeira);
-      t.membro(em(15), em(20, 3.4), 1.2, .8, _madeira);
-      t.membro(em(15), em(20, -3.4), 1.2, .8, _madeira);
-      final r = 2.7 + forca * .9;
-      t.elipse(em(20), r, r, _cristal);
-      if (forca >= 1) {
-        final (x, y) = em(20);
-        for (var i = 0; i < 8; i++) {
-          final (rx, ry) = anda(
-            (x, y),
-            i * 45.0,
-            5 + forca * (i.isEven ? 2 : 1),
-          );
-          t.ponto(rx, ry, _cristal[i.isEven ? 3 : 1]);
-        }
-      }
-    case Arma.machado:
-      t.membro(em(-10), em(19), 1.1, 1.1, _madeira);
-      for (final l in const [1.0, -1.0]) {
-        t.poligono(
-          [
-            em(11.5, l),
-            em(9, 6 * l),
-            em(10, 8.4 * l),
-            em(14, 9.4 * l),
-            em(18, 8.4 * l),
-            em(19, 6 * l),
-            em(16.5, l),
-          ],
-          _lamina,
-          l > 0 ? .1 : -.5,
-        );
-        t.membro(em(10, 7.8 * l), em(18, 7.8 * l), .8, .8, _lamina);
-      }
-      t.elipse(em(14), 1.8, 1.8, _ouro);
-    case Arma.arco:
-      break;
-  }
-}
-
-/// Arco na mão [m], apontado para [a]. A corda vai até [puxada], se houver.
-void _arco(Tela t, Ponto m, double a, Ponto? puxada) {
-  Ponto em(double d) =>
-      anda(anda(m, a + 90, d), a, 1 - 5 * (d / 14) * (d / 14));
-  final (x0, y0) = em(-14);
-  final (x1, y1) = em(14);
-  final meio = puxada ?? ((x0 + x1) / 2, (y0 + y1) / 2);
-  for (final (x, y) in [(x0, y0), (x1, y1)]) {
-    for (var i = 0; i <= 16; i++) {
-      t.ponto(x + (meio.$1 - x) * i / 16, y + (meio.$2 - y) * i / 16, _osso[2]);
-    }
-  }
-  for (var d = -14.0; d < 14; d += 4) {
-    double r(double d) => 1.5 - d.abs() / 14 * .6;
-    t.membro(em(d), em(d + 4), r(d), r(d + 4), _madeira);
-  }
-  t.membro(em(-1.6), em(1.6), 1.7, 1.7, _couro);
-  if (puxada != null) flecha(t, puxada, anda(m, a, 6));
-}
-
-void flecha(Tela t, Ponto de, Ponto ate) {
-  t.membro(de, ate, .7, .7, _osso);
-  final (x, y) = ate;
-  t.membro((x, y), (x + 2.4, y), 1.5, .5, _lamina);
-  t.membro(de, (de.$1 + 2.6, de.$2), 1.3, 1, _vermelho);
-}
-
-const larguraDoProjetil = 28, alturaDoProjetil = 17;
-
-/// Flecha ou bola de energia, voando para a direita. Nulo no corpo a corpo.
-Tela? desenharProjetil(Avatar v, int quadro) {
-  final t = Tela(larguraDoProjetil, alturaDoProjetil, 14, 8);
-  switch (v.equipamento.arma) {
-    case Arma.arco:
-      flecha(t, (-10, 0), (6, 0));
-    case Arma.cajado:
-      t.membro((0, 0), (-10, quadro.isEven ? 2 : -2), 4, .6, _cristal);
-      t.elipse((3, 0), 4.6, 4.6, _cristal);
-    case _:
-      return null;
-  }
-  t.contornar();
-  return t;
-}
 
 // -------------------------------------------------------------------- refúgio
 
@@ -1080,7 +779,7 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
         cabeca: 10,
         pisca: i == 6,
         frente: (t) {
-          t.elipse((-24, -3), 6, 3.4, _couro);
+          t.elipse((-24, -3), 6, 3.4, Tintas.couro);
           t.elipse((-26, -6), 2.4, 2, _miolo);
           t.elipse((-22, -6), 2.4, 2, _miolo);
           t.elipse((-12, -28), 4.2, 3.4, _batata);
@@ -1092,7 +791,7 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
               _batata[2],
             );
           }
-          t.membro(faca, (faca.$1 - 6, faca.$2 - 2), 1, .6, _lamina);
+          t.membro(faca, (faca.$1 - 6, faca.$2 - 2), 1, .6, Tintas.lamina);
         },
       );
     case Descanso.comer:
@@ -1141,9 +840,9 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
             (-45 + 3 * s, -7 + 2 * c),
             1.1,
             .8,
-            _couro,
+            Tintas.couro,
           );
-          t.ponto(-45 + 3 * s, -7 + 2 * c, _ouro[3]);
+          t.ponto(-45 + 3 * s, -7 + 2 * c, Tintas.ouro[3]);
         },
       );
     case Descanso.cuidarDaArma:
@@ -1158,44 +857,28 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
         tronco: 10.0 + n * 3,
         cabeca: 8,
         frente: (t) {
-          switch (arma) {
-            case Arma.espada:
-              t.membro((0, -23), (-34, -26.4), 1.7, 1.2, _lamina);
-              t.membro((0, -26), (.4, -20), 1, 1, _ouro);
-              t.membro((1, -23), (6, -22.4), 1, 1.2, _couro);
-            case Arma.adagaEnvenenada:
-              _arma(t, arma, (-8, -23), -84);
-            case Arma.cajado:
-              t.membro((8, -21.6), (-28, -25), 1.3, 1.3, _madeira);
-              t.membro((-28, -25), (-33, -29), 1.2, .8, _madeira);
-              t.membro((-28, -25), (-33, -22), 1.2, .8, _madeira);
-              t.elipse((-33, -25.5), 2.9, 2.9, _cristal);
-            case Arma.machado:
-              _arma(t, arma, (-10, -23), -86);
-            case Arma.arco:
-              for (var d = 0; d < 6; d++) {
-                double y(int d) => -24.5 + (d - 3) * (d - 3) * .55;
-                t.membro(
-                  (4.0 - d * 6, y(d)),
-                  (-2.0 - d * 6, y(d + 1)),
-                  1.4,
-                  1.4,
-                  _madeira,
-                );
-              }
+          switch (arma.tipo) {
+            case TipoDeArma.espada:
+              desenharArma(t, arma, (-2, -23), -84);
+            case TipoDeArma.adaga:
+              desenharArma(t, arma, (-8, -23), -84);
+            case TipoDeArma.cajado || TipoDeArma.machado:
+              desenharArma(t, arma, (-10, -23), -86);
+            case TipoDeArma.arco:
+              desenharArco(t, arma, (-11, -24), 180, null);
           }
-          if (arma == Arma.arco || arma == Arma.cajado) {
-            t.elipse((pedra.$1, pedra.$2 - .4), 2.8, 1.6, _vermelho);
+          if (arma.tipo.alcance) {
+            t.elipse((pedra.$1, pedra.$2 - .4), 2.8, 1.6, Tintas.vermelho);
             return;
           }
-          t.elipse((pedra.$1, pedra.$2 - .6), 2.8, 1.5, _pedra);
+          t.elipse((pedra.$1, pedra.$2 - .6), 2.8, 1.5, Tintas.pedra);
           if (i > 0 && i < 5) {
             for (final (dx, dy) in [
               (-4.0, -2.0),
               (-6.0, -4.0 - i % 2),
               (-5.0, 1.0),
             ]) {
-              t.ponto(pedra.$1 + dx, pedra.$2 + dy, _ouro[3]);
+              t.ponto(pedra.$1 + dx, pedra.$2 + dy, Tintas.ouro[3]);
             }
           }
         },
@@ -1217,7 +900,7 @@ Tela _sentado(
   void Function(Tela)? frente,
 }) {
   final corpo = _Corpo(v);
-  final roupa = corpo.roupa, traje = v.equipamento.traje;
+  final torso = corpo.torso;
   final t = Tela(larguraDoDescanso, alturaDoDescanso, 54, 70);
   const q = (5.0, -17.0);
   final alto = corpo.alto, g = corpo.membros;
@@ -1225,20 +908,23 @@ Tela _sentado(
   final peito = anda(q, 180 + tronco, 12 * alto);
   final cab = anda(ombro, 180 + tronco + cabeca, 10);
   final (ox, oy) = ombro;
-  t.membro((-1, -7), (19, -7), 6.6, 6.6, _couro);
+  t.membro((-1, -7), (19, -7), 6.6, 6.6, Tintas.couro);
   t.elipse((20, -7), 4, 6.4, _batata);
-  t.elipse((20, -7), 2, 3.4, _couro);
-  corpo.chapeuNoChao(t);
+  t.elipse((20, -7), 2, 3.4, Tintas.couro);
+  chapeuNoChao(t, v.equipamento.cabeca);
   corpo.cabeloDeTras(t, cab, -1, 1, vento * .5);
-  if (roupa.capa case final capa?) {
-    final f = traje == Traje.couroLeve ? -16.0 : -5.0;
+  if (torso.capa case final capa?) {
+    final f = torso.capaCurta ? -16.0 : -5.0;
+    final rasgos = torso.capaRasgada ? 4 : 0;
     t.poligono(
       [
         (ox, oy - 2),
         (ox + 5, oy),
         (12 + vento, min(-18, f - 6)),
         (14 + vento * 1.6, f),
-        (7 + vento, f + 1),
+        if (rasgos > 0) (12 + vento, f - rasgos),
+        if (rasgos > 0) (10.6 + vento, f + 1),
+        (7 + vento, f + 1 - rasgos),
         (5, -16),
       ],
       capa,
@@ -1249,60 +935,49 @@ Tela _sentado(
         (ox + 2, oy),
         (ox + 5, oy + 1),
         (11 + vento, min(-18, f - 6)),
-        (12 + vento * 1.6, f - 1),
-        (9 + vento, f - 1),
+        (12 + vento * 1.6, f - 1 - rasgos),
+        (9 + vento, f - 1 - rasgos),
       ],
       capa,
       .5,
     );
   }
-  if (v.equipamento.arma == Arma.arco) {
-    t.membro((24, -2), (25, -15), 2.8, 3, _couro);
+  if (v.equipamento.arma.tipo == TipoDeArma.arco) {
+    t.membro((24, -2), (25, -15), 2.8, 3, Tintas.couro);
     for (final x in const [23.0, 25.0, 27.0]) {
-      t.membro((x, -17), (x, -21), .6, .9, _osso);
+      t.membro((x, -17), (x, -21), .6, .9, Tintas.osso);
     }
   }
 
-  final manto = traje == Traje.manto;
-  void perna(Ponto j, Ponto pe, List<int> cor) {
-    final e = manto ? 1.25 : 1.0;
-    t.membro(
-      (pe.$1, pe.$2 + 1),
-      (pe.$1 - 4, pe.$2 + 1.4),
-      1.9,
-      1.6,
-      traje == Traje.armadura ? cor : roupa.bota,
-    );
-    t.membro(q, j, 4 * g * e, 3.4 * g * e, cor);
-    t.membro(
+  // A saia longa cobre a perna até o pé.
+  final longa = corpo.pernas.longa;
+  void perna(Ponto j, Ponto pe, {required bool tras}) {
+    corpo.perna(
+      t,
+      q,
       j,
-      (pe.$1, pe.$2 - (manto ? 1.5 : 0)),
-      3.2 * g * e,
-      2.5 * g * (manto ? 1.7 : 1),
-      cor,
+      pe,
+      -1,
+      tras: tras,
+      medida: (coxa: 4, joelho: 3.3, canela: 2.5, pe: 4),
     );
-    t.elipse(j, 3.3 * g * e, 3.1 * g * e, cor);
-    if (traje != Traje.armadura && !manto) {
-      t.membro(
-        ((j.$1 + pe.$1) / 2, (j.$2 + pe.$2) / 2),
-        pe,
-        3 * g,
-        2.7 * g,
-        roupa.bota,
-      );
-    }
+    if (longa == null) return;
+    final cor = tras ? _naSombra(longa) : longa;
+    t.membro(q, j, 5 * g, 4.2 * g, cor);
+    t.membro(j, (pe.$1, pe.$2 - 1.5), 4 * g, 4.2 * g, cor);
+    t.elipse(j, 4.1 * g, 3.9 * g, cor);
   }
 
   final joelho = -3 * (alto - 1) * 10;
-  perna((-11 + joelho * .6, -18 + joelho * .3), (-16, -3), roupa.pernaDeTras);
+  perna((-11 + joelho * .6, -18 + joelho * .3), (-16, -3), tras: true);
   tras?.call(t);
   final oT = (ox - 1, oy + 1), oF = (ox + 1, oy + 1);
   const k = 1.12;
   corpo.braco(t, oT, _cotovelo(oT, maoT, 7.6 * alto), maoT, k, tras: true);
   corpo.tronco(t, q, peito, -1, k);
   final j = (-8 + joelho * .6, -19 + joelho * .3);
-  perna(j, (-9, -3), roupa.perna);
-  if (roupa.saia case (final cor, _)? when !manto) {
+  perna(j, (-9, -3), tras: false);
+  if (torso.saia case final cor?) {
     t.membro(
       q,
       (q.$1 + (j.$1 - q.$1) * .6, q.$2 + (j.$2 - q.$2) * .6),
@@ -1316,7 +991,35 @@ Tela _sentado(
   corpo.cabeca(t, cab, -1, 1, pisca: pisca, boca: boca);
   frente?.call(t);
   corpo.braco(t, oF, _cotovelo(oF, maoF, 7.6 * alto), maoF, k);
-  corpo.ombro(t, (ox + 1, oy + .3), k);
+  corpo.ombro(t, (ox + 1, oy + .3), -1, k);
   t.contornar();
   return t;
+}
+
+// ----------------------------------------------------------------------- loja
+
+/// Lado do desenho de uma arma na loja.
+const ladoDoIcone = 39;
+
+/// A arma sozinha, na diagonal e no centro do quadro.
+Tela desenharIcone(Arma arma) {
+  Tela em(int x, int y, int lado) {
+    final t = Tela(lado, lado, x, y);
+    desenharArma(t, arma, (0, 0), 135);
+    t.contornar();
+    return t;
+  }
+
+  final solta = em(40, 40, 80);
+  var (x0, y0, x1, y1) = (80, 80, 0, 0);
+  for (var i = 0; i < 80 * 80; i++) {
+    if (solta.px[i * 4 + 3] == 0) continue;
+    final x = i % 80, y = i ~/ 80;
+    (x0, y0, x1, y1) = (min(x0, x), min(y0, y), max(x1, x), max(y1, y));
+  }
+  return em(
+    ladoDoIcone ~/ 2 + 40 - (x0 + x1) ~/ 2,
+    ladoDoIcone ~/ 2 + 40 - (y0 + y1) ~/ 2,
+    ladoDoIcone,
+  );
 }

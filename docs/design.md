@@ -31,15 +31,16 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Na taverna e no castelo, isso aparece pelas janelas. Horários iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 16h e noite às 18h. O autor pediu o sol se pondo por volta das 18h; os outros são sugestão do Claude.
 - Uma barra no alto mostra o nome que a pessoa deu ao personagem e o nível.
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
-- O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali.
+- O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali. Em telas baixas, a lista desce durante a luta para o golpe caber (sugestão do Claude).
 - Música e efeitos sonoros fazem parte do jogo. Há um botão para desligar o som.
-- Os outros botões entram aos poucos.
+- A loja abre pelo botão "Loja". Os outros botões entram aos poucos.
 
 ### Avatar e classes
 
 Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para quem já jogava, e pode ser mudado depois em "Meu herói".
 
-- **Aparência:** homem ou mulher, altura, largura do corpo, cor da pele, estilo e cor do cabelo. A barba e a opção de lutar com a cabeça à mostra são sugestão do Claude.
+- **Aparência:** homem ou mulher, altura, largura do corpo, cor da pele, estilo e cor do cabelo. A barba é sugestão do Claude.
+- **Elmo, capuz ou chapéu:** é um equipamento, sempre vestido e valendo na luta. Dá para escolher só se ele aparece (decisão do autor em 24/12/2026).
 - **Classes:** guerreiro, rogue e feiticeiro foram pedidos pelo autor, que deixou o Claude incluir outras: bárbaro e arqueiro.
 - Cada classe luta do seu jeito. O feiticeiro lança magia e nunca bate com o cajado.
 
@@ -51,9 +52,8 @@ Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para que
 | Bárbaro | Peles e elmo de chifres | Machado de duas mãos | Perto |
 | Arqueiro | Túnica, gorro e aljava | Arco e flecha | Longe |
 
-- Por enquanto a classe só muda a aparência e a animação: dano, vida e crítico continuam vindo dos atributos. Dá para trocar de classe à vontade.
-- O veneno da adaga ainda é só visual.
-- O herói é desenhado pelo jogo em peças separadas (corpo, cabelo, traje, chapéu e arma). Uma peça nova já se move em todas as animações, pensando no arsenal da lojinha.
+- A classe não muda os atributos: ela decide a animação e quais armas e roupas dá para usar. Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
+- O herói é desenhado pelo jogo em peças separadas (corpo, cabelo, traje, chapéu e arma). Uma peça nova já se move em todas as animações, como as da loja.
 
 ### Formulário inicial
 
@@ -75,21 +75,21 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 
 ### Atividades, atributos e monstros
 
-| Na vida real | Pontos por registro | XP | Monstro |
-|---|---|---:|---|
-| Musculação | 2 de força | 40 | Brutamontes, um monstro musculoso |
-| Cardio | 2 de estamina | 40 | Sofá Faminto |
-| Musculação e cardio | 1 de força e 1 de estamina | 40 | Brutamontes |
-| Esporte | 2 de força ou de estamina, conforme o esporte | 40 | Bola Endiabrada |
-| Trabalho braçal | 2 de força | 30 | Golem de Tijolos |
-| Trabalho em pé, com gente ou na rua | 2 de estamina | 30 | Bota de Chumbo |
-| Trabalho mental | 2 de inteligência | 30 | Golem de Papelada |
-| Procurar emprego | 2 de estamina | 30 | Porta Trancada |
-| Cuidar da casa | 2 de estamina | 30 | Torre de Louça |
-| Estudar | 2 de inteligência | 45 | Grimório Faminto |
-| Ler um livro | 2 de inteligência | 30 | Lesma Maga, de óculos |
-| Comer bem | 1 de força | 20 | Hambúrguer Maldito |
-| Dormir bem | 1 de inteligência | 20 | Insônia |
+| Na vida real | Pontos por registro | XP | Moedas | Monstro |
+|---|---|---:|---:|---|
+| Musculação | 2 de força | 40 | 10 | Brutamontes, um monstro musculoso |
+| Cardio | 2 de estamina | 40 | 10 | Sofá Faminto |
+| Musculação e cardio | 1 de força e 1 de estamina | 40 | 10 | Brutamontes |
+| Esporte | 2 de força ou de estamina, conforme o esporte | 40 | 10 | Bola Endiabrada |
+| Trabalho braçal | 2 de força | 30 | 8 | Golem de Tijolos |
+| Trabalho em pé, com gente ou na rua | 2 de estamina | 30 | 8 | Bota de Chumbo |
+| Trabalho mental | 2 de inteligência | 30 | 8 | Golem de Papelada |
+| Procurar emprego | 2 de estamina | 30 | 8 | Porta Trancada |
+| Cuidar da casa | 2 de estamina | 30 | 8 | Torre de Louça |
+| Estudar | 2 de inteligência | 45 | 12 | Grimório Faminto |
+| Ler um livro | 2 de inteligência | 30 | 8 | Lesma Maga, de óculos |
+| Comer bem | 1 de força | 20 | 5 | Hambúrguer Maldito |
+| Dormir bem | 1 de inteligência | 20 | 5 | Insônia |
 
 O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
@@ -100,9 +100,77 @@ O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizar
 - Quem perde tenta de novo na semana seguinte.
 - Também haveria milestones e eventos.
 
-### Moedas e builds
+### Moedas, loja e arsenal
 
-- Moedas são trocadas pelos equipamentos que a pessoa quiser.
+Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
+
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150.
+- **Loja:** fica no santuário. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
+- Na arma escolhida, o botão "Ver", com o nome do golpe, mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
+- **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 40 armas e 120 peças, em `lib/equipamento.dart`.
+- **Mistura:** as peças de todos os conjuntos da classe combinam entre si. Uma classe não usa as roupas de outra.
+- No feiticeiro, a calça é a saia do manto, para aparecer.
+- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri e a Foice Rubra cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24/12/2026).
+
+| Nível | Dano da arma | Vida por peça (torso em dobro) | Preço da arma | Preço do torso |
+|---|---:|---:|---:|---:|
+| Comum | 1 | 1 | 60 | 40 |
+| Incomum | 3 | 2 | 150 | 100 |
+| Raro | 5 | 3 | 350 | 220 |
+| Épico | 8 | 5 | 700 | 450 |
+| Lendário | 12 | 8 | 1400 | 900 |
+
+A arma com condição bate 1 a menos e custa um quinto a mais. Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
+
+| Condição | O que faz na luta | No golpe especial, sempre |
+|---|---|---|
+| Veneno | Dano extra depois de cada golpe, maior a cada um | Envenena com 2 a 6 doses, conforme a raridade, e o monstro cai pelo veneno |
+| Sangramento | 35% de chance de tirar metade do dano a mais | Passa a sangrar em toda rodada |
+| Fogo | Todo golpe queima, com um quarto do dano a mais | O fogo dobra até o fim da luta |
+| Gelo | 40% de chance de o monstro perder a vez | Congela por duas vezes |
+| Raio | 15% a mais de chance de crítico | É crítico |
+| Dreno | Tira um sexto do dano a mais e cura o herói com isso | Drena metade do dano |
+
+| Classe | Conjuntos, do inicial ao lendário |
+|---|---|
+| Guerreiro | Aço, Recruta, Templário, Leão, Obsidiana, Dragão |
+| Rogue | Sombra, Andarilho, Corsário, Médico da Peste, Assassino, Fantasma |
+| Feiticeiro | Cinzento, Aprendiz, Piromante, Astrólogo, Necromante, Arquimago |
+| Bárbaro | Peles, Pintura de Guerra, Lobo, Urso, Xamã, Rei do Norte |
+| Arqueiro | Bosque, Caçador, Patrulheiro, Deserto, Élfico, Falcão |
+
+O autor quer pensar depois nos atributos de cada peça. Por enquanto a roupa só soma vida.
+
+### Golpes e golpes especiais
+
+Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atual: lutas com golpes animados em todas as classes e um golpe especial para cada arma.
+
+- O especial é da arma, e não da roupa nem do nível. Ele segue a condição dela: arma de gelo, golpe de gelo; lâmina que sangra, sai sangue; adaga envenenada, "tem que envenenar garantido".
+- Quanto mais rara a arma, "melhor e mais legal": o golpe é mais forte, mais longo e muda mais o cenário. A partir das raras, uma faixa com o rosto do herói mostra o nome do golpe.
+- No Lua Crescente, a lua é mesmo crescente. A lua cheia do cenário some enquanto isso (pedido do autor).
+- Kukri e Foice Rubra cortam sempre de cima para baixo, com o lado de dentro da curva.
+- Os nomes, os números e as cenas são sugestão do Claude: o especial sai uma vez por luta, no terceiro ataque ou antes, quando o monstro está fraco. O jogo guarda um terço da vida do monstro para ele.
+
+| Raridade | Força, em golpes comuns | Sem condição |
+|---|---:|---:|
+| Comum | 1,5 | 1,75 |
+| Incomum | 1,75 | 2 |
+| Raro | 2 | 2,25 |
+| Épico | 2,5 | 2,75 |
+| Lendário | 3 | 3,25 |
+
+| Classe | Especiais, na ordem das armas da loja |
+|---|---|
+| Guerreiro | Lua Crescente, Quebra-Elmo, Dança do Deserto, Abalo, Inverno Súbito, Corte em Brasa, Juízo do Trovão, Banquete de Almas |
+| Rogue | Beijo Venenoso, Pelas Costas, Marca do Caçador, Estocada Perfeita, Bote da Víbora, Mordida do Inverno, Colheita Rubra, Mil Sussurros |
+| Feiticeiro | Estilhaço Arcano, Faísca Travessa, Bola de Fogo, Lanças de Gelo, Abraço da Serpente, Chamado da Tempestade, Sol do Meio-Dia, Fim da Luz |
+| Bárbaro | Giro do Norte, Pancada Bruta, Talho Fundo, Racha-Chão, Fúria do Clã, Avalanche, Erupção, Martelo dos Céus |
+| Arqueiro | Tiro Certeiro, Flecha Perfurante, Chuva de Espinhos, Rajada, Ninho de Víboras, Nevasca, Voo da Fênix, Céu Partido |
+
+Se o celular pede menos movimento, a câmera não treme nem se aproxima, e os clarões ficam fracos.
+
+### Builds
+
 - A profissão não pode prender a build. Exemplo: um pedreiro ganha muita força pelo trabalho, mas quer jogar de mago e precisa de inteligência.
 - *Sugestão do Claude:* a vida real dá pontos genéricos, a pessoa escolhe onde aplicar, e o atributo natural da atividade recebe um bônus pequeno.
 
@@ -133,16 +201,16 @@ Escopo sugerido pelo Claude:
 
 ### Protótipo (24/12/2026)
 
-Formulário, hub, atributos e luta, com as atividades da tabela. Valores provisórios, escolhidos pelo Claude:
+Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores provisórios, escolhidos pelo Claude:
 
 - Os limites por dia valem pelo dia do calendário.
 - Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
-- Os três atributos começam em 5. Força é o dano, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida.
+- Os três atributos começam em 5. Força é o dano, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida. A arma soma dano e as roupas somam vida.
 - Pontos confirmados não voltam.
 - O herói sempre vence a luta de um registro. Perder fica reservado ao boss da semana.
 - Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
 
-**Fica para depois:** integrações, loja de equipamentos e arsenal (cajados, adagas e espadas de outras cores e atributos, veneno e sangramento), builds flexíveis, milestones e eventos.
+**Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
 
 ## Decisões
 
@@ -150,6 +218,7 @@ Formulário, hub, atributos e luta, com as atividades da tabela. Valores provis�
 |---|---|
 | Nome | Lifebound, provisório |
 | Tecnologia | Flutter + Flame, escolhida por voz em 23/12/2026 |
+| Visual | O pixel art atual, com golpes animados. Decidido em 24/12/2026, depois de comparar com outros dez estilos e com o neon |
 | Custo | Ferramentas e assets gratuitos ou open source; uso do Claude dentro do limite mensal |
 | Dados | Locais na primeira versão (sugestão do Claude) |
 | Publicação | Repositório público e página no GitHub Pages, instalada pela tela de início do iPhone. Decidido em 24/12/2026 |
@@ -160,7 +229,8 @@ Formulário, hub, atributos e luta, com as atividades da tabela. Valores provis�
 - Nome definitivo. Lifebound é provisório; falta checar se já existe app ou marca com esse nome.
 - Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
-- A classe deve mudar algo além do visual, como um bônus de atributo? E trocar de classe deve ter custo?
+- Preços e poder da loja: são a primeira proposta. Que atributos cada roupa deve ter? Vestir o conjunto inteiro deve dar um bônus?
+- A classe deve mudar algo além do visual e do arsenal, como um bônus de atributo? E trocar de classe deve ter custo?
 - Semana ruim tira experiência ou só dá menos?
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.

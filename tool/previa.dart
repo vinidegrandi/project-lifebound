@@ -1,0 +1,55 @@
+import 'package:lifebound/atividades.dart';
+import 'package:lifebound/avatar.dart';
+import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/main.dart';
+import 'package:lifebound/progresso.dart';
+import 'package:lifebound/rotina.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// O jogo de verdade, para mostrar antes de publicar: já passou do formulário,
+/// tem todas as armas e várias lutas abertas todos os dias.
+///
+///     flutter build web --release -t tool/previa.dart
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final salvo = await Salvo.carregar();
+  runApp(LifeboundApp(salvo: salvo.rotina == null ? _pronto() : salvo));
+}
+
+Salvo _pronto() {
+  final agora = DateTime.now();
+  final hoje = DateTime(agora.year, agora.month, agora.day);
+  const agenda = Agenda(todosOsDias);
+  final rotina = Rotina(
+    desde: hoje,
+    ocupacao: Ocupacao.trabalho,
+    empregos: const [
+      (nome: 'Escritório', atributo: Atributo.inteligencia, agenda: agenda),
+    ],
+    treino: Treino.misto,
+    agendaDoTreino: agenda,
+    esportes: const [
+      (nome: 'Futebol', atributo: Atributo.estamina, agenda: agenda),
+    ],
+    estudos: const {Estudo.lingua: agenda},
+    habitos: const {Atividade.leitura, Atividade.alimentacao, Atividade.sono},
+  );
+  const treinos = [Atividade.academia, Atividade.corrida, Atividade.leitura];
+  return Salvo(
+    nome: 'Herói',
+    rotina: rotina,
+    avatar: const Avatar(),
+    progresso: Progresso(
+      [
+        for (var i = 0; i < 18; i++)
+          (
+            atividade: treinos[i % treinos.length],
+            quando: hoje.subtract(Duration(days: 20 - i)),
+            tarefa: treinos[i % treinos.length].name,
+            atributo: null,
+          ),
+      ],
+      compras: [for (final arma in Arma.values) (item: arma.id, preco: 0)],
+    ),
+  );
+}
