@@ -98,7 +98,10 @@ void main() {
     ).situacao;
 
     // Antes do primeiro registro, dá para corrigir na hora.
-    var s = const Salvo().comRotina(com(Treino.cardio, {2, 4}), dia(1));
+    var s = const Salvo(
+      nome: 'Artur',
+      diasPulados: 1,
+    ).comRotina(com(Treino.cardio, {2, 4}), dia(1));
     expect(s.inicioDaTroca(dia(1)), isNull);
     s = s.comRotina(com(Treino.musculacao, {2, 4}), dia(1));
     expect(s.rotinaEm(dia(1))!.treino, Treino.musculacao);
@@ -115,8 +118,9 @@ void main() {
     );
     expect(s.rotinaEm(DateTime(2026, 12, 28))!.treino, Treino.cardio);
     expect(treino(s, 8), Situacao.aberta);
-    // O que já foi ganho fica.
+    // O que já foi ganho fica, e o resto do que estava salvo também.
     expect(s.progresso.valor(Atributo.forca), 7);
+    expect((s.nome, s.diasPulados), ('Artur', 1));
 
     // Depois que a mudança vale, a próxima também espera a segunda.
     final outra = s.comRotina(com(Treino.misto, {1}), dia(8));

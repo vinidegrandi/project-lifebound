@@ -124,17 +124,20 @@ class Salvo {
 
   static const _chave = 'lifebound.v1';
 
+  /// A [troca] vem numa função porque nulo também é uma resposta: a apaga.
   Salvo com({
     Progresso? progresso,
     int? diasPulados,
     String? nome,
+    Rotina? rotina,
+    Troca? Function()? troca,
     bool? som,
   }) => Salvo(
     progresso: progresso ?? this.progresso,
     diasPulados: diasPulados ?? this.diasPulados,
     nome: nome ?? this.nome,
-    rotina: rotina,
-    troca: troca,
+    rotina: rotina ?? this.rotina,
+    troca: troca == null ? this.troca : troca(),
     som: som ?? this.som,
   );
 
@@ -160,13 +163,10 @@ class Salvo {
     final atual = rotinaEm(agora);
     final inicio = inicioDaTroca(agora);
     final mudou = jsonEncode(nova.paraJson()) != jsonEncode(atual?.paraJson());
-    return Salvo(
-      progresso: progresso,
-      diasPulados: diasPulados,
-      nome: nome,
+    return com(
       rotina: inicio == null ? nova : atual,
-      troca: inicio == null || !mudou ? null : (rotina: nova, inicio: inicio),
-      som: som,
+      troca: () =>
+          inicio == null || !mudou ? null : (rotina: nova, inicio: inicio),
     );
   }
 
