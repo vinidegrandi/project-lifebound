@@ -462,12 +462,12 @@ Ponto saidaDoProjetil(Avatar v) {
 Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) =>
     _desenharPostura(
       v,
-      posturaDaLuta(quadro, v.equipamento.arma.tipo),
+      posturaDaLuta(quadro, v.equipamento.arma),
       soRoupa: soRoupa,
     );
 
 Tela desenharGesto(Avatar v, Gesto gesto, int quadro) =>
-    _desenharPostura(v, posturaDoGesto(gesto, quadro, v.equipamento.arma.tipo));
+    _desenharPostura(v, posturaDoGesto(gesto, quadro, v.equipamento.arma));
 
 /// Onde os pés mais baixos encostam, no quadro da luta.
 const _chao = 60.0;
@@ -504,7 +504,7 @@ class _Juntas {
 /// Do pé do herói à ponta da arma, no quadro do gesto. No arco, à mão dele.
 Ponto pontaDaArma(Avatar v, Gesto gesto, int quadro) {
   final arma = v.equipamento.arma;
-  final p = posturaDoGesto(gesto, quadro, arma.tipo);
+  final p = posturaDoGesto(gesto, quadro, arma);
   final j = _Juntas(
     p,
     _Corpo(v).alto,
@@ -520,7 +520,7 @@ Ponto pontaDaArma(Avatar v, Gesto gesto, int quadro) {
 Ponto ombroNoGesto(Avatar v, Gesto gesto, int quadro) {
   final tipo = v.equipamento.arma.tipo;
   final (x, y) = _Juntas(
-    posturaDoGesto(gesto, quadro, tipo),
+    posturaDoGesto(gesto, quadro, v.equipamento.arma),
     _Corpo(v).alto,
     duasMaos: tipo == TipoDeArma.machado,
   ).ombro;
@@ -689,7 +689,10 @@ Tela _desenharPostura(Avatar v, Postura p, {bool soRoupa = false}) {
 
   if (p.rastro case (final de, final ate)?) {
     final (fora, dentro) = tipo == TipoDeArma.adaga
-        ? (eq.arma == Arma.florete ? 20.0 : 14.0, 8.0)
+        ? (
+            eq.arma == Arma.florete || eq.arma.curva ? 20.0 : 14.0,
+            eq.arma.curva ? 11.0 : 8.0,
+          )
         : (23.0, 12.0);
     t.poligono(
       [

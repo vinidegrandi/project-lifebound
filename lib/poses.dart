@@ -113,7 +113,7 @@ class Postura {
 /// O golpe acerta, ou o projétil sai, no quadro 12.
 const quadrosDaLuta = 20;
 
-Postura posturaDaLuta(int i, TipoDeArma arma) {
+Postura posturaDaLuta(int i, Arma arma) {
   final Postura base;
   if (i < 4) {
     final s = sin(i / 4 * 2 * pi);
@@ -239,9 +239,23 @@ Postura posturaDaLuta(int i, TipoDeArma arma) {
   }
   final ataque = i - 10;
   final s = i < 4 ? sin(i / 4 * 2 * pi) : 0.0;
-  switch (arma) {
+  switch (arma.tipo) {
     case TipoDeArma.espada || TipoDeArma.machado:
       return base;
+    case TipoDeArma.adaga when arma.curva:
+      return switch (ataque) {
+        0 => base.com(tronco: -4, bracoF: (-20, 160), arma: 200),
+        1 => base.com(bracoF: (-150, -175), arma: 225),
+        2 => base.com(bracoF: (100, 96), arma: 128, rastro: (222, 128)),
+        3 => base.com(bracoF: (66, 62), arma: 78, rastro: (128, 78)),
+        4 => base.com(bracoF: (48, 60), arma: 84),
+        8 || 9 => base,
+        _ => base.com(
+          tronco: i < 4 ? 8 : null,
+          arma: 152 + s * 3,
+          bracoT: (30, 100),
+        ),
+      };
     case TipoDeArma.adaga:
       return switch (ataque) {
         0 => base.com(tronco: 6, bracoF: (-50, 50), arma: 95),
@@ -416,7 +430,7 @@ Postura _p(
   apoiado: true,
 );
 
-Postura posturaDoGesto(Gesto gesto, int i, TipoDeArma arma) {
+Postura posturaDoGesto(Gesto gesto, int i, Arma arma) {
   final parado = posturaDaLuta(0, arma);
   // Volta da última postura para a guarda.
   Postura volta(Postura p, double f) => p.ate(parado, f).com();
@@ -436,7 +450,7 @@ Postura posturaDoGesto(Gesto gesto, int i, TipoDeArma arma) {
       giro: 45.0 * i,
     );
   }
-  switch (arma) {
+  switch (arma.tipo) {
     case TipoDeArma.espada || TipoDeArma.machado || TipoDeArma.adaga:
       return _corpoACorpo(gesto, i, arma, volta, tremula);
     case TipoDeArma.cajado:
@@ -449,30 +463,53 @@ Postura posturaDoGesto(Gesto gesto, int i, TipoDeArma arma) {
 Postura _corpoACorpo(
   Gesto gesto,
   int i,
-  TipoDeArma tipo,
+  Arma arma,
   Postura Function(Postura, double) volta,
   double tremula,
 ) {
+  final tipo = arma.tipo;
   final machado = tipo == TipoDeArma.machado;
   final adaga = tipo == TipoDeArma.adaga;
+  // A lâmina curva nunca estoca: acertaria com as costas.
+  final estoca = adaga && !arma.curva;
+  // Fica mais em pé, para quem corta ser a parte de dentro.
+  final curva = arma.curva ? 34.0 : 0.0;
   switch (gesto) {
     case Gesto.golpe1:
-      // De cima para baixo. A adaga estoca.
-      final armado = adaga
+      // De cima para baixo. A adaga reta estoca.
+      final armado = estoca
           ? _p(27, 8, (36, -4), (-34, -46), (-52, 58), (44, 104), 90)
           : machado
           ? _p(25, -16, (24, 6), (-12, -28), (-150, -172), (0, 0), -138)
           : _p(26, -14, (22, 4), (-12, -26), (-140, -170), (45, 80), -130);
-      final bate = adaga
+      final bate = estoca
           ? _p(39, 30, (74, 6), (-56, -62), (88, 90), (-50, -72), 90, capa: 9)
           : machado
           ? _p(38, 30, (66, 4), (-50, -54), (66, 74), (0, 0), 66, capa: 9)
-          : _p(38, 22, (62, 4), (-50, -52), (76, 82), (-24, 6), 74, capa: 9);
-      final solta = adaga
+          : _p(
+              38,
+              22,
+              (62, 4),
+              (-50, -52),
+              (76, 82),
+              (-24, 6),
+              74 + curva,
+              capa: 9,
+            );
+      final solta = estoca
           ? _p(38, 24, (70, 6), (-54, -58), (70, 88), (-40, -60), 90, capa: 6)
           : machado
           ? _p(39, 38, (68, 4), (-54, -56), (40, 48), (0, 0), 28, capa: 7)
-          : _p(39, 28, (66, 4), (-54, -54), (42, 50), (-32, 0), 22, capa: 7);
+          : _p(
+              39,
+              28,
+              (66, 4),
+              (-54, -54),
+              (42, 50),
+              (-32, 0),
+              22 + curva,
+              capa: 7,
+            );
       return switch (i) {
         0 => armado.com(q: const (28, 43), tronco: armado.tronco * .6),
         1 => armado,
@@ -565,7 +602,16 @@ Postura _corpoACorpo(
           : _p(24, -22, (34, 8), (-8, -32), (-162, 176), (50, 100), -112);
       final bate = tipo == TipoDeArma.espada
           ? _p(41, 36, (80, 10), (-64, -66), (90, 90), (-72, -86), 90, capa: 12)
-          : _p(41, 42, (82, 8), (-62, -66), (54, 54), (-60, -80), 44, capa: 12);
+          : _p(
+              41,
+              42,
+              (82, 8),
+              (-62, -66),
+              (54, 54),
+              (-60, -80),
+              44 + curva,
+              capa: 12,
+            );
       return switch (i) {
         0 => armado.com(tronco: armado.tronco * .5),
         1 => armado,
@@ -582,9 +628,9 @@ Postura _corpoACorpo(
         44,
         (84, 0),
         const (-60, -78),
-        adaga ? const (92, 78) : const (-58, -84),
+        estoca ? const (92, 78) : const (-58, -84),
         const (40, 112),
-        adaga ? 86 : -88,
+        estoca ? 86 : -88,
         capa: 12 + tremula,
       );
     case Gesto.carrega:

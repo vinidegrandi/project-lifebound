@@ -187,7 +187,7 @@ abstract class Coreografia {
             : 16.0) *
         escala;
     switch (gesto) {
-      case Gesto.golpe1 when adaga:
+      case Gesto.golpe1 when adaga && !arma.curva:
         fx.add(
           Estocada(
             x + 10,
