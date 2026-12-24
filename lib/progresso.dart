@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'atividades.dart';
+import 'avatar.dart';
 import 'rotina.dart';
 
 enum Atributo {
@@ -104,6 +105,7 @@ class Salvo {
     this.rotina,
     this.troca,
     this.som = true,
+    this.avatar,
   });
 
   final Progresso progresso;
@@ -119,6 +121,9 @@ class Salvo {
   /// num dia, use [rotinaEm].
   final Rotina? rotina;
 
+  /// Nulo enquanto a pessoa não criar o herói.
+  final Avatar? avatar;
+
   /// Mudança mais recente nas respostas, mesmo depois de já estar valendo.
   final Troca? troca;
 
@@ -132,6 +137,7 @@ class Salvo {
     Rotina? rotina,
     Troca? Function()? troca,
     bool? som,
+    Avatar? avatar,
   }) => Salvo(
     progresso: progresso ?? this.progresso,
     diasPulados: diasPulados ?? this.diasPulados,
@@ -139,6 +145,7 @@ class Salvo {
     rotina: rotina ?? this.rotina,
     troca: troca == null ? this.troca : troca(),
     som: som ?? this.som,
+    avatar: avatar ?? this.avatar,
   );
 
   Rotina? rotinaEm(DateTime agora) => switch (troca) {
@@ -174,7 +181,7 @@ class Salvo {
     final texto = await SharedPreferencesAsync().getString(_chave);
     if (texto == null) return const Salvo();
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som', 'rotina' e 'troca' não existem no que as
+    // 'pontos', 'nome', 'som', 'rotina', 'troca' e 'avatar' não existem no que as
     // primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
@@ -210,6 +217,10 @@ class Salvo {
         _ => null,
       },
       som: json['som'] as bool? ?? true,
+      avatar: switch (json['avatar']) {
+        final Map<String, dynamic> avatar => Avatar.deJson(avatar),
+        _ => null,
+      },
     );
   }
 
@@ -238,6 +249,7 @@ class Salvo {
           'inicio': inicio.toIso8601String(),
         },
       'som': som,
+      'avatar': avatar?.paraJson(),
     }),
   );
 }

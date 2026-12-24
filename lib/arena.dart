@@ -7,7 +7,10 @@ import 'package:flame/sprite.dart';
 import 'package:flutter/painting.dart' show TextStyle, Shadow;
 
 import 'atividades.dart';
+import 'avatar.dart';
+import 'avatar_arte.dart';
 import 'cena.dart';
+import 'folha.dart';
 import 'luta.dart';
 import 'som.dart';
 
@@ -17,13 +20,25 @@ typedef Quadros = ({int de, int ate, double tempo, bool repete});
 
 /// Cenário e lutadores.
 class Arena extends Cena {
-  Arena({required super.alturaPainel})
+  Arena({required super.alturaPainel, required this._avatar})
     : super(centroX: 160, chaoY: 353, folga: 26);
 
-  static const _heroiX = 121.0;
-  static const _monstroX = 199.0;
+  Avatar _avatar;
 
-  late final Lutador _heroi;
+  Arma get _arma => _avatar.equipamento.arma;
+
+  /// Quem ataca de longe mantém distância do monstro.
+  double get _heroiX => _arma.alcance ? 110 : 121;
+  double get _monstroX => _arma.alcance ? 210 : 199;
+
+  /// Quanto o monstro para antes do herói, para golpear.
+  static const _braco = 48.0;
+
+  /// Segundos por quadro do ataque. O golpe acerta no começo do terceiro.
+  double get _ritmo => _arma.alcance ? .11 : .08;
+
+  late Lutador _heroi;
+  int _trocas = 0;
   final _esperas = <({double fim, Completer<void> pronto})>[];
   double _proximoTreino = 5;
   bool _lutando = false;
@@ -50,20 +65,39 @@ class Arena extends Cena {
         ),
       );
     }
-    _heroi = Lutador(
-      folha: (await loadSprite('heroi.png')).image,
-      quadro: Vector2(92, 80),
-      pe: const Offset(38, 79),
-      alturaBarra: 62,
-      poses: const {
-        Pose.parado: (de: 0, ate: 3, tempo: .2, repete: true),
-        Pose.correndo: (de: 4, ate: 9, tempo: .08, repete: true),
-        Pose.atacando: (de: 10, ate: 15, tempo: .08, repete: false),
-        Pose.ferido: (de: 16, ate: 17, tempo: .14, repete: false),
-        Pose.vitoria: (de: 18, ate: 19, tempo: .3, repete: true),
-      },
-    )..position = Vector2(centroX - 6, chaoY);
+    _heroi = await _criarHeroi(_avatar);
     await world.add(_heroi);
+  }
+
+  Future<Lutador> _criarHeroi(Avatar v) async => Lutador(
+    folha: await folhaDaLuta(v),
+    quadro: Vector2(larguraDaLuta.toDouble(), alturaDaLuta.toDouble()),
+    pe: Offset(peNaLuta.$1, peNaLuta.$2),
+    alturaBarra: alturaNaLuta(v),
+    poses: {
+      Pose.parado: (de: 0, ate: 3, tempo: .2, repete: true),
+      Pose.correndo: (de: 4, ate: 9, tempo: .08, repete: true),
+      Pose.atacando: (de: 10, ate: 15, tempo: _ritmo, repete: false),
+      Pose.ferido: (de: 16, ate: 17, tempo: .14, repete: false),
+      Pose.vitoria: (de: 18, ate: 19, tempo: .3, repete: true),
+    },
+  )..position = Vector2(centroX - 6, chaoY);
+
+  /// Troca o herói em cena, na tela de criação. Com [atacar], ele mostra o
+  /// golpe da classe.
+  Future<void> vestir(Avatar v, {bool atacar = false}) async {
+    await loaded;
+    final troca = ++_trocas;
+    _avatar = v;
+    final novo = await _criarHeroi(v);
+    // Só vale a última escolha, se a pessoa tocar em várias seguidas.
+    if (troca != _trocas) {
+      return;
+    }
+    _heroi.removeFromParent();
+    _heroi = novo;
+    await world.add(novo);
+    if (atacar) _proximoTreino = tempo + .3;
   }
 
   @override
@@ -75,8 +109,34 @@ class Arena extends Cena {
     }
     if (!_lutando && isLoaded && tempo > _proximoTreino) {
       _proximoTreino = tempo + 5 + sorte.nextDouble() * 4;
-      _heroi.pose(Pose.atacando, depois: Pose.parado);
+      unawaited(_treinar());
     }
+  }
+
+  Future<void> _treinar() async {
+    final quem = _heroi..pose(Pose.atacando, depois: Pose.parado);
+    if (!_arma.alcance) return;
+    await _espera(_ritmo * 2);
+    if (quem == _heroi && !_lutando) await _disparar(bordaDireita + 20);
+  }
+
+  /// Solta a flecha ou a magia e termina quando ela chega a [ate].
+  Future<void> _disparar(double ate) async {
+    final (dx, dy) = saidaDoProjetil(_avatar);
+    final magia = _arma == Arma.cajado;
+    final projetil = _Projetil(
+      await folhaDoProjetil(_avatar),
+      _heroi.position + Vector2(dx, dy),
+      ate: ate,
+      velocidade: magia ? 230 : 330,
+    );
+    Som.jogo.tocar(
+      magia ? Efeito.fantasma : Efeito.golpe,
+      volume: magia ? .3 : .6,
+      velocidade: magia ? 2 : 1.6,
+    );
+    await world.add(projetil);
+    await _espera(projetil.duracao);
   }
 
   Future<void> _espera(double segundos) {
@@ -120,17 +180,38 @@ class Arena extends Cena {
       final quem = g.doHeroi ? _heroi : monstro;
       final alvo = g.doHeroi ? monstro : _heroi;
       final casa = g.doHeroi ? _heroiX : _monstroX;
-      quem.irPara(casa + (g.doHeroi ? 34 : -30), .16, Pose.correndo);
-      await _espera(.16);
-      quem.pose(Pose.atacando);
-      Som.jogo.tocar(Efeito.golpe, volume: .6, velocidade: g.doHeroi ? 1 : .7);
-      await _espera(g.doHeroi ? .17 : .22);
+      if (g.doHeroi && _arma.alcance) {
+        quem.pose(Pose.atacando);
+        await _espera(_ritmo * 2);
+        await _disparar(_monstroX - 14);
+      } else {
+        quem.irPara(
+          g.doHeroi ? _heroiX + 34 : _heroiX + _braco,
+          g.doHeroi ? .16 : (_monstroX - _heroiX - _braco) / 190,
+          Pose.correndo,
+        );
+        await _espera(.16);
+        while (quem.andando) {
+          await _espera(.02);
+        }
+        quem.pose(Pose.atacando);
+        Som.jogo.tocar(
+          Efeito.golpe,
+          volume: .6,
+          velocidade: !g.doHeroi
+              ? .7
+              : _arma == Arma.machado
+              ? .8
+              : 1,
+        );
+        await _espera(g.doHeroi ? .17 : .22);
+      }
       _acertar(alvo, g);
       if (g.vidaRestante == 0) {
         Som.jogo.tocar(voz, volume: .8, velocidade: tom * .75);
       }
       await _espera(.32);
-      quem.irPara(casa, .22, Pose.parado);
+      if (quem.position.x != casa) quem.irPara(casa, .22, Pose.parado);
       if (g.vidaRestante == 0) break;
       await _espera(.34);
     }
@@ -190,6 +271,17 @@ class Arena extends Cena {
     }
     tremor = g.critico || g.vidaRestante == 0 ? .28 : .12;
     final centro = alvo.position + Vector2(g.doHeroi ? -10 : 6, -34);
+    final (clara, escura) = switch (_arma) {
+      Arma.cajado when g.doHeroi => (
+        const Color(0xFFE6FFFF),
+        const Color(0xFF35B6CF),
+      ),
+      Arma.adagaEnvenenada when g.doHeroi => (
+        const Color(0xFFDCFF9A),
+        const Color(0xFF3AA84A),
+      ),
+      _ => (const Color(0xFFFFDF83), const Color(0xFFF58A3C)),
+    };
     world.add(
       _Numero(
         g.critico ? '${g.dano}!' : '${g.dano}',
@@ -209,7 +301,7 @@ class Arena extends Cena {
         _Faisca(
           centro.clone(),
           Vector2(cos(angulo), sin(angulo)) * forca,
-          i.isEven ? const Color(0xFFFFDF83) : const Color(0xFFF58A3C),
+          i.isEven ? clara : escura,
         ),
       );
     }
@@ -276,6 +368,8 @@ class Lutador extends PositionComponent {
     pose(durante);
   }
 
+  bool get andando => _destino != null;
+
   void piscar() => _brilho = .09;
 
   void mostrarVida(int maxima) {
@@ -335,6 +429,41 @@ class Lutador extends PositionComponent {
       barra(-largura / 2, topo, cheio, 4, 0xFFAD2C36);
       barra(-largura / 2, topo, cheio, 1, 0xFFE8705A);
     }
+  }
+}
+
+class _Projetil extends SpriteAnimationComponent {
+  _Projetil(
+    Image folha,
+    Vector2 onde, {
+    required this.ate,
+    required this.velocidade,
+  }) : duracao = max(0, (ate - onde.x) / velocidade),
+       super.fromFrameData(
+         folha,
+         SpriteAnimationData.sequenced(
+           amount: 2,
+           stepTime: .07,
+           textureSize: Vector2(
+             larguraDoProjetil.toDouble(),
+             alturaDoProjetil.toDouble(),
+           ),
+         ),
+         position: onde,
+         anchor: Anchor.center,
+         priority: 8,
+         paint: Cena.pixelado,
+       );
+
+  final double ate;
+  final double velocidade;
+  final double duracao;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    position.x += velocidade * dt;
+    if (position.x >= ate) removeFromParent();
   }
 }
 
