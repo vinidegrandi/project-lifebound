@@ -9,11 +9,11 @@ class Golpe {
     required this.vidaRestante,
     this.critico = false,
     this.condicao,
+    this.cura = 0,
   });
 
   final bool doHeroi;
 
-  /// No [Condicao.dreno], é quanto o herói se cura.
   final int dano;
 
   /// Vida de quem levou o golpe, já descontado o dano.
@@ -22,6 +22,9 @@ class Golpe {
 
   /// Preenchida quando não é um golpe, e sim o efeito da arma logo depois dele.
   final Condicao? condicao;
+
+  /// Vida que o herói recupera com o [Condicao.dreno].
+  final int cura;
 }
 
 /// O resultado da luta sai pronto daqui; a arena só reproduz os golpes.
@@ -77,21 +80,27 @@ class Luta {
       if (monstro == 0) return Luta._(vidaHeroi, vidaMonstro, golpes);
 
       var congelado = false;
-      final extra = switch (condicao) {
+      final int extra = switch (condicao) {
         Condicao.veneno => rodada * max(1, poder ~/ 8),
         Condicao.fogo => max(1, poder ~/ 4),
+        Condicao.dreno => max(1, poder ~/ 6),
         Condicao.sangramento => rng.nextInt(100) < 35 ? max(2, poder ~/ 2) : 0,
         _ => 0,
       };
       if (extra > 0) {
         final tirado = min(monstro, extra);
         monstro -= tirado;
+        final cura = condicao == Condicao.dreno
+            ? min(vidaHeroi - heroi, tirado)
+            : 0;
+        heroi += cura;
         golpes.add(
           Golpe(
             doHeroi: true,
             dano: tirado,
             vidaRestante: monstro,
             condicao: condicao,
+            cura: cura,
           ),
         );
         if (monstro == 0) return Luta._(vidaHeroi, vidaMonstro, golpes);
@@ -102,17 +111,6 @@ class Luta {
             doHeroi: true,
             dano: 0,
             vidaRestante: monstro,
-            condicao: condicao,
-          ),
-        );
-      } else if (condicao == Condicao.dreno && heroi < vidaHeroi) {
-        final cura = min(vidaHeroi - heroi, max(1, dano ~/ 3));
-        heroi += cura;
-        golpes.add(
-          Golpe(
-            doHeroi: true,
-            dano: cura,
-            vidaRestante: heroi,
             condicao: condicao,
           ),
         );

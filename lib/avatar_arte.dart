@@ -728,7 +728,8 @@ Ponto saidaDoProjetil(Avatar v) {
       : (30, -41 - alto);
 }
 
-Tela desenharLuta(Avatar v, int quadro) {
+/// Com [soRoupa], sem arma, escudo e aljava, para mostrar uma peça na loja.
+Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) {
   final eq = v.equipamento;
   final corpo = _Corpo(v);
   final torso = corpo.torso;
@@ -784,7 +785,7 @@ Tela desenharLuta(Avatar v, int quadro) {
       .5,
     );
   }
-  if (tipo == TipoDeArma.arco) {
+  if (tipo == TipoDeArma.arco && !soRoupa) {
     // Aljava
     final topo = (cx - 6.5, cy - 3);
     for (final x in const [-1.6, 0.4, 2.0]) {
@@ -825,7 +826,7 @@ Tela desenharLuta(Avatar v, int quadro) {
   corpo.braco(t, ombro, cotoveloT, maoT, 1, tras: true);
   final pf = perna(p.pernaF), pt = perna(p.pernaT);
   desenhaPerna(pt, tras: true);
-  if (eq.escudo) {
+  if (eq.escudo && !soRoupa) {
     final (x, y) = maoT;
     t.poligono(
       [
@@ -915,7 +916,9 @@ Tela desenharLuta(Avatar v, int quadro) {
       .5,
     );
   }
-  if (tipo == TipoDeArma.arco) {
+  if (soRoupa) {
+    // Mãos vazias
+  } else if (tipo == TipoDeArma.arco) {
     desenharArco(t, eq.arma, maoT, p.arma, p.corda == true ? maoF : null);
   } else {
     desenharArma(t, eq.arma, maoF, p.arma, forca: p.forca);
@@ -1214,4 +1217,32 @@ Tela _sentado(
   corpo.ombro(t, (ox + 1, oy + .3), -1, k);
   t.contornar();
   return t;
+}
+
+// ----------------------------------------------------------------------- loja
+
+/// Lado do desenho de uma arma na loja.
+const ladoDoIcone = 39;
+
+/// A arma sozinha, na diagonal e no centro do quadro.
+Tela desenharIcone(Arma arma) {
+  Tela em(int x, int y, int lado) {
+    final t = Tela(lado, lado, x, y);
+    desenharArma(t, arma, (0, 0), 135);
+    t.contornar();
+    return t;
+  }
+
+  final solta = em(40, 40, 80);
+  var (x0, y0, x1, y1) = (80, 80, 0, 0);
+  for (var i = 0; i < 80 * 80; i++) {
+    if (solta.px[i * 4 + 3] == 0) continue;
+    final x = i % 80, y = i ~/ 80;
+    (x0, y0, x1, y1) = (min(x0, x), min(y0, y), max(x1, x), max(y1, y));
+  }
+  return em(
+    ladoDoIcone ~/ 2 + 40 - (x0 + x1) ~/ 2,
+    ladoDoIcone ~/ 2 + 40 - (y0 + y1) ~/ 2,
+    ladoDoIcone,
+  );
 }

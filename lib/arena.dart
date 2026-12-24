@@ -308,8 +308,6 @@ class Arena extends Cena {
   /// Veneno, fogo, gelo e os outros, logo depois do golpe.
   void _efeitoDaArma(Lutador monstro, Golpe g) {
     final condicao = g.condicao!;
-    final cura = condicao == Condicao.dreno;
-    final alvo = cura ? _heroi : monstro;
     final cor = rampaDaCondicao(condicao);
     Som.jogo.tocar(
       switch (condicao) {
@@ -322,16 +320,12 @@ class Arena extends Cena {
       volume: .4,
       velocidade: condicao == Condicao.gelo ? 1.8 : 1.4,
     );
-    alvo.vida = g.vidaRestante;
-    final centro = alvo.position + Vector2(cura ? 0 : -6, -30);
+    monstro.vida = g.vidaRestante;
+    final centro = monstro.position + Vector2(-6, -30);
     world.add(
       _Numero(
-        switch (condicao) {
-          Condicao.gelo => 'Congelado!',
-          Condicao.dreno => '+${g.dano}',
-          _ => '${g.dano}',
-        },
-        centro + Vector2(cura ? 0 : 8, -14),
+        condicao == Condicao.gelo ? 'Congelado!' : '${g.dano}',
+        centro + Vector2(8, -14),
         Color(0xFF000000 | cor[2]),
         16,
       ),
@@ -342,12 +336,22 @@ class Arena extends Cena {
       Color(0xFF000000 | cor[2]),
       Color(0xFF000000 | cor[1]),
     );
-    if (cura) return;
-    alvo.piscar(Color(0xFF000000 | cor[2]));
+    if (g.cura > 0) {
+      _heroi.vida += g.cura;
+      world.add(
+        _Numero(
+          '+${g.cura}',
+          _heroi.position + Vector2(0, -44),
+          Color(0xFF000000 | cor[2]),
+          16,
+        ),
+      );
+    }
+    monstro.piscar(Color(0xFF000000 | cor[2]));
     if (g.vidaRestante == 0) {
       Som.jogo.tocar(Efeito.queda);
-      alvo.esconderVida();
-      alvo.pose(Pose.caindo);
+      monstro.esconderVida();
+      monstro.pose(Pose.caindo);
     }
   }
 

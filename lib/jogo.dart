@@ -8,9 +8,11 @@ import 'arena.dart';
 import 'avatar.dart';
 import 'cena.dart';
 import 'formulario.dart';
+import 'equipamento.dart';
 import 'luta.dart';
 import 'painel_atributos.dart';
 import 'painel_heroi.dart';
+import 'painel_loja.dart';
 import 'painel_lutar.dart';
 import 'progresso.dart';
 import 'refugios.dart';
@@ -19,7 +21,7 @@ import 'santuario.dart';
 import 'som.dart';
 import 'visual.dart';
 
-enum _Lugar { formulario, heroi, santuario, atributos, lutar }
+enum _Lugar { formulario, heroi, santuario, atributos, loja, lutar }
 
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
@@ -33,7 +35,7 @@ class Jogo extends StatefulWidget {
 }
 
 class _JogoState extends State<Jogo> with WidgetsBindingObserver {
-  static const _alturaPainel = 206.0;
+  static const _alturaPainel = 278.0;
 
   late Salvo _salvo = widget.salvo;
 
@@ -146,6 +148,33 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _lugar = _Lugar.heroi;
   });
 
+  void _abrirLoja() => setState(() {
+    _cena = Arena(alturaPainel: _cena.alturaPainel, avatar: _avatar);
+    _lugar = _Lugar.loja;
+  });
+
+  void _comprar(Item item) {
+    final depois = _salvo.progresso.comCompra(item);
+    if (!depois.tem(item)) return;
+    _visivel = depois;
+    _guardar(_salvo.com(progresso: depois));
+    _usar(item);
+    Som.jogo.tocar(Efeito.vitoria, volume: .5);
+  }
+
+  void _usar(Item item) {
+    Som.jogo.tocar(Efeito.confirmar);
+    final vestido = _avatar.vestindo(_avatar.equipamento.com(item));
+    _guardar(
+      _salvo.com(
+        // Quem escolhe um elmo quer lutar com ele.
+        avatar: item.vaga == Vaga.cabeca
+            ? vestido.com(cobreCabeca: true)
+            : vestido,
+      ),
+    );
+  }
+
   void _fecharHeroi() => setState(() {
     _cena = _refugio(_cena.alturaPainel);
     _lugar = _Lugar.santuario;
@@ -203,6 +232,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       inteligencia: antes.valor(Atributo.inteligencia),
       estamina: antes.valor(Atributo.estamina),
       nivel: antes.nivel,
+      equipamento: _avatar.equipamento,
     );
     _lutando = true;
     _subiuDeNivel = false;
@@ -219,8 +249,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       _subiuDeNivel = depois.nivel > antes.nivel;
       _refugioNovo = novo == antigo ? null : novo;
       _mensagem =
-          '${monstro.caiu} ${descreverPontos(tarefa.pontos)} '
-          'e +${tarefa.atividade.xp}\u00A0XP.';
+          '${monstro.caiu} ${descreverPontos(tarefa.pontos)}, '
+          '+${tarefa.atividade.xp}\u00A0XP '
+          'e +${tarefa.atividade.moedas}\u00A0moedas.';
     });
     if (_subiuDeNivel) Som.jogo.tocar(Efeito.nivel, volume: .8);
   }
@@ -254,8 +285,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         shape: const RoundedRectangleBorder(),
         title: const Text('Recomeçar do zero?'),
         content: const Text(
-          'Os registros, os pontos, a rotina, a aparência e o nome do herói '
-          'serão apagados deste aparelho.',
+          'Os registros, os pontos, as moedas, as compras, a rotina, a aparência '
+          'e o nome do herói serão apagados deste aparelho.',
         ),
         actions: [
           TextButton(
@@ -301,6 +332,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.heroi => PainelHeroi.altura(alturaDaTela, margem),
           _Lugar.santuario => _alturaPainel,
           _Lugar.atributos => PainelAtributos.altura,
+          _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
         };
     _cena.alturaPainel = altura;
@@ -378,6 +410,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     aoConfirmar: _distribuir,
                     aoVoltar: () => setState(() => _lugar = _Lugar.santuario),
                   ),
+                  _Lugar.loja => PainelLoja(
+                    avatar: _avatar,
+                    progresso: _salvo.progresso,
+                    aoProvar: _experimentar,
+                    aoComprar: _comprar,
+                    aoUsar: _usar,
+                    aoVoltar: _fecharHeroi,
+                  ),
                   _Lugar.lutar => PainelLutar(
                     semanas: [for (final t in _tarefas) _semana(t)],
                     agora: _agora,
@@ -418,6 +458,16 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           ),
         ),
         const SizedBox(height: 6),
+        SizedBox(
+          width: double.infinity,
+          child: Botao(
+            rotulo: 'Lutar',
+            desenho: Desenhos.espadas,
+            principal: true,
+            aoTocar: _irLutar,
+          ),
+        ),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -431,10 +481,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             const SizedBox(width: 14),
             Expanded(
               child: Botao(
-                rotulo: 'Lutar',
-                desenho: Desenhos.espadas,
-                principal: true,
-                aoTocar: _irLutar,
+                rotulo: 'Loja',
+                desenho: Desenhos.saco,
+                aoTocar: _abrirLoja,
               ),
             ),
           ],
@@ -560,6 +609,8 @@ class _Barra extends StatelessWidget {
                   color: Cores.texto,
                 ),
               ),
+              const SizedBox(width: 14),
+              Moedas(progresso.moedas),
             ],
           ),
         ],

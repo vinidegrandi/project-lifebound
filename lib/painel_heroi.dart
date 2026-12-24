@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'avatar.dart';
 import 'avatar_arte.dart';
-import 'folha.dart';
+import 'equipamento.dart';
+import 'miniatura.dart';
 import 'som.dart';
-import 'tela.dart';
 import 'visual.dart';
 
 const _titulo = TextStyle(fontSize: 24, height: 1.1, color: Cores.osso);
@@ -66,7 +66,10 @@ class _PainelHeroiState extends State<PainelHeroi> {
             ),
           ),
           TextButton(
-            onPressed: () => _mudar(Avatar.sortear(_sorte), atacar: true),
+            onPressed: () => _mudar(
+              Avatar.sortear(_sorte).com(armario: _v.armario),
+              atacar: true,
+            ),
             style: TextButton.styleFrom(
               foregroundColor: Cores.ouroClaro,
               minimumSize: const Size(44, 44),
@@ -119,7 +122,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
           texto: c.nome,
           marcada: c == _v.classe,
           aoTocar: () => _mudar(_v.com(classe: c), atacar: true),
-          desenho: _Miniatura(
+          desenho: Miniatura(
             () => desenharLuta(_v.com(classe: c), 0),
             chave: _v.com(classe: c),
             recorte: const Rect.fromLTWH(22, 16, 66, 78),
@@ -164,7 +167,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
           texto: c.nome,
           marcada: c == _v.cabelo,
           aoTocar: () => _mudar(_v.com(cabelo: c), rosto: true),
-          desenho: _Miniatura(
+          desenho: Miniatura(
             () => desenharDescanso(_v.com(cabelo: c), Descanso.descansar, 0),
             chave: _v.com(cabelo: c),
             recorte: Rect.fromLTWH(
@@ -194,7 +197,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
         (b) => _mudar(_v.com(barba: b), rosto: true),
       ),
     ..._grupo(
-      '${_v.equipamento.chapeu.nome} na luta',
+      '${_v.equipamento.em(Vaga.cabeca).nome} na luta',
       const [true, false],
       (b) => b ? 'Usar' : 'Cabeça à mostra',
       _v.cobreCabeca,
@@ -359,78 +362,4 @@ class _Escolha extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Pedaço de um quadro do herói. Redesenha quando a [chave] muda.
-class _Miniatura extends StatefulWidget {
-  const _Miniatura(this.desenhar, {required this.chave, required this.recorte});
-
-  final Tela Function() desenhar;
-  final Avatar chave;
-  final Rect recorte;
-
-  @override
-  State<_Miniatura> createState() => _MiniaturaState();
-}
-
-class _MiniaturaState extends State<_Miniatura> {
-  ui.Image? _imagem;
-  int _pedidos = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _desenhar();
-  }
-
-  @override
-  void didUpdateWidget(_Miniatura antiga) {
-    super.didUpdateWidget(antiga);
-    if (antiga.chave != widget.chave) _desenhar();
-  }
-
-  Future<void> _desenhar() async {
-    final pedido = ++_pedidos;
-    final nova = await imagemDe([widget.desenhar()]);
-    if (!mounted || pedido != _pedidos) return nova.dispose();
-    setState(() {
-      _imagem?.dispose();
-      _imagem = nova;
-    });
-  }
-
-  @override
-  void dispose() {
-    _imagem?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AspectRatio(
-    aspectRatio: widget.recorte.width / widget.recorte.height,
-    child: CustomPaint(painter: _PintorDeRecorte(_imagem, widget.recorte)),
-  );
-}
-
-class _PintorDeRecorte extends CustomPainter {
-  _PintorDeRecorte(this.imagem, this.recorte);
-
-  final ui.Image? imagem;
-  final Rect recorte;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (imagem case final imagem?) {
-      canvas.drawImageRect(
-        imagem,
-        recorte,
-        Offset.zero & size,
-        Paint()..filterQuality = FilterQuality.none,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PintorDeRecorte antigo) =>
-      antigo.imagem != imagem || antigo.recorte != recorte;
 }

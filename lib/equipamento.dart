@@ -35,7 +35,7 @@ enum Condicao {
   fogo('Fogo', 'todo golpe também queima'),
   gelo('Gelo', 'às vezes congela o monstro, que perde a vez'),
   raio('Raio', 'mais chance de golpe crítico'),
-  dreno('Dreno', 'cura o herói com parte do dano');
+  dreno('Dreno', 'rouba vida do monstro a cada golpe');
 
   const Condicao(this.nome, this.descricao);
   final String nome;

@@ -196,7 +196,8 @@ class _Cartao extends StatelessWidget {
                           ),
                           Text(
                             '${descreverPontos(t.pontos)}, '
-                            '+${t.atividade.xp} XP',
+                            '+${t.atividade.xp} XP, '
+                            '+${t.atividade.moedas}\u00A0moedas',
                             style: pequeno,
                           ),
                         ],

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'equipamento.dart';
 import 'progresso.dart';
 import 'som.dart';
 
@@ -22,6 +23,14 @@ abstract final class Cores {
   static const cartao = Color(0xFF332D49);
   static const perdido = Color(0xFF8C4A4A);
   static const tintaNoOuro = Color(0xFF2A1408);
+
+  static Color daRaridade(Raridade r) => switch (r) {
+    Raridade.comum => texto,
+    Raridade.incomum => const Color(0xFF93D167),
+    Raridade.raro => const Color(0xFF7DB8F5),
+    Raridade.epico => const Color(0xFFCB9BF7),
+    Raridade.lendario => const Color(0xFFFFB04A),
+  };
 
   static Color de(Atributo a) => switch (a) {
     Atributo.forca => forca,
@@ -255,6 +264,78 @@ class _BotaoState extends State<Botao> {
 
 /// Desenhos de um bit: cada '#' é um pixel.
 abstract final class Desenhos {
+  static const moeda = [
+    '..####..',
+    '.######.',
+    '###..###',
+    '##.##.##',
+    '##.##.##',
+    '###..###',
+    '.######.',
+    '..####..',
+  ];
+  static const saco = [
+    '...##.##...',
+    '...#####...',
+    '....###....',
+    '...#####...',
+    '..#######..',
+    '.####.####.',
+    '.###...###.',
+    '#####.#####',
+    '####...####',
+    '.####.####.',
+    '..#######..',
+  ];
+  static const espada = [
+    '........###',
+    '.......####',
+    '......####.',
+    '.....####..',
+    '#...####...',
+    '##.####....',
+    '.#####.....',
+    '..###......',
+    '.#####.....',
+    '##..##.....',
+    '#....#.....',
+  ];
+  static const elmo = [
+    '...#####...',
+    '..#######..',
+    '.#########.',
+    '.#########.',
+    '.#.......#.',
+    '.####.####.',
+    '.####.####.',
+    '.####.####.',
+    '..###.###..',
+    '...##.##...',
+  ];
+  static const camisa = [
+    '..##...##..',
+    '.####.####.',
+    '###########',
+    '###########',
+    '##.#####.##',
+    '...#####...',
+    '...#####...',
+    '...#####...',
+    '...#####...',
+    '...#####...',
+  ];
+  static const calca = [
+    '.#######.',
+    '.#######.',
+    '.#######.',
+    '.###.###.',
+    '.###.###.',
+    '.##...##.',
+    '.##...##.',
+    '.##...##.',
+    '.##...##.',
+    '.##...##.',
+  ];
   static const halter = [
     '..##.....##..',
     '..##.....##..',
@@ -503,4 +584,31 @@ class _PintorIcone extends CustomPainter {
   @override
   bool shouldRepaint(_PintorIcone antigo) =>
       antigo.desenho != desenho || antigo.cor != cor || antigo.pixel != pixel;
+}
+
+/// Quantia com a moeda do jogo.
+class Moedas extends StatelessWidget {
+  const Moedas(this.quantas, {super.key, this.tamanho = 22, this.cor});
+
+  final int quantas;
+  final double tamanho;
+  final Color? cor;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      Icone(Desenhos.moeda, cor: cor ?? Cores.ouro),
+      Text(
+        '$quantas',
+        semanticsLabel: '$quantas moedas',
+        style: TextStyle(
+          fontSize: tamanho,
+          height: 1,
+          color: cor ?? Cores.ouroClaro,
+        ),
+      ),
+    ],
+  );
 }

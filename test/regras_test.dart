@@ -4,11 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
+import 'package:lifebound/equipamento.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/momento.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/painel_heroi.dart';
+import 'package:lifebound/painel_loja.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
 import 'package:lifebound/rotina.dart';
@@ -324,7 +326,9 @@ void main() {
     );
     final progresso = comTreinos(3)
         .comPontos({Atributo.estamina: 1})
-        .comRegistro(rotina.tarefas.first, dia(0));
+        .comRegistro(rotina.tarefas.first, dia(0))
+        .comCompra(const Peca(Conjunto.bosque, Vaga.pes))
+        .comCompra(const Peca(Conjunto.cacador, Vaga.pes));
     await Salvo(
       progresso: progresso,
       diasPulados: 2,
@@ -341,6 +345,8 @@ void main() {
     expect(lido.progresso.registros, progresso.registros);
     expect(lido.progresso.valor(Atributo.estamina), 6);
     expect(lido.progresso.valor(Atributo.forca), 13);
+    expect(lido.progresso.compras, [(item: 'pes.cacador', preco: 20)]);
+    expect(lido.progresso.moedas, 18);
     expect(lido.diasPulados, 2);
     expect(lido.nome, 'Artur');
     expect(lido.avatar!.classe, Classe.arqueiro);
@@ -367,6 +373,8 @@ void main() {
     );
     final lido = await Salvo.carregar();
     expect(lido.progresso.nivel, 2);
+    // Os treinos de antes da loja também rendem moedas.
+    expect(lido.progresso.moedas, 20);
     expect(lido.progresso.pontosLivres, 3);
     expect(lido.diasPulados, 1);
     expect(lido.nome, isNull);
@@ -430,14 +438,219 @@ void main() {
           }
         }
       }
+      // Cada arma e cada peça da loja, nos dois extremos de tamanho.
+      final itens = [for (final vaga in Vaga.values) itensDaLoja(classe, vaga)];
+      for (final (altura, largura) in [
+        (Altura.baixa, Largura.magra),
+        (Altura.alta, Largura.larga),
+      ]) {
+        for (var n = 0; n < itens.first.length; n++) {
+          final v = Avatar(classe: classe, altura: altura, largura: largura)
+              .vestindo(
+                itens.fold(
+                  Equipamento.inicial(classe),
+                  (e, opcoes) => e.com(opcoes[n % opcoes.length]),
+                ),
+              );
+          for (var i = 0; i < quadrosDaLuta; i++) {
+            conferir(
+              desenharLuta(v, i),
+              peNaLuta.$2,
+              '${v.equipamento.paraJson()} luta $i',
+            );
+          }
+          for (final d in Descanso.values) {
+            for (var i = 0; i < quadrosDoDescanso; i++) {
+              conferir(
+                desenharDescanso(v, d, i),
+                origemDoDescanso.$2,
+                '${v.equipamento.paraJson()} ${d.name} $i',
+              );
+            }
+          }
+        }
+      }
     }
+  });
+
+  test('cada arma cabe no quadro da loja', () {
+    for (final a in Arma.values) {
+      final t = desenharIcone(a);
+      for (var i = 0; i < ladoDoIcone; i++) {
+        for (final (x, y) in [
+          (i, 0),
+          (0, i),
+          (i, ladoDoIcone - 1),
+          (ladoDoIcone - 1, i),
+        ]) {
+          expect(t.px[(y * ladoDoIcone + x) * 4 + 3], 0, reason: a.name);
+        }
+      }
+    }
+  });
+
+  test('cada classe tem um arsenal completo, do mais fraco ao mais forte', () {
+    final ids = <String>{};
+    for (final classe in Classe.values) {
+      for (final vaga in Vaga.values) {
+        final itens = itensDaLoja(classe, vaga);
+        expect(itens.length, vaga == Vaga.arma ? 8 : 6);
+        expect(itens.where((i) => i.inicial).single, itens.first);
+        expect(itens.first.preco, 0);
+        for (var i = 1; i < itens.length; i++) {
+          expect(itens[i].preco, greaterThan(0));
+          expect(
+            itens[i].raridade.index,
+            greaterThanOrEqualTo(itens[i - 1].raridade.index),
+          );
+        }
+        ids.addAll(itens.map((i) => i.id));
+      }
+    }
+    expect(ids.length, 5 * (8 + 4 * 6));
+  });
+
+  test('os registros rendem moedas, que compram itens uma vez só', () {
+    var p = comTreinos(5);
+    expect(p.moedas, 50);
+    // Falta dinheiro.
+    expect(p.comCompra(Arma.maca).tem(Arma.maca), isFalse);
+    p = comTreinos(7).comCompra(Arma.maca);
+    expect(p.tem(Arma.maca), isTrue);
+    expect(p.moedas, 10);
+    expect(p.comCompra(Arma.maca).moedas, 10);
+    // O que se começa usando já é da pessoa.
+    expect(p.tem(Arma.espada), isTrue);
+    expect(p.tem(const Peca(Conjunto.aco, Vaga.torso)), isTrue);
+    expect(p.tem(const Peca(Conjunto.leao, Vaga.torso)), isFalse);
+    // Pontos e registros novos não apagam as compras.
+    p = p
+        .comPontos({Atributo.forca: 1})
+        .comRegistro(tarefa(Atividade.sono), dia(0));
+    expect(p.tem(Arma.maca), isTrue);
+    expect(p.moedas, 15);
+  });
+
+  test('armas e roupas fortalecem o herói na luta', () {
+    Luta lutar(int semente, Item? item) => Luta.simular(
+      forca: 9,
+      inteligencia: 5,
+      estamina: 5,
+      nivel: 2,
+      equipamento: item == null
+          ? null
+          : Equipamento.inicial(item.classe).com(item),
+      sorte: Random(semente),
+    );
+    for (final arma in Arma.values) {
+      final efeitos = <Golpe>[];
+      for (var i = 0; i < 200; i++) {
+        final luta = lutar(i, arma);
+        expect(luta.golpes.last.doHeroi, isTrue);
+        expect(luta.golpes.last.vidaRestante, 0);
+        expect(
+          luta.golpes.where((g) => !g.doHeroi).every((g) => g.vidaRestante > 0),
+          isTrue,
+        );
+        efeitos.addAll(luta.golpes.where((g) => g.condicao != null));
+      }
+      // O raio só aumenta a chance de crítico.
+      final aparece = arma.condicao != null && arma.condicao != Condicao.raio;
+      expect(efeitos.isNotEmpty, aparece, reason: arma.name);
+      expect(efeitos.every((g) => g.condicao == arma.condicao), isTrue);
+    }
+    int golpes(Item? item) =>
+        [for (var i = 0; i < 300; i++) lutar(i, item).golpes.length]
+            .fold(0, (soma, n) => soma + n);
+    expect(golpes(Arma.montante), lessThan(golpes(null)));
+    const torso = Peca(Conjunto.dragao, Vaga.torso);
+    expect(lutar(1, torso).vidaHeroi, lutar(1, null).vidaHeroi + 16);
+  });
+
+  test('a roupa de cada classe volta com ela', () {
+    var v = const Avatar();
+    v = v.vestindo(
+      v.equipamento
+          .com(Arma.devoradora)
+          .com(const Peca(Conjunto.leao, Vaga.pes)),
+    );
+    final outra = v.com(classe: Classe.arqueiro);
+    expect(outra.equipamento, Equipamento.inicial(Classe.arqueiro));
+    final lido = Avatar.deJson(outra.paraJson()).com(classe: Classe.guerreiro);
+    expect(lido, v);
+    expect(lido.equipamento.arma, Arma.devoradora);
+    expect(lido.equipamento.pes, Conjunto.leao);
+    expect(lido.equipamento.torso, Conjunto.aco);
+    // Uma peça que não existe mais, ou de outra classe, volta à inicial.
+    final torto = Equipamento.deJson({
+      'arma': 'arco',
+      'torso': 'papelao',
+      'pes': 'leao',
+    }, Classe.guerreiro);
+    expect(torto.arma, Arma.espada);
+    expect(torto.torso, Conjunto.aco);
+    expect(torto.pes, Conjunto.leao);
+  });
+
+  testWidgets('a loja deixa provar tudo e só vende com moedas', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 560)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var avatar = const Avatar();
+    var progresso = comTreinos(7);
+    Avatar? provado;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, mudar) => PainelLoja(
+              avatar: avatar,
+              progresso: progresso,
+              aoProvar: (v, {required atacar}) => provado = v,
+              aoComprar: (item) => mudar(() {
+                progresso = progresso.comCompra(item);
+                avatar = avatar.vestindo(avatar.equipamento.com(item));
+              }),
+              aoUsar: (item) => mudar(
+                () => avatar = avatar.vestindo(avatar.equipamento.com(item)),
+              ),
+              aoVoltar: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> tocar(Pattern rotulo) async {
+      await tester.tap(find.bySemanticsLabel(rotulo));
+      await tester.pump();
+    }
+
+    expect(find.text('Em uso'), findsNWidgets(2));
+    await tocar(RegExp('Cimitarra'));
+    expect(provado!.equipamento.arma, Arma.cimitarra);
+    expect(find.text('Faltam 110 moedas'), findsOneWidget);
+    await tocar('Cabeça');
+    await tocar(RegExp('Chapéu de Ferro'));
+    // Provar não troca o que está em uso.
+    expect(provado!.equipamento.arma, Arma.cimitarra);
+    expect(provado!.equipamento.cabeca, Conjunto.recruta);
+    expect(avatar, const Avatar());
+    await tocar('Comprar por 28');
+    expect(progresso.moedas, 42);
+    expect(avatar.equipamento.cabeca, Conjunto.recruta);
+    expect(avatar.equipamento.arma, Arma.espada);
+    await tocar(RegExp('Elmo de Aço'));
+    await tocar('Usar');
+    expect(avatar.equipamento.cabeca, Conjunto.aco);
+    expect(progresso.moedas, 42);
   });
 
   test('só as classes de longe têm projétil', () {
     for (final c in Classe.values) {
       expect(
         desenharProjetil(Avatar(classe: c), 0) != null,
-        c.inicial.arma.alcance,
+        Equipamento.inicial(c).arma.tipo.alcance,
       );
     }
   });
