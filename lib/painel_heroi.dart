@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'equipamento.dart';
+import 'ficha.dart';
 import 'miniatura.dart';
+import 'progresso.dart';
 import 'som.dart';
 import 'visual.dart';
 
@@ -18,6 +20,7 @@ class PainelHeroi extends StatefulWidget {
   const PainelHeroi({
     super.key,
     required this.atual,
+    required this.progresso,
     required this.aoMudar,
     required this.aoTerminar,
     required this.aoCancelar,
@@ -28,6 +31,9 @@ class PainelHeroi extends StatefulWidget {
 
   /// Herói que a pessoa está mudando, ou nulo na primeira vez.
   final Avatar? atual;
+
+  /// Os pontos da pessoa, para mostrar como ela ficaria em cada classe.
+  final Progresso progresso;
 
   /// Mostra o rascunho em cena. Com `atacar`, também o golpe da classe.
   final void Function(Avatar avatar, {required bool atacar}) aoMudar;
@@ -131,6 +137,8 @@ class _PainelHeroiState extends State<PainelHeroi> {
     ]),
     const SizedBox(height: 8),
     Text(_v.classe.descricao, style: _texto),
+    const SizedBox(height: 8),
+    _Valores(widget.progresso, _v),
     ..._grupo(
       'Corpo',
       Sexo.values,
@@ -322,6 +330,85 @@ class _Grade extends StatelessWidget {
           ),
         ),
     ],
+  );
+}
+
+/// O que o herói vale na luta com os pontos de hoje, para comparar as classes.
+class _Valores extends StatelessWidget {
+  const _Valores(this.progresso, this.avatar);
+
+  final Progresso progresso;
+  final Avatar avatar;
+
+  @override
+  Widget build(BuildContext context) {
+    final fichas = {
+      for (final c in Classe.values)
+        c: Ficha.de(progresso, avatar.com(classe: c)),
+    };
+    final classe = avatar.classe;
+    return Column(
+      spacing: 2,
+      children: [
+        for (final (nome, atributo, quanto, sufixo) in [
+          ('Vida', Atributo.estamina, (Ficha f) => f.vida, ''),
+          ('Dano', classe.atributoDoDano, (Ficha f) => f.dano, ''),
+          ('Velocidade', Atributo.destreza, (Ficha f) => f.velocidade, '%'),
+          ('Crítico', Atributo.inteligencia, (Ficha f) => f.critico, '%'),
+        ])
+          _linha(
+            nome,
+            Cores.de(atributo),
+            quanto(fichas[classe]!),
+            fichas.values.map(quanto).reduce(max),
+            sufixo,
+            classe.bonus[atributo] ?? 0,
+          ),
+      ],
+    );
+  }
+
+  Widget _linha(
+    String nome,
+    Color cor,
+    int valor,
+    int maior,
+    String sufixo,
+    int bonus,
+  ) => MergeSemantics(
+    child: Row(
+      children: [
+        SizedBox(width: 88, child: Text(nome, style: _texto)),
+        Expanded(
+          child: Container(
+            height: 10,
+            color: Cores.noite,
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: valor / maior,
+              heightFactor: 1,
+              child: ColoredBox(color: cor),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 62,
+          child: Text(
+            '$valor$sufixo',
+            textAlign: TextAlign.right,
+            style: _texto.copyWith(color: Cores.osso),
+          ),
+        ),
+        SizedBox(
+          width: 54,
+          child: Text(
+            bonus == 0 ? '' : '${comSinal(bonus)}%',
+            textAlign: TextAlign.right,
+            style: _texto.copyWith(color: bonus > 0 ? Cores.bom : Cores.perigo),
+          ),
+        ),
+      ],
+    ),
   );
 }
 

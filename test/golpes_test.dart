@@ -8,9 +8,11 @@ import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/ficha.dart';
 import 'package:lifebound/golpes.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/poses.dart';
+import 'package:lifebound/progresso.dart';
 
 Avatar armado(Arma arma) {
   final v = Avatar(classe: arma.classe);
@@ -24,11 +26,12 @@ void main() {
     for (final arma in Arma.values) {
       for (var i = 0; i < 100; i++) {
         final golpes = Luta.simular(
-          forca: 5 + i,
-          inteligencia: 5,
-          estamina: 5,
-          nivel: 3,
-          equipamento: Equipamento.inicial(arma.classe).com(arma),
+          Ficha(
+            {Atributo.forca: 5 + i},
+            nivel: 3,
+            equipamento: Equipamento.inicial(arma.classe).com(arma),
+          ),
+          Monstro.brutamontes,
           sorte: Random(i),
         ).golpes;
         final n = golpes.indexWhere((g) => g.especial);
@@ -52,9 +55,9 @@ void main() {
           case Condicao.sangramento || Condicao.fogo || Condicao.dreno:
             expect(depois.first.condicao, arma.condicao, reason: motivo);
           case Condicao.gelo:
-            // Perde duas vezes: a do especial e a seguinte.
+            // O monstro sempre perde a vez.
             expect(depois.first.condicao, Condicao.gelo, reason: motivo);
-            expect(depois.take(3).every((g) => g.doHeroi), isTrue);
+            expect(depois.take(2).every((g) => g.doHeroi), isTrue);
           case _:
             break;
         }

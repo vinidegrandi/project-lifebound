@@ -52,8 +52,33 @@ Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para que
 | Bárbaro | Peles e elmo de chifres | Machado de duas mãos | Perto |
 | Arqueiro | Túnica, gorro e aljava | Arco e flecha | Longe |
 
-- A classe não muda os atributos: ela decide a animação e quais armas e roupas dá para usar. Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
+- A classe decide a animação, quais armas e roupas dá para usar e um bônus em alguns atributos, com um contraponto em outros. Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
 - O herói é desenhado pelo jogo em peças separadas (corpo, cabelo, traje, chapéu e arma). Uma peça nova já se move em todas as animações, como as da loja.
+
+Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mais resistente, mago com mais inteligência e menos resistente, rogue e arqueiro com mais destreza e menos resistentes ainda. O rogue "vai dar ataques mais rápidos, mas não tão poderosos". Os números e a linha do bárbaro são sugestão do Claude.
+
+| Classe | Força | Destreza | Inteligência | Estamina |
+|---|---:|---:|---:|---:|
+| Guerreiro | +20% | −20% | −20% | +20% |
+| Rogue | −10% | +60% | | −30% |
+| Feiticeiro | | | +30% | −20% |
+| Bárbaro | +50% | −25% | | |
+| Arqueiro | | +40% | +20% | −30% |
+
+As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e sobre os pontos da pessoa. No nível 1, sem equipamento, cada classe começa assim:
+
+| Classe | Vida | Dano | Velocidade | Crítico |
+|---|---:|---:|---:|---:|
+| Guerreiro | 180 | 18 | 104% | 16% |
+| Rogue | 105 | 14 | 209% | 20% |
+| Feiticeiro | 120 | 20 (magia) | 130% | 26% |
+| Bárbaro | 150 | 23 | 98% | 20% |
+| Arqueiro | 105 | 15 | 183% | 24% |
+
+- O dano vem do atributo da classe: a força no guerreiro, no rogue, no bárbaro e no arqueiro, e a inteligência no feiticeiro. No feiticeiro, a força não muda a magia.
+- O bônus é em porcento, e não em pontos fixos, porque uma semana comum já rende uns 30 pontos: um "+3" sumiria logo.
+- Ele não muda os pontos da pessoa, e nada disso é salvo. O que mais deve acontecer ao trocar de classe ainda está em aberto.
+- "Meu herói" mostra a vida, o dano, a velocidade e o crítico de cada classe, em barras, com os pontos que a pessoa já tem.
 
 ### Formulário inicial
 
@@ -80,7 +105,7 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Musculação | 2 de força | 40 | 10 | Brutamontes, um monstro musculoso |
 | Cardio | 2 de estamina | 40 | 10 | Sofá Faminto |
 | Musculação e cardio | 1 de força e 1 de estamina | 40 | 10 | Brutamontes |
-| Esporte | 2 de força ou de estamina, conforme o esporte | 40 | 10 | Bola Endiabrada |
+| Esporte | 2 de força, de destreza ou de estamina, conforme o esporte | 40 | 10 | Bola Endiabrada |
 | Trabalho braçal | 2 de força | 30 | 8 | Golem de Tijolos |
 | Trabalho em pé, com gente ou na rua | 2 de estamina | 30 | 8 | Bota de Chumbo |
 | Trabalho mental | 2 de inteligência | 30 | 8 | Golem de Papelada |
@@ -93,9 +118,49 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 
 O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
+A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava.
+
+### Balanceamento
+
+Pedido do autor em 24/12/2026: os bichos não podem ser "incrivelmente fáceis de se derrotar", a força deles deve seguir o nível da pessoa, e o nível estava subindo rápido demais. As fórmulas e os números são sugestão do Claude.
+
+- **O herói sempre vence a luta de um registro.** Quem fez a atividade já ganhou aquela batalha na vida real (decisão do autor em 24/12/2026). A força do monstro aparece em quanto a luta é apertada: quanto dura, quanta vida sobra. Perder só é possível no boss.
+- Se o monstro deixa o herói por um fio, ele dá a "Última força!", um golpe que encerra a luta. Com uma rotina comum isso quase não acontece. Com os pontos mal distribuídos, acontece bastante.
+- **Base do nível:** nível × nível + 4. É perto do que cada atributo teria se os pontos fossem repartidos por igual. O herói e os monstros crescem com ela.
+- **Valor de cada atributo na luta:** duas vezes a base, mais os pontos da pessoa, tudo com a porcentagem da classe. Assim, ninguém fica sem chance por ter pouco de um atributo, e cada ponto vale sempre o mesmo.
+
+| Na luta | Conta |
+|---|---|
+| Dano | O valor da força ou, no feiticeiro, da inteligência, mais a porcentagem da arma |
+| Vida | 10 vezes o valor da estamina, mais a porcentagem das roupas |
+| Velocidade | O valor da destreza dividido por 2,3 bases |
+| Crítico | 20% do valor da inteligência dividido por 3 bases, até 90% |
+
+O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, tira 5 bases por golpe e cresce mais 2% por nível, para acompanhar o equipamento. Cada um tem o seu jeito:
+
+| Monstro | Vida | Ataque | Velocidade |
+|---|---:|---:|---:|
+| Brutamontes | 110% | 125% | 80% |
+| Golem de Papelada | 120% | 90% | 90% |
+| Golem de Tijolos | 135% | 110% | 70% |
+| Bota de Chumbo | 100% | 125% | 80% |
+| Porta Trancada | 150% | 70% | 90% |
+| Torre de Louça | 85% | 100% | 115% |
+| Bola Endiabrada | 90% | 95% | 130% |
+| Grimório Faminto | 110% | 115% | 100% |
+| Lesma Maga | 105% | 120% | 75% |
+| Sofá Faminto | 140% | 95% | 80% |
+| Hambúrguer Maldito | 95% | 80% | 90% |
+| Insônia | 75% | 85% | 115% |
+
+- **Níveis:** subir custa 150 XP vezes o nível atual, o triplo de antes, e dá 5 pontos livres, em vez de 3. Com uma rotina comum, a pessoa chega ao nível 3 na primeira semana, ao 5 em três semanas, ao 10 em três meses e perto do 20 em um ano.
+- O nível é recalculado para quem já jogava, e por isso desce, e o refúgio pode voltar ao anterior. Atividades, pontos já distribuídos, moedas e compras ficam. Quem já distribuiu mais pontos do que o nível novo dá só recebe outros depois de passar dessa conta.
+- `test/balanco_test.dart` simula milhares de lutas, com várias rotinas, classes e níveis. Rode ao mexer em qualquer número daqui.
+
 ### Boss semanal
 
 - Aparece no fim da semana, e vencer depende do nível e do equipamento acumulados.
+- É o único que pode derrotar o herói: difícil, mas possível.
 - Faltar ao trabalho, faltar à academia ou comer mal faz ganhar menos experiência, ou talvez perder.
 - Quem perde tenta de novo na semana seguinte.
 - Também haveria milestones e eventos.
@@ -114,20 +179,20 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 
 | Nível | Dano da arma | Vida por peça (torso em dobro) | Preço da arma | Preço do torso |
 |---|---:|---:|---:|---:|
-| Comum | 1 | 1 | 60 | 40 |
-| Incomum | 3 | 2 | 150 | 100 |
-| Raro | 5 | 3 | 350 | 220 |
-| Épico | 8 | 5 | 700 | 450 |
-| Lendário | 12 | 8 | 1400 | 900 |
+| Comum | +5% | +1% | 60 | 40 |
+| Incomum | +15% | +2% | 150 | 100 |
+| Raro | +25% | +3% | 350 | 220 |
+| Épico | +40% | +5% | 700 | 450 |
+| Lendário | +60% | +8% | 1400 | 900 |
 
-A arma com condição bate 1 a menos e custa um quinto a mais. Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
+O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
 
 | Condição | O que faz na luta | No golpe especial, sempre |
 |---|---|---|
 | Veneno | Dano extra depois de cada golpe, maior a cada um | Envenena com 2 a 6 doses, conforme a raridade, e o monstro cai pelo veneno |
-| Sangramento | 35% de chance de tirar metade do dano a mais | Passa a sangrar em toda rodada |
-| Fogo | Todo golpe queima, com um quarto do dano a mais | O fogo dobra até o fim da luta |
-| Gelo | 40% de chance de o monstro perder a vez | Congela por duas vezes |
+| Sangramento | 35% de chance de tirar dois quintos do dano a mais | Passa a sangrar em toda rodada |
+| Fogo | Todo golpe queima, com 15% do dano a mais | O fogo dobra até o fim da luta |
+| Gelo | 15% de chance de o monstro perder a vez | Congela por uma vez |
 | Raio | 15% a mais de chance de crítico | É crítico |
 | Dreno | Tira um sexto do dano a mais e cura o herói com isso | Drena metade do dano |
 
@@ -204,10 +269,10 @@ Escopo sugerido pelo Claude:
 Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores provisórios, escolhidos pelo Claude:
 
 - Os limites por dia valem pelo dia do calendário.
-- Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
-- Os três atributos começam em 5. Força é o dano, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida. A arma soma dano e as roupas somam vida.
+- Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
+- Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
+- Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam.
-- O herói sempre vence a luta de um registro. Perder fica reservado ao boss da semana.
 - Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
 
 **Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
@@ -230,7 +295,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Que atributos cada roupa deve ter? Vestir o conjunto inteiro deve dar um bônus?
-- A classe deve mudar algo além do visual e do arsenal, como um bônus de atributo? E trocar de classe deve ter custo?
+- O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - Semana ruim tira experiência ou só dá menos?
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.

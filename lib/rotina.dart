@@ -125,17 +125,20 @@ Atributo? atributoDaProfissao(String nome) {
 
 const esportes = {
   'Artes marciais': Atributo.forca,
-  'Basquete': Atributo.estamina,
+  'Basquete': Atributo.destreza,
   'Boxe': Atributo.forca,
   'Ciclismo': Atributo.estamina,
   'Crossfit': Atributo.forca,
-  'Dança': Atributo.estamina,
+  'Dança': Atributo.destreza,
   'Escalada': Atributo.forca,
   'Futebol': Atributo.estamina,
   'Natação': Atributo.estamina,
-  'Tênis ou beach tennis': Atributo.estamina,
-  'Vôlei': Atributo.estamina,
+  'Tênis ou beach tennis': Atributo.destreza,
+  'Vôlei': Atributo.destreza,
 };
+
+/// Atributo do esporte, ou nulo se ele não está na lista.
+Atributo? atributoDoEsporte(String nome) => esportes[nome];
 
 const habitos = [Atividade.leitura, Atividade.alimentacao, Atividade.sono];
 
@@ -249,7 +252,15 @@ class Rotina {
       empregos: lista('empregos'),
       treino: Treino.values.byName(json['treino'] as String),
       agendaDoTreino: agenda == null ? null : Agenda.deJson(agenda),
-      esportes: lista('esportes'),
+      esportes: [
+        // Os da lista seguem a tabela de hoje, mesmo se ela mudou depois.
+        for (final e in lista('esportes'))
+          (
+            nome: e.nome,
+            atributo: atributoDoEsporte(e.nome) ?? e.atributo,
+            agenda: e.agenda,
+          ),
+      ],
       estudos: {
         for (final MapEntry(:key, :value)
             in (json['estudos'] as Map<String, dynamic>).entries)

@@ -318,10 +318,10 @@ class _Cartao extends StatelessWidget {
   String get _poder => switch (item) {
     Arma(inicial: true, :final condicao?) => condicao.nome,
     Arma(inicial: true) => 'Arma inicial',
-    Arma(:final dano, condicao: null) => '+$dano dano',
-    Arma(:final dano, :final condicao?) => '+$dano dano, ${condicao.nome}',
+    Arma(:final dano, condicao: null) => '+$dano% dano',
+    Arma(:final dano, :final condicao?) => '+$dano% dano, ${condicao.nome}',
     Peca(inicial: true) => 'Roupa inicial',
-    Peca(:final vida) => '+$vida vida',
+    Peca(:final vida) => '+$vida% vida',
     _ => '',
   };
 

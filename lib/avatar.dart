@@ -4,6 +4,7 @@ library;
 import 'dart:math';
 
 import 'equipamento.dart';
+import 'progresso.dart';
 
 enum Sexo {
   homem('Homem'),
@@ -79,24 +80,58 @@ enum Cabelo {
 }
 
 enum Classe {
-  guerreiro('Guerreiro', 'Armadura de aço, espada e escudo. Luta de perto.'),
+  guerreiro(
+    'Guerreiro',
+    'Armadura de aço, espada e escudo. Luta de perto.',
+    bonus: {
+      Atributo.forca: 20,
+      Atributo.estamina: 20,
+      Atributo.destreza: -20,
+      Atributo.inteligencia: -20,
+    },
+  ),
   rogue(
     'Rogue',
     'Roupa de tecido, capuz e adaga envenenada. Golpes curtos e rápidos.',
+    bonus: {Atributo.destreza: 60, Atributo.forca: -10, Atributo.estamina: -30},
   ),
   feiticeiro(
     'Feiticeiro',
     'Manto, chapéu pontudo e cajado. Lança magia de longe.',
+    atributoDoDano: Atributo.inteligencia,
+    bonus: {Atributo.inteligencia: 30, Atributo.estamina: -20},
   ),
   barbaro(
     'Bárbaro',
     'Peles, elmo de chifres e machado de duas mãos. Golpes pesados.',
+    bonus: {Atributo.forca: 50, Atributo.destreza: -25},
   ),
-  arqueiro('Arqueiro', 'Túnica, arco e aljava. Atira flechas de longe.');
+  arqueiro(
+    'Arqueiro',
+    'Túnica, arco e aljava. Atira flechas de longe.',
+    bonus: {
+      Atributo.destreza: 40,
+      Atributo.inteligencia: 20,
+      Atributo.estamina: -30,
+    },
+  );
 
-  const Classe(this.nome, this.descricao);
+  const Classe(
+    this.nome,
+    this.descricao, {
+    required this.bonus,
+    this.atributoDoDano = Atributo.forca,
+  });
   final String nome;
   final String descricao;
+
+  /// O que decide a força dos golpes.
+  final Atributo atributoDoDano;
+  bool get usaMagia => atributoDoDano == Atributo.inteligencia;
+
+  /// Quanto a classe muda o que cada atributo dá, em porcento. É assim, e não em
+  /// pontos, para não perder a importância quando os atributos crescem.
+  final Map<Atributo, int> bonus;
 }
 
 class Avatar {
