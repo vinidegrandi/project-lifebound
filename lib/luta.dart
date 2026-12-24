@@ -25,21 +25,25 @@ class Luta {
   final List<Golpe> golpes;
 
   /// Luta de um treino. O herói sempre vence: ela é a recompensa por treinar,
-  /// e perder fica reservado ao boss da semana.
+  /// e perder fica reservado ao boss da semana. Força é o dano, inteligência é
+  /// a chance de golpe crítico e estamina é a vida.
   factory Luta.simular({
     required int forca,
+    required int inteligencia,
+    required int estamina,
     required int nivel,
     Random? sorte,
   }) {
     final rng = sorte ?? Random();
-    final vidaHeroi = 30 + 5 * nivel;
+    final vidaHeroi = 20 + 5 * nivel + 2 * estamina;
     // Cresce menos que a força: com o tempo, o mesmo monstro cai mais rápido.
     final vidaMonstro = 24 + forca;
+    final chanceDeCritico = min(60, 10 + 2 * inteligencia);
     var heroi = vidaHeroi;
     var monstro = vidaMonstro;
     final golpes = <Golpe>[];
     while (true) {
-      final critico = rng.nextInt(5) == 0;
+      final critico = rng.nextInt(100) < chanceDeCritico;
       final base = forca + rng.nextInt(3);
       final dano = min(monstro, critico ? base * 2 : base);
       monstro -= dano;

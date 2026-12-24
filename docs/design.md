@@ -22,6 +22,15 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 5. **Assistir às lutas.** O personagem enfrenta monstros ligados ao que foi registrado.
 6. **Enfrentar o boss da semana.** O resultado depende de como foi a semana.
 
+### Santuário (hub)
+
+Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o clima do Firelink Shrine de Dark Souls 1. A arte é própria.
+
+- O personagem fica no centro, em destaque, com um cenário de fundo.
+- Uma barra no alto mostra o nome que a pessoa deu ao personagem e o nível.
+- Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
+- Os outros botões entram aos poucos.
+
 ### Atividades, atributos e monstros
 
 | Na vida real | Atributo | Monstro |
@@ -70,10 +79,12 @@ Escopo sugerido pelo Claude:
 
 ### Protótipo (24/12/2026)
 
-Uma tela, só com a academia. Valores provisórios, escolhidos pelo Claude:
+Santuário, atributos e luta, com a academia como única atividade. Valores provisórios, escolhidos pelo Claude:
 
 - Um treino por dia do calendário.
-- Cada treino dá 40 XP e 1 de força. Subir de nível dá mais 1 de força e custa 50 XP vezes o nível atual.
+- Cada treino dá 40 XP e 1 de força, o bônus natural da academia. Subir de nível custa 50 XP vezes o nível atual e dá 3 pontos livres.
+- Os três atributos começam em 5. Força é o dano, inteligência é a chance de golpe crítico (10% mais 2% por ponto, até 60%) e estamina é a vida.
+- Pontos confirmados não voltam.
 - O herói sempre vence a luta do treino. Perder fica reservado ao boss da semana.
 - Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
 

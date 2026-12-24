@@ -19,7 +19,8 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 
 ## Situação em 24/12/2026
 
-- Há um protótipo de uma tela: tocar em "Academia" faz o herói lutar e ganhar força. Regras em `lib/progresso.dart` e `lib/luta.dart`, animação em `lib/arena.dart`, tela em `lib/main.dart`.
+- O protótipo abre no santuário (hub), com nome, nível e XP no alto. Dali se registra a academia, que leva à luta, e se distribuem os atributos. Regras em `lib/progresso.dart` e `lib/luta.dart`, cenários em `lib/santuario.dart` e `lib/arena.dart` (base em `lib/cena.dart`), telas em `lib/jogo.dart` e `lib/painel_atributos.dart`.
+- Já existe progresso salvo no iPhone do Vini. Mudanças no formato salvo precisam continuar lendo o antigo.
 - A arte é gerada por `tool/gerar_arte.py`. Mude o script, não os PNGs.
 - O repositório é público e a `main` é publicada no GitHub Pages. Não coloque aqui nada privado nem arte que proíba redistribuição. Registre a origem de cada asset em `docs/creditos.md`.
 - Computador do Vini: Windows 11, com VS Code (extensão do Flutter), Git e Flutter 3.50.4 em `%USERPROFILE%\develop\flutter`. Dá para rodar no Edge com `flutter run -d edge`. Para Android, falta instalar o Android Studio e gerar a pasta com `flutter create --platforms=android .`.
