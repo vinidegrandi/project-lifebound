@@ -28,7 +28,7 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 
 - O personagem fica no centro, com um cenário de fundo. A câmera é afastada e ele aparece sem o elmo, sentado, alternando pequenas atividades: descasca batata, come, atiça a fogueira e afia a espada.
 - O cenário muda conforme o nível: Santuário em Ruínas (1), Clareira (4), Taverna (8) e Salão do Castelo (13). Os lugares e níveis são sugestão do Claude. Mais para frente, a pessoa escolhe o cenário nas configurações.
-- O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Na taverna e no castelo, isso aparece pelas janelas. Horários sugeridos pelo Claude, iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 17h e noite às 19h.
+- O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Na taverna e no castelo, isso aparece pelas janelas. Horários iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 16h e noite às 18h. O autor pediu o sol se pondo por volta das 18h; os outros são sugestão do Claude.
 - Uma barra no alto mostra o nome que a pessoa deu ao personagem e o nível.
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
 - O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali.

@@ -42,8 +42,10 @@ void main() {
     expect(as(5), Momento.amanhecer);
     expect(as(7, 59), Momento.amanhecer);
     expect(as(12), Momento.dia);
-    expect(as(17), Momento.entardecer);
-    expect(as(19), Momento.noite);
+    expect(as(15, 59), Momento.dia);
+    expect(as(16), Momento.entardecer);
+    expect(as(17, 59), Momento.entardecer);
+    expect(as(18), Momento.noite);
     expect(as(23, 59), Momento.noite);
   });
 

@@ -3,8 +3,8 @@
 enum Momento {
   amanhecer(5),
   dia(8),
-  entardecer(17),
-  noite(19);
+  entardecer(16),
+  noite(18);
 
   const Momento(this.hora);
 
