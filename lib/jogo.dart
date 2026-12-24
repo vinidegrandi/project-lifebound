@@ -5,10 +5,12 @@ import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'arena.dart';
+import 'avatar.dart';
 import 'cena.dart';
 import 'formulario.dart';
 import 'luta.dart';
 import 'painel_atributos.dart';
+import 'painel_heroi.dart';
 import 'painel_lutar.dart';
 import 'progresso.dart';
 import 'refugios.dart';
@@ -17,7 +19,7 @@ import 'santuario.dart';
 import 'som.dart';
 import 'visual.dart';
 
-enum _Lugar { formulario, santuario, atributos, lutar }
+enum _Lugar { formulario, heroi, santuario, atributos, lutar }
 
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
@@ -37,10 +39,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   /// O que a barra mostra. Só alcança o salvo quando o monstro cai.
   late Progresso _visivel = widget.salvo.progresso;
-  late Cena _cena = _refugio(_alturaPainel);
   late _Lugar _lugar = _salvo.rotina == null
       ? _Lugar.formulario
+      : _salvo.avatar == null
+      ? _Lugar.heroi
       : _Lugar.santuario;
+  late Cena _cena = _lugar == _Lugar.heroi
+      ? Arena(alturaPainel: _alturaPainel, avatar: _avatar)
+      : _refugio(_alturaPainel);
   int _passoDoFormulario = 0;
 
   /// A ordem da lista de lutas, que não muda enquanto ela está aberta.
@@ -53,7 +59,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   Santuario _refugio(double alturaPainel) => Santuario(
     alturaPainel: alturaPainel,
     refugio: Refugio.doNivel(_salvo.progresso.nivel),
+    avatar: _avatar,
   );
+
+  /// Até a pessoa criar o próprio herói, vale o cavaleiro padrão.
+  Avatar get _avatar => _salvo.avatar ?? const Avatar();
 
   DateTime get _agora {
     final hoje = DateTime.now();
@@ -76,7 +86,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ..ligar(_salvo.som)
       ..preparar()
       ..trilha(Trilha.refugio);
-    if (_salvo.rotina != null && _salvo.nome == null) {
+    if (_lugar == _Lugar.santuario && _salvo.nome == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _nomear());
     }
   }
@@ -113,9 +123,35 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _concluirFormulario(Rotina rotina) {
     Som.jogo.tocar(Efeito.confirmar);
-    _lugar = _Lugar.santuario;
     _guardar(_salvo.com(rotina: rotina));
+    if (_salvo.avatar == null) {
+      _abrirHeroi();
+    } else {
+      setState(() => _lugar = _Lugar.santuario);
+    }
+  }
+
+  void _abrirHeroi() => setState(() {
+    _cena = Arena(alturaPainel: _cena.alturaPainel, avatar: _avatar);
+    _lugar = _Lugar.heroi;
+  });
+
+  void _fecharHeroi() => setState(() {
+    _cena = _refugio(_cena.alturaPainel);
+    _lugar = _Lugar.santuario;
+  });
+
+  void _concluirHeroi(Avatar avatar) {
+    Som.jogo.tocar(Efeito.confirmar);
+    _guardar(_salvo.com(avatar: avatar));
+    _fecharHeroi();
     if (_salvo.nome == null) unawaited(_nomear());
+  }
+
+  void _experimentar(Avatar avatar, {required bool atacar}) {
+    if (_cena case final Arena arena) {
+      unawaited(arena.vestir(avatar, atacar: atacar));
+    }
   }
 
   Semana _semana(Tarefa t) =>
@@ -129,7 +165,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     }
     setState(() {
       _tarefas = [...abertas, ...fechadas];
-      _cena = Arena(alturaPainel: _cena.alturaPainel);
+      _cena = Arena(alturaPainel: _cena.alturaPainel, avatar: _avatar);
       _lugar = _Lugar.lutar;
       _mensagem = null;
     });
@@ -202,8 +238,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         shape: const RoundedRectangleBorder(),
         title: const Text('Recomeçar do zero?'),
         content: const Text(
-          'Os registros, os pontos, a rotina e o nome do herói serão apagados '
-          'deste aparelho.',
+          'Os registros, os pontos, a rotina, a aparência e o nome do herói '
+          'serão apagados deste aparelho.',
         ),
         actions: [
           TextButton(
@@ -246,6 +282,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         margem.bottom +
         switch (_lugar) {
           _Lugar.formulario => _alturaDoFormulario(alturaDaTela, margem),
+          _Lugar.heroi => PainelHeroi.altura(alturaDaTela, margem),
           _Lugar.santuario => _alturaPainel,
           _Lugar.atributos => PainelAtributos.altura,
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
@@ -272,7 +309,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_lugar != _Lugar.formulario)
+              if (_lugar != _Lugar.formulario && _lugar != _Lugar.heroi)
                 _Barra(
                   nome: _salvo.nome,
                   progresso: _visivel,
@@ -311,6 +348,12 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     aoCancelar: () => setState(() => _lugar = _Lugar.santuario),
                     aoMudarDePasso: (passo) =>
                         setState(() => _passoDoFormulario = passo),
+                  ),
+                  _Lugar.heroi => PainelHeroi(
+                    atual: _salvo.avatar,
+                    aoMudar: _experimentar,
+                    aoTerminar: _concluirHeroi,
+                    aoCancelar: _fecharHeroi,
                   ),
                   _Lugar.santuario => _painelDoSantuario(),
                   _Lugar.atributos => PainelAtributos(
@@ -381,9 +424,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _Discreto(
-                'Teste: pular o dia',
+                'Teste: +1 dia',
                 () => _guardar(_salvo.com(diasPulados: _salvo.diasPulados + 1)),
               ),
+              _Discreto('Meu herói', _abrirHeroi),
               _Discreto('Minha rotina', _abrirRotina),
               _Discreto(
                 'Recomeçar',

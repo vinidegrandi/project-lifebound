@@ -3,16 +3,23 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 
+import 'avatar.dart';
+import 'avatar_arte.dart';
 import 'cena.dart';
+import 'folha.dart';
 import 'refugios.dart';
 import 'som.dart';
 
 /// O lugar seguro do jogo: o herói tira o elmo e se ocupa perto da fogueira.
 class Santuario extends Cena {
-  Santuario({required super.alturaPainel, required this.refugio})
-    : super(centroX: 160, chaoY: 452, folga: 46, larguraMinima: 234);
+  Santuario({
+    required super.alturaPainel,
+    required this.refugio,
+    required this.avatar,
+  }) : super(centroX: 160, chaoY: 452, folga: 46, larguraMinima: 234);
 
   final Refugio refugio;
+  final Avatar avatar;
 
   static final _fogo = Vector2(104, 456);
 
@@ -39,61 +46,63 @@ class Santuario extends Cena {
         position: _fogo - Vector2(20, 50),
         paint: Cena.pixelado,
       ),
-      _HeroiDescansando(
-        await images.load('heroi_fogueira.png'),
-        Vector2(164, chaoY),
-      ),
+      _HeroiDescansando(await folhaDoDescanso(avatar), Vector2(164, chaoY)),
       TimerComponent(period: .28, repeat: true, onTick: soltarBrasa),
     ]);
   }
 }
 
-/// Cada linha da folha heroi_fogueira.png, na mesma ordem.
-enum _Ocupacao {
-  descansar(.3),
-  descascarBatata(.16, Efeito.faca),
-  comer(.24, Efeito.comer),
-  aticarFogo(.14, Efeito.graveto),
-  amolarEspada(.13, Efeito.amolar);
-
-  const _Ocupacao(this.tempo, [this.som]);
-
-  final double tempo;
-  final Efeito? som;
-}
+/// Segundos por quadro e som de cada ocupação.
+({double tempo, Efeito? som}) _ritmo(Descanso d, Arma arma) => switch (d) {
+  Descanso.descansar => (tempo: .3, som: null),
+  Descanso.descascarBatata => (tempo: .16, som: Efeito.faca),
+  Descanso.comer => (tempo: .24, som: Efeito.comer),
+  Descanso.aticarFogo => (tempo: .14, som: Efeito.graveto),
+  Descanso.cuidarDaArma => (
+    tempo: .13,
+    // Cajado e arco são lustrados com um pano, em silêncio.
+    som: arma.alcance ? null : Efeito.amolar,
+  ),
+};
 
 /// Alterna pequenas ocupações, com uma pausa entre uma e outra.
 class _HeroiDescansando extends SpriteAnimationComponent
     with HasGameReference<Santuario> {
   _HeroiDescansando(this._folha, Vector2 onde)
-    : super(position: onde - Vector2(52, 62), paint: Cena.pixelado);
+    : super(
+        position: onde - Vector2(origemDoDescanso.$1, origemDoDescanso.$2),
+        paint: Cena.pixelado,
+      );
 
-  static final _quadro = Vector2(92, 68);
+  static final _quadro = Vector2(
+    larguraDoDescanso.toDouble(),
+    alturaDoDescanso.toDouble(),
+  );
 
   final Image _folha;
-  _Ocupacao _atual = _Ocupacao.descansar;
-  var _ultima = _Ocupacao.descansar;
+  Descanso _atual = Descanso.descansar;
+  var _ultima = Descanso.descansar;
   int _voltas = 0;
 
   @override
   void onLoad() => _fazer(_sortear());
 
-  _Ocupacao _sortear() {
+  Descanso _sortear() {
     final opcoes = [
-      for (final o in _Ocupacao.values)
-        if (o != _Ocupacao.descansar && o != _ultima) o,
+      for (final o in Descanso.values)
+        if (o != Descanso.descansar && o != _ultima) o,
     ];
     return _ultima = opcoes[game.sorte.nextInt(opcoes.length)];
   }
 
-  void _fazer(_Ocupacao o) {
+  void _fazer(Descanso o) {
     _atual = o;
     _voltas = 0;
     animation = SpriteAnimation.fromFrameData(
       _folha,
       SpriteAnimationData.sequenced(
-        amount: 8,
-        stepTime: o.tempo,
+        amount: quadrosDoDescanso,
+        stepTime: _ritmo(o, game.avatar.equipamento.arma).tempo,
         textureSize: _quadro,
         texturePosition: Vector2(0, _quadro.y * o.index),
         loop: false,
@@ -104,14 +113,15 @@ class _HeroiDescansando extends SpriteAnimationComponent
 
   /// Som e brasas, em algumas repetições para não cansar.
   void _aoRepetir() {
-    if (_voltas % 2 == 0 && _atual.som != null) {
+    final som = _ritmo(_atual, game.avatar.equipamento.arma).som;
+    if (_voltas % 2 == 0 && som != null) {
       Som.jogo.tocar(
-        _atual.som!,
+        som,
         volume: .16,
         velocidade: .9 + game.sorte.nextDouble() * .2,
       );
     }
-    if (_atual == _Ocupacao.aticarFogo) {
+    if (_atual == Descanso.aticarFogo) {
       for (var i = 0; i < 4; i++) {
         game.soltarBrasa();
       }
@@ -123,12 +133,14 @@ class _HeroiDescansando extends SpriteAnimationComponent
     super.update(dt);
     if (!(animationTicker?.done() ?? false)) return;
     _voltas++;
-    final duracao = _atual == _Ocupacao.descansar ? 3 : 9;
-    if (_voltas * _atual.tempo * 8 < duracao) {
+    final duracao = _atual == Descanso.descansar ? 3 : 9;
+    final volta =
+        _ritmo(_atual, game.avatar.equipamento.arma).tempo * quadrosDoDescanso;
+    if (_voltas * volta < duracao) {
       animationTicker!.reset();
       _aoRepetir();
     } else {
-      _fazer(_atual == _Ocupacao.descansar ? _sortear() : _Ocupacao.descansar);
+      _fazer(_atual == Descanso.descansar ? _sortear() : Descanso.descansar);
     }
   }
 }

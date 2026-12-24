@@ -39,6 +39,7 @@ Quando chegar a hora do iPhone, o Flutter também compila na nuvem. A [Codemagic
 | Interface | [Pixel UI Pack](https://www.kenney.nl/assets/pixel-ui-pack) | CC0 provável; confirmar no download |
 | Avatar em camadas, com armaduras e armas | [Gerador LPC](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) | Varia por arquivo; ver abaixo |
 | Avatar de lado, em camadas | [GandalfHardcore](https://gandalfhardcore.itch.io/2d-pixel-art-male-and-female-character) | Própria: uso comercial sim, redistribuir não |
+| Avatar com 3 cabelos e roupas, a partir de US$ 8,99 | [elfiem](https://elfiem.itch.io/modular-character-customization-pack) | Própria: uso comercial sim, redistribuir não |
 | Fundo de masmorra | [Old Dungeon](https://seeone.itch.io/old-dungeon) | Própria: uso comercial sim, redistribuir não |
 | Fundos góticos | [Legacy Collection](https://ansimuz.itch.io/gothicvania-patreon-collection) | Livre para uso comercial; ler o arquivo do zip |
 | Fontes | Pixelify Sans e Jacquard 12, no Google Fonts | OFL |
@@ -50,6 +51,8 @@ Quando chegar a hora do iPhone, o Flutter também compila na nuvem. A [Codemagic
 - **Pacotes de licença própria:** não podem ir para um repositório público no GitHub.
 - **Mistura de estilos:** escalas e ângulos variam. Coloque herói, monstro e boss lado a lado antes de decidir.
 - **Monstro musculoso:** nenhum foi identificado nas páginas dos pacotes. Pode ser preciso adaptar um sprite CC0.
+
+**Decisão do avatar (24/12/2026):** nenhum pacote de lado, em camadas, que encontramos permite redistribuir. O avatar é desenhado pelo próprio jogo, no mesmo estilo dos monstros.
 
 ## Som gratuito
 

@@ -1,0 +1,255 @@
+/// Aparência e classe do herói. Só Dart, sem Flutter.
+library;
+
+import 'dart:math';
+
+enum Sexo {
+  homem('Homem'),
+  mulher('Mulher');
+
+  const Sexo(this.nome);
+  final String nome;
+}
+
+enum Altura {
+  baixa('Baixa', .87),
+  media('Média', 1),
+  alta('Alta', 1.13);
+
+  const Altura(this.nome, this.escala);
+  final String nome;
+  final double escala;
+}
+
+enum Largura {
+  magra('Magra', .76),
+  media('Média', 1),
+  larga('Larga', 1.36);
+
+  const Largura(this.nome, this.escala);
+  final String nome;
+  final double escala;
+}
+
+/// Cada cor é uma rampa, da sombra para a luz.
+enum Pele {
+  porcelana('Porcelana', [0xa8685c, 0xd99a83, 0xf3c7ab, 0xffe6d2]),
+  clara('Clara', [0x935340, 0xc98763, 0xeab48a, 0xfad9b4]),
+  morena('Morena', [0x7a4630, 0xb5754a, 0xdda271, 0xf4cfa0]),
+  oliva('Oliva', [0x643c27, 0x966039, 0xbd8652, 0xdcae78]),
+  parda('Parda', [0x4b2a20, 0x774630, 0xa06844, 0xc48f63]),
+  negra('Negra', [0x331d1b, 0x55322a, 0x79493a, 0xa06c52]),
+  retinta('Retinta', [0x231618, 0x3d2627, 0x5a3a35, 0x81584b]);
+
+  const Pele(this.nome, this.rampa);
+  final String nome;
+  final List<int> rampa;
+}
+
+enum CorDoCabelo {
+  preto('Preto', [0x14121c, 0x262431, 0x3d3b4c, 0x605e72]),
+  castanhoEscuro('Castanho-escuro', [0x2a1712, 0x4a2a1c, 0x74452a, 0x9c6a3f]),
+  castanho('Castanho', [0x4a2817, 0x7a4726, 0xa86d3a, 0xcf9a5c]),
+  ruivo('Ruivo', [0x5c1d12, 0x96351a, 0xcb5a26, 0xec8f48]),
+  loiro('Loiro', [0x80551f, 0xb98a35, 0xe2bd5c, 0xfbe79a]),
+  grisalho('Grisalho', [0x45475a, 0x6f7387, 0xa0a5b5, 0xd2d6de]),
+  branco('Branco', [0x8186a0, 0xb4bacb, 0xdfe3ea, 0xffffff]),
+  azul('Azul', [0x1c2a63, 0x2c4f9c, 0x4683cf, 0x86bdf0]);
+
+  const CorDoCabelo(this.nome, this.rampa);
+  final String nome;
+  final List<int> rampa;
+}
+
+enum Cabelo {
+  careca('Careca'),
+  raspado('Raspado'),
+  curto('Curto'),
+  cacheado('Cacheado'),
+  topete('Topete'),
+  medio('Médio'),
+  longo('Longo'),
+  rabo('Rabo de cavalo'),
+  tranca('Trança');
+
+  const Cabelo(this.nome);
+  final String nome;
+}
+
+enum Traje { armadura, couroLeve, manto, peles, tunica }
+
+enum Chapeu {
+  elmo('Elmo'),
+  capuz('Capuz'),
+  chapeu('Chapéu'),
+  elmoDeChifres('Elmo de chifres'),
+  gorro('Gorro');
+
+  const Chapeu(this.nome);
+  final String nome;
+}
+
+enum Arma {
+  espada(alcance: false),
+  adagaEnvenenada(alcance: false),
+  cajado(alcance: true),
+  machado(alcance: false),
+  arco(alcance: true);
+
+  const Arma({required this.alcance});
+
+  /// Ataca de longe, com um projétil.
+  final bool alcance;
+}
+
+/// A classe só diz com que equipamento a pessoa começa. O desenho recebe o
+/// equipamento, e não a classe, para a loja poder trocar cada peça depois.
+enum Classe {
+  guerreiro(
+    'Guerreiro',
+    'Armadura de aço, espada e escudo. Luta de perto.',
+    Equipamento(Traje.armadura, Arma.espada, Chapeu.elmo, escudo: true),
+  ),
+  rogue(
+    'Rogue',
+    'Roupa de tecido, capuz e adaga envenenada. Golpes curtos e rápidos.',
+    Equipamento(Traje.couroLeve, Arma.adagaEnvenenada, Chapeu.capuz),
+  ),
+  feiticeiro(
+    'Feiticeiro',
+    'Manto, chapéu pontudo e cajado. Lança magia de longe.',
+    Equipamento(Traje.manto, Arma.cajado, Chapeu.chapeu),
+  ),
+  barbaro(
+    'Bárbaro',
+    'Peles, elmo de chifres e machado de duas mãos. Golpes pesados.',
+    Equipamento(Traje.peles, Arma.machado, Chapeu.elmoDeChifres),
+  ),
+  arqueiro(
+    'Arqueiro',
+    'Túnica, arco e aljava. Atira flechas de longe.',
+    Equipamento(Traje.tunica, Arma.arco, Chapeu.gorro),
+  );
+
+  const Classe(this.nome, this.descricao, this.inicial);
+  final String nome;
+  final String descricao;
+  final Equipamento inicial;
+}
+
+class Equipamento {
+  const Equipamento(this.traje, this.arma, this.chapeu, {this.escudo = false});
+
+  final Traje traje;
+  final Arma arma;
+  final Chapeu chapeu;
+  final bool escudo;
+}
+
+class Avatar {
+  const Avatar({
+    this.sexo = Sexo.homem,
+    this.altura = Altura.media,
+    this.largura = Largura.media,
+    this.pele = Pele.morena,
+    this.cabelo = Cabelo.curto,
+    this.corDoCabelo = CorDoCabelo.castanhoEscuro,
+    this.barba = true,
+    this.classe = Classe.guerreiro,
+    this.cobreCabeca = true,
+  });
+
+  final Sexo sexo;
+  final Altura altura;
+  final Largura largura;
+  final Pele pele;
+  final Cabelo cabelo;
+  final CorDoCabelo corDoCabelo;
+  final bool barba;
+  final Classe classe;
+
+  /// Luta com o elmo, o capuz ou o chapéu. No refúgio, o rosto fica à mostra.
+  final bool cobreCabeca;
+
+  Equipamento get equipamento => classe.inicial;
+
+  Avatar com({
+    Sexo? sexo,
+    Altura? altura,
+    Largura? largura,
+    Pele? pele,
+    Cabelo? cabelo,
+    CorDoCabelo? corDoCabelo,
+    bool? barba,
+    Classe? classe,
+    bool? cobreCabeca,
+  }) => Avatar(
+    sexo: sexo ?? this.sexo,
+    altura: altura ?? this.altura,
+    largura: largura ?? this.largura,
+    pele: pele ?? this.pele,
+    cabelo: cabelo ?? this.cabelo,
+    corDoCabelo: corDoCabelo ?? this.corDoCabelo,
+    barba: barba ?? this.barba,
+    classe: classe ?? this.classe,
+    cobreCabeca: cobreCabeca ?? this.cobreCabeca,
+  );
+
+  @override
+  bool operator ==(Object other) => other is Avatar && other._campos == _campos;
+
+  @override
+  int get hashCode => _campos.hashCode;
+
+  Object get _campos => (
+    sexo,
+    altura,
+    largura,
+    pele,
+    cabelo,
+    corDoCabelo,
+    barba,
+    classe,
+    cobreCabeca,
+  );
+
+  static Avatar sortear(Random sorte) {
+    T um<T>(List<T> opcoes) => opcoes[sorte.nextInt(opcoes.length)];
+    return Avatar(
+      sexo: um(Sexo.values),
+      altura: um(Altura.values),
+      largura: um(Largura.values),
+      pele: um(Pele.values),
+      cabelo: um(Cabelo.values),
+      corDoCabelo: um(CorDoCabelo.values),
+      barba: sorte.nextBool(),
+      classe: um(Classe.values),
+      cobreCabeca: sorte.nextBool(),
+    );
+  }
+
+  Map<String, Object> paraJson() => {
+    'sexo': sexo.name,
+    'altura': altura.name,
+    'largura': largura.name,
+    'pele': pele.name,
+    'cabelo': cabelo.name,
+    'corDoCabelo': corDoCabelo.name,
+    'barba': barba,
+    'classe': classe.name,
+    'cobreCabeca': cobreCabeca,
+  };
+
+  /// O que faltar, ou não existir mais, fica como no herói padrão.
+  static Avatar deJson(Map<String, dynamic> json) => const Avatar().com(
+    sexo: Sexo.values.asNameMap()[json['sexo']],
+    altura: Altura.values.asNameMap()[json['altura']],
+    largura: Largura.values.asNameMap()[json['largura']],
+    pele: Pele.values.asNameMap()[json['pele']],
+    cabelo: Cabelo.values.asNameMap()[json['cabelo']],
+    corDoCabelo: CorDoCabelo.values.asNameMap()[json['corDoCabelo']],
+    barba: json['barba'] as bool?,
+    classe: Classe.values.asNameMap()[json['classe']],
+    cobreCabeca: json['cobreCabeca'] as bool?,
+  );
+}

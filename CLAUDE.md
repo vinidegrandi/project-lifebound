@@ -20,8 +20,9 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 ## Situação em 24/12/2026
 
 - Na primeira vez, o protótipo abre no formulário inicial (`lib/formulario.dart`), que monta a rotina da pessoa: o que ela pode registrar e em quais dias (`lib/rotina.dart`). Depois, abre no santuário (hub), com nome, nível e XP no alto. Dali se registram as atividades, que viram lutas, e se distribuem os atributos. Regras em `lib/progresso.dart`, `lib/atividades.dart`, `lib/refugios.dart` e `lib/luta.dart`, cenários em `lib/santuario.dart` e `lib/arena.dart` (base em `lib/cena.dart`, hora do dia em `lib/momento.dart`), telas em `lib/jogo.dart` e `lib/painel_*.dart`.
+- O herói é criado em `lib/painel_heroi.dart` e desenhado na hora por `lib/avatar_arte.dart`, em peças que podem ser trocadas. As opções e as classes ficam em `lib/avatar.dart`.
 - O som usa a Web Audio do navegador (`lib/som_web.dart`). Fora da web o jogo fica mudo: a versão de loja vai precisar de outra implementação de `Som`.
 - Já existe progresso salvo no iPhone do Vini. Mudanças no formato salvo precisam continuar lendo o antigo.
-- A arte é gerada por `tool/gerar_arte.py`, que chama os outros `tool/arte_*.py`. Mude o script, não os PNGs. A música é gerada por `tool/gerar_musica.py`.
+- A arte, menos a do herói, é gerada por `tool/gerar_arte.py`, que chama os outros `tool/arte_*.py`. Mude o script, não os PNGs. A música é gerada por `tool/gerar_musica.py`.
 - O repositório é público e a `main` é publicada no GitHub Pages. Não coloque aqui nada privado nem arte que proíba redistribuição. Registre a origem de cada asset em `docs/creditos.md`.
 - Computador do Vini: Windows 11, com VS Code (extensão do Flutter), Git e Flutter 3.50.4 em `%USERPROFILE%\develop\flutter`. Dá para rodar no Edge com `flutter run -d edge`. Para Android, falta instalar o Android Studio e gerar a pasta com `flutter create --platforms=android .`.

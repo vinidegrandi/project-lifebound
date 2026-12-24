@@ -35,6 +35,26 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - Música e efeitos sonoros fazem parte do jogo. Há um botão para desligar o som.
 - Os outros botões entram aos poucos.
 
+### Avatar e classes
+
+Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para quem já jogava, e pode ser mudado depois em "Meu herói".
+
+- **Aparência:** homem ou mulher, altura, largura do corpo, cor da pele, estilo e cor do cabelo. A barba e a opção de lutar com a cabeça à mostra são sugestão do Claude.
+- **Classes:** guerreiro, rogue e feiticeiro foram pedidos pelo autor, que deixou o Claude incluir outras: bárbaro e arqueiro.
+- Cada classe luta do seu jeito. O feiticeiro lança magia e nunca bate com o cajado.
+
+| Classe | Traje | Arma | Alcance |
+|---|---|---|---|
+| Guerreiro | Armadura de aço, capa e elmo | Espada e escudo | Perto |
+| Rogue | Tecido, capuz e lenço | Adaga envenenada | Perto |
+| Feiticeiro | Manto e chapéu pontudo | Cajado, que lança magia | Longe |
+| Bárbaro | Peles e elmo de chifres | Machado de duas mãos | Perto |
+| Arqueiro | Túnica, gorro e aljava | Arco e flecha | Longe |
+
+- Por enquanto a classe só muda a aparência e a animação: dano, vida e crítico continuam vindo dos atributos. Dá para trocar de classe à vontade.
+- O veneno da adaga ainda é só visual.
+- O herói é desenhado pelo jogo em peças separadas (corpo, cabelo, traje, chapéu e arma). Uma peça nova já se move em todas as animações, pensando no arsenal da lojinha.
+
 ### Formulário inicial
 
 Pedido do autor em 24/12/2026. É obrigatório ao abrir o jogo, também para quem já jogava, e pode ser revisto depois em "Minha rotina". Só aparece na lista de lutas o que a pessoa marcou.
@@ -102,7 +122,7 @@ Ficar registrando tudo é o maior risco de abandono.
 
 Escopo sugerido pelo Claude:
 
-- [ ] Criação de personagem com poucas opções de visual e uma classe inicial
+- [x] Criação de personagem com poucas opções de visual e uma classe inicial
 - [x] Questionário curto que já sugere as atividades da pessoa
 - [ ] Registro manual em um toque, com 5 ou 6 tipos de atividade, cada um ligado a um atributo
 - [ ] Experiência, níveis e limite anti-trapaça
@@ -121,7 +141,7 @@ Formulário, hub, atributos e luta, com as atividades da tabela. Valores provis�
 - O herói sempre vence a luta de um registro. Perder fica reservado ao boss da semana.
 - Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
 
-**Fica para depois:** integrações, loja de equipamentos, builds flexíveis, milestones e eventos.
+**Fica para depois:** integrações, loja de equipamentos e arsenal (cajados, adagas e espadas de outras cores e atributos, veneno e sangramento), builds flexíveis, milestones e eventos.
 
 ## Decisões
 
@@ -139,6 +159,7 @@ Formulário, hub, atributos e luta, com as atividades da tabela. Valores provis�
 - Nome definitivo. Lifebound é provisório; falta checar se já existe app ou marca com esse nome.
 - Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
+- A classe deve mudar algo além do visual, como um bônus de atributo? E trocar de classe deve ter custo?
 - Semana ruim tira experiência ou só dá menos?
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.

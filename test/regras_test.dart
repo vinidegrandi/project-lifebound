@@ -2,13 +2,17 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/atividades.dart';
+import 'package:lifebound/avatar.dart';
+import 'package:lifebound/avatar_arte.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/momento.dart';
 import 'package:lifebound/painel_atributos.dart';
+import 'package:lifebound/painel_heroi.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
 import 'package:lifebound/rotina.dart';
+import 'package:lifebound/tela.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -261,6 +265,11 @@ void main() {
       diasPulados: 2,
       nome: 'Artur',
       rotina: rotina,
+      avatar: const Avatar(
+        sexo: Sexo.mulher,
+        cabelo: Cabelo.tranca,
+        classe: Classe.arqueiro,
+      ),
     ).salvar();
     final lido = await Salvo.carregar();
     expect(lido.progresso.registros, progresso.registros);
@@ -268,6 +277,9 @@ void main() {
     expect(lido.progresso.valor(Atributo.forca), 13);
     expect(lido.diasPulados, 2);
     expect(lido.nome, 'Artur');
+    expect(lido.avatar!.classe, Classe.arqueiro);
+    expect(lido.avatar!.cabelo, Cabelo.tranca);
+    expect(lido.avatar!.sexo, Sexo.mulher);
     expect(lido.rotina!.paraJson(), rotina.paraJson());
     expect(lido.rotina!.tarefas.map((t) => t.id), [
       'trabalho', 'misto', 'esporte:Boxe', 'estudo:lingua', 'sono', //
@@ -288,12 +300,126 @@ void main() {
     expect(lido.progresso.pontosLivres, 3);
     expect(lido.diasPulados, 1);
     expect(lido.nome, isNull);
+    expect(lido.avatar, isNull);
     // Falta responder o formulário, e os treinos antigos contam na semana.
     expect(lido.rotina, isNull);
     final treino = tarefa(Atividade.academia);
     final semana = Semana(treino, lido.progresso.registros, dia(3), dia(4));
     expect(semana.feitas, 2);
     expect(semana.situacao, Situacao.feita);
+  });
+
+  test('um avatar salvo com opções que não existem mais ainda abre', () {
+    final v = Avatar.deJson({'classe': 'pistoleiro', 'pele': 'negra'});
+    expect(v, const Avatar(pele: Pele.negra));
+    final outro = Avatar.sortear(Random(7));
+    expect(Avatar.deJson(outro.paraJson()), outro);
+  });
+
+  test('o herói cabe no quadro e pisa no chão em todas as poses', () {
+    void conferir(Tela t, double chao, String onde) {
+      bool cheio(int x, int y) => t.px[(y * t.largura + x) * 4 + 3] > 0;
+      for (var x = 0; x < t.largura; x++) {
+        expect(cheio(x, 0), isFalse, reason: 'topo, $onde');
+      }
+      for (var y = 0; y < t.altura; y++) {
+        expect(cheio(0, y), isFalse, reason: 'esquerda, $onde');
+        expect(cheio(t.largura - 1, y), isFalse, reason: 'direita, $onde');
+      }
+      expect(
+        [for (var x = 0; x < t.largura; x++) cheio(x, chao.toInt() - 2)],
+        contains(isTrue),
+        reason: 'chão, $onde',
+      );
+    }
+
+    for (final classe in Classe.values) {
+      for (final altura in [Altura.baixa, Altura.alta]) {
+        for (final cabelo in [Cabelo.cacheado, Cabelo.longo, Cabelo.rabo]) {
+          final v = Avatar(
+            classe: classe,
+            altura: altura,
+            largura: Largura.larga,
+            cabelo: cabelo,
+          );
+          for (var i = 0; i < quadrosDaLuta; i++) {
+            conferir(
+              desenharLuta(v, i),
+              peNaLuta.$2,
+              '${classe.name} ${altura.name} ${cabelo.name} luta $i',
+            );
+          }
+          for (final d in Descanso.values) {
+            for (var i = 0; i < quadrosDoDescanso; i++) {
+              conferir(
+                desenharDescanso(v, d, i),
+                origemDoDescanso.$2,
+                '${classe.name} ${altura.name} ${cabelo.name} ${d.name} $i',
+              );
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test('só as classes de longe têm projétil', () {
+    for (final c in Classe.values) {
+      expect(
+        desenharProjetil(Avatar(classe: c), 0) != null,
+        c.inicial.arma.alcance,
+      );
+    }
+  });
+
+  testWidgets('a criação mostra cada escolha e só salva no Pronto', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final vistos = <Avatar>[];
+    Avatar? pronto;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PainelHeroi(
+            atual: null,
+            aoMudar: (v, {required atacar}) => vistos.add(v),
+            aoTerminar: (v) => pronto = v,
+            aoCancelar: () {},
+          ),
+        ),
+      ),
+    );
+    Future<void> tocar(String rotulo) async {
+      final alvo = find.bySemanticsLabel(rotulo);
+      await tester.ensureVisible(alvo);
+      await tester.pump();
+      await tester.tap(alvo);
+      await tester.pump();
+    }
+
+    await tocar('Feiticeiro');
+    expect(vistos.last.cobreCabeca, isTrue);
+    await tocar('Mulher');
+    expect(find.text('Barba'), findsNothing);
+    await tocar('Trança');
+    // Ao mexer no cabelo, o chapéu sai da frente, mas a escolha continua.
+    expect(vistos.last.cobreCabeca, isFalse);
+    await tocar('Cor do cabelo: Ruivo');
+    expect(pronto, isNull);
+    await tocar('Pronto');
+    expect(
+      pronto,
+      const Avatar(
+        classe: Classe.feiticeiro,
+        sexo: Sexo.mulher,
+        cabelo: Cabelo.tranca,
+        corDoCabelo: CorDoCabelo.ruivo,
+      ),
+    );
   });
 
   testWidgets('só gasta os pontos depois de confirmar', (tester) async {

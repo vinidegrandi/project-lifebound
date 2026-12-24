@@ -1,4 +1,6 @@
-"""Gera toda a arte em pixel do Lifebound (herói, monstro, cenários e ícones).
+"""Gera a arte em pixel do Lifebound (monstros, cenários e ícones).
+
+O herói é desenhado pelo próprio jogo, em lib/avatar_arte.dart.
 
 A arte é original deste projeto: nenhum sprite de terceiros é usado.
 Uso, na raiz do repositório:  python tool/gerar_arte.py   (precisa de numpy e Pillow)
@@ -109,114 +111,6 @@ def anda(p, ang, dist):
     """Ponto a `dist` de p. Ângulo em graus: 0 = para baixo, 90 = para a frente (direita)."""
     r = math.radians(ang)
     return p[0] + math.sin(r) * dist, p[1] + math.cos(r) * dist
-
-
-# --------------------------------------------------------------------- herói
-def heroi(quadril=(30, 43), tronco=0, perna_f=(8, -4), perna_t=(-12, -18),
-          braco_f=(20, 70), braco_t=(10, 60), espada=150, capa=0, rastro=None):
-    t = Tela(92, 80, 8, 16)
-    q = quadril
-    peito = anda(q, 180 - tronco, 10)
-    ombro = anda(q, 180 - tronco, 14)
-    cabeca = anda(q, 180 - tronco * 1.1, 21)
-    # Capa
-    cx, cy = ombro
-    t.poligono([(cx - 1, cy - 1), (cx - 5, cy + 1), (cx - 10 - capa, cy + 22),
-                (cx - 5 - capa * .6, cy + 25), (cx - 2, cy + 21), (cx + 2, cy + 8)], CAPA, 0)
-    t.poligono([(cx - 1, cy), (cx - 5, cy + 2), (cx - 8 - capa, cy + 20),
-                (cx - 6 - capa * .8, cy + 20)], CAPA, 0.5)
-
-    def perna(p, rampa):
-        j = anda(q, p[0], 8.5)
-        pe = anda(j, p[1], 8.5)
-        t.membro(q, j, 3.4, 2.8, rampa)
-        t.membro(j, pe, 2.7, 2.2, rampa)
-        t.membro((pe[0] - .5, pe[1] + 1), (pe[0] + 3, pe[1] + 1.4), 1.7, 1.4, rampa)
-
-    # Braço de trás, com escudo
-    c = anda(ombro, braco_t[0], 6.5)
-    m = anda(c, braco_t[1], 6)
-    t.membro(ombro, c, 2.6, 2.2, ACO_ESCURO)
-    t.membro(c, m, 2.2, 2.0, ACO_ESCURO)
-    perna(perna_t, ACO_ESCURO)
-    ex, ey = m
-    t.poligono([(ex - 2, ey - 7), (ex + 6, ey - 7), (ex + 6.4, ey + 2), (ex + 2, ey + 8),
-                (ex - 2.4, ey + 2)], OURO, 0)
-    t.poligono([(ex - 1, ey - 6), (ex + 5, ey - 6), (ex + 5.2, ey + 1.6), (ex + 2, ey + 6),
-                (ex - 1.2, ey + 1.6)], CAPA, 0.5)
-    perna(perna_f, ACO)
-    # Tronco, cinto e saiote
-    t.membro(q, peito, 4.2, 5.6, ACO)
-    t.membro((q[0] - 3, q[1] - .5), (q[0] + 3, q[1] - .5), 1.5, 1.5, COURO)
-    t.ponto(q[0] + 2, q[1] - 1, OURO[3])
-    # Elmo com fresta e penacho
-    hx, hy = cabeca
-    t.membro((hx - 1, hy - 6), (hx - 8 - capa * .5, hy - 4 + abs(capa) * .2), 1.9, 1.0, CAPA)
-    t.elipse((hx, hy), 5.2, 6, ACO)
-    t.poligono([(hx + 1, hy - 1), (hx + 6, hy - 1), (hx + 5.5, hy + 5), (hx + 1, hy + 6)], ACO, 0.5)
-    for i in range(1, 6):
-        t.ponto(hx + i, hy - 1, CONTORNO)
-    t.ponto(hx + 4, hy - 1, OURO[3])
-    for i in range(3):
-        t.ponto(hx + 3, hy + 1 + i, ACO[0])
-    # Braço da frente e espada
-    c = anda(ombro, braco_f[0], 6.5)
-    m = anda(c, braco_f[1], 6)
-    if rastro:
-        de, ate = rastro
-        ps = [anda(m, de + (ate - de) * i / 10, 23) for i in range(11)]
-        pi = [anda(m, de + (ate - de) * i / 10, 12 + 9 * (1 - i / 10)) for i in range(11)]
-        t.poligono(ps + pi[::-1], LAMINA, 0.5)
-    ponta = anda(m, espada, 21)
-    t.membro(anda(m, espada, 3), anda(m, espada, 18), 1.6, 1.4, LAMINA)
-    t.membro(anda(m, espada, 18), ponta, 1.2, 0.5, LAMINA)
-    g1, g2 = anda(anda(m, espada, 2.5), espada + 90, 3.4), anda(anda(m, espada, 2.5), espada - 90, 3.4)
-    t.membro(g1, g2, 1.0, 1.0, OURO)
-    t.membro(m, anda(m, espada + 180, 3), 1.0, 1.2, COURO)
-    t.membro(ombro, c, 2.6, 2.3, ACO)
-    t.membro(c, m, 2.3, 2.1, ACO)
-    t.elipse((ombro[0], ombro[1] + .5), 3.7, 3.3, ACO)
-    return t.fecha()
-
-
-def quadros_heroi():
-    q = []
-    for i in range(4):  # 0-3 parado
-        s = math.sin(i / 4 * math.tau)
-        q.append(heroi(quadril=(30, 43 + .5 * s), tronco=2, perna_f=(12, 2 - 4 * s),
-                       perna_t=(-14, -16 - 4 * s), braco_f=(18 + 3 * s, 75), braco_t=(25, 70),
-                       espada=140 + 3 * s, capa=1 + s))
-    for i in range(6):  # 4-9 correndo
-        f = i / 6 * math.tau
-        a, b = math.sin(f), math.sin(f + math.pi)
-        q.append(heroi(quadril=(30, 42.5 - abs(math.cos(f)) * 1.5), tronco=14,
-                       perna_f=(38 * a + 6, 38 * a - 18 - 26 * max(0, math.cos(f))),
-                       perna_t=(38 * b + 6, 38 * b - 18 - 26 * max(0, -math.cos(f))),
-                       braco_f=(-25 * a, 55 - 20 * a), braco_t=(25 * a + 10, 80),
-                       espada=118 - 12 * a, capa=7 + 2 * math.sin(2 * f)))
-    # 10-15 ataque: prepara, ergue, corta, segue, segura, volta
-    q.append(heroi(quadril=(28, 43.5), tronco=-8, perna_f=(16, 4), perna_t=(-14, -22),
-                   braco_f=(-60, -110), braco_t=(40, 80), espada=-160, capa=0))
-    q.append(heroi(quadril=(28, 44), tronco=-12, perna_f=(20, 4), perna_t=(-12, -26),
-                   braco_f=(-140, -170), braco_t=(45, 80), espada=-130, capa=-1))
-    q.append(heroi(quadril=(34, 45), tronco=16, perna_f=(48, 0), perna_t=(-30, -38),
-                   braco_f=(95, 90), braco_t=(-10, 30), espada=98, capa=8, rastro=(200, 98)))
-    q.append(heroi(quadril=(35, 45.5), tronco=22, perna_f=(52, 0), perna_t=(-34, -40),
-                   braco_f=(60, 50), braco_t=(-20, 20), espada=50, capa=9, rastro=(120, 50)))
-    q.append(heroi(quadril=(34, 45), tronco=18, perna_f=(46, 0), perna_t=(-30, -36),
-                   braco_f=(50, 50), braco_t=(-10, 40), espada=56, capa=5))
-    q.append(heroi(quadril=(31, 43.5), tronco=8, perna_f=(24, 0), perna_t=(-18, -24),
-                   braco_f=(25, 70), braco_t=(15, 60), espada=110, capa=2))
-    # 16-17 leva golpe
-    q.append(heroi(quadril=(27, 44), tronco=-18, perna_f=(30, 10), perna_t=(-4, -26),
-                   braco_f=(-20, 40), braco_t=(60, 110), espada=110, capa=-3))
-    q.append(heroi(quadril=(28, 43.5), tronco=-9, perna_f=(22, 6), perna_t=(-8, -20),
-                   braco_f=(0, 60), braco_t=(50, 100), espada=125, capa=-1))
-    # 18-19 vitória, espada para o alto
-    for s in (0, 1):
-        q.append(heroi(quadril=(30, 43 - s * .6), tronco=-3, perna_f=(12, 0), perna_t=(-14, -14),
-                       braco_f=(165, 178), braco_t=(20, 60), espada=180, capa=2 + 2 * s))
-    return q
 
 
 # ------------------------------------------------------------------- monstro
@@ -887,17 +781,14 @@ def icone():
 
 if __name__ == "__main__":
     IMAGENS.mkdir(parents=True, exist_ok=True)
-    folha(quadros_heroi(), "heroi.png")
     folha(quadros_bruto(), "brutamontes.png")
     salva_momentos(cenario, "cenario.png")
     tocha()
     folha(fogueira(), "fogueira.png")
     salva_momentos(ruinas, "refugio_ruinas.png")
-    import arte_heroi
     import arte_monstros
     import arte_refugios
     import arte_rotina
-    arte_heroi.gerar()
     arte_monstros.gerar()
     arte_rotina.gerar()
     arte_refugios.gerar()

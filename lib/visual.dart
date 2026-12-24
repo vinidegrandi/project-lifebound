@@ -31,8 +31,8 @@ abstract final class Cores {
 }
 
 /// Retângulo com os cantos recortados em degraus, como numa caixa em pixel art.
-class _BordaPixel extends OutlinedBorder {
-  const _BordaPixel();
+class BordaPixel extends OutlinedBorder {
+  const BordaPixel();
 
   static const _p = 3.0;
 
@@ -195,13 +195,13 @@ class _BotaoState extends State<Botao> {
             Container(
               height: 62,
               decoration: ShapeDecoration(
-                shape: const _BordaPixel(),
+                shape: const BordaPixel(),
                 color: lado,
               ),
               padding: EdgeInsets.only(top: desce, bottom: 6 - desce),
               child: Container(
                 decoration: ShapeDecoration(
-                  shape: const _BordaPixel(),
+                  shape: const BordaPixel(),
                   color: face,
                 ),
                 alignment: Alignment.center,
@@ -233,7 +233,7 @@ class _BotaoState extends State<Botao> {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: const ShapeDecoration(
-                    shape: _BordaPixel(),
+                    shape: BordaPixel(),
                     color: Cores.ouroClaro,
                   ),
                   child: Text(

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'atividades.dart';
+import 'avatar.dart';
 import 'rotina.dart';
 
 enum Atributo {
@@ -100,6 +101,7 @@ class Salvo {
     this.nome,
     this.rotina,
     this.som = true,
+    this.avatar,
   });
 
   final Progresso progresso;
@@ -114,6 +116,9 @@ class Salvo {
   /// Nula enquanto a pessoa não preencher o formulário.
   final Rotina? rotina;
 
+  /// Nulo enquanto a pessoa não criar o herói.
+  final Avatar? avatar;
+
   static const _chave = 'lifebound.v1';
 
   Salvo com({
@@ -122,19 +127,21 @@ class Salvo {
     String? nome,
     Rotina? rotina,
     bool? som,
+    Avatar? avatar,
   }) => Salvo(
     progresso: progresso ?? this.progresso,
     diasPulados: diasPulados ?? this.diasPulados,
     nome: nome ?? this.nome,
     rotina: rotina ?? this.rotina,
     som: som ?? this.som,
+    avatar: avatar ?? this.avatar,
   );
 
   static Future<Salvo> carregar() async {
     final texto = await SharedPreferencesAsync().getString(_chave);
     if (texto == null) return const Salvo();
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som' e 'rotina' não existem no que as primeiras versões
+    // 'pontos', 'nome', 'som', 'rotina' e 'avatar' não existem no que as primeiras versões
     // salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
@@ -162,6 +169,10 @@ class Salvo {
         _ => null,
       },
       som: json['som'] as bool? ?? true,
+      avatar: switch (json['avatar']) {
+        final Map<String, dynamic> avatar => Avatar.deJson(avatar),
+        _ => null,
+      },
     );
   }
 
@@ -185,6 +196,7 @@ class Salvo {
       'nome': nome,
       'rotina': rotina?.paraJson(),
       'som': som,
+      'avatar': avatar?.paraJson(),
     }),
   );
 }
