@@ -58,7 +58,9 @@ abstract class Cena extends FlameGame {
   double _foco = 0;
 
   /// A pessoa pediu menos movimento no celular.
-  bool get calma =>
+  bool get calma => semMovimento;
+
+  static bool get semMovimento =>
       PlatformDispatcher.instance.accessibilityFeatures.disableAnimations ||
       PlatformDispatcher.instance.accessibilityFeatures.reduceMotion;
   double _pontosPorPixel = 1;

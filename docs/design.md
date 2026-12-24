@@ -33,7 +33,14 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
 - O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali. Em telas baixas, a lista desce durante a luta para o golpe caber (sugestão do Claude).
 - Música e efeitos sonoros fazem parte do jogo. Há um botão para desligar o som.
-- A loja abre pelo botão "Loja". Os outros botões entram aos poucos.
+- Os outros botões entram aos poucos.
+
+Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. O arranjo é proposta do Claude:
+
+- "Lutar" continua o maior, em ouro e na largura toda.
+- A loja é uma barraca com toldo listrado, e o vendedor joga uma moeda para o alto. O desenho inteiro é o botão, com o nome no balcão. Se o celular pede menos movimento, ela fica parada.
+- Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
+- A engrenagem no alto abre os "Ajustes", com o que se usa pouco: recomeçar e o botão de teste. As próximas configurações entram ali.
 
 ### Avatar e classes
 
@@ -273,7 +280,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
 - Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam.
-- Um botão de teste pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
+- Um botão de teste, nos ajustes, pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
 
 **Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
 

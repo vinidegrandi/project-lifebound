@@ -12,10 +12,12 @@ import 'formulario.dart';
 import 'equipamento.dart';
 import 'ficha.dart';
 import 'luta.dart';
+import 'painel_ajustes.dart';
 import 'painel_atributos.dart';
 import 'painel_heroi.dart';
 import 'painel_loja.dart';
 import 'painel_lutar.dart';
+import 'painel_santuario.dart';
 import 'progresso.dart';
 import 'refugios.dart';
 import 'rotina.dart';
@@ -23,7 +25,7 @@ import 'santuario.dart';
 import 'som.dart';
 import 'visual.dart';
 
-enum _Lugar { formulario, heroi, santuario, atributos, loja, lutar }
+enum _Lugar { formulario, heroi, santuario, atributos, ajustes, loja, lutar }
 
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
@@ -37,8 +39,6 @@ class Jogo extends StatefulWidget {
 }
 
 class _JogoState extends State<Jogo> with WidgetsBindingObserver {
-  static const _alturaPainel = 278.0;
-
   late Salvo _salvo = widget.salvo;
 
   /// O que a barra mostra. Só alcança o salvo quando o monstro cai.
@@ -49,8 +49,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ? _Lugar.heroi
       : _Lugar.santuario;
   late Cena _cena = _lugar == _Lugar.heroi
-      ? Arena(alturaPainel: _alturaPainel, avatar: _avatar)
-      : _refugio(_alturaPainel);
+      ? Arena(alturaPainel: PainelSantuario.altura, avatar: _avatar)
+      : _refugio(PainelSantuario.altura);
   int _passoDoFormulario = 0;
 
   /// A ordem da lista de lutas, que não muda enquanto ela está aberta, e a
@@ -132,6 +132,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     );
     if (nome != null && mounted) _guardar(_salvo.com(nome: nome));
   }
+
+  void _abrir(_Lugar lugar) => setState(() => _lugar = lugar);
 
   void _abrirRotina() => setState(() {
     _passoDoFormulario = 1;
@@ -341,7 +343,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         switch (_lugar) {
           _Lugar.formulario => _alturaDoFormulario(alturaDaTela, margem),
           _Lugar.heroi => PainelHeroi.altura(alturaDaTela, margem),
-          _Lugar.santuario => _alturaPainel,
+          _Lugar.santuario => PainelSantuario.altura,
+          _Lugar.ajustes => PainelAjustes.altura,
           _Lugar.atributos => PainelAtributos.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
@@ -384,6 +387,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                   aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
                   som: _salvo.som,
                   aoTocarSom: _alternarSom,
+                  aoTocarAjustes: _lugar == _Lugar.santuario
+                      ? () => _abrir(_Lugar.ajustes)
+                      : null,
                 ),
               if (_subiuDeNivel) ...[
                 const SizedBox(height: 14),
@@ -412,56 +418,79 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           bottom: visivel - altura,
           height: altura,
           child: Moldura(
-            padding: EdgeInsets.fromLTRB(20, 14, 20, margem.bottom),
-            // Durante o deslize, o conteúdo já tem o tamanho final.
+            padding: EdgeInsets.fromLTRB(0, 14, 0, margem.bottom),
+            // Durante o deslize, o conteúdo já tem o tamanho final. A margem fica
+            // dentro do corte, que não alcança o número no canto de um botão.
             child: ClipRect(
               child: OverflowBox(
                 alignment: Alignment.topCenter,
                 minHeight: 0,
                 maxHeight: altura - margem.bottom - 20,
-                child: switch (_lugar) {
-                  _Lugar.formulario => Formulario(
-                    atual: _salvo.troca?.rotina ?? _salvo.rotina,
-                    inicio: _salvo.inicioDaTroca(_agora),
-                    jaJoga: _salvo.progresso.registros.isNotEmpty,
-                    agora: _agora,
-                    aoTerminar: _concluirFormulario,
-                    aoCancelar: () => setState(() => _lugar = _Lugar.santuario),
-                    aoMudarDePasso: (passo) =>
-                        setState(() => _passoDoFormulario = passo),
-                  ),
-                  _Lugar.heroi => PainelHeroi(
-                    atual: _salvo.avatar,
-                    progresso: _salvo.progresso,
-                    aoMudar: _experimentar,
-                    aoTerminar: _concluirHeroi,
-                    aoCancelar: _fecharHeroi,
-                  ),
-                  _Lugar.santuario => _painelDoSantuario(),
-                  _Lugar.atributos => PainelAtributos(
-                    progresso: _salvo.progresso,
-                    avatar: _avatar,
-                    aoConfirmar: _distribuir,
-                    aoVoltar: () => setState(() => _lugar = _Lugar.santuario),
-                  ),
-                  _Lugar.loja => PainelLoja(
-                    avatar: _avatar,
-                    progresso: _salvo.progresso,
-                    aoProvar: _experimentar,
-                    aoVerEspecial: _verEspecial,
-                    aoComprar: _comprar,
-                    aoUsar: _usar,
-                    aoVoltar: _fecharHeroi,
-                  ),
-                  _Lugar.lutar => PainelLutar(
-                    semanas: [for (final t in _tarefas) _semana(t)],
-                    agora: _agora,
-                    lutando: _lutando,
-                    mensagem: _mensagem,
-                    aoEscolher: _registrar,
-                    aoVoltar: _voltar,
-                  ),
-                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: switch (_lugar) {
+                    _Lugar.formulario => Formulario(
+                      atual: _salvo.troca?.rotina ?? _salvo.rotina,
+                      inicio: _salvo.inicioDaTroca(_agora),
+                      jaJoga: _salvo.progresso.registros.isNotEmpty,
+                      agora: _agora,
+                      aoTerminar: _concluirFormulario,
+                      aoCancelar: () => _abrir(_Lugar.santuario),
+                      aoMudarDePasso: (passo) =>
+                          setState(() => _passoDoFormulario = passo),
+                    ),
+                    _Lugar.heroi => PainelHeroi(
+                      atual: _salvo.avatar,
+                      progresso: _salvo.progresso,
+                      aoMudar: _experimentar,
+                      aoTerminar: _concluirHeroi,
+                      aoCancelar: _fecharHeroi,
+                    ),
+                    _Lugar.santuario => PainelSantuario(
+                      avatar: _avatar,
+                      pontosLivres: _salvo.progresso.pontosLivres,
+                      recado: _recado,
+                      aoLutar: _irLutar,
+                      aoAbrirLoja: _abrirLoja,
+                      aoAbrirAtributos: () => _abrir(_Lugar.atributos),
+                      aoAbrirHeroi: _abrirHeroi,
+                      aoAbrirRotina: _abrirRotina,
+                    ),
+                    _Lugar.ajustes => PainelAjustes(
+                      agora: _agora,
+                      aoPularDia: () => _guardar(
+                        _salvo.com(diasPulados: _salvo.diasPulados + 1),
+                      ),
+                      aoRecomecar: _salvo.progresso.registros.isEmpty
+                          ? null
+                          : _recomecar,
+                      aoVoltar: () => _abrir(_Lugar.santuario),
+                    ),
+                    _Lugar.atributos => PainelAtributos(
+                      progresso: _salvo.progresso,
+                      avatar: _avatar,
+                      aoConfirmar: _distribuir,
+                      aoVoltar: () => _abrir(_Lugar.santuario),
+                    ),
+                    _Lugar.loja => PainelLoja(
+                      avatar: _avatar,
+                      progresso: _salvo.progresso,
+                      aoProvar: _experimentar,
+                      aoVerEspecial: _verEspecial,
+                      aoComprar: _comprar,
+                      aoUsar: _usar,
+                      aoVoltar: _fecharHeroi,
+                    ),
+                    _Lugar.lutar => PainelLutar(
+                      semanas: [for (final t in _tarefas) _semana(t)],
+                      agora: _agora,
+                      lutando: _lutando,
+                      mensagem: _mensagem,
+                      aoEscolher: _registrar,
+                      aoVoltar: _voltar,
+                    ),
+                  },
+                ),
               ),
             ),
           ),
@@ -470,79 +499,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     );
   }
 
-  Widget _painelDoSantuario() {
+  /// A frase do refúgio, com a novidade mais próxima.
+  String get _recado {
     final proximo = Refugio.depoisDoNivel(_salvo.progresso.nivel);
-    final novidade = _trocaMarcada != null
-        ? ' Sua rotina nova começa na segunda-feira.'
-        : proximo != null
-        ? ' Novo refúgio no nível ${proximo.nivel}.'
-        : '';
-    return Column(
-      children: [
-        Expanded(
-          child: Center(
-            child: Text(
-              'O que você fez hoje? Registre e veja seu herói lutar.$novidade',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 21,
-                height: 1.1,
-                color: Cores.texto,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          width: double.infinity,
-          child: Botao(
-            rotulo: 'Lutar',
-            desenho: Desenhos.espadas,
-            principal: true,
-            aoTocar: _irLutar,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: Botao(
-                rotulo: 'Atributos',
-                desenho: Desenhos.escudo,
-                selo: _salvo.progresso.pontosLivres,
-                aoTocar: () => setState(() => _lugar = _Lugar.atributos),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Botao(
-                rotulo: 'Loja',
-                desenho: Desenhos.saco,
-                aoTocar: _abrirLoja,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(
-          height: 48,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _Discreto(
-                'Teste: +1 dia',
-                () => _guardar(_salvo.com(diasPulados: _salvo.diasPulados + 1)),
-              ),
-              _Discreto('Meu herói', _abrirHeroi),
-              _Discreto('Minha rotina', _abrirRotina),
-              _Discreto(
-                'Recomeçar',
-                _salvo.progresso.registros.isEmpty ? null : _recomecar,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    if (_trocaMarcada != null) {
+      return 'O que você fez hoje? Sua rotina nova começa na segunda-feira.';
+    }
+    return 'O que você fez hoje? Registre e veja seu herói lutar.'
+        '${proximo == null ? '' : ' Novo refúgio no nível ${proximo.nivel}.'}';
   }
 }
 
@@ -557,6 +521,7 @@ class _Barra extends StatelessWidget {
     required this.aoTocarNome,
     required this.som,
     required this.aoTocarSom,
+    required this.aoTocarAjustes,
   });
 
   final String? nome;
@@ -564,6 +529,9 @@ class _Barra extends StatelessWidget {
   final VoidCallback? aoTocarNome;
   final bool som;
   final VoidCallback aoTocarSom;
+
+  /// Nulo onde os ajustes não se abrem: o botão some.
+  final VoidCallback? aoTocarAjustes;
 
   @override
   Widget build(BuildContext context) {
@@ -613,24 +581,18 @@ class _Barra extends StatelessWidget {
                   'Nível ${progresso.nivel}',
                   style: forte.copyWith(color: Cores.ouroClaro),
                 ),
-                Semantics(
-                  button: true,
-                  label: som ? 'Desligar o som' : 'Ligar o som',
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: aoTocarSom,
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Icone(
-                          som ? Desenhos.som : Desenhos.semSom,
-                          cor: som ? Cores.texto : Cores.apagado,
-                        ),
-                      ),
-                    ),
+                if (aoTocarAjustes case final aoTocar?)
+                  _BotaoDaBarra(
+                    'Ajustes',
+                    Desenhos.engrenagem,
+                    cor: Cores.texto,
+                    aoTocar: aoTocar,
                   ),
+                _BotaoDaBarra(
+                  som ? 'Desligar o som' : 'Ligar o som',
+                  som ? Desenhos.som : Desenhos.semSom,
+                  cor: som ? Cores.texto : Cores.apagado,
+                  aoTocar: aoTocarSom,
                 ),
               ],
             ),
@@ -655,6 +617,39 @@ class _Barra extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ícone encostado à direita, com espaço para o dedo.
+class _BotaoDaBarra extends StatelessWidget {
+  const _BotaoDaBarra(
+    this.rotulo,
+    this.desenho, {
+    required this.cor,
+    required this.aoTocar,
+  });
+
+  final String rotulo;
+  final List<String> desenho;
+  final Color cor;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: rotulo,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: aoTocar,
+      child: SizedBox(
+        width: 44,
+        height: 44,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Icone(desenho, cor: cor),
+        ),
+      ),
+    ),
+  );
 }
 
 class _DialogoDoNome extends StatefulWidget {
@@ -751,24 +746,5 @@ class _SubiuDeNivel extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-class _Discreto extends StatelessWidget {
-  const _Discreto(this.texto, this.aoTocar);
-
-  final String texto;
-  final VoidCallback? aoTocar;
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: aoTocar,
-    style: TextButton.styleFrom(
-      foregroundColor: Cores.texto,
-      disabledForegroundColor: Cores.apagado,
-      padding: EdgeInsets.zero,
-      textStyle: const TextStyle(fontFamily: 'Jersey', fontSize: 19),
-    ),
-    child: Text(texto),
   );
 }

@@ -2,7 +2,7 @@
 
 | O quê | Origem | Licença |
 |---|---|---|
-| Monstros, cenários, fogueira, tochas e ícones | Originais do projeto, feitos pelo Claude em `tool/gerar_arte.py` e `tool/arte_*.py` | Do projeto |
+| Monstros, cenários, fogueira, tochas, lojinha e ícones | Originais do projeto, feitos pelo Claude em `tool/gerar_arte.py` e `tool/arte_*.py` | Do projeto |
 | Herói, cabelos, roupas, armas, com os itens da loja | Originais do projeto, feitos pelo Claude em `lib/avatar_arte.dart` e `lib/arte_itens.dart` | Do projeto |
 | Efeitos dos golpes: cortes, fogo, gelo, raios, sangue e os outros | Originais do projeto, desenhados na hora pelo Claude em `lib/efeitos.dart` | Do projeto |
 | Fonte Jersey 10 | [Soft Type Project](https://github.com/scfried/soft-type-jersey), via Google Fonts | [OFL 1.1](../assets/fonts/OFL-Jersey10.txt) |

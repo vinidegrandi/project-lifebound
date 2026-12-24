@@ -144,30 +144,26 @@ class BarraDeXp extends StatelessWidget {
   );
 }
 
-/// Botão de pedra ou, quando é a ação [principal], de ouro.
-class Botao extends StatefulWidget {
-  const Botao({
+/// O toque de todos os botões: som, leitor de tela e o afundar enquanto o dedo
+/// está em cima, que quem constrói recebe em `apertado`.
+class Apertavel extends StatefulWidget {
+  const Apertavel({
     super.key,
     required this.rotulo,
     required this.aoTocar,
-    this.desenho,
-    this.principal = false,
-    this.selo = 0,
+    required this.construir,
   });
 
+  /// O que o leitor de tela diz.
   final String rotulo;
   final VoidCallback? aoTocar;
-  final List<String>? desenho;
-  final bool principal;
-
-  /// Número em destaque no canto. Zero não aparece.
-  final int selo;
+  final Widget Function(bool apertado) construir;
 
   @override
-  State<Botao> createState() => _BotaoState();
+  State<Apertavel> createState() => _ApertavelState();
 }
 
-class _BotaoState extends State<Botao> {
+class _ApertavelState extends State<Apertavel> {
   bool _apertado = false;
 
   void _tocar() {
@@ -178,88 +174,142 @@ class _BotaoState extends State<Botao> {
   @override
   Widget build(BuildContext context) {
     final ativo = widget.aoTocar != null;
-    final (face, lado, tinta) = !ativo
+    return Semantics(
+      button: true,
+      enabled: ativo,
+      label: widget.rotulo,
+      onTap: ativo ? _tocar : null,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: ativo ? _tocar : null,
+        onTapDown: (_) => setState(() => _apertado = true),
+        onTapUp: (_) => setState(() => _apertado = false),
+        onTapCancel: () => setState(() => _apertado = false),
+        child: widget.construir(_apertado && ativo),
+      ),
+    );
+  }
+}
+
+/// Botão de pedra ou, quando é a ação [principal], de ouro.
+class Botao extends StatelessWidget {
+  const Botao({
+    super.key,
+    required this.rotulo,
+    required this.aoTocar,
+    this.desenho,
+    this.principal = false,
+  }) : figura = null,
+       selo = 0,
+       descricaoDoSelo = '';
+
+  /// Mais baixo, para uma lista de opções: a [figura] fica à esquerda, e os
+  /// nomes, alinhados.
+  const Botao.opcao({
+    super.key,
+    required this.rotulo,
+    required Widget this.figura,
+    required this.aoTocar,
+    this.selo = 0,
+    this.descricaoDoSelo = '',
+  }) : desenho = null,
+       principal = false;
+
+  final String rotulo;
+  final VoidCallback? aoTocar;
+  final List<String>? desenho;
+  final Widget? figura;
+  final bool principal;
+
+  /// Número em destaque no canto. Zero não aparece.
+  final int selo;
+
+  /// O que o leitor de tela diz depois do número do [selo].
+  final String descricaoDoSelo;
+
+  @override
+  Widget build(BuildContext context) {
+    final (face, lado, tinta) = aoTocar == null
         ? (
             const Color(0xFF292340),
             const Color(0xFF211C34),
             const Color(0xFFA9A1C2),
           )
-        : widget.principal
-        ? (Cores.ouro, Cores.ouroEscuro, const Color(0xFF2A1408))
+        : principal
+        ? (Cores.ouro, Cores.ouroEscuro, Cores.tintaNoOuro)
         : (const Color(0xFF494263), const Color(0xFF312B47), Cores.osso);
-    final desce = _apertado && ativo ? 5.0 : 0.0;
-    return Semantics(
-      button: true,
-      enabled: ativo,
-      label: widget.selo > 0
-          ? '${widget.rotulo}, ${widget.selo} para distribuir'
-          : widget.rotulo,
-      onTap: ativo ? _tocar : null,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: ativo ? _tocar : null,
-        onTapDown: (_) => setState(() => _apertado = true),
-        onTapUp: (_) => setState(() => _apertado = false),
-        onTapCancel: () => setState(() => _apertado = false),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              height: 62,
+    final figura = this.figura;
+    return Apertavel(
+      rotulo: selo > 0 ? '$rotulo, $selo $descricaoDoSelo' : rotulo,
+      aoTocar: aoTocar,
+      construir: (apertado) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            height: figura == null ? 62 : 46,
+            decoration: ShapeDecoration(shape: const BordaPixel(), color: lado),
+            padding: EdgeInsets.only(
+              top: apertado ? 5 : 0,
+              bottom: apertado ? 1 : 6,
+            ),
+            child: Container(
               decoration: ShapeDecoration(
                 shape: const BordaPixel(),
-                color: lado,
+                color: face,
               ),
-              padding: EdgeInsets.only(top: desce, bottom: 6 - desce),
-              child: Container(
-                decoration: ShapeDecoration(
-                  shape: const BordaPixel(),
-                  color: face,
-                ),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    children: [
-                      if (widget.desenho case final desenho?) ...[
-                        Icone(desenho, cor: tinta, pixel: 2),
-                        const SizedBox(width: 10),
-                      ],
-                      Text(
-                        widget.rotulo,
-                        style: TextStyle(fontSize: 29, height: 1, color: tinta),
-                      ),
+              alignment: figura == null
+                  ? Alignment.center
+                  : Alignment.centerLeft,
+              padding: EdgeInsets.symmetric(
+                horizontal: figura == null ? 10 : 5,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    if (figura != null) ...[figura, const SizedBox(width: 7)],
+                    if (desenho case final desenho?) ...[
+                      Icone(desenho, cor: tinta, pixel: 2),
+                      const SizedBox(width: 10),
                     ],
+                    Text(
+                      rotulo,
+                      style: TextStyle(
+                        fontSize: figura == null ? 29 : 24,
+                        height: 1,
+                        color: tinta,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (selo > 0)
+            Positioned(
+              top: -11,
+              right: -8,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 28),
+                height: 28,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: const ShapeDecoration(
+                  shape: BordaPixel(),
+                  color: Cores.ouroClaro,
+                ),
+                child: Text(
+                  '$selo',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    height: 1,
+                    color: Cores.tintaNoOuro,
                   ),
                 ),
               ),
             ),
-            if (widget.selo > 0)
-              Positioned(
-                top: -9,
-                right: -5,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 28),
-                  height: 28,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  decoration: const ShapeDecoration(
-                    shape: BordaPixel(),
-                    color: Cores.ouroClaro,
-                  ),
-                  child: Text(
-                    '${widget.selo}',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      height: 1,
-                      color: Color(0xFF2A1408),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -276,19 +326,6 @@ abstract final class Desenhos {
     '###..###',
     '.######.',
     '..####..',
-  ];
-  static const saco = [
-    '...##.##...',
-    '...#####...',
-    '....###....',
-    '...#####...',
-    '..#######..',
-    '.####.####.',
-    '.###...###.',
-    '#####.#####',
-    '####...####',
-    '.####.####.',
-    '..#######..',
   ];
   static const espada = [
     '........###',
@@ -382,19 +419,6 @@ abstract final class Desenhos {
     '..#######..',
     '...#####...',
     '....###....',
-    '.....#.....',
-  ];
-  static const escudo = [
-    '###########',
-    '#....#....#',
-    '#....#....#',
-    '#....#....#',
-    '###########',
-    '#....#....#',
-    '#....#....#',
-    '.#...#...#.',
-    '..#..#..#..',
-    '...#####...',
     '.....#.....',
   ];
   static const lapis = [
@@ -542,6 +566,19 @@ abstract final class Desenhos {
     '.####..#.#.',
     '...##.#..#.',
     '....#...#..',
+  ];
+  static const engrenagem = [
+    '....###....',
+    '.##.###.##.',
+    '.#########.',
+    '..###.###..',
+    '####...####',
+    '###.....###',
+    '####...####',
+    '..###.###..',
+    '.#########.',
+    '.##.###.##.',
+    '....###....',
   ];
   static const semSom = [
     '....#......',
