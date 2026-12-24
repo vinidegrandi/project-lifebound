@@ -1,0 +1,91 @@
+# Lifebound (nome provisório): design do jogo
+
+Resumo da conversa por voz de 23/12/2026. As ideias são iniciais: nas palavras do autor, nada está 100% decidido.
+O que veio do autor e o que foi sugestão do Claude está separado, para ficar fácil mudar.
+
+## A ideia
+
+Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
+
+É difícil perceber que você está evoluindo quando nada "clica". O jogo é essa ajuda visual: você vê a caminhada que fez e tudo por que passou. O que você faz na vida real fortalece um personagem de RPG medieval, que luta sozinho na tela.
+
+- **Gênero:** tracker de progresso + RPG idle. Ninguém joga ativamente, só registra e assiste.
+- **Plataforma:** celular, com publicação na App Store e no Google Play como objetivo final.
+- **Visual:** pixel art medieval, na linha de Dark Souls, mas talvez não tão sombrio.
+
+## Como funciona
+
+1. **Criar o avatar.** O personagem é customizável.
+2. **Responder um questionário.** Com o que trabalha, se vai à academia, o que come etc. As respostas montam o perfil.
+3. **Registrar o dia.** Parte manual, parte automática, para a pessoa não ter que anotar tudo.
+4. **Ganhar recompensas.** Experiência, níveis, moedas e pontos de atributo.
+5. **Assistir às lutas.** O personagem enfrenta monstros ligados ao que foi registrado.
+6. **Enfrentar o boss da semana.** O resultado depende de como foi a semana.
+
+### Atividades, atributos e monstros
+
+| Na vida real | Atributo | Monstro |
+|---|---|---|
+| Academia | Força | Monstro musculoso |
+| Leitura | Inteligência | Monstro de óculos, como uma "lesma wizard" |
+| Trabalho | Estamina (exemplo, não decidido) | A definir |
+| Alimentação | A definir | A definir |
+
+### Boss semanal
+
+- Aparece no fim da semana, e vencer depende do nível e do equipamento acumulados.
+- Faltar ao trabalho, faltar à academia ou comer mal faz ganhar menos experiência, ou talvez perder.
+- Quem perde tenta de novo na semana seguinte.
+- Também haveria milestones e eventos.
+
+### Moedas e builds
+
+- Moedas são trocadas pelos equipamentos que a pessoa quiser.
+- A profissão não pode prender a build. Exemplo: um pedreiro ganha muita força pelo trabalho, mas quer jogar de mago e precisa de inteligência.
+- *Sugestão do Claude:* a vida real dá pontos genéricos, a pessoa escolhe onde aplicar, e o atributo natural da atividade recebe um bônus pequeno.
+
+### Anti-trapaça
+
+- Soft lock: limite de registros por período. Três academias no mesmo dia não contam.
+- O limite varia por categoria, porque ter dois empregos no mesmo dia é perfeitamente possível.
+
+### Registro sem chatice
+
+Ficar registrando tudo é o maior risco de abandono.
+
+- *Sugestão do Claude:* registro em um toque.
+- Mais para frente, integrações: agenda e Outlook (uma reunião muito longa poderia dar bônus), Spotify e apps de academia.
+
+## Primeira versão
+
+Escopo sugerido pelo Claude:
+
+- [ ] Criação de personagem com poucas opções de visual e uma classe inicial
+- [ ] Questionário curto que já sugere as atividades da pessoa
+- [ ] Registro manual em um toque, com 5 ou 6 tipos de atividade, cada um ligado a um atributo
+- [ ] Experiência, níveis e limite anti-trapaça
+- [ ] Idle simples: um cenário, o personagem e 3 ou 4 monstros temáticos
+- [ ] Boss semanal simples, comparando os atributos e mostrando a luta
+- [ ] Tudo salvo no próprio celular, sem servidor e sem login
+
+**Fica para depois:** integrações, loja de equipamentos, builds flexíveis, milestones e eventos.
+
+## Decisões
+
+| Tema | Situação |
+|---|---|
+| Nome | Lifebound, provisório |
+| Tecnologia | Flutter + Flame, escolhida por voz em 23/12/2026 |
+| Custo | Ferramentas e assets gratuitos ou open source; uso do Claude dentro do limite mensal |
+| Dados | Locais na primeira versão (sugestão do Claude) |
+| App Store | Fica para depois. Primeiro, fazer a ideia funcionar |
+
+## Em aberto
+
+- Nome definitivo. Lifebound é provisório; falta checar se já existe app ou marca com esse nome.
+- Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
+- Atributo do trabalho e da alimentação.
+- Semana ruim tira experiência ou só dá menos?
+- Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
+- Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
+- Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.
