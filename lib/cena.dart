@@ -21,6 +21,9 @@ abstract class Cena extends FlameGame {
   /// desliza até o novo lugar.
   double alturaPainel;
 
+  /// Pontos da tela que a barra do alto cobre.
+  double alturaBarra = 0;
+
   /// Onde o herói pisa.
   final double centroX;
   final double chaoY;
@@ -74,10 +77,10 @@ abstract class Cena extends FlameGame {
   /// Pontos da tela em um pixel da arte, sem contar o zoom.
   double get pontosPorPixel => _pontosPorPixel;
 
-  /// O pedaço da arte que aparece acima do painel, sem contar o zoom.
+  /// O pedaço da arte que aparece entre a barra e o painel, sem contar o zoom.
   Rect get vista => Rect.fromLTRB(
     _cameraX,
-    _cameraY,
+    _cameraY + alturaBarra / _pontosPorPixel,
     bordaDireita,
     _cameraY + (size.y - alturaPainel) / _pontosPorPixel,
   );

@@ -256,7 +256,7 @@ extension _DoArqueiro on Especial {
     await espera(.4);
     // Volta por cima, da direita para a esquerda, e mergulha
     final v = arena.vista;
-    final alto = max(v.top + 40, chao - 140);
+    final alto = max(v.top + 28, chao - 140);
     arena
       ..escurecer(.7, 0x2a0804)
       ..focoX = mx - 10;
@@ -304,7 +304,7 @@ extension _DoArqueiro on Especial {
     const n = 11;
     await _atirarParaCima(tamanho: 1.8);
     final v = arena.vista;
-    final y = max(v.top + 30, chao - 150);
+    final y = max(v.top + 20, chao - 150);
     arena
       ..clarao(.45, cor[3])
       ..tremer(.5, 2.4)

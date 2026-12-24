@@ -52,6 +52,9 @@ class Arena extends Cena {
   double _proximoTreino = 4;
   bool _lutando = false;
 
+  /// Conta as lutas: o descanso de uma não atrapalha a seguinte.
+  int _lutas = 0;
+
   @override
   Future<void> onLoad() async {
     await super.onLoad();
@@ -220,7 +223,7 @@ class Arena extends Cena {
         rosto: _folhaDoHeroi,
         alturaDoRosto: alturaNaLuta(_avatar),
         largura: size.x,
-        meio: (size.y - alturaPainel) * .42,
+        meio: alturaBarra + (size.y - alturaPainel - alturaBarra) * .3,
         pixel: pontosPorPixel,
       ),
     );
@@ -233,6 +236,7 @@ class Arena extends Cena {
   Future<void> lutar(Luta luta, Monstro tipo) async {
     await loaded;
     _lutando = true;
+    _lutas++;
     this.tipo = tipo;
     heroi.irPara(centroX - 6, .1, Pose.parado);
     final folha = (await loadSprite(tipo.arquivo)).image;
@@ -344,9 +348,12 @@ class Arena extends Cena {
   }
 
   Future<void> _descansar() async {
+    final luta = _lutas;
     await espera(1.6);
+    if (luta != _lutas) return;
     heroi.irPara(centroX - 6, .6, Pose.correndo);
     await espera(.6);
+    if (luta != _lutas) return;
     _proximoTreino = tempo + 4;
     _lutando = false;
   }

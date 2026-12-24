@@ -365,7 +365,7 @@ extension _DoBarbaro on Especial {
       ..add(
         Nuvem(
           v.center.dx,
-          v.top + 26,
+          v.top + 12,
           Tintas.marinho,
           largura: 104,
           altura: 27,
@@ -378,7 +378,7 @@ extension _DoBarbaro on Especial {
       ..add(
         Nuvem(
           mx,
-          v.top + 20,
+          v.top + 8,
           const [0x1a1c34, 0x2f3558, 0x4d5582, 0x7a84b4],
           largura: 60,
           altura: 20,

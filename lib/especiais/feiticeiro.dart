@@ -59,7 +59,7 @@ extension _DoFeiticeiro on Especial {
     final v = arena.vista;
     final volta = [
       (mx - 42, chao - 4.0),
-      (mx - 4, max(v.top + 44, chao - 112)),
+      (mx - 4, max(v.top + 12, chao - 112)),
       (mx + 36, chao - 6.0),
       (mx - 50, chao - 74.0),
       (mx - 6, my),
@@ -307,7 +307,7 @@ extension _DoFeiticeiro on Especial {
     await espera(Gesto.golpe2.preparo);
     heroi.pose(Gesto.conjura);
     final v = arena.vista;
-    final alto = max(v.top + 52, chao - 126);
+    final alto = max(v.top + 36, chao - 126);
     const dura = 1.7;
     arena
       ..escurecer(.55, 0x5a1c08)

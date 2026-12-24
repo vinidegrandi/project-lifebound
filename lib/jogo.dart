@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'arena.dart';
+import 'atividades.dart';
 import 'avatar.dart';
 import 'cena.dart';
 import 'formulario.dart';
@@ -56,6 +57,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   List<Tarefa> _tarefas = const [];
   Rotina? _rotinaDaLista;
   bool _lutando = false;
+
+  /// A loja desce para o golpe especial aparecer na tela toda.
+  bool _mostrandoGolpe = false;
   bool _subiuDeNivel = false;
   Refugio? _refugioNovo;
   String? _mensagem;
@@ -186,6 +190,24 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       unawaited(arena.vestir(avatar, atacar: atacar));
     }
   }
+
+  Future<void> _verEspecial(Avatar avatar) async {
+    final arena = _cena;
+    if (_mostrandoGolpe || arena is! Arena) return;
+    setState(() => _mostrandoGolpe = true);
+    await arena.vestir(avatar);
+    await arena.lutar(
+      Luta.amostra(avatar.equipamento),
+      Monstro.values[Random().nextInt(Monstro.values.length)],
+    );
+    if (mounted && _cena == arena) setState(() => _mostrandoGolpe = false);
+  }
+
+  /// Corta a demonstração: a cena recomeça só com o herói.
+  void _pularGolpe(Avatar avatar) => setState(() {
+    _cena = Arena(alturaPainel: _cena.alturaPainel, avatar: avatar);
+    _mostrandoGolpe = false;
+  });
 
   Semana _semana(Tarefa t) => Semana(
     t,
@@ -329,7 +351,16 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
         };
-    _cena.alturaPainel = altura;
+    // Durante a luta a lista não serve para nada: em telas baixas, ela desce e
+    // deixa à mostra só a mensagem.
+    final visivel = _mostrandoGolpe
+        ? 0.0
+        : _lutando
+        ? min(altura, max(margem.bottom + 96, alturaDaTela - margem.top - 400))
+        : altura;
+    _cena
+      ..alturaPainel = _mostrandoGolpe ? alturaDaTela * .3 : visivel
+      ..alturaBarra = margem.top + _Barra.altura;
 
     return Stack(
       children: [
@@ -366,12 +397,24 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             ],
           ),
         ),
+        if (_mostrandoGolpe)
+          Positioned(
+            left: 20,
+            right: 20,
+            bottom: margem.bottom + 14,
+            child: Botao(
+              rotulo: 'Voltar à loja',
+              aoTocar: () {
+                if (_cena case final Arena arena) _pularGolpe(arena.avatar);
+              },
+            ),
+          ),
         AnimatedPositioned(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
           left: 0,
           right: 0,
-          bottom: 0,
+          bottom: visivel - altura,
           height: altura,
           child: Moldura(
             padding: EdgeInsets.fromLTRB(20, 14, 20, margem.bottom),
@@ -408,6 +451,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     avatar: _avatar,
                     progresso: _salvo.progresso,
                     aoProvar: _experimentar,
+                    aoVerEspecial: _verEspecial,
                     aoComprar: _comprar,
                     aoUsar: _usar,
                     aoVoltar: _fecharHeroi,
@@ -507,6 +551,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
 /// Nome, nível e XP, sempre no alto da tela.
 class _Barra extends StatelessWidget {
+  /// Sem contar a margem do alto do celular.
+  static const altura = 88.0;
+
   const _Barra({
     required this.nome,
     required this.progresso,

@@ -217,7 +217,7 @@ extension _DoGuerreiro on Especial {
     fx.add(
       Nuvem(
         v.center.dx,
-        v.top + 26,
+        v.top + 12,
         Tintas.marinho,
         largura: 96,
         altura: 24,

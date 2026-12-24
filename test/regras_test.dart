@@ -600,7 +600,7 @@ void main() {
     addTearDown(tester.view.reset);
     var avatar = const Avatar();
     var progresso = comTreinos(7);
-    Avatar? provado;
+    Avatar? provado, mostrado;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -609,6 +609,7 @@ void main() {
               avatar: avatar,
               progresso: progresso,
               aoProvar: (v, {required atacar}) => provado = v,
+              aoVerEspecial: (v) => mostrado = v,
               aoComprar: (item) => mudar(() {
                 progresso = progresso.comCompra(item);
                 avatar = avatar.vestindo(avatar.equipamento.com(item));
@@ -623,6 +624,8 @@ void main() {
       ),
     );
     Future<void> tocar(Pattern rotulo) async {
+      await tester.ensureVisible(find.bySemanticsLabel(rotulo));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel(rotulo));
       await tester.pump();
     }
@@ -631,6 +634,8 @@ void main() {
     await tocar(RegExp('Cimitarra'));
     expect(provado!.equipamento.arma, Arma.cimitarra);
     expect(find.text('Faltam 110 moedas'), findsOneWidget);
+    await tocar('Ver Dança do Deserto');
+    expect(mostrado, provado);
     await tocar('Cabeça');
     await tocar(RegExp('Chapéu de Ferro'));
     // Provar não troca o que está em uso.
@@ -645,15 +650,6 @@ void main() {
     await tocar('Usar');
     expect(avatar.equipamento.cabeca, Conjunto.aco);
     expect(progresso.moedas, 42);
-  });
-
-  test('só as classes de longe têm projétil', () {
-    for (final c in Classe.values) {
-      expect(
-        desenharProjetil(Avatar(classe: c), 0) != null,
-        Equipamento.inicial(c).arma.tipo.alcance,
-      );
-    }
   });
 
   testWidgets('a criação mostra cada escolha e só salva no Pronto', (

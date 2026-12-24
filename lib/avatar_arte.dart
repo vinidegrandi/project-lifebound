@@ -744,26 +744,6 @@ Ponto _cotovelo(Ponto o, Ponto m, double osso) {
 /// O cotovelo dobra sempre para baixo e para trás.
 double _dobra(double dx) => dx > 0 ? -1 : 1;
 
-const larguraDoProjetil = 28, alturaDoProjetil = 17;
-
-/// Flecha ou bola de energia, voando para a direita. Nulo no corpo a corpo.
-Tela? desenharProjetil(Avatar v, int quadro) {
-  final t = Tela(larguraDoProjetil, alturaDoProjetil, 14, 8);
-  final arma = v.equipamento.arma;
-  final magia = brilhoDaArma(arma);
-  switch (arma.tipo) {
-    case TipoDeArma.arco:
-      desenharFlecha(t, arma, (-10, 0), (6, 0));
-    case TipoDeArma.cajado:
-      t.membro((0, 0), (-10, quadro.isEven ? 2 : -2), 4, .6, magia);
-      t.elipse((3, 0), 4.6, 4.6, magia);
-    case _:
-      return null;
-  }
-  t.contornar();
-  return t;
-}
-
 // -------------------------------------------------------------------- refúgio
 
 /// As ocupações na fogueira, com 8 quadros cada.

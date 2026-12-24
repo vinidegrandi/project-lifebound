@@ -7,6 +7,7 @@ import 'arte_itens.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'equipamento.dart';
+import 'golpes.dart';
 import 'miniatura.dart';
 import 'progresso.dart';
 import 'som.dart';
@@ -22,6 +23,7 @@ class PainelLoja extends StatefulWidget {
     required this.avatar,
     required this.progresso,
     required this.aoProvar,
+    required this.aoVerEspecial,
     required this.aoComprar,
     required this.aoUsar,
     required this.aoVoltar,
@@ -35,6 +37,9 @@ class PainelLoja extends StatefulWidget {
 
   /// Mostra o herói vestido em cena. Com `atacar`, também o golpe da arma.
   final void Function(Avatar avatar, {required bool atacar}) aoProvar;
+
+  /// Mostra em cena o golpe especial da arma do herói.
+  final ValueChanged<Avatar> aoVerEspecial;
   final ValueChanged<Item> aoComprar;
   final ValueChanged<Item> aoUsar;
   final VoidCallback aoVoltar;
@@ -134,6 +139,8 @@ class _PainelLojaState extends State<PainelLoja> {
                     usando: item == widget.avatar.equipamento.em(_vaga),
                     dela: widget.progresso.tem(item),
                     aoTocar: () => _provar(item),
+                    aoVerEspecial: () =>
+                        widget.aoVerEspecial(widget.avatar.vestindo(_prova)),
                   ),
                 ),
             ],
@@ -241,6 +248,7 @@ class _Cartao extends StatelessWidget {
     required this.usando,
     required this.dela,
     required this.aoTocar,
+    required this.aoVerEspecial,
   });
 
   final Item item;
@@ -265,7 +273,7 @@ class _Cartao extends StatelessWidget {
   }
 
   final bool provando, usando, dela;
-  final VoidCallback aoTocar;
+  final VoidCallback aoTocar, aoVerEspecial;
 
   /// Cada desenho ocupa o mesmo espaço, com pixels de tamanho inteiro.
   static const _lado = ladoDoIcone * 2.0;
@@ -329,7 +337,7 @@ class _Cartao extends StatelessWidget {
       Arma(:final condicao?) => condicao,
       _ => null,
     };
-    return Semantics(
+    final cartao = Semantics(
       button: true,
       selected: provando,
       label:
@@ -340,14 +348,7 @@ class _Cartao extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _tocar(context),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Cores.cartao,
-            border: Border.all(
-              color: provando ? Cores.ouro : Cores.cartao,
-              width: 3,
-            ),
-          ),
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
           child: Row(
             children: [
@@ -422,6 +423,30 @@ class _Cartao extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+    return Container(
+      decoration: BoxDecoration(
+        color: Cores.cartao,
+        border: Border.all(
+          color: provando ? Cores.ouro : Cores.cartao,
+          width: 3,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          cartao,
+          if (item case final Arma arma when provando)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
+              child: Botao(
+                rotulo: 'Ver ${nomeDoEspecial(arma)}',
+                desenho: Desenhos.espadas,
+                aoTocar: aoVerEspecial,
+              ),
+            ),
+        ],
       ),
     );
   }

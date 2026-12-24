@@ -214,7 +214,7 @@ extension _DoRogue on Especial {
     fx.add(
       Lua(
         mx - 26,
-        max(v.top + 58, chao - 118),
+        max(v.top + 34, chao - 118),
         const [0x2a0610, 0x7a1024, 0xc02438, 0xe85050],
         raio: 32,
         fase: 1,

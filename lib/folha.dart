@@ -73,10 +73,6 @@ Future<Image> folhaDoDescanso(Avatar v) => imagemDe([
     for (var i = 0; i < quadrosDoDescanso; i++) desenharDescanso(v, d, i),
 ], colunas: quadrosDoDescanso);
 
-/// Só para quem ataca de longe.
-Future<Image> folhaDoProjetil(Avatar v) =>
-    imagemDe([for (var i = 0; i < 2; i++) desenharProjetil(v, i)!]);
-
 /// Pixels do chão até o ponto mais alto do herói parado, com o chapéu.
 double alturaNaLuta(Avatar v) {
   final t = desenharLuta(v, 0);

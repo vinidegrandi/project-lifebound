@@ -116,7 +116,7 @@ class Especial extends Coreografia {
       arena.numero(
         nome,
         v.center.dx,
-        max(v.top + 46, chao - 146),
+        max(chao - (chao - v.top) / arena.zoom + 22, chao - 146),
         cor[2],
         tamanho: 22,
         fixo: true,
