@@ -90,7 +90,7 @@ class PainelLutar extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (_, i) => _Cartao(
               semana: semanas[i],
-              aoTocar: !lutando && semanas[i].situacao.podeRegistrar
+              aoTocar: !lutando && semanas[i].situacao == Situacao.aberta
                   ? () => aoEscolher(semanas[i].tarefa)
                   : null,
             ),
@@ -135,10 +135,11 @@ class _Cartao extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = semana.tarefa;
     final situacao = semana.situacao;
-    final aberta = situacao.podeRegistrar;
+    final aberta = situacao == Situacao.aberta;
     final cor = Cores.de(t.pontos.keys.first);
     final conta = '${semana.feitas} de ${t.agenda.porSemana}';
-    final quando = aberta ? conta : '$conta, volta ${semana.volta}';
+    final volta = aberta ? null : semana.volta;
+    final quando = volta == null ? conta : '$conta, volta $volta';
     const pequeno = TextStyle(fontSize: 18, height: 1.1, color: Cores.texto);
     return Semantics(
       button: true,

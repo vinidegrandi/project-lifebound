@@ -45,6 +45,7 @@ class Formulario extends StatefulWidget {
     required this.atual,
     required this.jaJoga,
     required this.agora,
+    this.inicio,
     required this.aoTerminar,
     required this.aoCancelar,
     required this.aoMudarDePasso,
@@ -56,6 +57,9 @@ class Formulario extends StatefulWidget {
   /// Tem progresso de antes de o formulário existir.
   final bool jaJoga;
   final DateTime agora;
+
+  /// Quando as respostas começam a valer, ou nulo se for na hora.
+  final DateTime? inicio;
   final ValueChanged<Rotina> aoTerminar;
   final VoidCallback aoCancelar;
 
@@ -193,7 +197,10 @@ class _FormularioState extends State<Formulario> {
               rotulo: switch (_passo) {
                 0 => 'Começar',
                 _perguntas => 'Ver minhas batalhas',
-                _resumo => 'Entrar no refúgio',
+                _resumo =>
+                  widget.inicio == null
+                      ? 'Entrar no refúgio'
+                      : 'Salvar mudanças',
                 _ => 'Continuar',
               },
               principal: true,
@@ -230,7 +237,17 @@ class _FormularioState extends State<Formulario> {
 
   // ---------------------------------------------------------------- trabalho
 
+  /// Exemplo: 'segunda-feira, 28/12'.
+  static String _segunda(DateTime d) =>
+      'segunda-feira, ${'${d.day}'.padLeft(2, '0')}/'
+      '${'${d.month}'.padLeft(2, '0')}';
+
   List<Widget> _perguntaDoTrabalho() => [
+    if (widget.inicio case final inicio?)
+      Text(
+        'O que você mudar aqui passa a valer na ${_segunda(inicio)}.',
+        style: _texto.copyWith(color: Cores.ouroClaro),
+      ),
     _titulo('Com o que você trabalha?'),
     ..._emprego(0),
     if (_ocupacao == Ocupacao.trabalho)
@@ -503,12 +520,20 @@ class _FormularioState extends State<Formulario> {
   ];
 
   List<Widget> _resumoDaRotina() => [
-    _titulo('Suas batalhas estão prontas'),
-    const Text(
-      'Cada atividade abre nos dias marcados. Um dia perdido pode ser reposto '
-      'até domingo.',
-      style: _texto,
-    ),
+    if (widget.inicio case final inicio?) ...[
+      _titulo('Sua rotina nova'),
+      Text(
+        'Ela começa na ${_segunda(inicio)}. Até lá, nada muda na sua lista de '
+        'lutas.',
+        style: _texto,
+      ),
+    ] else ...[
+      _titulo('Suas batalhas estão prontas'),
+      const Text(
+        'Cada atividade só abre nos dias marcados. Dia perdido não volta.',
+        style: _texto,
+      ),
+    ],
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,

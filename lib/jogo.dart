@@ -43,8 +43,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       : _Lugar.santuario;
   int _passoDoFormulario = 0;
 
-  /// A ordem da lista de lutas, que não muda enquanto ela está aberta.
+  /// A ordem da lista de lutas, que não muda enquanto ela está aberta, e a
+  /// rotina de onde ela saiu.
   List<Tarefa> _tarefas = const [];
+  Rotina? _rotinaDaLista;
   bool _lutando = false;
   bool _subiuDeNivel = false;
   Refugio? _refugioNovo;
@@ -67,6 +69,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       hoje.second,
     );
   }
+
+  Rotina get _rotina => _salvo.rotinaEm(_agora)!;
+
+  /// Respostas novas que ainda não estão valendo.
+  Troca? get _trocaMarcada => switch (_salvo.troca) {
+    final troca? when _agora.isBefore(troca.inicio) => troca,
+    _ => null,
+  };
 
   @override
   void initState() {
@@ -114,20 +124,27 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   void _concluirFormulario(Rotina rotina) {
     Som.jogo.tocar(Efeito.confirmar);
     _lugar = _Lugar.santuario;
-    _guardar(_salvo.com(rotina: rotina));
+    _guardar(_salvo.comRotina(rotina, _agora));
     if (_salvo.nome == null) unawaited(_nomear());
   }
 
-  Semana _semana(Tarefa t) =>
-      Semana(t, _salvo.progresso.registros, _salvo.rotina!.desde, _agora);
+  Semana _semana(Tarefa t) => Semana(
+    t,
+    _salvo.progresso.registros,
+    _rotina.desde,
+    _agora,
+    ate: _trocaMarcada?.inicio,
+  );
 
   void _irLutar() {
     Som.jogo.trilha(Trilha.luta);
     final (abertas, fechadas) = (<Tarefa>[], <Tarefa>[]);
-    for (final t in _salvo.rotina!.tarefas) {
-      (_semana(t).situacao.podeRegistrar ? abertas : fechadas).add(t);
+    final rotina = _rotina;
+    for (final t in rotina.tarefas) {
+      (_semana(t).situacao == Situacao.aberta ? abertas : fechadas).add(t);
     }
     setState(() {
+      _rotinaDaLista = rotina;
       _tarefas = [...abertas, ...fechadas];
       _cena = Arena(alturaPainel: _cena.alturaPainel);
       _lugar = _Lugar.lutar;
@@ -138,11 +155,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   Future<void> _registrar(Tarefa tarefa) async {
     final agora = _agora;
     final arena = _cena;
-    if (_lutando ||
-        arena is! Arena ||
-        !_semana(tarefa).situacao.podeRegistrar) {
-      return;
-    }
+    if (_lutando || arena is! Arena) return;
+    // A lista ficou aberta enquanto a semana virou e a rotina mudou.
+    if (!identical(_rotinaDaLista, _rotina)) return _irLutar();
+    if (_semana(tarefa).situacao != Situacao.aberta) return;
     final antes = _salvo.progresso;
     final monstro = tarefa.monstro;
     final depois = antes.comRegistro(tarefa, agora);
@@ -304,7 +320,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                 maxHeight: altura - margem.bottom - 20,
                 child: switch (_lugar) {
                   _Lugar.formulario => Formulario(
-                    atual: _salvo.rotina,
+                    atual: _salvo.troca?.rotina ?? _salvo.rotina,
+                    inicio: _salvo.inicioDaTroca(_agora),
                     jaJoga: _salvo.progresso.registros.isNotEmpty,
                     agora: _agora,
                     aoTerminar: _concluirFormulario,
@@ -337,13 +354,17 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   Widget _painelDoSantuario() {
     final proximo = Refugio.depoisDoNivel(_salvo.progresso.nivel);
+    final novidade = _trocaMarcada != null
+        ? ' Sua rotina nova começa na segunda-feira.'
+        : proximo != null
+        ? ' Novo refúgio no nível ${proximo.nivel}.'
+        : '';
     return Column(
       children: [
         Expanded(
           child: Center(
             child: Text(
-              'O que você fez hoje? Registre e veja seu herói lutar.'
-              '${proximo == null ? '' : ' Novo refúgio no nível ${proximo.nivel}.'}',
+              'O que você fez hoje? Registre e veja seu herói lutar.$novidade',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 21,

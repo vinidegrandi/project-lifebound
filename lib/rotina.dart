@@ -313,9 +313,6 @@ int diasSeguidos(int vezes) => vezes <= 3
 
 enum Situacao {
   aberta('Lutar'),
-
-  /// Hoje não era dia, mas dá para repor um dia perdido nesta semana.
-  reposicao('Repor'),
   feita('Feito hoje'),
   completa('Semana completa'),
   folga('Folga'),
@@ -324,25 +321,36 @@ enum Situacao {
   const Situacao(this.rotulo);
 
   final String rotulo;
-
-  bool get podeRegistrar => this == aberta || this == reposicao;
 }
 
 enum Casa { vazia, marcada, feita, perdida }
 
+/// A segunda-feira da semana seguinte à de [agora], à meia-noite.
+DateTime proximaSegunda(DateTime agora) =>
+    DateTime(agora.year, agora.month, agora.day + 8 - agora.weekday);
+
 /// A semana de uma [tarefa], de segunda a domingo, vista no dia [agora].
 class Semana {
-  Semana(this.tarefa, List<Registro> registros, DateTime desde, DateTime agora)
-    : _desde = _numero(desde),
-      _hoje = _numero(agora),
-      _feitos = {
-        for (final r in registros)
-          if (r.tarefa == tarefa.id) _numero(r.quando),
-      };
+  Semana(
+    this.tarefa,
+    List<Registro> registros,
+    DateTime desde,
+    DateTime agora, {
+    DateTime? ate,
+  }) : _desde = _numero(desde),
+       _hoje = _numero(agora),
+       _ate = ate == null ? null : _numero(ate),
+       _feitos = {
+         for (final r in registros)
+           if (r.tarefa == tarefa.id) _numero(r.quando),
+       };
 
   final Tarefa tarefa;
   final int _desde;
   final int _hoje;
+
+  /// Dia em que outra rotina começa a valer, se houver.
+  final int? _ate;
   final Set<int> _feitos;
 
   /// Conta os dias do calendário, sem depender do horário de verão.
@@ -363,29 +371,13 @@ class Semana {
       tarefa.agenda.vezes == null &&
       tarefa.agenda.dias.contains(_diaDaSemana(dia));
 
-  /// Se, antes de [dia], um dia marcado passou sem registro nem reposição.
-  bool _temDiaPerdido(int dia) {
-    final segunda = _segunda(dia);
-    final inicio = _desde > segunda ? _desde : segunda;
-    var falta = 0;
-    for (var d = inicio; d < dia; d++) {
-      if (_marcado(d)) falta++;
-      if (_feitos.contains(d)) falta--;
-    }
-    return falta > 0;
-  }
-
   Situacao _em(int dia) {
     if (_feitos.contains(dia)) return Situacao.feita;
     if (_registrosNaSemana(dia) >= tarefa.agenda.porSemana) {
       return Situacao.completa;
     }
     if (tarefa.agenda.vezes == null) {
-      return _marcado(dia)
-          ? Situacao.aberta
-          : _temDiaPerdido(dia)
-          ? Situacao.reposicao
-          : Situacao.folga;
+      return _marcado(dia) ? Situacao.aberta : Situacao.folga;
     }
     var seguidos = 0;
     while (seguidos < 7 && _feitos.contains(dia - 1 - seguidos)) {
@@ -400,12 +392,14 @@ class Semana {
 
   int get feitas => _registrosNaSemana(_hoje);
 
-  /// Quando a tarefa abre de novo: 'amanhã' ou o dia da semana.
-  String get volta {
+  /// Quando a tarefa abre de novo: 'amanhã' ou o dia da semana. Nulo se até lá
+  /// a rotina já for outra.
+  String? get volta {
     var dia = _hoje + 1;
-    while (!_em(dia).podeRegistrar) {
+    while (_em(dia) != Situacao.aberta) {
       dia++;
     }
+    if (_ate case final ate? when dia >= ate) return null;
     return dia == _hoje + 1
         ? 'amanhã'
         : diasCurtos[_diaDaSemana(dia) - 1].toLowerCase();
