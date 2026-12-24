@@ -4,7 +4,7 @@ RPG idle em pixel art medieval: o que você faz na vida real fortalece o herói,
 
 **Jogar:** https://vinidegrandi.github.io/project-lifebound/
 
-O herói descansa no refúgio, o ponto de partida do jogo, que muda de cenário conforme o nível. Toque em "Lutar", escolha o que você fez hoje e ele enfrenta o monstro daquela atividade. Em "Atributos", distribua os pontos de cada nível. O progresso fica só no aparelho.
+Na primeira vez, um formulário pergunta como é a sua semana, e as respostas decidem o que dá para registrar e em quais dias. O herói descansa no refúgio, o ponto de partida do jogo, que muda de cenário conforme o nível. Toque em "Lutar", escolha o que você fez hoje e ele enfrenta o monstro daquela atividade. Em "Atributos", distribua os pontos de cada nível. O progresso fica só no aparelho.
 
 ## Colocar na tela de início do iPhone
 

@@ -896,7 +896,9 @@ if __name__ == "__main__":
     import arte_heroi
     import arte_monstros
     import arte_refugios
+    import arte_rotina
     arte_heroi.gerar()
     arte_monstros.gerar()
+    arte_rotina.gerar()
     arte_refugios.gerar()
     icone()
