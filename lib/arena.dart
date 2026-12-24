@@ -271,16 +271,23 @@ class Arena extends Cena {
 
     final ataques = Ataques(this);
     // Quem tem mais destreza também se mexe mais depressa.
-    final agilidade = 1 + (luta.velocidade - 100) / 200;
+    final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
     for (final g in luta.golpes) {
-      if (g.extra) {
+      if (g.virada || g.extra) {
         numero(
-          'Golpe extra!',
-          heroi.position.x,
+          g.virada ? 'Última força!' : 'Golpe extra!',
+          // Longe da borda, que some quando a câmera se aproxima do monstro.
+          max(heroi.position.x, vista.left + 66),
           chaoY - heroi.alturaBarra - 12,
-          0x8ccb7a,
+          g.virada ? 0xffdf83 : 0x8ccb7a,
+          tamanho: g.virada ? 20 : 16,
           fixo: true,
         );
+        if (g.virada) {
+          Som.jogo.tocar(Efeito.carga, volume: .7);
+          heroi.piscar(const Color(0xFFFFDF83), .3);
+          await espera(.5);
+        }
       }
       if (g.condicao != null) {
         await ataques.condicao(g);

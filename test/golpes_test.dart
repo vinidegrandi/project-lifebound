@@ -31,6 +31,7 @@ void main() {
             nivel: 3,
             equipamento: Equipamento.inicial(arma.classe).com(arma),
           ),
+          Monstro.brutamontes,
           sorte: Random(i),
         ).golpes;
         final n = golpes.indexWhere((g) => g.especial);
@@ -54,9 +55,9 @@ void main() {
           case Condicao.sangramento || Condicao.fogo || Condicao.dreno:
             expect(depois.first.condicao, arma.condicao, reason: motivo);
           case Condicao.gelo:
-            // Perde duas vezes: a do especial e a seguinte.
+            // O monstro sempre perde a vez.
             expect(depois.first.condicao, Condicao.gelo, reason: motivo);
-            expect(depois.take(3).every((g) => g.doHeroi), isTrue);
+            expect(depois.take(2).every((g) => g.doHeroi), isTrue);
           case _:
             break;
         }

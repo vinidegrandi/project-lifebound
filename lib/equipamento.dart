@@ -10,11 +10,11 @@ import 'avatar.dart';
 ///
 /// Valores provisórios: a pessoa ganha perto de 150 moedas por semana.
 enum Raridade {
-  comum('Comum', dano: 1, vida: 1, precoDaArma: 60, precoDaRoupa: 40),
-  incomum('Incomum', dano: 3, vida: 2, precoDaArma: 150, precoDaRoupa: 100),
-  raro('Raro', dano: 5, vida: 3, precoDaArma: 350, precoDaRoupa: 220),
-  epico('Épico', dano: 8, vida: 5, precoDaArma: 700, precoDaRoupa: 450),
-  lendario('Lendário', dano: 12, vida: 8, precoDaArma: 1400, precoDaRoupa: 900);
+  comum('Comum', dano: 5, vida: 1, precoDaArma: 60, precoDaRoupa: 40),
+  incomum('Incomum', dano: 15, vida: 2, precoDaArma: 150, precoDaRoupa: 100),
+  raro('Raro', dano: 25, vida: 3, precoDaArma: 350, precoDaRoupa: 220),
+  epico('Épico', dano: 40, vida: 5, precoDaArma: 700, precoDaRoupa: 450),
+  lendario('Lendário', dano: 60, vida: 8, precoDaArma: 1400, precoDaRoupa: 900);
 
   const Raridade(
     this.nome, {
@@ -304,8 +304,8 @@ enum Arma implements Item {
     Classe.arqueiro => TipoDeArma.arco,
   };
 
-  /// Soma à força. A arma com condição bate um pouco menos.
-  int get dano => inicial ? 0 : raridade.dano - (condicao == null ? 0 : 1);
+  /// Aumenta o dano, em porcento. A arma com condição bate um pouco menos.
+  int get dano => inicial ? 0 : raridade.dano - (condicao == null ? 0 : 5);
 
   /// A condição encarece a arma em um quinto.
   @override
@@ -647,7 +647,7 @@ class Peca implements Item {
   @override
   bool get inicial => conjunto.inicial;
 
-  /// Soma à vida do herói na luta. O torso protege o dobro.
+  /// Aumenta a vida do herói, em porcento. O torso protege o dobro.
   int get vida =>
       inicial ? 0 : conjunto.raridade.vida * (vaga == Vaga.torso ? 2 : 1);
 
@@ -717,7 +717,7 @@ class Equipamento {
     pes: item is Peca && item.vaga == Vaga.pes ? item.conjunto : pes,
   );
 
-  /// Vida que as roupas somam na luta.
+  /// Quanto as roupas aumentam a vida, em porcento.
   int get vida => [
     for (final vaga in Vaga.values)
       if (em(vaga) case final Peca p) p.vida,

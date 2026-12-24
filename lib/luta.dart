@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'atividades.dart';
 import 'equipamento.dart';
 import 'ficha.dart';
 import 'golpes.dart';
@@ -12,6 +13,7 @@ class Golpe {
     this.critico = false,
     this.especial = false,
     this.extra = false,
+    this.virada = false,
     this.condicao,
     this.cura = 0,
   });
@@ -30,6 +32,9 @@ class Golpe {
 
   /// O herói ataca de novo antes do monstro, por ser mais rápido.
   final bool extra;
+
+  /// O golpe que encerra a luta quando o herói está por um fio.
+  final bool virada;
 
   /// Preenchida quando não é um golpe, e sim o efeito da arma logo depois dele.
   final Condicao? condicao;
@@ -51,7 +56,7 @@ class Luta {
   final int vidaMonstro;
   final List<Golpe> golpes;
 
-  /// A do herói, como em [Ficha.velocidade].
+  /// Ataques do herói a cada 100 do monstro.
   final int velocidade;
 
   /// Ataque em que o especial sai, se o monstro não estiver para cair antes.
@@ -61,9 +66,9 @@ class Luta {
   factory Luta.amostra(Equipamento equipamento) {
     final arma = equipamento.arma;
     final condicao = arma.condicao;
-    final poder = 10 + arma.dano;
+    final poder = 40 * (100 + arma.dano) ~/ 100;
     final dano = (poder * forcaDoEspecial(arma)).round();
-    return Luta._(60, dano * 3 ~/ 2, [
+    return Luta._(400, dano * 3 ~/ 2, [
       Golpe(
         doHeroi: true,
         dano: dano,
@@ -80,102 +85,105 @@ class Luta {
     ]);
   }
 
-  /// Luta de um treino. O herói sempre vence: ela é a recompensa por treinar,
-  /// e perder fica reservado ao boss da semana. A [ficha] diz o dano, a chance
-  /// de crítico, a velocidade e a vida. A arma traz também o efeito dela e o
-  /// golpe especial, que sempre aplica o efeito.
-  factory Luta.simular(Ficha ficha, {Random? sorte}) {
+  /// Luta de um treino contra um [monstro] do mesmo nível.
+  ///
+  /// O herói sempre vence: quem fez a atividade já ganhou essa batalha na vida
+  /// real. A força do monstro decide só o quanto a luta é apertada. Perder fica
+  /// reservado ao boss da semana.
+  factory Luta.simular(Ficha ficha, Monstro monstro, {Random? sorte}) {
     final rng = sorte ?? Random();
+    final rival = FichaDoMonstro(monstro, ficha.nivel);
     final arma = ficha.equipamento?.arma;
     final condicao = arma?.condicao;
     final poder = ficha.dano;
-    final velocidade = ficha.velocidade;
-    final vidaHeroi = ficha.vida;
-    // Cresce menos que o poder: com o tempo, o mesmo monstro cai mais rápido.
-    final vidaMonstro = 24 + poder;
-    var heroi = vidaHeroi;
-    var monstro = vidaMonstro;
+    // Os golpes de uma luta não saem todos iguais.
+    int varia(int dano) =>
+        max(1, (dano * (.85 + .3 * rng.nextDouble())).round());
+    var heroi = ficha.vida;
+    var inimigo = rival.vida;
+    final velocidade = ficha.velocidade * 100 ~/ rival.velocidade;
     // Cada ataque do herói gasta 100 de fôlego, e cada vez do monstro devolve a
     // velocidade. O começo é sorteado para que qualquer ponto de destreza valha,
     // mesmo numa luta curta, mas o primeiro golpe é sempre do herói.
     var folego = max(100, velocidade + rng.nextInt(100));
     var deNovo = false;
-    var vezesDoMonstro = 0;
-    Luta fim(List<Golpe> golpes) =>
-        Luta._(vidaHeroi, vidaMonstro, golpes, velocidade: velocidade);
     // Conta os ataques do herói.
     var rodada = 0;
     // Depois do especial, o efeito da arma fica mais forte.
     var marcado = false;
+    var virada = false;
     var turnosCongelado = 0;
+    final golpes = <Golpe>[];
+    final luta = Luta._(ficha.vida, rival.vida, golpes, velocidade: velocidade);
     // Sobra sempre um terço da vida do monstro para o especial.
     int guarda() =>
-        arma == null || marcado ? 0 : min(monstro - 1, vidaMonstro ~/ 3);
-    final golpes = <Golpe>[];
+        arma == null || marcado ? 0 : min(inimigo - 1, rival.vida ~/ 3);
     while (true) {
       rodada++;
       final especial =
           arma != null &&
           !marcado &&
-          (rodada == rodadaDoEspecial || monstro <= poder + 2);
+          (virada || rodada == rodadaDoEspecial || inimigo <= poder);
       final critico =
+          virada ||
           rng.nextInt(100) < ficha.critico ||
           (especial && condicao == Condicao.raio);
-      final base = (poder + rng.nextInt(3)) * (critico ? 2 : 1);
-      final int dano;
+      final base = varia(poder) * (critico ? 2 : 1);
+      var dano = especial
+          ? (base * forcaDoEspecial(arma)).round()
+          : min(base, inimigo - guarda());
+      if (virada) dano = max(dano, inimigo);
       if (especial) {
         marcado = true;
-        // Mostra a força toda, mesmo que passe da vida do monstro.
-        dano = (base * forcaDoEspecial(arma)).round();
-        // O fim fica para o veneno.
-        monstro = max(condicao == Condicao.veneno ? 1 : 0, monstro - dano);
+        // Mostra a força toda, mesmo que passe da vida do monstro. No veneno, o
+        // fim fica para ele.
+        inimigo = max(condicao == Condicao.veneno ? 1 : 0, inimigo - dano);
       } else {
-        dano = min(base, monstro - guarda());
-        monstro -= dano;
+        inimigo -= dano;
       }
       golpes.add(
         Golpe(
           doHeroi: true,
           dano: dano,
-          vidaRestante: monstro,
+          vidaRestante: inimigo,
           critico: critico,
           especial: especial,
           extra: deNovo,
+          virada: virada,
         ),
       );
-      if (monstro == 0) return fim(golpes);
+      if (inimigo == 0) return luta;
 
       final int extra = switch (condicao) {
         Condicao.veneno =>
-          (rodada + (marcado ? 2 + arma!.raridade.index : 0)) *
-              max(1, poder ~/ 8),
-        Condicao.fogo => max(1, poder ~/ (marcado ? 2 : 4)),
-        Condicao.dreno => max(1, poder ~/ (especial ? 2 : 6)),
+          poder * (rodada + (marcado ? 2 + arma!.raridade.index : 0)) ~/ 20,
+        Condicao.fogo => poder * (marcado ? 30 : 15) ~/ 100,
+        Condicao.dreno => poder ~/ (especial ? 2 : 6),
         Condicao.sangramento =>
-          marcado || rng.nextInt(100) < 35 ? max(2, poder ~/ 2) : 0,
+          marcado || rng.nextInt(100) < 35 ? poder * 2 ~/ 5 : 0,
         _ => 0,
       };
-      if (extra > 0) {
-        final tirado = min(extra, monstro - guarda());
-        monstro -= tirado;
+      if (extra > 0 || (virada && condicao == Condicao.veneno)) {
+        final tirado = virada ? inimigo : min(extra, inimigo - guarda());
+        inimigo -= tirado;
         final cura = condicao == Condicao.dreno
-            ? min(vidaHeroi - heroi, tirado)
+            ? min(ficha.vida - heroi, tirado)
             : 0;
         heroi += cura;
         golpes.add(
           Golpe(
             doHeroi: true,
             dano: tirado,
-            vidaRestante: monstro,
+            vidaRestante: inimigo,
             condicao: condicao,
             cura: cura,
           ),
         );
-        if (monstro == 0) return fim(golpes);
+        if (inimigo == 0) return luta;
       } else if (condicao == Condicao.gelo) {
         if (especial) {
-          turnosCongelado = 2;
-        } else if (turnosCongelado == 0 && rng.nextInt(100) < 40) {
+          turnosCongelado = 1;
+        } else if (turnosCongelado == 0 && rng.nextInt(100) < 15) {
           turnosCongelado = 1;
         }
         if (turnosCongelado > 0) {
@@ -183,24 +191,25 @@ class Luta {
             Golpe(
               doHeroi: true,
               dano: 0,
-              vidaRestante: monstro,
+              vidaRestante: inimigo,
               condicao: condicao,
             ),
           );
         }
       }
       folego -= 100;
-      deNovo = folego >= 100 && vezesDoMonstro < 3;
-      while (folego < 100) {
+      deNovo = folego >= 100;
+      while (folego < 100 && !virada) {
         folego += velocidade;
-        vezesDoMonstro++;
         if (turnosCongelado > 0) {
           turnosCongelado--;
-        } else if (vezesDoMonstro <= 3) {
-          final contra = min(heroi - 1, 4 + rng.nextInt(4));
-          heroi -= contra;
-          golpes.add(Golpe(doHeroi: false, dano: contra, vidaRestante: heroi));
+          continue;
         }
+        final contra = varia(rival.dano);
+        // Por um fio, o herói junta as últimas forças e encerra a luta.
+        virada = contra >= heroi;
+        heroi = max(1, heroi - contra);
+        golpes.add(Golpe(doHeroi: false, dano: contra, vidaRestante: heroi));
       }
     }
   }

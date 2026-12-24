@@ -244,10 +244,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     final antes = _salvo.progresso;
     final monstro = tarefa.monstro;
     final depois = antes.comRegistro(tarefa, agora);
-    final luta = Luta.simular(Ficha.de(antes, _avatar));
+    final luta = Luta.simular(Ficha.de(antes, _avatar), monstro);
     _lutando = true;
     _subiuDeNivel = false;
-    _mensagem = monstro.chegou;
+    _mensagem = monstro.chegou(antes.nivel);
     // Salva antes da luta: fechar o app no meio não perde o registro.
     _guardar(_salvo.com(progresso: depois));
     await arena.lutar(luta, monstro);
@@ -432,6 +432,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                   ),
                   _Lugar.heroi => PainelHeroi(
                     atual: _salvo.avatar,
+                    progresso: _salvo.progresso,
                     aoMudar: _experimentar,
                     aoTerminar: _concluirHeroi,
                     aoCancelar: _fecharHeroi,

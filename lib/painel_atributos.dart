@@ -88,7 +88,7 @@ class _PainelAtributosState extends State<PainelAtributos> {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'Os números pequenos são o bônus de '
+              'As porcentagens são o bônus de '
               '${widget.avatar.classe.nome.toLowerCase()}.',
               style: const TextStyle(fontSize: 18, color: Cores.texto),
             ),
@@ -135,28 +135,32 @@ class _Linha extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (nome, efeito, quanto, desenho) = switch (atributo) {
-      Atributo.forca => ('Força', 'Dano', '${ficha.dano}', Desenhos.halter),
+    final classe = ficha.classe!;
+    final daDano = atributo == classe.atributoDoDano;
+    final dano = [(classe.usaMagia ? 'Magia' : 'Dano', '${ficha.dano}')];
+    final (nome, desenho, efeitos) = switch (atributo) {
+      Atributo.forca => (
+        'Força',
+        Desenhos.halter,
+        daDano ? dano : const [('Não muda a magia', '')],
+      ),
       Atributo.destreza => (
         'Destreza',
-        'Velocidade',
-        '${ficha.velocidade}%',
         Desenhos.pena,
+        [('Velocidade', '${ficha.velocidade}%')],
       ),
       Atributo.inteligencia => (
         'Inteligência',
-        'Crítico',
-        '${ficha.critico}%',
         Desenhos.livro,
+        [if (daDano) ...dano, ('Crítico', '${ficha.critico}%')],
       ),
       Atributo.estamina => (
         'Estamina',
-        'Vida',
-        '${ficha.vida}',
         Desenhos.coracao,
+        [('Vida', '${ficha.vida}')],
       ),
     };
-    final bonus = ficha.bonus(atributo);
+    final bonus = classe.bonus[atributo] ?? 0;
     return Row(
       children: [
         SizedBox(
@@ -182,12 +186,14 @@ class _Linha extends StatelessWidget {
               _Cabe(
                 Text.rich(
                   TextSpan(
-                    text: '$efeito ',
                     children: [
-                      TextSpan(
-                        text: quanto,
-                        style: const TextStyle(color: Cores.osso),
-                      ),
+                      for (final (i, (efeito, quanto)) in efeitos.indexed) ...[
+                        TextSpan(text: '${i > 0 ? '  ' : ''}$efeito '),
+                        TextSpan(
+                          text: quanto,
+                          style: const TextStyle(color: Cores.osso),
+                        ),
+                      ],
                     ],
                   ),
                   style: const TextStyle(
@@ -206,21 +212,25 @@ class _Linha extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                '${ficha.valor(atributo) - bonus}',
-                style: TextStyle(
-                  fontSize: 30,
-                  height: 1,
-                  color: mudou ? Cores.ouroClaro : Cores.osso,
+              _Cabe(
+                Text(
+                  '${ficha.pontos[atributo]}',
+                  style: TextStyle(
+                    fontSize: 30,
+                    height: 1,
+                    color: mudou ? Cores.ouroClaro : Cores.osso,
+                  ),
                 ),
               ),
               if (bonus != 0)
-                Text(
-                  comSinal(bonus),
-                  style: TextStyle(
-                    fontSize: 20,
-                    height: 1,
-                    color: bonus > 0 ? Cores.bom : Cores.perigo,
+                _Cabe(
+                  Text(
+                    '${comSinal(bonus)}%',
+                    style: TextStyle(
+                      fontSize: 20,
+                      height: 1,
+                      color: bonus > 0 ? Cores.bom : Cores.perigo,
+                    ),
                   ),
                 ),
             ],

@@ -93,34 +93,44 @@ enum Classe {
   rogue(
     'Rogue',
     'Roupa de tecido, capuz e adaga envenenada. Golpes curtos e rápidos.',
-    bonus: {Atributo.destreza: 30, Atributo.estamina: -30},
+    bonus: {Atributo.destreza: 60, Atributo.forca: -10, Atributo.estamina: -30},
   ),
   feiticeiro(
     'Feiticeiro',
     'Manto, chapéu pontudo e cajado. Lança magia de longe.',
+    atributoDoDano: Atributo.inteligencia,
     bonus: {Atributo.inteligencia: 30, Atributo.estamina: -20},
   ),
   barbaro(
     'Bárbaro',
     'Peles, elmo de chifres e machado de duas mãos. Golpes pesados.',
-    bonus: {Atributo.forca: 30, Atributo.destreza: -30},
+    bonus: {Atributo.forca: 50, Atributo.destreza: -25},
   ),
   arqueiro(
     'Arqueiro',
     'Túnica, arco e aljava. Atira flechas de longe.',
     bonus: {
-      Atributo.destreza: 20,
-      Atributo.inteligencia: 10,
+      Atributo.destreza: 40,
+      Atributo.inteligencia: 20,
       Atributo.estamina: -30,
     },
   );
 
-  const Classe(this.nome, this.descricao, {required this.bonus});
+  const Classe(
+    this.nome,
+    this.descricao, {
+    required this.bonus,
+    this.atributoDoDano = Atributo.forca,
+  });
   final String nome;
   final String descricao;
 
-  /// Quanto a classe muda cada atributo, em porcento. É assim, e não em pontos,
-  /// para não perder a importância quando os atributos crescem.
+  /// O que decide a força dos golpes.
+  final Atributo atributoDoDano;
+  bool get usaMagia => atributoDoDano == Atributo.inteligencia;
+
+  /// Quanto a classe muda o que cada atributo dá, em porcento. É assim, e não em
+  /// pontos, para não perder a importância quando os atributos crescem.
   final Map<Atributo, int> bonus;
 }
 

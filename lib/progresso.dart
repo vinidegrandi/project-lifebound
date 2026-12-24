@@ -44,7 +44,7 @@ class Progresso {
   });
 
   static const valorInicial = 5;
-  static const pontosPorNivel = 3;
+  static const pontosPorNivel = 5;
 
   final List<Registro> registros;
 
@@ -54,8 +54,10 @@ class Progresso {
 
   int get _xpTotal => registros.fold(0, (soma, r) => soma + r.atividade.xp);
 
-  /// XP para sair do [nivel] e chegar ao próximo.
-  static int xpDoNivel(int nivel) => 50 * nivel;
+  /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
+  /// de 550, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
+  /// meses.
+  static int xpDoNivel(int nivel) => 150 * nivel;
 
   (int nivel, int xp) get _nivelEXp {
     var nivel = 1;

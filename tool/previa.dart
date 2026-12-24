@@ -41,10 +41,10 @@ Salvo _pronto() {
     avatar: const Avatar(),
     progresso: Progresso(
       [
-        for (var i = 0; i < 18; i++)
+        for (var i = 0; i < 60; i++)
           (
             atividade: treinos[i % treinos.length],
-            quando: hoje.subtract(Duration(days: 20 - i)),
+            quando: hoje.subtract(Duration(days: 21 - i ~/ 3)),
             tarefa: treinos[i % treinos.length].name,
             atributo: null,
           ),

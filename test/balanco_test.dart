@@ -1,0 +1,227 @@
+/// O equilíbrio das lutas, conferido com muitas lutas de cada tipo.
+library;
+
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifebound/atividades.dart';
+import 'package:lifebound/avatar.dart';
+import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/ficha.dart';
+import 'package:lifebound/luta.dart';
+import 'package:lifebound/progresso.dart';
+
+typedef Rotina = Map<Atributo, double>;
+
+/// Que parte dos pontos de cada rotina vai para cada atributo.
+const rotinas = <String, Rotina>{
+  'escritório e musculação': {
+    Atributo.forca: .35, Atributo.inteligencia: .65, //
+  },
+  'escritório e treino misto': {
+    Atributo.forca: .2, Atributo.inteligencia: .65, Atributo.estamina: .15, //
+  },
+  'obra e futebol': {
+    Atributo.forca: .6, Atributo.inteligencia: .1, Atributo.estamina: .3, //
+  },
+  'vendas e corrida': {
+    Atributo.forca: .15, Atributo.inteligencia: .25, Atributo.estamina: .6, //
+  },
+  'estudo e vôlei': {
+    Atributo.forca: .15, Atributo.inteligencia: .6, Atributo.destreza: .25, //
+  },
+};
+
+/// No meio do [nivel], com os pontos livres nos atributos mais fracos entre os
+/// que a classe usa, ou guardados se [gasta] for falso.
+Ficha ficha(int nivel, Rotina rotina, Classe classe, {bool gasta = true}) {
+  var xp = Progresso.xpDoNivel(nivel) / 2;
+  for (var n = 1; n < nivel; n++) {
+    xp += Progresso.xpDoNivel(n);
+  }
+  // A média das atividades: um ponto a cada 17,5 de XP.
+  final pontos = {
+    for (final a in Atributo.values)
+      a: Progresso.valorInicial + (xp / 17.5 * (rotina[a] ?? 0)).round(),
+  };
+  final usados = [
+    classe.atributoDoDano,
+    Atributo.destreza,
+    Atributo.estamina, //
+  ];
+  if (gasta) {
+    for (var n = 0; n < Progresso.pontosPorNivel * (nivel - 1); n++) {
+      final fraco = usados.reduce((a, b) => pontos[a]! <= pontos[b]! ? a : b);
+      pontos[fraco] = pontos[fraco]! + 1;
+    }
+  }
+  // O que as moedas de uma rotina comum compram até ali.
+  final raridade = switch (nivel) {
+    < 4 => null,
+    < 7 => Raridade.comum,
+    < 10 => Raridade.incomum,
+    < 14 => Raridade.raro,
+    < 18 => Raridade.epico,
+    _ => Raridade.lendario,
+  };
+  var equipamento = Equipamento.inicial(classe);
+  for (final vaga in Vaga.values) {
+    for (final item in itensDaLoja(classe, vaga)) {
+      if (!item.inicial && item.raridade == raridade) {
+        equipamento = equipamento.com(item);
+        break;
+      }
+    }
+  }
+  return Ficha(pontos, nivel: nivel, classe: classe, equipamento: equipamento);
+}
+
+typedef Resumo = ({
+  double ataques,
+  double revides,
+
+  /// Vida que sobra ao herói, de 0 a 1.
+  double sobra,
+
+  /// Lutas que só acabaram na última força.
+  double viradas,
+});
+
+Resumo lutar(Ficha f, [List<Monstro> monstros = Monstro.values]) {
+  const vezes = 150;
+  var (ataques, revides, sobra, viradas) = (0, 0, 0.0, 0);
+  for (final m in monstros) {
+    for (var i = 0; i < vezes; i++) {
+      final luta = Luta.simular(f, m, sorte: Random(i * 31 + m.index));
+      final doMonstro = luta.golpes.where((g) => !g.doHeroi);
+      // Quem fez a atividade sempre vence.
+      expect(luta.golpes.last.doHeroi, isTrue);
+      expect(luta.golpes.last.vidaRestante, 0);
+      expect(doMonstro.every((g) => g.vidaRestante > 0), isTrue);
+      ataques += luta.golpes
+          .where((g) => g.doHeroi && g.condicao == null)
+          .length;
+      revides += doMonstro.length;
+      sobra += doMonstro.isEmpty
+          ? 1
+          : doMonstro.last.vidaRestante / luta.vidaHeroi;
+      if (luta.golpes.any((g) => g.virada)) viradas++;
+    }
+  }
+  final n = vezes * monstros.length;
+  return (
+    ataques: ataques / n,
+    revides: revides / n,
+    sobra: sobra / n,
+    viradas: viradas / n,
+  );
+}
+
+void main() {
+  test('em toda rotina e classe, a luta aperta sem virar sufoco', () {
+    for (final MapEntry(key: nome, value: rotina) in rotinas.entries) {
+      for (final classe in Classe.values) {
+        for (final nivel in const [1, 3, 6, 10, 18]) {
+          final r = lutar(ficha(nivel, rotina, classe));
+          final motivo = '$nome, ${classe.name}, nível $nivel: $r';
+          expect(r.sobra, inInclusiveRange(.35, .85), reason: motivo);
+          expect(r.viradas, lessThan(.06), reason: motivo);
+          expect(r.ataques, inInclusiveRange(2.4, 7.5), reason: motivo);
+        }
+      }
+    }
+  });
+
+  test('pontos mal distribuídos fazem o herói apanhar muito mais', () {
+    // Só estuda, luta de guerreiro e nunca gastou os pontos livres.
+    const estudo = {Atributo.inteligencia: .9, Atributo.forca: .1};
+    final mal = lutar(ficha(6, estudo, Classe.guerreiro, gasta: false));
+    final gastou = lutar(ficha(6, estudo, Classe.guerreiro));
+    final mago = lutar(ficha(6, estudo, Classe.feiticeiro));
+    expect(mal.viradas, greaterThan(.3));
+    expect(gastou.sobra, greaterThan(mal.sobra + .1));
+    expect(mago.sobra, greaterThan(gastou.sobra + .1));
+  });
+
+  test('cada classe luta do seu jeito', () {
+    const igual = {
+      Atributo.forca: .25,
+      Atributo.destreza: .25,
+      Atributo.inteligencia: .25,
+      Atributo.estamina: .25,
+    };
+    final f = {for (final c in Classe.values) c: ficha(6, igual, c)};
+    final r = {for (final c in Classe.values) c: lutar(f[c]!)};
+    // Do mais resistente ao mais frágil, como o autor pediu.
+    int vida(Classe c) => f[c]!.vida;
+    expect(vida(Classe.guerreiro), greaterThan(vida(Classe.barbaro)));
+    expect(vida(Classe.barbaro), greaterThan(vida(Classe.feiticeiro)));
+    expect(vida(Classe.feiticeiro), greaterThan(vida(Classe.rogue)));
+    expect(vida(Classe.rogue), vida(Classe.arqueiro));
+    // O rogue bate mais vezes e mais fraco; o bárbaro, o contrário.
+    for (final c in Classe.values) {
+      if (c != Classe.rogue) {
+        expect(f[Classe.rogue]!.velocidade, greaterThan(f[c]!.velocidade));
+        expect(f[Classe.rogue]!.dano, lessThan(f[c]!.dano));
+        expect(r[Classe.rogue]!.ataques, greaterThan(r[c]!.ataques));
+      }
+      if (c != Classe.barbaro) {
+        expect(f[Classe.barbaro]!.dano, greaterThan(f[c]!.dano));
+        expect(r[Classe.barbaro]!.ataques, lessThan(r[c]!.ataques));
+      }
+    }
+    // Nenhuma é muito melhor que as outras.
+    final sobras = [for (final c in Classe.values) r[c]!.sobra];
+    expect(sobras.reduce(max) - sobras.reduce(min), lessThan(.12));
+  });
+
+  test('a magia sai da inteligência, e as armas, da força', () {
+    int dano(Classe c, Atributo a) =>
+        Ficha({a: 50}, nivel: 5, classe: c).dano -
+        Ficha(const {}, nivel: 5, classe: c).dano;
+    expect(dano(Classe.feiticeiro, Atributo.forca), 0);
+    expect(dano(Classe.feiticeiro, Atributo.inteligencia), greaterThan(0));
+    expect(dano(Classe.arqueiro, Atributo.inteligencia), 0);
+    expect(dano(Classe.arqueiro, Atributo.forca), greaterThan(0));
+  });
+
+  test('os monstros crescem com o nível e têm força própria', () {
+    for (final m in Monstro.values) {
+      for (var n = 1; n < 30; n++) {
+        final (a, b) = (FichaDoMonstro(m, n), FichaDoMonstro(m, n + 1));
+        expect(b.vida, greaterThan(a.vida));
+        expect(b.dano, greaterThan(a.dano));
+      }
+    }
+    final f = ficha(5, rotinas.values.first, Classe.guerreiro);
+    double sobra(Monstro m) => lutar(f, [m]).sobra;
+    // O que rende mais XP é mais duro.
+    expect(sobra(Monstro.hamburguer), greaterThan(sobra(Monstro.lesma)));
+    expect(sobra(Monstro.lesma), greaterThan(sobra(Monstro.brutamontes)));
+    expect(sobra(Monstro.brutamontes), greaterThan(sobra(Monstro.grimorio)));
+  });
+
+  test('a destreza faz o herói atacar mais vezes que o monstro', () {
+    // Ataques do herói para cada vez do monstro, enquanto ele revida.
+    double ritmo(int destreza) {
+      final f = Ficha({
+        Atributo.destreza: destreza,
+        Atributo.estamina: 900,
+      }, nivel: 5);
+      var (heroi, monstro) = (0, 0);
+      for (var i = 0; i < 1000; i++) {
+        final golpes = Luta.simular(f, Monstro.porta, sorte: Random(i)).golpes;
+        final ultimo = golpes.lastIndexWhere((g) => !g.doHeroi);
+        for (final (n, g) in golpes.indexed.take(ultimo + 1)) {
+          g.doHeroi ? heroi++ : monstro++;
+          expect(g.extra, g.doHeroi && n > 0 && golpes[n - 1].doHeroi);
+        }
+      }
+      return heroi / monstro;
+    }
+
+    expect(ritmo(0), lessThan(1.05));
+    expect(ritmo(60), greaterThan(ritmo(20) + .3));
+    expect(ritmo(120), greaterThan(ritmo(60) + .3));
+  });
+}
