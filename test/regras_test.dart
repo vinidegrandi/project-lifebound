@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/arte_itens.dart';
 import 'package:lifebound/atividades.dart';
@@ -9,9 +10,11 @@ import 'package:lifebound/equipamento.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/momento.dart';
+import 'package:lifebound/painel_ajustes.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/painel_heroi.dart';
 import 'package:lifebound/painel_loja.dart';
+import 'package:lifebound/painel_santuario.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
 import 'package:lifebound/rotina.dart';
@@ -21,7 +24,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+/// Com a letra do jogo, para saber se o texto cabe mesmo na tela.
+final _comALetraDoJogo = ThemeData(fontFamily: 'Jersey');
+
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final letra = FontLoader('Jersey')
+      ..addFont(rootBundle.load('assets/fonts/Jersey10-Regular.ttf'));
+    await letra.load();
+  });
+
   Tarefa tarefa(
     Atividade a, {
     Agenda agenda = const Agenda(todosOsDias),
@@ -725,6 +738,97 @@ void main() {
       }
       expect(abaixo, greaterThan(acima), reason: arma.nome);
     }
+  });
+
+  testWidgets('cada botão do refúgio abre o seu lugar', (tester) async {
+    final toques = <String>[];
+    var pontos = 0;
+    Future<void> abrir(double largura) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(largura, 667);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _comALetraDoJogo,
+          home: Material(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: largura - 40,
+                height: PainelSantuario.altura - 20,
+                child: PainelSantuario(
+                  avatar: const Avatar(),
+                  pontosLivres: pontos,
+                  recado:
+                      'O que você fez hoje? Registre e veja seu herói lutar. '
+                      'Novo refúgio no nível 13.',
+                  aoLutar: () => toques.add('lutar'),
+                  aoAbrirLoja: () => toques.add('loja'),
+                  aoAbrirAtributos: () => toques.add('atributos'),
+                  aoAbrirHeroi: () => toques.add('herói'),
+                  aoAbrirRotina: () => toques.add('rotina'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    addTearDown(tester.view.reset);
+    for (final largura in [320.0, 390.0, 480.0]) {
+      toques.clear();
+      pontos = largura == 390 ? 3 : 0;
+      await abrir(largura);
+      for (final rotulo in [
+        'Lutar',
+        'Loja',
+        pontos == 0 ? 'Atributos' : 'Atributos, 3 para distribuir',
+        'Meu herói',
+        'Minha rotina',
+      ]) {
+        await tester.tap(find.bySemanticsLabel(rotulo));
+        await tester.pump();
+      }
+      expect(toques, ['lutar', 'loja', 'atributos', 'herói', 'rotina']);
+    }
+  });
+
+  testWidgets('os ajustes pulam o dia e só apagam se houver o que apagar', (
+    tester,
+  ) async {
+    var pulos = 0;
+    var apagou = false;
+    Future<void> abrir({required bool temRegistros}) => tester.pumpWidget(
+      MaterialApp(
+        theme: _comALetraDoJogo,
+        home: Material(
+          child: Center(
+            child: SizedBox(
+              width: 280,
+              height: PainelAjustes.altura - 20,
+              child: PainelAjustes(
+                agora: DateTime(2026, 12, 30),
+                aoPularDia: () => pulos++,
+                aoRecomecar: temRegistros ? () => apagou = true : null,
+                aoVoltar: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await abrir(temRegistros: false);
+    expect(find.textContaining('quarta, 30/12'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Pular'));
+    await tester.tap(find.bySemanticsLabel('Apagar'));
+    expect((pulos, apagou), (1, false));
+
+    await abrir(temRegistros: true);
+    await tester.tap(find.bySemanticsLabel('Apagar'));
+    expect(apagou, isTrue);
   });
 
   testWidgets('só gasta os pontos depois de confirmar', (tester) async {
