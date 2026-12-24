@@ -39,7 +39,8 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 
 Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para quem já jogava, e pode ser mudado depois em "Meu herói".
 
-- **Aparência:** homem ou mulher, altura, largura do corpo, cor da pele, estilo e cor do cabelo. A barba e a opção de lutar com a cabeça à mostra são sugestão do Claude.
+- **Aparência:** homem ou mulher, altura, largura do corpo, cor da pele, estilo e cor do cabelo. A barba é sugestão do Claude.
+- **Elmo, capuz ou chapéu:** é um equipamento, sempre vestido e valendo na luta. Dá para escolher só se ele aparece (decisão do autor em 24/12/2026).
 - **Classes:** guerreiro, rogue e feiticeiro foram pedidos pelo autor, que deixou o Claude incluir outras: bárbaro e arqueiro.
 - Cada classe luta do seu jeito. O feiticeiro lança magia e nunca bate com o cajado.
 
@@ -108,6 +109,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 40 armas e 120 peças, em `lib/equipamento.dart`.
 - **Mistura:** as peças de todos os conjuntos da classe combinam entre si. Uma classe não usa as roupas de outra.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
+- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro (pedido do autor em 24/12/2026).
 
 | Nível | Dano da arma | Vida por peça (torso em dobro) | Preço da arma | Preço do torso |
 |---|---:|---:|---:|---:|

@@ -164,14 +164,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _usar(Item item) {
     Som.jogo.tocar(Efeito.confirmar);
-    final vestido = _avatar.vestindo(_avatar.equipamento.com(item));
     _guardar(
-      _salvo.com(
-        // Quem escolhe um elmo quer lutar com ele.
-        avatar: item.vaga == Vaga.cabeca
-            ? vestido.com(cobreCabeca: true)
-            : vestido,
-      ),
+      _salvo.com(avatar: _avatar.vestindo(_avatar.equipamento.com(item))),
     );
   }
 

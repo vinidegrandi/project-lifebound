@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifebound/arte_itens.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
@@ -689,8 +690,6 @@ void main() {
     await tocar('Mulher');
     expect(find.text('Barba'), findsNothing);
     await tocar('Trança');
-    // Ao mexer no cabelo, o chapéu sai da frente, mas a escolha continua.
-    expect(vistos.last.cobreCabeca, isFalse);
     await tocar('Cor do cabelo: Ruivo');
     expect(pronto, isNull);
     await tocar('Pronto');
@@ -703,6 +702,33 @@ void main() {
         corDoCabelo: CorDoCabelo.ruivo,
       ),
     );
+    await tocar('Homem');
+    await tocar('Sem barba');
+    await tocar('Com barba');
+    // Mexer no rosto não tira o chapéu: só a pessoa o esconde.
+    expect(vistos.every((v) => v.cobreCabeca), isTrue);
+    await tocar('Esconder');
+    await tocar('Sem barba');
+    await tocar('Sortear');
+    expect(vistos.last.cobreCabeca, isFalse);
+  });
+
+  test('o fio das armas de um lado só fica virado para o monstro', () {
+    for (final arma in [
+      ...[Arma.machadoBarbado, Arma.machadoDoInverno, Arma.kukri],
+      Arma.foiceRubra,
+    ]) {
+      // Deitada para a direita, no fim do golpe, a arma desce sobre o monstro.
+      final t = Tela(80, 80, 40, 40);
+      desenharArma(t, arma, (0, 0), 90);
+      var (acima, abaixo) = (0, 0);
+      for (var i = 0; i < 80 * 80; i++) {
+        if (t.px[i * 4 + 3] == 0) continue;
+        if (i ~/ 80 < 38) acima++;
+        if (i ~/ 80 > 42) abaixo++;
+      }
+      expect(abaixo, greaterThan(acima), reason: arma.nome);
+    }
   });
 
   testWidgets('só gasta os pontos depois de confirmar', (tester) async {

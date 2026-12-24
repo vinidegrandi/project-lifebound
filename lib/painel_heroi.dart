@@ -43,11 +43,10 @@ class _PainelHeroiState extends State<PainelHeroi> {
 
   late Avatar _v = widget.atual ?? const Avatar();
 
-  /// Com [rosto], o herói aparece sem o elmo, para a pessoa ver o que mudou.
-  void _mudar(Avatar v, {bool atacar = false, bool rosto = false}) {
+  void _mudar(Avatar v, {bool atacar = false}) {
     Som.jogo.tocar(Efeito.toque, volume: .4);
     setState(() => _v = v);
-    widget.aoMudar(rosto ? v.com(cobreCabeca: false) : v, atacar: atacar);
+    widget.aoMudar(v, atacar: atacar);
   }
 
   @override
@@ -67,7 +66,8 @@ class _PainelHeroiState extends State<PainelHeroi> {
           ),
           TextButton(
             onPressed: () => _mudar(
-              Avatar.sortear(_sorte).com(armario: _v.armario),
+              Avatar.sortear(_sorte)
+                  .com(armario: _v.armario, cobreCabeca: _v.cobreCabeca),
               atacar: true,
             ),
             style: TextButton.styleFrom(
@@ -136,7 +136,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
       Sexo.values,
       (s) => s.nome,
       _v.sexo,
-      (s) => _mudar(_v.com(sexo: s), rosto: true),
+      (s) => _mudar(_v.com(sexo: s)),
     ),
     ..._grupo(
       'Altura',
@@ -158,7 +158,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
       (p) => p.nome,
       (p) => p.rampa,
       _v.pele,
-      (p) => _mudar(_v.com(pele: p), rosto: true),
+      (p) => _mudar(_v.com(pele: p)),
     ),
     const _Titulo('Cabelo'),
     _Grade(5, [
@@ -166,17 +166,8 @@ class _PainelHeroiState extends State<PainelHeroi> {
         _Escolha(
           texto: c.nome,
           marcada: c == _v.cabelo,
-          aoTocar: () => _mudar(_v.com(cabelo: c), rosto: true),
-          desenho: Miniatura(
-            () => desenharDescanso(_v.com(cabelo: c), Descanso.descansar, 0),
-            chave: _v.com(cabelo: c),
-            recorte: Rect.fromLTWH(
-              41,
-              (10 - (_v.altura.escala - 1) * 24).roundToDouble(),
-              30,
-              34,
-            ),
-          ),
+          aoTocar: () => _mudar(_v.com(cabelo: c)),
+          desenho: _rosto(_v.com(cabelo: c)),
         ),
     ]),
     if (_v.cabelo != Cabelo.careca || (_v.barba && _v.sexo == Sexo.homem))
@@ -186,25 +177,46 @@ class _PainelHeroiState extends State<PainelHeroi> {
         (c) => c.nome,
         (c) => c.rampa,
         _v.corDoCabelo,
-        (c) => _mudar(_v.com(corDoCabelo: c), rosto: true),
+        (c) => _mudar(_v.com(corDoCabelo: c)),
       ),
-    if (_v.sexo == Sexo.homem)
-      ..._grupo(
-        'Barba',
-        const [true, false],
-        (b) => b ? 'Com barba' : 'Sem barba',
-        _v.barba,
-        (b) => _mudar(_v.com(barba: b), rosto: true),
-      ),
+    if (_v.sexo == Sexo.homem) ...[
+      const _Titulo('Barba'),
+      _Grade(5, [
+        for (final b in const [true, false])
+          _Escolha(
+            texto: b ? 'Com barba' : 'Sem barba',
+            marcada: b == _v.barba,
+            aoTocar: () => _mudar(_v.com(barba: b)),
+            desenho: _rosto(_v.com(barba: b)),
+          ),
+      ]),
+    ],
     ..._grupo(
       '${_v.equipamento.em(Vaga.cabeca).nome} na luta',
       const [true, false],
-      (b) => b ? 'Usar' : 'Cabeça à mostra',
+      (b) => b ? 'Mostrar' : 'Esconder',
       _v.cobreCabeca,
       (b) => _mudar(_v.com(cobreCabeca: b)),
     ),
     const SizedBox(height: 8),
+    const Text(
+      'Só muda a aparência. Escondida, a peça continua equipada e valendo.',
+      style: _texto,
+    ),
+    const SizedBox(height: 8),
   ];
+
+  /// O rosto sem nada na cabeça: na arena, um elmo fechado o esconde.
+  Widget _rosto(Avatar v) => Miniatura(
+    () => desenharDescanso(v, Descanso.descansar, 0),
+    chave: v,
+    recorte: Rect.fromLTWH(
+      41,
+      (10 - (v.altura.escala - 1) * 24).roundToDouble(),
+      30,
+      34,
+    ),
+  );
 
   List<Widget> _grupo<T>(
     String titulo,

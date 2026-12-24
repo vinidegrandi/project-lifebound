@@ -1048,6 +1048,9 @@ void chapeuNoChao(Tela t, Conjunto c) {
 // ---------------------------------------------------------------------- armas
 
 /// Arma na mão [m], apontada para [a]. [forca] é o brilho da magia, de 0 a 2.
+///
+/// O herói golpeia para o `lado` negativo: é dele que fica o fio de uma arma de
+/// um lado só. O positivo é o das costas, virado para o herói.
 void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
   Ponto em(double d, [double lado = 0]) => anda(anda(m, a, d), a + 90, lado);
   void barra(
@@ -1059,6 +1062,9 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
     double rb,
     Rampa cor,
   ) => t.membro(em(d0, l0), em(d1, l1), ra, rb, cor);
+  // Lâmina inteiriça: (distância da mão, lado, raio) do cabo à ponta.
+  void lamina(List<(double, double, double)> eixo, Rampa cor) =>
+      t.tira([for (final (d, l, r) in eixo) (em(d, l), r)], cor);
   void forma(List<Ponto> pontos, Rampa cor, double luz) =>
       t.poligono([for (final (d, l) in pontos) em(d, l)], cor, luz);
   void bola(double d, double r, Rampa cor, [double lado = 0]) =>
@@ -1151,8 +1157,7 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
   switch (arma) {
     // Guerreiro
     case Arma.espada:
-      barra(3, 0, 18, 0, 1.6, 1.4, Tintas.lamina);
-      barra(18, 0, 21, 0, 1.2, .5, Tintas.lamina);
+      lamina(const [(3, 0, 1.6), (17, 0, 1.5), (21.4, 0, .4)], Tintas.lamina);
       punho(Tintas.ouro);
     case Arma.maca:
       barra(-3, 0, 14, 0, 1, 1.1, Tintas.madeira);
@@ -1164,10 +1169,13 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
       }
       bola(17, 3.4, Tintas.ferro);
     case Arma.cimitarra:
-      barra(3, 0, 10, -.6, 1.4, 1.9, Tintas.lamina);
-      barra(10, -.6, 17, .8, 1.9, 2.1, Tintas.lamina);
-      barra(17, .8, 21.6, 4.4, 2, .4, Tintas.lamina);
-      barra(8, 1, 16, 2.4, .5, .6, Tintas.sangue);
+      lamina(const [
+        (3, 0, 1.4),
+        (10, -.6, 1.9),
+        (17, .8, 2),
+        (21.6, 4.4, .4),
+      ], Tintas.lamina);
+      barra(8, -2, 16, -1, .5, .6, Tintas.sangue);
       punho(Tintas.ouro, cabo: Tintas.vermelho, largura: 2.8);
       gotas(Tintas.sangue, const [15]);
     case Arma.marteloDeGuerra:
@@ -1200,14 +1208,12 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
         p(d + 1, l, Tintas.fogo[1]);
       }
     case Arma.laminaDoTrovao:
-      barra(3, 0, 17, 0, 2, 1.8, Tintas.marinho);
-      barra(17, 0, 22, 0, 1.6, .4, Tintas.marinho);
+      lamina(const [(3, 0, 2), (17, 0, 1.7), (22, 0, .4)], Tintas.marinho);
       barra(4, 0, 19, 0, .7, .5, Tintas.raio);
       punho(Tintas.raio, cabo: Tintas.marinho, largura: 4);
       raios(6, 20);
     case Arma.devoradora:
-      barra(3, 0, 18, 0, 2.5, 2.3, Tintas.breu);
-      barra(18, 0, 23, 0, 2.2, .4, Tintas.breu);
+      lamina(const [(3, 0, 2.5), (18, 0, 2.2), (23, 0, .4)], Tintas.breu);
       for (final d in const [7.0, 11.0, 15.0]) {
         barra(d, 2, d + 2, 4.4, 1, .3, Tintas.breu);
         barra(d, -2, d + 2, -4.4, 1, .3, Tintas.breu);
@@ -1218,21 +1224,22 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
 
     // Rogue
     case Arma.adagaEnvenenada:
-      barra(3, 0, 9, 0, 1.7, 1.5, Tintas.veneno);
-      barra(9, 0, 12.5, 0, 1.4, .4, Tintas.veneno);
+      lamina(const [(3, 0, 1.7), (9, 0, 1.5), (12.5, 0, .4)], Tintas.veneno);
       barra(2.4, 2.6, 2.4, -2.6, .9, .9, Tintas.ouro);
       barra(0, 0, -2.6, 0, 1, 1.1, Tintas.couro);
       final (x, y) = em(10);
       t.ponto(x, y + 3, Tintas.veneno[2]);
     case Arma.punhal:
-      barra(3, 0, 10, 0, 1.6, 1.4, Tintas.lamina);
-      barra(10, 0, 13.5, 0, 1.3, .4, Tintas.lamina);
+      lamina(const [(3, 0, 1.6), (10, 0, 1.4), (13.5, 0, .4)], Tintas.lamina);
       punho(Tintas.ferro, largura: 2.6);
     case Arma.kukri:
-      barra(2, 0, 7, -1, 1.4, 1.8, Tintas.lamina);
-      barra(7, -1, 12, 2, 2.4, 1.9, Tintas.lamina);
-      barra(12, 2, 14.4, 4.4, 1.7, .4, Tintas.lamina);
-      barra(8, 1.4, 12, 3.6, .6, .5, Tintas.sangue);
+      lamina(const [
+        (2, 0, 1.4),
+        (7, 1, 2.1),
+        (12, -2, 1.8),
+        (14.4, -4.4, .4),
+      ], Tintas.lamina);
+      barra(8, -1.4, 12, -3.6, .6, .5, Tintas.sangue);
       barra(1, 0, -3, 0, 1.2, 1.5, Tintas.madeira);
       gotas(Tintas.sangue, const [10]);
     case Arma.florete:
@@ -1257,14 +1264,16 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
       p(7, -4, Tintas.gelo[2]);
     case Arma.foiceRubra:
       barra(-4, 0, 8, 0, 1.1, 1.1, Tintas.breu);
-      barra(8, 0, 13, 2, 1.6, 2, Tintas.sangue);
-      barra(13, 2, 13.6, 7, 2, 1.6, Tintas.sangue);
-      barra(13.6, 7, 9.4, 11, 1.5, .4, Tintas.sangue);
-      barra(12, 3, 12, 7, .5, .5, Tintas.lamina);
+      lamina(const [
+        (8, 0, 1.6),
+        (13, -2, 2),
+        (13.6, -7, 1.6),
+        (9.4, -11, .4),
+      ], Tintas.sangue);
+      barra(12, -3, 12, -7, .5, .5, Tintas.lamina);
       gotas(Tintas.sangue, const [12]);
     case Arma.sussurro:
-      barra(3, 0, 11, 0, 2, 1.7, Tintas.vazio);
-      barra(11, 0, 16.5, 0, 1.6, .4, Tintas.vazio);
+      lamina(const [(3, 0, 2), (11, 0, 1.7), (16.5, 0, .4)], Tintas.vazio);
       barra(4, -1, 10, -1, .6, .5, Tintas.breu);
       barra(2.4, 0, 5, 4, 1.1, .4, Tintas.breu);
       barra(2.4, 0, 5, -4, 1.1, .4, Tintas.breu);
@@ -1366,13 +1375,13 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
     case Arma.machadoBarbado:
       barra(-10, 0, 20, 0, 1.1, 1.1, Tintas.madeira);
       forma(
-        const [(17, 1), (21, 8), (15, 10), (6, 9), (11, 4), (13, 1)],
+        const [(17, -1), (21, -8), (15, -10), (6, -9), (11, -4), (13, -1)],
         Tintas.aco,
         .1,
       );
-      barra(20.4, 8.2, 14.6, 9.8, .8, .8, Tintas.lamina);
-      barra(14.6, 9.8, 6.6, 9, .8, .7, Tintas.sangue);
-      barra(15, -1, 15, -3.4, 1.4, 1, Tintas.ferro);
+      barra(20.4, -8.2, 14.6, -9.8, .8, .8, Tintas.lamina);
+      barra(14.6, -9.8, 6.6, -9, .8, .7, Tintas.sangue);
+      barra(15, 1, 15, 3.4, 1.4, 1, Tintas.ferro);
       gotas(Tintas.sangue, const [10]);
     case Arma.marreta:
       barra(-10, 0, 15, 0, 1.2, 1.2, Tintas.madeira);
@@ -1385,8 +1394,7 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
       barra(11, -2, 20, -2, .9, .9, Tintas.couro);
       barra(11, 2, 20, 2, .9, .9, Tintas.couro);
     case Arma.montante:
-      barra(3, 0, 23, 0, 2.7, 2.3, Tintas.lamina);
-      barra(23, 0, 28, 0, 2.2, .4, Tintas.lamina);
+      lamina(const [(3, 0, 2.7), (23, 0, 2.2), (28, 0, .4)], Tintas.lamina);
       barra(5, 0, 21, 0, .6, .5, Tintas.aco);
       barra(5.6, 2.4, 6.6, 5, 1.1, .4, Tintas.lamina);
       barra(5.6, -2.4, 6.6, -5, 1.1, .4, Tintas.lamina);
@@ -1395,13 +1403,13 @@ void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
       bola(-10.6, 1.8, Tintas.ouro);
     case Arma.machadoDoInverno:
       barra(-10, 0, 20, 0, 1.1, 1.1, Tintas.azul);
-      folhaDeMachado(1, Tintas.gelo, tamanho: 1.1);
-      for (final (d, l) in const [(10.0, -5.0), (14.0, -7.6), (18.0, -5.0)]) {
-        barra(14, -1, d, l, 1.6, .4, Tintas.gelo);
+      folhaDeMachado(-1, Tintas.gelo, tamanho: 1.1);
+      for (final (d, l) in const [(10.0, 5.0), (14.0, 7.6), (18.0, 5.0)]) {
+        barra(14, 1, d, l, 1.6, .4, Tintas.gelo);
       }
       barra(18, 0, 24, 0, 1.4, .4, Tintas.gelo);
-      p(8, 11, Tintas.gelo[3]);
-      p(20, 11.6, Tintas.gelo[2]);
+      p(8, -11, Tintas.gelo[3]);
+      p(20, -11.6, Tintas.gelo[2]);
     case Arma.marretaVulcanica:
       barra(-10, 0, 15, 0, 1.2, 1.2, Tintas.breu);
       forma(

@@ -70,6 +70,7 @@ class _PainelLojaState extends State<PainelLoja> {
     setState(() => _prova = _prova.com(item));
     final vestido = widget.avatar.vestindo(_prova);
     widget.aoProvar(
+      // Quem prova um elmo quer vê-lo, mesmo que o esconda na luta.
       item.vaga == Vaga.cabeca ? vestido.com(cobreCabeca: true) : vestido,
       atacar: item is Arma,
     );
@@ -104,6 +105,15 @@ class _PainelLojaState extends State<PainelLoja> {
         ],
       ),
       const SizedBox(height: 10),
+      if (_vaga == Vaga.cabeca && !widget.avatar.cobreCabeca)
+        const Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: Text(
+            'Você escolheu esconder esta peça na luta, mas ela vale igual. '
+            'Para mostrar, abra Meu herói.',
+            style: TextStyle(fontSize: 19, height: 1.1, color: Cores.texto),
+          ),
+        ),
       Expanded(
         child: ScrollConfiguration(
           behavior: const ScrollBehavior().copyWith(

@@ -122,7 +122,8 @@ class Avatar {
   final bool barba;
   final Classe classe;
 
-  /// Luta com o elmo, o capuz ou o chapéu. No refúgio, o rosto fica à mostra.
+  /// Mostra o elmo, o capuz ou o chapéu na luta. É só aparência: escondido, ele
+  /// continua equipado e valendo. No refúgio, o rosto fica sempre à mostra.
   final bool cobreCabeca;
 
   /// O que o herói veste em cada classe. Falta a que nunca foi mudada.
@@ -189,7 +190,6 @@ class Avatar {
       corDoCabelo: um(CorDoCabelo.values),
       barba: sorte.nextBool(),
       classe: um(Classe.values),
-      cobreCabeca: sorte.nextBool(),
     );
   }
 
