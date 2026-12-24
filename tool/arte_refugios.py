@@ -3,8 +3,10 @@ import math
 
 import numpy as np
 
-from gerar_arte import (ACO, BAYER, CAPA, CONTORNO, COURO, FERRO, FOGO, H, OURO, Tela, W, cola, cor, degrade,
-                        luz_quente, pedregulho, roda_de_fogo, salva_refugio)
+from gerar_arte import (ACO, AMANHECER, BAYER, CAPA, CEUS, CONTORNO, COURO, DIA, ENTARDECER, FERRO, FOGO,
+                        FORCA_DO_FOGO, H, NOITE, OURO, Tela, W, cola, com_topo, cor, degrade,
+                        estrelas, ilumina, lua, luz_quente, nuvens, pedregulho, riscos, roda_de_fogo,
+                        salva_momentos, sol)
 
 CHAO = 346
 yy, xx = np.mgrid[0:H, 0:W]
@@ -46,24 +48,63 @@ def chao_em_perspectiva(a, terra, linha=.68, largura=34, verticais=True):
         l += 1
 
 
-def clareira():
-    """Acampamento na mata, no fim da tarde."""
+def feixe(a, x0, x1, y0, y1, inclina, tinta, forca):
+    """Luz que entra por uma janela e desce até o chão, pontilhada."""
+    x = xx - (yy - y1) * inclina * (yy > y1)
+    m = (x >= x0) & (x < x1) & (yy > y1) & (yy < CHAO + 48) & (TRAMA < np.where(yy >= CHAO, .8, .3))
+    a[m] = np.clip(a[m] * (1 + np.array(tinta) * forca) + np.array(tinta) * 14 * forca, 0, 255).astype(np.uint8)
+
+
+# Dentro de casa a luz de fora muda menos.
+LUZ_INTERNA = {
+    AMANHECER: (.9, (1.06, 1.0, 1.02), 1),
+    DIA: (.7, (1.04, 1.04, 1.0), .95),
+    ENTARDECER: (.92, (1.12, .98, .9), 1),
+    NOITE: None,
+}
+# (inclinação, tinta, força) da luz que entra pelas janelas.
+FEIXE = {
+    AMANHECER: (.75, (.9, .6, .45), .55),
+    DIA: (.12, (.8, .75, .55), .75),
+    ENTARDECER: (-.75, (1, .5, .15), .7),
+    NOITE: (.2, (.15, .3, .6), .3),
+}
+
+
+def clareira(m):
+    """Acampamento na mata. A arte de base é a do fim da tarde."""
     rng = np.random.default_rng(5)
     a = np.zeros((H, W, 3), np.uint8)
-    ceu = ("231a38", "3a2347", "5c2f56", "87405a", "b65a55", "dd8150", "f2ab5c", "fbd488")
+    ceu = CEUS.get(m, ("0a1024", "0f1832", "152442", "1d3352", "294664", "3a5c74", "527482", "6f8d90"))
     a[:CHAO] = degrade([cor(c) for c in ceu], W, CHAO, .9)
-    d = np.hypot(xx - 196, yy - 262)
-    a[(d < 48) & (yy < CHAO) & (TRAMA < (48 - d) / 40)] = cor("fbd488")
-    a[d < 20] = cor("fff4d0")
-    for cy, x0, l, c in ((120, 30, 110, "87405a"), (150, 190, 120, "b65a55"), (182, 10, 90, "dd8150"),
-                         (206, 150, 130, "f2ab5c")):
-        for i, k in enumerate((.4, .8, 1, .7, .3)):
-            m = int(l * (1 - k) / 2)
-            a[cy + i, x0 + m:min(W, x0 + l - m)] = cor(c)
+    estrelas(a, np.random.default_rng(6), 80, 1.4, 240, ("50708a", "9fc0c8", "fff4d0"), m)
+    if m == NOITE:
+        lua(a, 168, 186, 24, "3a5c74")
+        riscos(a, ((150, 190, 100, "1d3352"), (214, 60, 100, "3a5c74"), (232, 170, 90, "527482")))
+    else:
+        sol(a, m, *{AMANHECER: (140, 258), DIA: (166, 156), ENTARDECER: (196, 262)}[m])
+    if m == DIA:
+        nuvens(a, ((84, 186, 66), (250, 170, 60), (196, 240, 50)))
+    elif m == AMANHECER:
+        riscos(a, ((130, 40, 110, "a07aa2"), (166, 170, 120, "e8a69a"), (200, 40, 100, "f6c69c"),
+                   (222, 150, 110, "fbdcae")))
+    elif m == ENTARDECER:
+        riscos(a, ((120, 30, 110, "87405a"), (150, 190, 120, "b65a55"), (182, 10, 90, "dd8150"),
+                   (206, 150, 130, "f2ab5c")))
+    serras = {AMANHECER: ("a78aa8", "7e6d92"), DIA: ("86b0c8", "5f958c"), ENTARDECER: ("8a4a62", "643a58"),
+              NOITE: ("2b4a5c", "1f384a")}[m]
     x = np.arange(W)
-    for base, amp, f, c in ((276, 26, 1.0, "8a4a62"), (300, 14, 2.1, "643a58")):
+    for base, amp, f, c in ((276, 26, 1.0, serras[0]), (300, 14, 2.1, serras[1])):
         topo = base - amp * (np.sin(x * .021 * f + .6) + .4 * np.sin(x * .07 * f))
         a[(yy > topo) & (yy < CHAO)] = cor(c)
+
+    # Cor e ponta iluminada dos pinheiros, do fundo para a frente
+    fundo, mata, lado, frente = {
+        AMANHECER: (("6a5a80", "a07c94"), ("3f3f62", "8a6c84"), ("2f3452", "755c74"), ("262b44", "644e64")),
+        DIA: (("4c8468", "86b472"), ("2f6a4c", "6ea85a"), ("275a42", "5e9850"), ("1f4a3a", "4f8848")),
+        ENTARDECER: (("4a2f4c", "6b3f55"), ("2c2438", "5a3646"), ("211f30", "4e3440"), ("1a1a2a", "46303c")),
+        NOITE: (("1b3242", "2c4c5c"), ("132433", "24404f"), ("0f1c2a", "1f3846"), ("0b1622", "1b313f")),
+    }[m]
 
     def pinheiro(px, base, alt, c, luz):
         for i in range(alt):
@@ -79,13 +120,13 @@ def clareira():
         a[base:base + 6, max(0, px - 2):max(0, px + 2)] = cor("2a1a18")
 
     for px in range(4, W, 17):
-        pinheiro(px + int(rng.integers(-4, 5)), 338, int(rng.integers(52, 84)), "4a2f4c", "6b3f55")
+        pinheiro(px + int(rng.integers(-4, 5)), 338, int(rng.integers(52, 84)), *fundo)
     for px in range(-4, W + 10, 25):
         if not 120 < px < 220:
-            pinheiro(px + int(rng.integers(-5, 6)), CHAO, int(rng.integers(92, 136)), "2c2438", "5a3646")
-    pinheiro(18, CHAO + 8, 226, "1a1a2a", "46303c")
-    pinheiro(306, CHAO + 8, 250, "1a1a2a", "46303c")
-    pinheiro(62, CHAO + 2, 168, "211f30", "4e3440")
+            pinheiro(px + int(rng.integers(-5, 6)), CHAO, int(rng.integers(92, 136)), *mata)
+    pinheiro(18, CHAO + 8, 226, *frente)
+    pinheiro(306, CHAO + 8, 250, *frente)
+    pinheiro(62, CHAO + 2, 168, *lado)
 
     # Relva
     a[CHAO:] = degrade([cor(c) for c in ("5c6338", "4c5735", "3c4931", "2d3a2b", "212c26", "182120", "11181b",
@@ -95,33 +136,43 @@ def clareira():
         alt = int(rng.integers(2, 5))
         c = [cor("6f7a3e"), cor("4a5a34"), cor("2f3d2b")][int(rng.integers(0, 3))]
         a[max(CHAO - 3, py - alt):py, px] = c
-    m = ((xx - 150) / 92) ** 2 + ((yy - 380) / 17) ** 2 < 1 - (TRAMA - .5) * .25
-    a[m] = np.where((TRAMA[m] > .5)[:, None], cor("4e4436"), cor("443a30"))
+    terra = ((xx - 150) / 92) ** 2 + ((yy - 380) / 17) ** 2 < 1 - (TRAMA - .5) * .25
+    a[terra] = np.where((TRAMA[terra] > .5)[:, None], cor("4e4436"), cor("443a30"))
+    # A base é a do fim da tarde: aqui a luz é relativa a ela
+    relva, barro, objetos = {
+        AMANHECER: ((.95, (.95, 1.0, 1.25), .9), (.9, (1.05, 1.0, 1.15), 1), (.9, (1.05, 1.0, 1.1), 1)),
+        DIA: ((.7, (.92, 1.16, .8), 1), (.62, (1.1, 1.0, .85), 1), (.72, (1.04, 1.02, .98), 1)),
+        ENTARDECER: (None, None, None),
+        NOITE: ((1.2, (.55, .8, 1.2), .9), (1.15, (.75, .82, 1.1), .9), (1.2, (.72, .82, 1.12), .9)),
+    }[m]
+    chao = (yy >= CHAO - 3) & ~terra & (a[..., 1] >= a[..., 2])
+    a[chao] = ilumina(a[chao], relva)
+    a[terra] = ilumina(a[terra], barro)
     # Barraca com lampião
     t = Tela(110, 84)
-    lona = [cor(c) for c in ("4a3a30", "7d6447", "b08f60", "dcc08a")]
+    lona = ilumina([cor(c) for c in ("4a3a30", "7d6447", "b08f60", "dcc08a")], objetos)
     t.poligono([(38, 10), (98, 14), (108, 76), (74, 78)], lona, 0)
     t.poligono([(40, 8), (4, 78), (74, 78)], lona, .5)
     t.poligono([(40, 26), (26, 78), (54, 78)], [cor("2a1a18")] * 4)
-    t.poligono([(40, 30), (31, 78), (47, 78)], [cor("d98a3c")] * 4)
+    t.poligono([(40, 30), (31, 78), (47, 78)], [cor("8a6440" if m == DIA else "d98a3c")] * 4)
     t.poligono([(40, 26), (38, 60), (24, 78), (30, 60)], lona, 1)
     t.membro((40, 4), (40, 10), 1.2, 1.2, MADEIRA)
     a = cola(a, t, 208, CHAO - 66)
     for px, py, rx, ry in ((72, 352, 9, 6), (200, 362, 7, 4), (60, 360, 6, 4)):
-        pedregulho(a, px, py, rx, ry, ("2a2a30", "4a4a4c", "73706a", "a39a86"))
+        pedregulho(a, px, py, rx, ry, ilumina([cor(c) for c in ("2a2a30", "4a4a4c", "73706a", "a39a86")], objetos))
     # Mochila e panela
     t = Tela(30, 30)
     t.membro((14, 14), (14, 22), 7, 7.5, COURO)
     t.membro((8, 9), (20, 9), 3, 3, CAPA)
     t.ponto(14, 17, OURO[3])
     a = cola(a, t, 226, 356)
-    a = roda_de_fogo(a, rng)
-    luz_quente(a, yy >= CHAO, 120)
-    salva_refugio(a, "refugio_clareira.png", cor(ceu[0]), rng)
+    a = roda_de_fogo(a, rng, objetos)
+    luz_quente(a, yy >= CHAO, 120, FORCA_DO_FOGO[m])
+    return com_topo(a, cor(ceu[0]), rng if m in (ENTARDECER, NOITE) else None)
 
 
-def taverna():
-    """Salão de madeira, com lareira de pedra e noite de neve lá fora."""
+def taverna(m):
+    """Salão de madeira, com lareira de pedra e neve lá fora."""
     rng = np.random.default_rng(3)
     a = np.zeros((H, W, 3), np.uint8)
     # Parede de tábuas
@@ -140,10 +191,10 @@ def taverna():
         t = np.clip(((xx - x0) * (x1 - x0) + (yy - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
         dy = (yy - y0 - t * (y1 - y0)) * abs(x1 - x0) / math.hypot(x1 - x0, y1 - y0) + \
              (xx - x0 - t * (x1 - x0)) * abs(y1 - y0) / math.hypot(x1 - x0, y1 - y0) * np.sign(-(y1 - y0) or 1)
-        m = np.abs(dy) < esp
-        a[m] = cor("3a231c")
-        a[m & (dy < -esp + 2)] = cor("6b412b")
-        a[m & (dy > esp - 1.5)] = cor("1d1214")
+        pau = np.abs(dy) < esp
+        a[pau] = cor("3a231c")
+        a[pau & (dy < -esp + 2)] = cor("6b412b")
+        a[pau & (dy > esp - 1.5)] = cor("1d1214")
 
     viga(0, 196, W, 196, 7)
     viga(0, 150, 160, 40, 5)
@@ -151,14 +202,25 @@ def taverna():
     for x0 in (30, 282):
         retangulo(a, x0, 150, x0 + 12, CHAO, "3a231c", "6b412b", "1d1214")
 
-    # Janela com noite e neve
+    a = ilumina(a, LUZ_INTERNA[m])
+
+    # Janela com o céu do momento e neve
     retangulo(a, 142, 222, 196, 286, "2a1a18", "6b412b", "1d1214")
-    a[227:281, 147:191] = degrade([cor(c) for c in ("14203c", "1f3252", "33506e", "5a7a90")], 44, 54, .9)
-    a[(np.hypot(xx - 178, yy - 240) < 6)] = cor("e9dfc0")
-    for _ in range(46):
-        a[int(rng.integers(228, 280)), int(rng.integers(148, 190))] = cor("dbe8ee")
+    vidraca = CEUS[m][2:] if m != NOITE else ("14203c", "1f3252", "33506e", "5a7a90")
+    a[227:281, 147:191] = degrade([cor(c) for c in vidraca], 44, 54, .9)
+    dentro = (yy >= 227) & (yy < 281) & (xx >= 147) & (xx < 191)
+    sx, sy, raio, c = {AMANHECER: (156, 268, 7, "fffbe4"), DIA: (180, 236, 6, "fffbe4"),
+                       ENTARDECER: (182, 266, 7, "fff4d0"), NOITE: (178, 240, 6, "e9dfc0")}[m]
+    d = np.hypot(xx - sx, yy - sy)
+    if m != NOITE:
+        a[dentro & (d < 14) & (TRAMA < (14 - d) / 10)] = cor("ffe9a8")
+    a[dentro & (d < raio)] = cor(c)
+    flocos = [(int(rng.integers(228, 280)), int(rng.integers(148, 190))) for _ in range(46)]
+    if m == NOITE:
+        for y, x in flocos:
+            a[y, x] = cor("dbe8ee")
     neve = (yy >= 276 + 2 * np.sin(xx * .3)) & (yy < 281) & (xx >= 147) & (xx < 191)
-    a[neve] = cor("c3d0dc")
+    a[neve] = cor({AMANHECER: "f0d0cc", DIA: "f4fafc", ENTARDECER: "e0a890", NOITE: "c3d0dc"}[m])
     a[227:281, 168:170] = cor("47291f")
     a[252:254, 147:191] = cor("47291f")
     retangulo(a, 138, 286, 200, 291, "6b412b", "94633d", "2a1a18")
@@ -205,6 +267,8 @@ def taverna():
     # Assoalho
     chao_em_perspectiva(a, ("6b4430", "5c3a2a", "4b3025", "3a2620", "2b1d1b", "1e1517", "161014", "100c12"), .6, 46)
     a[CHAO:CHAO + 2] = cor("2a1a18")
+    piso = yy >= CHAO
+    a[piso] = ilumina(a[piso], LUZ_INTERNA[m])
     # Barris e mesa à direita
     for bx, by in ((244, 312), (268, 316)):
         t = Tela(36, 48)
@@ -219,9 +283,9 @@ def taverna():
     t.membro((8, 6), (16, 6), 2.6, 2.6, [cor(c) for c in ("b39a73", "e2d0a0", "fff4d0", "ffffff")])
     a = cola(a, t, 249, 296)
     # Tapete sob o herói
-    m = ((xx - 166) / 60) ** 2 + ((yy - 377) / 14) ** 2 < 1
+    tapete = ((xx - 166) / 60) ** 2 + ((yy - 377) / 14) ** 2 < 1
     n = ((xx - 166) / 53) ** 2 + ((yy - 377) / 11) ** 2 < 1
-    a[m] = cor("a8692a")
+    a[tapete] = cor("a8692a")
     a[n] = cor("5c1a28")
     a[n & ((xx + yy * 2) % 14 < 2)] = cor("7a1a2f")
     # Lanternas na viga
@@ -233,12 +297,14 @@ def taverna():
         t.membro((3, 17), (11, 17), 1.4, 1.4, FERRO)
         a = cola(a, t, px - 7, 213)
         brilho(a, px, 224, 34)
+    inclina, tinta, forca = FEIXE[m]
+    feixe(a, 147, 191, 227, 291, inclina, tinta, forca)
     a = roda_de_fogo(a, rng)
-    luz_quente(a, ~boca, 125)
-    salva_refugio(a, "refugio_taverna.png", tuple(int(v) for v in a[0].mean(0) * .8))
+    luz_quente(a, ~boca, 125, (1 + FORCA_DO_FOGO[m]) / 2)
+    return com_topo(a, tuple(int(v) for v in a[0].mean(0) * .8))
 
 
-def castelo():
+def castelo(m):
     """Salão do trono, com vitrais e braseiro."""
     rng = np.random.default_rng(9)
     a = np.zeros((H, W, 3), np.uint8)
@@ -251,8 +317,11 @@ def castelo():
     escuro = np.clip((210 - yy) / 260 + (TRAMA - .5) * .25, 0, .75)[..., None]
     a[:] = base * (1 - escuro)
 
-    # Vitrais
+    # Vitrais, mais claros com o sol lá fora
+    brilho_vidro = {AMANHECER: (1.25, 1.0, .95), DIA: (1.5, 1.5, 1.35), ENTARDECER: (1.6, .95, .7),
+                    NOITE: (.55, .62, .85)}[m]
     vidros = [cor(c) for c in ("24477a", "2f5f9a", "3a74ad", "24477a", "5a3a86", "2f5f9a", "a03a52", "3a74ad")]
+    vitral = np.zeros((H, W), bool)
     for cx, meia, y0, y1 in ((160, 25, 150, 292), (64, 15, 186, 288), (256, 15, 186, 288)):
         fora = (np.abs(xx - cx) < meia + 4) & (yy >= y0) & (yy < y1 + 4)
         ogiva = np.maximum(np.hypot(xx - cx - meia * .7, (yy - y0) * .8), np.hypot(xx - cx + meia * .7, (yy - y0) * .8))
@@ -268,12 +337,17 @@ def castelo():
         a[dentro & chumbo] = cor("1d1b2c")
         claro = dentro & ~chumbo & (TRAMA < .25)
         a[claro] = np.minimum(a[claro].astype(int) + 34, 255)
+        vidro = dentro & ~chumbo
+        a[vidro] = np.clip(a[vidro] * brilho_vidro, 0, 255).astype(np.uint8)
+        vitral |= dentro
     # Rosácea no vitral central
     d = np.hypot(xx - 160, yy - 196)
     a[(d < 17)] = cor("1d1b2c")
     a[(d < 15)] = cor("dca03f")
     a[(d < 15) & (np.sin(np.arctan2(yy - 196, xx - 160) * 8) > .2)] = cor("c0505a")
     a[(d < 6)] = cor("fff4d0")
+    if m == NOITE:
+        a[d < 15] = (a[d < 15] * .72).astype(np.uint8)
 
     # Colunas
     for cx in (16, 110, 210, 304):
@@ -287,9 +361,9 @@ def castelo():
     # Arcos entre as colunas
     for cx in (63, 160, 257):
         r = np.hypot(xx - cx, (yy - 96) * .85)
-        m = (r > 40) & (r < 49) & (yy < 96)
-        a[m] = cor("5b5874")
-        a[m & (r > 47.6)] = cor("85829c")
+        arco = (r > 40) & (r < 49) & (yy < 96)
+        a[arco] = cor("5b5874")
+        a[arco & (r > 47.6)] = cor("85829c")
 
     # Estandartes nas colunas do meio
     for cx in (110, 210):
@@ -307,10 +381,20 @@ def castelo():
 
     chao_em_perspectiva(a, ("5a566e", "4c495f", "3e3b50", "302e41", "242333", "1a1927", "13121d", "0e0d17"), .66, 40)
     a[CHAO:CHAO + 2] = cor("77748f")
-    # Reflexo do vitral no piso
-    for x0, c in ((138, "4a86c0"), (156, "c0505a"), (174, "dca03f")):
-        m = (yy > CHAO + 4) & (yy < CHAO + 66) & (np.abs(xx - x0 - (yy - CHAO) * .25) < 8) & (TRAMA < .3)
-        a[m] = ((a[m].astype(int) * 2 + cor(c)) // 3).astype(np.uint8)
+    # Tapete vermelho em perspectiva
+    meia = 30 + (yy - CHAO) * .5
+    tapete = (yy >= CHAO + 2) & (np.abs(xx - 176) < meia)
+    a[tapete] = np.where((TRAMA[tapete] < (yy[tapete] - CHAO) / 190)[:, None], cor("3a1020"), cor("6a1629"))
+    a[tapete & (np.abs(np.abs(xx - 176) - meia + 4) < 1.2) & (yy < CHAO + 120)] = cor("a8692a")
+    a[~vitral] = ilumina(a[~vitral], LUZ_INTERNA[m])
+    # Luz colorida que os vitrais jogam no salão
+    inclina, tinta, forca = FEIXE[m]
+    for cx, meia, y1 in ((64, 15, 292), (160, 25, 296), (256, 15, 292)):
+        feixe(a, cx - meia, cx + meia, 150, y1, inclina, tinta, forca)
+    for dx, c in ((-18, "4a86c0"), (0, "c0505a"), (18, "dca03f")):
+        x = xx - (yy - 296) * inclina
+        luz = (yy > CHAO + 4) & (yy < CHAO + 48) & (np.abs(x - 160 - dx) < 8) & (TRAMA < .3)
+        a[luz] = ((a[luz].astype(int) * 2 + cor(c)) // 3).astype(np.uint8)
     # Degraus e trono à direita
     for i in range(3):
         retangulo(a, 214 + i * 7, CHAO + 6 - i * 7, W, CHAO + 14 - i * 7, "504d66", "85829c", "262438")
@@ -323,11 +407,6 @@ def castelo():
     t.membro((18, 60), (46, 60), 4, 4, CAPA)
     t.poligono([(16, 64), (48, 64), (48, 84), (16, 84)], OURO, 0)
     a = cola(a, t, 236, CHAO - 92)
-    # Tapete vermelho em perspectiva
-    meia = 30 + (yy - CHAO) * .5
-    m = (yy >= CHAO + 2) & (np.abs(xx - 176) < meia)
-    a[m] = np.where((TRAMA[m] < (yy[m] - CHAO) / 190)[:, None], cor("3a1020"), cor("6a1629"))
-    a[m & (np.abs(np.abs(xx - 176) - meia + 4) < 1.2) & (yy < CHAO + 120)] = cor("a8692a")
     # Lustres
     for cx, y in ((63, 132), (257, 132)):
         a[60:y, cx] = CONTORNO
@@ -341,11 +420,10 @@ def castelo():
     # Braseiro de ferro no lugar da roda de pedras
     fx, fy = FOGO
     a = roda_de_fogo(a, rng)
-    luz_quente(a, np.ones((H, W), bool), 120)
-    salva_refugio(a, "refugio_castelo.png", tuple(int(v) for v in a[0].mean(0)))
+    luz_quente(a, np.ones((H, W), bool), 120, (1 + FORCA_DO_FOGO[m]) / 2)
+    return com_topo(a, tuple(int(v) for v in a[0].mean(0)))
 
 
 def gerar():
-    clareira()
-    taverna()
-    castelo()
+    for desenha in (clareira, taverna, castelo):
+        salva_momentos(desenha, f"refugio_{desenha.__name__}.png")

@@ -27,10 +27,7 @@ class Santuario extends Cena {
   Future<void> onLoad() async {
     await super.onLoad();
     await world.addAll([
-      SpriteComponent(
-        sprite: await loadSprite(refugio.arquivo),
-        paint: Cena.pixelado,
-      ),
+      Fundo(await images.load(refugio.arquivo)),
       _Clarao(_fogo + Vector2(0, -14)),
       SpriteAnimationComponent.fromFrameData(
         await images.load('fogueira.png'),

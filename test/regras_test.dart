@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/luta.dart';
+import 'package:lifebound/momento.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
@@ -31,6 +32,21 @@ void main() {
     expect(p.podeRegistrar(Atividade.trabalho, noite), isTrue);
     p = p.comRegistro(Atividade.trabalho, noite);
     expect(p.podeRegistrar(Atividade.trabalho, noite), isFalse);
+  });
+
+  test('o cenário segue a hora do relógio', () {
+    Momento as(int hora, [int minuto = 0]) =>
+        Momento.de(DateTime(2026, 12, 24, hora, minuto));
+    expect(as(0, 6), Momento.noite);
+    expect(as(4, 59), Momento.noite);
+    expect(as(5), Momento.amanhecer);
+    expect(as(7, 59), Momento.amanhecer);
+    expect(as(12), Momento.dia);
+    expect(as(15, 59), Momento.dia);
+    expect(as(16), Momento.entardecer);
+    expect(as(17, 59), Momento.entardecer);
+    expect(as(18), Momento.noite);
+    expect(as(23, 59), Momento.noite);
   });
 
   test('cada atividade fortalece o próprio atributo', () {
