@@ -109,7 +109,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 40 armas e 120 peças, em `lib/equipamento.dart`.
 - **Mistura:** as peças de todos os conjuntos da classe combinam entre si. Uma classe não usa as roupas de outra.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
-- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro (pedido do autor em 24/12/2026).
+- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri e a Foice Rubra cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24/12/2026).
 
 | Nível | Dano da arma | Vida por peça (torso em dobro) | Preço da arma | Preço do torso |
 |---|---:|---:|---:|---:|

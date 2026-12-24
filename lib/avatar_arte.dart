@@ -503,7 +503,7 @@ class _Pose {
 /// O golpe acerta, ou o projétil sai, no quadro 12.
 const quadrosDaLuta = 20;
 
-_Pose _pose(int i, TipoDeArma arma) {
+_Pose _pose(int i, Arma arma) {
   final _Pose base;
   if (i < 4) {
     final s = sin(i / 4 * 2 * pi);
@@ -629,9 +629,23 @@ _Pose _pose(int i, TipoDeArma arma) {
   }
   final ataque = i - 10;
   final s = i < 4 ? sin(i / 4 * 2 * pi) : 0.0;
-  switch (arma) {
+  switch (arma.tipo) {
     case TipoDeArma.espada || TipoDeArma.machado:
       return base;
+    case TipoDeArma.adaga when arma.curva:
+      return switch (ataque) {
+        0 => base.com(tronco: -4, bracoF: (-20, 160), arma: 200),
+        1 => base.com(bracoF: (-150, -175), arma: 225),
+        2 => base.com(bracoF: (100, 96), arma: 128, rastro: (222, 128)),
+        3 => base.com(bracoF: (66, 62), arma: 78, rastro: (128, 78)),
+        4 => base.com(bracoF: (48, 60), arma: 84),
+        8 || 9 => base,
+        _ => base.com(
+          tronco: i < 4 ? 8 : null,
+          arma: 152 + s * 3,
+          bracoT: (30, 100),
+        ),
+      };
     case TipoDeArma.adaga:
       return switch (ataque) {
         0 => base.com(tronco: 6, bracoF: (-50, 50), arma: 95),
@@ -734,7 +748,7 @@ Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) {
   final corpo = _Corpo(v);
   final torso = corpo.torso;
   final tipo = eq.arma.tipo;
-  final p = _pose(quadro, tipo);
+  final p = _pose(quadro, eq.arma);
   final t = Tela(larguraDaLuta, alturaDaLuta, 20, 30);
   final alto = corpo.alto;
   final osso = 8.5 * alto;
@@ -899,7 +913,10 @@ Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) {
 
   if (p.rastro case (final de, final ate)?) {
     final (fora, dentro) = tipo == TipoDeArma.adaga
-        ? (eq.arma == Arma.florete ? 20.0 : 14.0, 8.0)
+        ? (
+            eq.arma == Arma.florete || eq.arma.curva ? 20.0 : 14.0,
+            eq.arma.curva ? 11.0 : 8.0,
+          )
         : (23.0, 12.0);
     t.poligono(
       [

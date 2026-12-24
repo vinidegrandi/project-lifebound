@@ -292,6 +292,10 @@ enum Arma implements Item {
   @override
   Vaga get vaga => Vaga.arma;
 
+  /// Lâmina curva, com o fio do lado de dentro. Golpeia de cima para baixo: de
+  /// estocada, acertaria com as costas.
+  bool get curva => this == kukri || this == foiceRubra;
+
   TipoDeArma get tipo => switch (classe) {
     Classe.guerreiro => TipoDeArma.espada,
     Classe.rogue => TipoDeArma.adaga,
