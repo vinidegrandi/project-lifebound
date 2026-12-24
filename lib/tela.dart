@@ -175,6 +175,38 @@ class Tela {
     if (a >= 0 && a < largura && b >= 0 && b < altura) _cor(a, b, cor);
   }
 
+  /// Uma cópia girada em volta de [centro], pixel a pixel.
+  Tela girada(double graus, Ponto centro) {
+    final r = graus * pi / 180, s = sin(r), c = cos(r);
+    final (cx, cy) = centro;
+    return _copia((x, y) {
+      final dx = x - ox - cx, dy = y - oy - cy;
+      return (
+        (cx + dx * c + dy * s).round() + ox,
+        (cy - dx * s + dy * c).round() + oy,
+      );
+    });
+  }
+
+  /// Uma cópia virada para o outro lado, com o eixo em [x].
+  Tela espelhada(double x) => _copia((a, b) => ((2 * (x + ox)).round() - a, b));
+
+  /// Cada ponto da cópia vem do ponto que [de] indica.
+  Tela _copia((int, int) Function(int x, int y) de) {
+    final nova = Tela(largura, altura, ox, oy);
+    for (var y = 0; y < altura; y++) {
+      for (var x = 0; x < largura; x++) {
+        final (a, b) = de(x, y);
+        if (a < 0 || a >= largura || b < 0 || b >= altura) continue;
+        final i = (y * largura + x) * 4, j = (b * largura + a) * 4;
+        for (var c = 0; c < 4; c++) {
+          nova.px[i + c] = px[j + c];
+        }
+      }
+    }
+    return nova;
+  }
+
   /// Contorno escuro em volta de tudo o que foi desenhado.
   void contornar() {
     final cheio = [for (var i = 3; i < px.length; i += 4) px[i] > 0];

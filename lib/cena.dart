@@ -38,8 +38,26 @@ abstract class Cena extends FlameGame {
   /// Segundos desde que a cena abriu.
   double tempo = 0;
 
-  /// Segundos que faltam de tremor na tela.
+  /// Segundos que faltam de tremor na tela, e quantos pixels ela anda.
   double tremor = 0;
+  double forcaDoTremor = 1;
+
+  /// Segundos que faltam de cena parada, no instante de um impacto.
+  double pausa = 0;
+
+  /// Velocidade da cena. Menos que 1 é câmera lenta.
+  double ritmo = 1;
+
+  /// Quanto a câmera chega perto de [focoX], sem tirar o chão do lugar.
+  double zoom = 1;
+  double focoX = 0;
+  double _zoom = 1;
+  double _foco = 0;
+
+  /// A pessoa pediu menos movimento no celular.
+  bool get calma =>
+      PlatformDispatcher.instance.accessibilityFeatures.disableAnimations ||
+      PlatformDispatcher.instance.accessibilityFeatures.reduceMotion;
   double _pontosPorPixel = 1;
   double _cameraY = 0;
 
@@ -52,6 +70,17 @@ abstract class Cena extends FlameGame {
 
   /// Primeiro pixel da arte fora da tela, à direita.
   double get bordaDireita => _cameraX + size.x / _pontosPorPixel;
+
+  /// Pontos da tela em um pixel da arte, sem contar o zoom.
+  double get pontosPorPixel => _pontosPorPixel;
+
+  /// O pedaço da arte que aparece acima do painel, sem contar o zoom.
+  Rect get vista => Rect.fromLTRB(
+    _cameraX,
+    _cameraY,
+    bordaDireita,
+    _cameraY + (size.y - alturaPainel) / _pontosPorPixel,
+  );
 
   @override
   Future<void> onLoad() async {
@@ -71,6 +100,8 @@ abstract class Cena extends FlameGame {
     final escala = max(1, (size.x * densidade / larguraMinima).floor());
     _pontosPorPixel = escala / densidade;
     camera.viewfinder.zoom = _pontosPorPixel;
+    _zoom = 1;
+    _foco = focoX = centroX;
     _cameraY = _alvoY;
     camera.viewfinder.position = Vector2(_cameraX, _cameraY);
   }
@@ -79,17 +110,32 @@ abstract class Cena extends FlameGame {
   void update(double dt) {
     // Depois de voltar do segundo plano, não pula a animação inteira.
     dt = min(dt, .05);
+    final real = dt;
+    if (pausa > 0) {
+      pausa -= dt;
+      dt = 0;
+    }
+    dt *= ritmo;
     super.update(dt);
     tempo += dt;
     if (!isLoaded) return;
     final falta = _alvoY - _cameraY;
-    _cameraY = falta.abs() < .2 ? _alvoY : _cameraY + falta * min(1, dt * 12);
-    tremor = max(0, tremor - dt);
-    double treme() => tremor > 0 ? (sorte.nextInt(5) - 2) / _pontosPorPixel : 0;
-    camera.viewfinder.position = Vector2(
-      _cameraX + treme(),
-      _cameraY + treme(),
-    );
+    _cameraY = falta.abs() < .2 ? _alvoY : _cameraY + falta * min(1, real * 12);
+    tremor = max(0, tremor - real);
+    if (tremor == 0) forcaDoTremor = 1;
+    _zoom += ((calma ? 1 : zoom) - _zoom) * min(1, real * 9);
+    if ((_zoom - 1).abs() < .004 && zoom == 1) _zoom = 1;
+    _foco += (focoX - _foco) * min(1, real * 9);
+    final alcance = calma ? 1 : (2 * forcaDoTremor).round();
+    double treme() => tremor > 0
+        ? (sorte.nextInt(2 * alcance + 1) - alcance) / _pontosPorPixel
+        : 0;
+    camera.viewfinder
+      ..zoom = _pontosPorPixel * _zoom
+      ..position = Vector2(
+        _foco - (_foco - _cameraX) / _zoom + treme(),
+        chaoY - (chaoY - _cameraY) / _zoom + treme(),
+      );
   }
 }
 

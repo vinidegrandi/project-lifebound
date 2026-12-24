@@ -9,7 +9,10 @@ import 'dart:math';
 import 'arte_itens.dart';
 import 'avatar.dart';
 import 'equipamento.dart';
+import 'poses.dart';
 import 'tela.dart';
+
+export 'poses.dart' show quadrosDaLuta;
 
 const _batata = [0x6b4a26, 0x9a7038, 0xc79d55, 0xe6c684];
 const _miolo = [0xb59a4e, 0xd9c274, 0xf1e2a0, 0xfff6cf];
@@ -443,278 +446,6 @@ class _Corpo {
 
 // ----------------------------------------------------------------------- luta
 
-/// Ângulos do boneco, virado para a direita.
-class _Pose {
-  const _Pose(
-    this.q,
-    this.tronco,
-    this.pernaF,
-    this.pernaT,
-    this.bracoF,
-    this.bracoT,
-    this.arma, {
-    this.capa = 0,
-    this.rastro,
-    this.forca = 0,
-    this.corda,
-  });
-
-  /// Quadril, com as pernas de altura média.
-  final Ponto q;
-  final double tronco;
-  final Ponto pernaF, pernaT, bracoF, bracoT;
-
-  /// Ângulo da arma. No arco, para onde ele aponta.
-  final double arma;
-  final double capa;
-  final Ponto? rastro;
-
-  /// Brilho do cajado, de 0 a 2.
-  final double forca;
-
-  /// Arco: se a corda está puxada até a mão da frente, com a flecha.
-  final bool? corda;
-
-  _Pose com({
-    double? tronco,
-    Ponto? bracoF,
-    Ponto? bracoT,
-    double? arma,
-    bool semRastro = false,
-    Ponto? rastro,
-    double forca = 0,
-    bool? corda,
-  }) => _Pose(
-    q,
-    tronco ?? this.tronco,
-    pernaF,
-    pernaT,
-    bracoF ?? this.bracoF,
-    bracoT ?? this.bracoT,
-    arma ?? this.arma,
-    capa: capa,
-    rastro: semRastro ? null : rastro ?? this.rastro,
-    forca: forca,
-    corda: corda,
-  );
-}
-
-/// 0-3 parado, 4-9 correndo, 10-15 ataque, 16-17 ferido, 18-19 vitória.
-/// O golpe acerta, ou o projétil sai, no quadro 12.
-const quadrosDaLuta = 20;
-
-_Pose _pose(int i, TipoDeArma arma) {
-  final _Pose base;
-  if (i < 4) {
-    final s = sin(i / 4 * 2 * pi);
-    base = _Pose(
-      (30, 43 + .5 * s),
-      2,
-      (12, 2 - 4 * s),
-      (-14, -16 - 4 * s),
-      (18 + 3 * s, 75),
-      (25, 70),
-      140 + 3 * s,
-      capa: 1 + s,
-    );
-  } else if (i < 10) {
-    final f = (i - 4) / 6 * 2 * pi;
-    final a = sin(f), b = sin(f + pi), c = cos(f);
-    base = _Pose(
-      (30, 42.5 - c.abs() * 1.5),
-      14,
-      (38 * a + 6, 38 * a - 18 - 26 * max(0.0, c)),
-      (38 * b + 6, 38 * b - 18 - 26 * max(0.0, -c)),
-      (-25 * a, 55 - 20 * a),
-      (25 * a + 10, 80),
-      118 - 12 * a,
-      capa: 7 + 2 * sin(2 * f),
-    );
-  } else {
-    base = const [
-      _Pose((28, 43.5), -8, (16, 4), (-14, -22), (-60, -110), (40, 80), -160),
-      _Pose(
-        (28, 44),
-        -12,
-        (20, 4),
-        (-12, -26),
-        (-140, -170),
-        (45, 80),
-        -130,
-        capa: -1,
-      ),
-      _Pose(
-        (34, 45),
-        16,
-        (48, 0),
-        (-30, -38),
-        (95, 90),
-        (-10, 30),
-        98,
-        capa: 8,
-        rastro: (200, 98),
-      ),
-      _Pose(
-        (35, 45.5),
-        22,
-        (52, 0),
-        (-34, -40),
-        (60, 50),
-        (-20, 20),
-        50,
-        capa: 9,
-        rastro: (120, 50),
-      ),
-      _Pose(
-        (34, 45),
-        18,
-        (46, 0),
-        (-30, -36),
-        (50, 50),
-        (-10, 40),
-        56,
-        capa: 5,
-      ),
-      _Pose(
-        (31, 43.5),
-        8,
-        (24, 0),
-        (-18, -24),
-        (25, 70),
-        (15, 60),
-        110,
-        capa: 2,
-      ),
-      _Pose(
-        (27, 44),
-        -18,
-        (30, 10),
-        (-4, -26),
-        (-20, 40),
-        (60, 110),
-        110,
-        capa: -3,
-      ),
-      _Pose(
-        (28, 43.5),
-        -9,
-        (22, 6),
-        (-8, -20),
-        (0, 60),
-        (50, 100),
-        125,
-        capa: -1,
-      ),
-      _Pose(
-        (30, 43),
-        -3,
-        (12, 0),
-        (-14, -14),
-        (165, 178),
-        (20, 60),
-        180,
-        capa: 2,
-      ),
-      _Pose(
-        (30, 42.4),
-        -3,
-        (12, 0),
-        (-14, -14),
-        (165, 178),
-        (20, 60),
-        180,
-        capa: 4,
-      ),
-    ][i - 10];
-  }
-  final ataque = i - 10;
-  final s = i < 4 ? sin(i / 4 * 2 * pi) : 0.0;
-  switch (arma) {
-    case TipoDeArma.espada || TipoDeArma.machado:
-      return base;
-    case TipoDeArma.adaga:
-      return switch (ataque) {
-        0 => base.com(tronco: 6, bracoF: (-50, 50), arma: 95),
-        1 => base.com(tronco: 2, bracoF: (-75, 40), arma: 95),
-        2 => base.com(bracoF: (85, 90), arma: 92, rastro: (150, 92)),
-        3 => base.com(bracoF: (70, 80), arma: 84, semRastro: true),
-        4 => base.com(bracoF: (50, 70), arma: 90),
-        8 || 9 => base,
-        _ => base.com(
-          tronco: i < 4 ? 8 : null,
-          arma: 105 + s * 3,
-          bracoT: (30, 100),
-        ),
-      };
-    case TipoDeArma.cajado:
-      return switch (ataque) {
-        0 => base.com(bracoF: (50, 120), arma: 182, forca: .5),
-        1 => base.com(bracoF: (90, 150), arma: 188, forca: 1),
-        2 => base.com(
-          tronco: 10,
-          bracoF: (85, 95),
-          arma: 135,
-          semRastro: true,
-          forca: 2,
-        ),
-        3 => base.com(
-          tronco: 12,
-          bracoF: (80, 90),
-          arma: 130,
-          semRastro: true,
-          forca: 2,
-        ),
-        4 => base.com(tronco: 8, bracoF: (60, 80), arma: 150, forca: 1),
-        6 || 7 => base.com(arma: 165),
-        8 || 9 => base.com(bracoF: (120, 160), arma: 180, forca: 1),
-        _ => base.com(
-          bracoF: (28 + 2 * s, 62),
-          bracoT: (-6, 24),
-          arma: i < 4 ? 178 : 165,
-        ),
-      };
-    case TipoDeArma.arco:
-      return switch (ataque) {
-        0 => base.com(
-          tronco: -2,
-          bracoT: (70, 86),
-          bracoF: (30, 105),
-          arma: 88,
-          corda: true,
-        ),
-        1 => base.com(
-          tronco: -6,
-          bracoT: (86, 90),
-          bracoF: (-92, 104),
-          arma: 90,
-          corda: true,
-        ),
-        2 => base.com(
-          tronco: -4,
-          bracoT: (86, 90),
-          bracoF: (-88, 150),
-          arma: 90,
-          semRastro: true,
-        ),
-        3 => base.com(
-          tronco: -4,
-          bracoT: (84, 90),
-          bracoF: (-84, 160),
-          arma: 89,
-          semRastro: true,
-        ),
-        4 => base.com(tronco: 0, bracoT: (70, 80), bracoF: (-30, 60), arma: 86),
-        5 => base.com(bracoT: (45, 75), bracoF: (-6, 40), arma: 80),
-        8 || 9 => base.com(bracoT: (150, 172), bracoF: (-8, 20), arma: 90),
-        _ => base.com(
-          bracoT: (30 + 2 * s, 66),
-          bracoF: i < 4 ? (-8, 26) : null,
-          arma: 76,
-        ),
-      };
-  }
-}
-
 const larguraDaLuta = 112, alturaDaLuta = 94;
 
 /// Onde o herói pisa, no quadro da luta.
@@ -728,21 +459,88 @@ Ponto saidaDoProjetil(Avatar v) {
       : (30, -41 - alto);
 }
 
+Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) =>
+    _desenharPostura(
+      v,
+      posturaDaLuta(quadro, v.equipamento.arma.tipo),
+      soRoupa: soRoupa,
+    );
+
+Tela desenharGesto(Avatar v, Gesto gesto, int quadro) =>
+    _desenharPostura(v, posturaDoGesto(gesto, quadro, v.equipamento.arma.tipo));
+
+/// Onde os pés mais baixos encostam, no quadro da luta.
+const _chao = 60.0;
+
+/// O boneco sem a pele: onde fica cada junta em uma postura.
+class _Juntas {
+  _Juntas(Postura p, double alto, {required bool duasMaos})
+    : osso = 8.5 * alto {
+    final (x, y) = p.q;
+    double desce(Ponto a) => anda(anda((0, 0), a.$1, osso), a.$2, osso).$2;
+    // O quadril sobe ou desce com as pernas, para os pés ficarem no chão.
+    q = p.apoiado
+        ? (x, _chao - max(desce(p.pernaF), desce(p.pernaT)))
+        : (x, y - (osso - 8.5) * 2);
+    peito = anda(q, 180 - p.tronco, 10 * alto);
+    ombro = anda(q, 180 - p.tronco, 14 * alto);
+    cabeca = anda(q, 180 - p.tronco * 1.1, 14 * alto + 7);
+    cotoveloF = anda(ombro, p.bracoF.$1, 6.5 * alto);
+    maoF = anda(cotoveloF, p.bracoF.$2, 6 * alto);
+    if (duasMaos) {
+      maoT = anda(maoF, p.arma + 180, 7);
+      cotoveloT = _cotovelo(ombro, maoT, 6.4 * alto);
+    } else {
+      cotoveloT = anda(ombro, p.bracoT.$1, 6.5 * alto);
+      maoT = anda(cotoveloT, p.bracoT.$2, 6 * alto);
+    }
+  }
+
+  final double osso;
+  late final Ponto q, peito, ombro, cabeca;
+  late final Ponto cotoveloF, maoF, cotoveloT, maoT;
+}
+
+/// Do pé do herói à ponta da arma, no quadro do gesto. No arco, à mão dele.
+Ponto pontaDaArma(Avatar v, Gesto gesto, int quadro) {
+  final arma = v.equipamento.arma;
+  final p = posturaDoGesto(gesto, quadro, arma.tipo);
+  final j = _Juntas(
+    p,
+    _Corpo(v).alto,
+    duasMaos: arma.tipo == TipoDeArma.machado,
+  );
+  final (x, y) = arma.tipo == TipoDeArma.arco
+      ? anda(j.maoT, p.arma, 6)
+      : anda(j.maoF, p.arma, comprimentoDaArma(arma));
+  return (x - _origemX, y - _origemY);
+}
+
+/// Do pé do herói ao ombro.
+Ponto ombroNoGesto(Avatar v, Gesto gesto, int quadro) {
+  final tipo = v.equipamento.arma.tipo;
+  final (x, y) = _Juntas(
+    posturaDoGesto(gesto, quadro, tipo),
+    _Corpo(v).alto,
+    duasMaos: tipo == TipoDeArma.machado,
+  ).ombro;
+  return (x - _origemX, y - _origemY);
+}
+
+/// O pé do herói, nas coordenadas do boneco.
+const _origemX = 30.0, _origemY = 62.0;
+
 /// Com [soRoupa], sem arma, escudo e aljava, para mostrar uma peça na loja.
-Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) {
+Tela _desenharPostura(Avatar v, Postura p, {bool soRoupa = false}) {
   final eq = v.equipamento;
   final corpo = _Corpo(v);
   final torso = corpo.torso;
   final tipo = eq.arma.tipo;
-  final p = _pose(quadro, tipo);
   final t = Tela(larguraDaLuta, alturaDaLuta, 20, 30);
   final alto = corpo.alto;
-  final osso = 8.5 * alto;
-  // O quadril sobe ou desce com as pernas, para os pés ficarem no chão.
-  final q = (p.q.$1, p.q.$2 - (osso - 8.5) * 2);
-  final peito = anda(q, 180 - p.tronco, 10 * alto);
-  final ombro = anda(q, 180 - p.tronco, 14 * alto);
-  final cabeca = anda(q, 180 - p.tronco * 1.1, 14 * alto + 7);
+  final juntas = _Juntas(p, alto, duasMaos: tipo == TipoDeArma.machado);
+  final _Juntas(:osso, :q, :peito, :ombro, :cabeca) = juntas;
+  final _Juntas(:cotoveloF, :maoF, :cotoveloT, :maoT) = juntas;
   final vento = p.capa * .5;
   const k = .9;
 
@@ -815,14 +613,6 @@ Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) {
     medida: (coxa: 3.4, joelho: 2.8, canela: 2.2, pe: 3),
   );
 
-  final cotoveloF = anda(ombro, p.bracoF.$1, 6.5 * alto);
-  final maoF = anda(cotoveloF, p.bracoF.$2, 6 * alto);
-  var cotoveloT = anda(ombro, p.bracoT.$1, 6.5 * alto);
-  var maoT = anda(cotoveloT, p.bracoT.$2, 6 * alto);
-  if (tipo == TipoDeArma.machado) {
-    maoT = anda(maoF, p.arma + 180, 7);
-    cotoveloT = _cotovelo(ombro, maoT, 6.4 * alto);
-  }
   corpo.braco(t, ombro, cotoveloT, maoT, 1, tras: true);
   final pf = perna(p.pernaF), pt = perna(p.pernaT);
   desenhaPerna(pt, tras: true);
@@ -921,15 +711,19 @@ Tela desenharLuta(Avatar v, int quadro, {bool soRoupa = false}) {
   } else if (tipo == TipoDeArma.arco) {
     desenharArco(t, eq.arma, maoT, p.arma, p.corda == true ? maoF : null);
   } else {
-    desenharArma(t, eq.arma, maoF, p.arma, forca: p.forca);
+    desenharArma(t, eq.arma, maoF, p.arma, forca: p.forca, virada: p.virada);
     if (tipo == TipoDeArma.machado) {
       t.elipse(maoT, 1.9, 1.8, torso.luva ?? corpo.pele);
     }
   }
   corpo.braco(t, ombro, cotoveloF, maoF, 1);
   corpo.ombro(t, ombro, 1, 1);
-  t.contornar();
-  return t;
+  final pronta = p.giro != 0
+      ? t.girada(p.giro, (q.$1 + 3, q.$2 - 6))
+      : p.deCostas
+      ? t.espelhada(_origemX)
+      : t;
+  return pronta..contornar();
 }
 
 /// Onde dobra um braço de dois ossos iguais que vai do ombro à mão.

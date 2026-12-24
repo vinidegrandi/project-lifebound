@@ -59,6 +59,16 @@ Rampa rampaDaCondicao(Condicao c) => switch (c) {
   Condicao.dreno => Tintas.vazio,
 };
 
+/// Da mão à ponta da arma.
+double comprimentoDaArma(Arma a) => switch (a) {
+  Arma.varinha => 13,
+  Arma.montante => 27,
+  Arma.florete || Arma.cajadoDeGelo || Arma.cajadoDeFogo => 20,
+  Arma.krisDaVibora || Arma.presaDeGelo || Arma.sussurro => 15,
+  Arma(tipo: TipoDeArma.adaga) => 12,
+  _ => 20,
+};
+
 /// O brilho da arma: o da condição ou, sem ela, o da magia ou do metal.
 Rampa brilhoDaArma(Arma a) => switch (a) {
   Arma(:final condicao?) => rampaDaCondicao(condicao),
@@ -1051,8 +1061,18 @@ void chapeuNoChao(Tela t, Conjunto c) {
 ///
 /// O herói golpeia para o `lado` negativo: é dele que fica o fio de uma arma de
 /// um lado só. O positivo é o das costas, virado para o herói.
-void desenharArma(Tela t, Arma arma, Ponto m, double a, {double forca = 0}) {
-  Ponto em(double d, [double lado = 0]) => anda(anda(m, a, d), a + 90, lado);
+///
+/// Nos golpes que sobem, a arma vem [virada], com o fio para cima.
+void desenharArma(
+  Tela t,
+  Arma arma,
+  Ponto m,
+  double a, {
+  double forca = 0,
+  bool virada = false,
+}) {
+  Ponto em(double d, [double lado = 0]) =>
+      anda(anda(m, a, d), a + (virada ? -90 : 90), lado);
   void barra(
     double d0,
     double l0,
