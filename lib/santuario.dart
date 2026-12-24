@@ -6,6 +6,7 @@ import 'package:flame/components.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'cena.dart';
+import 'equipamento.dart';
 import 'folha.dart';
 import 'refugios.dart';
 import 'som.dart';
@@ -61,7 +62,7 @@ class Santuario extends Cena {
   Descanso.cuidarDaArma => (
     tempo: .13,
     // Cajado e arco são lustrados com um pano, em silêncio.
-    som: arma.alcance ? null : Efeito.amolar,
+    som: arma.tipo.alcance ? null : Efeito.amolar,
   ),
 };
 

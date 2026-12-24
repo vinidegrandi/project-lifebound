@@ -3,6 +3,8 @@ library;
 
 import 'dart:math';
 
+import 'equipamento.dart';
+
 enum Sexo {
   homem('Homem'),
   mulher('Mulher');
@@ -76,74 +78,25 @@ enum Cabelo {
   final String nome;
 }
 
-enum Traje { armadura, couroLeve, manto, peles, tunica }
-
-enum Chapeu {
-  elmo('Elmo'),
-  capuz('Capuz'),
-  chapeu('Chapéu'),
-  elmoDeChifres('Elmo de chifres'),
-  gorro('Gorro');
-
-  const Chapeu(this.nome);
-  final String nome;
-}
-
-enum Arma {
-  espada(alcance: false),
-  adagaEnvenenada(alcance: false),
-  cajado(alcance: true),
-  machado(alcance: false),
-  arco(alcance: true);
-
-  const Arma({required this.alcance});
-
-  /// Ataca de longe, com um projétil.
-  final bool alcance;
-}
-
-/// A classe só diz com que equipamento a pessoa começa. O desenho recebe o
-/// equipamento, e não a classe, para a loja poder trocar cada peça depois.
 enum Classe {
-  guerreiro(
-    'Guerreiro',
-    'Armadura de aço, espada e escudo. Luta de perto.',
-    Equipamento(Traje.armadura, Arma.espada, Chapeu.elmo, escudo: true),
-  ),
+  guerreiro('Guerreiro', 'Armadura de aço, espada e escudo. Luta de perto.'),
   rogue(
     'Rogue',
     'Roupa de tecido, capuz e adaga envenenada. Golpes curtos e rápidos.',
-    Equipamento(Traje.couroLeve, Arma.adagaEnvenenada, Chapeu.capuz),
   ),
   feiticeiro(
     'Feiticeiro',
     'Manto, chapéu pontudo e cajado. Lança magia de longe.',
-    Equipamento(Traje.manto, Arma.cajado, Chapeu.chapeu),
   ),
   barbaro(
     'Bárbaro',
     'Peles, elmo de chifres e machado de duas mãos. Golpes pesados.',
-    Equipamento(Traje.peles, Arma.machado, Chapeu.elmoDeChifres),
   ),
-  arqueiro(
-    'Arqueiro',
-    'Túnica, arco e aljava. Atira flechas de longe.',
-    Equipamento(Traje.tunica, Arma.arco, Chapeu.gorro),
-  );
+  arqueiro('Arqueiro', 'Túnica, arco e aljava. Atira flechas de longe.');
 
-  const Classe(this.nome, this.descricao, this.inicial);
+  const Classe(this.nome, this.descricao);
   final String nome;
   final String descricao;
-  final Equipamento inicial;
-}
-
-class Equipamento {
-  const Equipamento(this.traje, this.arma, this.chapeu, {this.escudo = false});
-
-  final Traje traje;
-  final Arma arma;
-  final Chapeu chapeu;
-  final bool escudo;
 }
 
 class Avatar {
@@ -157,6 +110,7 @@ class Avatar {
     this.barba = true,
     this.classe = Classe.guerreiro,
     this.cobreCabeca = true,
+    this.armario = const {},
   });
 
   final Sexo sexo;
@@ -171,7 +125,14 @@ class Avatar {
   /// Luta com o elmo, o capuz ou o chapéu. No refúgio, o rosto fica à mostra.
   final bool cobreCabeca;
 
-  Equipamento get equipamento => classe.inicial;
+  /// O que o herói veste em cada classe. Falta a que nunca foi mudada.
+  final Map<Classe, Equipamento> armario;
+
+  Equipamento get equipamento => _equipamentoDe(classe);
+
+  Equipamento _equipamentoDe(Classe c) => armario[c] ?? Equipamento.inicial(c);
+
+  Avatar vestindo(Equipamento e) => com(armario: {...armario, classe: e});
 
   Avatar com({
     Sexo? sexo,
@@ -183,6 +144,7 @@ class Avatar {
     bool? barba,
     Classe? classe,
     bool? cobreCabeca,
+    Map<Classe, Equipamento>? armario,
   }) => Avatar(
     sexo: sexo ?? this.sexo,
     altura: altura ?? this.altura,
@@ -193,6 +155,7 @@ class Avatar {
     barba: barba ?? this.barba,
     classe: classe ?? this.classe,
     cobreCabeca: cobreCabeca ?? this.cobreCabeca,
+    armario: armario ?? this.armario,
   );
 
   @override
@@ -211,6 +174,8 @@ class Avatar {
     barba,
     classe,
     cobreCabeca,
+    // Uma lista só é igual a si mesma; o texto compara o conteúdo.
+    Classe.values.map((c) => _equipamentoDe(c).paraJson()).join(),
   );
 
   static Avatar sortear(Random sorte) {
@@ -238,6 +203,10 @@ class Avatar {
     'barba': barba,
     'classe': classe.name,
     'cobreCabeca': cobreCabeca,
+    'armario': {
+      for (final MapEntry(:key, :value) in armario.entries)
+        key.name: value.paraJson(),
+    },
   };
 
   /// O que faltar, ou não existir mais, fica como no herói padrão.
@@ -251,5 +220,11 @@ class Avatar {
     barba: json['barba'] as bool?,
     classe: Classe.values.asNameMap()[json['classe']],
     cobreCabeca: json['cobreCabeca'] as bool?,
+    armario: {
+      if (json['armario'] case final Map<String, dynamic> armario)
+        for (final c in Classe.values)
+          if (armario[c.name] case final Map<String, dynamic> e)
+            c: Equipamento.deJson(e, c),
+    },
   );
 }

@@ -6,10 +6,12 @@ import 'package:flame/components.dart';
 import 'package:flame/sprite.dart';
 import 'package:flutter/painting.dart' show TextStyle, Shadow;
 
+import 'arte_itens.dart';
 import 'atividades.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'cena.dart';
+import 'equipamento.dart';
 import 'folha.dart';
 import 'luta.dart';
 import 'som.dart';
@@ -28,14 +30,14 @@ class Arena extends Cena {
   Arma get _arma => _avatar.equipamento.arma;
 
   /// Quem ataca de longe mantém distância do monstro.
-  double get _heroiX => _arma.alcance ? 110 : 121;
-  double get _monstroX => _arma.alcance ? 210 : 199;
+  double get _heroiX => _arma.tipo.alcance ? 110 : 121;
+  double get _monstroX => _arma.tipo.alcance ? 210 : 199;
 
   /// Quanto o monstro para antes do herói, para golpear.
   static const _braco = 48.0;
 
   /// Segundos por quadro do ataque. O golpe acerta no começo do terceiro.
-  double get _ritmo => _arma.alcance ? .11 : .08;
+  double get _ritmo => _arma.tipo.alcance ? .11 : .08;
 
   late Lutador _heroi;
   int _trocas = 0;
@@ -115,7 +117,7 @@ class Arena extends Cena {
 
   Future<void> _treinar() async {
     final quem = _heroi..pose(Pose.atacando, depois: Pose.parado);
-    if (!_arma.alcance) return;
+    if (!_arma.tipo.alcance) return;
     await _espera(_ritmo * 2);
     if (quem == _heroi && !_lutando) await _disparar(bordaDireita + 20);
   }
@@ -123,7 +125,7 @@ class Arena extends Cena {
   /// Solta a flecha ou a magia e termina quando ela chega a [ate].
   Future<void> _disparar(double ate) async {
     final (dx, dy) = saidaDoProjetil(_avatar);
-    final magia = _arma == Arma.cajado;
+    final magia = _arma.tipo == TipoDeArma.cajado;
     final projetil = _Projetil(
       await folhaDoProjetil(_avatar),
       _heroi.position + Vector2(dx, dy),
@@ -177,10 +179,20 @@ class Arena extends Cena {
     await _espera(.35);
 
     for (final g in luta.golpes) {
+      if (g.condicao != null) {
+        _efeitoDaArma(monstro, g);
+        if (g.vidaRestante == 0) {
+          Som.jogo.tocar(voz, volume: .8, velocidade: tom * .75);
+          await _espera(.32);
+          break;
+        }
+        await _espera(.42);
+        continue;
+      }
       final quem = g.doHeroi ? _heroi : monstro;
       final alvo = g.doHeroi ? monstro : _heroi;
       final casa = g.doHeroi ? _heroiX : _monstroX;
-      if (g.doHeroi && _arma.alcance) {
+      if (g.doHeroi && _arma.tipo.alcance) {
         quem.pose(Pose.atacando);
         await _espera(_ritmo * 2);
         await _disparar(_monstroX - 14);
@@ -200,7 +212,7 @@ class Arena extends Cena {
           volume: .6,
           velocidade: !g.doHeroi
               ? .7
-              : _arma == Arma.machado
+              : _arma.tipo == TipoDeArma.machado
               ? .8
               : 1,
         );
@@ -271,17 +283,13 @@ class Arena extends Cena {
     }
     tremor = g.critico || g.vidaRestante == 0 ? .28 : .12;
     final centro = alvo.position + Vector2(g.doHeroi ? -10 : 6, -34);
-    final (clara, escura) = switch (_arma) {
-      Arma.cajado when g.doHeroi => (
-        const Color(0xFFE6FFFF),
-        const Color(0xFF35B6CF),
-      ),
-      Arma.adagaEnvenenada when g.doHeroi => (
-        const Color(0xFFDCFF9A),
-        const Color(0xFF3AA84A),
-      ),
-      _ => (const Color(0xFFFFDF83), const Color(0xFFF58A3C)),
-    };
+    final brilho = brilhoDaArma(_arma);
+    final (
+      clara,
+      escura,
+    ) = g.doHeroi && (_arma.tipo == TipoDeArma.cajado || _arma.condicao != null)
+        ? (Color(0xFF000000 | brilho[3]), Color(0xFF000000 | brilho[1]))
+        : (const Color(0xFFFFDF83), const Color(0xFFF58A3C));
     world.add(
       _Numero(
         g.critico ? '${g.dano}!' : '${g.dano}',
@@ -294,7 +302,57 @@ class Arena extends Cena {
         g.critico ? 21 : 16,
       ),
     );
-    for (var i = 0; i < (g.critico ? 16 : 9); i++) {
+    _faiscas(centro, g.critico ? 16 : 9, clara, escura);
+  }
+
+  /// Veneno, fogo, gelo e os outros, logo depois do golpe.
+  void _efeitoDaArma(Lutador monstro, Golpe g) {
+    final condicao = g.condicao!;
+    final cura = condicao == Condicao.dreno;
+    final alvo = cura ? _heroi : monstro;
+    final cor = rampaDaCondicao(condicao);
+    Som.jogo.tocar(
+      switch (condicao) {
+        Condicao.veneno => Efeito.gosma,
+        Condicao.sangramento => Efeito.corte,
+        Condicao.fogo => Efeito.graveto,
+        Condicao.gelo => Efeito.corteForte,
+        Condicao.raio || Condicao.dreno => Efeito.fantasma,
+      },
+      volume: .4,
+      velocidade: condicao == Condicao.gelo ? 1.8 : 1.4,
+    );
+    alvo.vida = g.vidaRestante;
+    final centro = alvo.position + Vector2(cura ? 0 : -6, -30);
+    world.add(
+      _Numero(
+        switch (condicao) {
+          Condicao.gelo => 'Congelado!',
+          Condicao.dreno => '+${g.dano}',
+          _ => '${g.dano}',
+        },
+        centro + Vector2(cura ? 0 : 8, -14),
+        Color(0xFF000000 | cor[2]),
+        16,
+      ),
+    );
+    _faiscas(
+      centro,
+      12,
+      Color(0xFF000000 | cor[2]),
+      Color(0xFF000000 | cor[1]),
+    );
+    if (cura) return;
+    alvo.piscar(Color(0xFF000000 | cor[2]));
+    if (g.vidaRestante == 0) {
+      Som.jogo.tocar(Efeito.queda);
+      alvo.esconderVida();
+      alvo.pose(Pose.caindo);
+    }
+  }
+
+  void _faiscas(Vector2 centro, int quantas, Color clara, Color escura) {
+    for (var i = 0; i < quantas; i++) {
       final angulo = -pi / 2 + (sorte.nextDouble() - .5) * 2.6;
       final forca = 40 + sorte.nextDouble() * 70;
       world.add(
@@ -349,12 +407,7 @@ class Lutador extends PositionComponent {
   double _vidaNaBarra = 0;
 
   static final _pintura = Paint()..filterQuality = FilterQuality.none;
-  static final _pinturaBranca = Paint()
-    ..filterQuality = FilterQuality.none
-    ..colorFilter = const ColorFilter.mode(
-      Color(0xFFFFF4D0),
-      BlendMode.srcATop,
-    );
+  var _pinturaDoBrilho = Paint();
 
   void pose(Pose p, {Pose? depois}) {
     _ticker = _animacoes[p]!.createTicker();
@@ -370,7 +423,12 @@ class Lutador extends PositionComponent {
 
   bool get andando => _destino != null;
 
-  void piscar() => _brilho = .09;
+  void piscar([Color cor = const Color(0xFFFFF4D0)]) {
+    _brilho = .09;
+    _pinturaDoBrilho = Paint()
+      ..filterQuality = FilterQuality.none
+      ..colorFilter = ColorFilter.mode(cor, BlendMode.srcATop);
+  }
 
   void mostrarVida(int maxima) {
     vida = _vidaMaxima = maxima;
@@ -411,7 +469,7 @@ class Lutador extends PositionComponent {
     _ticker.getSprite().render(
       canvas,
       position: Vector2(-pe.dx, -pe.dy),
-      overridePaint: _brilho > 0 ? _pinturaBranca : _pintura,
+      overridePaint: _brilho > 0 ? _pinturaDoBrilho : _pintura,
     );
     if (_vidaMaxima > 0) {
       const largura = 40.0;
