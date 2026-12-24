@@ -270,7 +270,25 @@ class Arena extends Cena {
     await espera(.35);
 
     final ataques = Ataques(this);
+    // Quem tem mais destreza também se mexe mais depressa.
+    final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
     for (final g in luta.golpes) {
+      if (g.virada || g.extra) {
+        numero(
+          g.virada ? 'Última força!' : 'Golpe extra!',
+          // Longe da borda, que some quando a câmera se aproxima do monstro.
+          max(heroi.position.x, vista.left + 66),
+          chaoY - heroi.alturaBarra - 12,
+          g.virada ? 0xffdf83 : 0x8ccb7a,
+          tamanho: g.virada ? 20 : 16,
+          fixo: true,
+        );
+        if (g.virada) {
+          Som.jogo.tocar(Efeito.carga, volume: .7);
+          heroi.piscar(const Color(0xFFFFDF83), .3);
+          await espera(.5);
+        }
+      }
       if (g.condicao != null) {
         await ataques.condicao(g);
       } else if (!g.doHeroi) {
@@ -278,7 +296,9 @@ class Arena extends Cena {
       } else if (g.especial) {
         await Especial(this, g).executar();
       } else {
+        ritmo = agilidade;
         await ataques.doHeroi(g);
+        ritmo = 1;
       }
       if (g.vidaRestante == 0) break;
       await espera(.2);

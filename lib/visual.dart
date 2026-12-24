@@ -17,7 +17,9 @@ abstract final class Cores {
   static const ouroClaro = Color(0xFFFFDF83);
   static const ouroEscuro = Color(0xFFA8692A);
   static const perigo = Color(0xFFFF8A6B);
+  static const bom = Color(0xFF9BE08A);
   static const forca = ouro;
+  static const destreza = Color(0xFF8CCB7A);
   static const inteligencia = Color(0xFF8FB8E8);
   static const estamina = Color(0xFFE8705A);
   static const cartao = Color(0xFF332D49);
@@ -34,6 +36,7 @@ abstract final class Cores {
 
   static Color de(Atributo a) => switch (a) {
     Atributo.forca => forca,
+    Atributo.destreza => destreza,
     Atributo.inteligencia => inteligencia,
     Atributo.estamina => estamina,
   };
@@ -382,6 +385,19 @@ abstract final class Desenhos {
     '..##.....##..',
     '..##.....##..',
   ];
+  static const pena = [
+    '.........###',
+    '.......####.',
+    '.....######.',
+    '....###.###.',
+    '...###.####.',
+    '..###.####..',
+    '..##.#####..',
+    '..#.####....',
+    '.#.####.....',
+    '.#..........',
+    '#...........',
+  ];
   static const livro = [
     '.####...####.',
     '#....#.#....#',
@@ -579,6 +595,9 @@ abstract final class Desenhos {
   ];
   static const menos = ['########', '########'];
 }
+
+/// Exemplos: '+2' e '−2'.
+String comSinal(int n) => n < 0 ? '\u2212${-n}' : '+$n';
 
 class Icone extends StatelessWidget {
   const Icone(this.desenho, {super.key, required this.cor, this.pixel = 2});

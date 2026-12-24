@@ -109,28 +109,111 @@ enum Atividade {
 }
 
 enum Monstro {
-  brutamontes('Brutamontes', altura: 74),
-  papelada('Golem de Papelada', altura: 76),
-  tijolos('Golem de Tijolos', altura: 70),
-  bota('Bota de Chumbo', altura: 68, feminino: true),
-  porta('Porta Trancada', altura: 78, feminino: true),
-  louca('Torre de Louça', altura: 86, feminino: true),
-  bola('Bola Endiabrada', altura: 73, feminino: true),
-  grimorio('Grimório Faminto', altura: 66),
-  lesma('Lesma Maga', altura: 78, feminino: true),
-  sofa('Sofá Faminto', altura: 66),
-  hamburguer('Hambúrguer Maldito', altura: 66),
-  insonia('Insônia', altura: 82, feminino: true);
+  brutamontes(
+    'Brutamontes',
+    altura: 74,
+    vida: 110,
+    ataque: 125,
+    velocidade: 80,
+  ),
+  papelada(
+    'Golem de Papelada',
+    altura: 76,
+    vida: 120,
+    ataque: 90,
+    velocidade: 90,
+  ),
+  tijolos(
+    'Golem de Tijolos',
+    altura: 70,
+    vida: 135,
+    ataque: 110,
+    velocidade: 70,
+  ),
+  bota(
+    'Bota de Chumbo',
+    altura: 68,
+    vida: 100,
+    ataque: 125,
+    velocidade: 80,
+    feminino: true,
+  ),
+  porta(
+    'Porta Trancada',
+    altura: 78,
+    vida: 150,
+    ataque: 70,
+    velocidade: 90,
+    feminino: true,
+  ),
+  louca(
+    'Torre de Louça',
+    altura: 86,
+    vida: 85,
+    ataque: 100,
+    velocidade: 115,
+    feminino: true,
+  ),
+  bola(
+    'Bola Endiabrada',
+    altura: 73,
+    vida: 90,
+    ataque: 95,
+    velocidade: 130,
+    feminino: true,
+  ),
+  grimorio(
+    'Grimório Faminto',
+    altura: 66,
+    vida: 110,
+    ataque: 115,
+    velocidade: 100,
+  ),
+  lesma(
+    'Lesma Maga',
+    altura: 78,
+    vida: 105,
+    ataque: 120,
+    velocidade: 75,
+    feminino: true,
+  ),
+  sofa('Sofá Faminto', altura: 66, vida: 140, ataque: 95, velocidade: 80),
+  hamburguer(
+    'Hambúrguer Maldito',
+    altura: 66,
+    vida: 95,
+    ataque: 80,
+    velocidade: 90,
+  ),
+  insonia(
+    'Insônia',
+    altura: 82,
+    vida: 75,
+    ataque: 85,
+    velocidade: 115,
+    feminino: true,
+  );
 
-  const Monstro(this.nome, {required this.altura, this.feminino = false});
+  const Monstro(
+    this.nome, {
+    required this.altura,
+    required this.vida,
+    required this.ataque,
+    required this.velocidade,
+    this.feminino = false,
+  });
 
   final String nome;
 
   /// Em pixels da arte, dos pés até a barra de vida.
   final double altura;
+
+  /// Em relação a um monstro comum do mesmo nível, em porcento.
+  final int vida, ataque, velocidade;
   final bool feminino;
 
   String get arquivo => '$name.png';
-  String get chegou => feminino ? 'Uma $nome apareceu!' : 'Um $nome apareceu!';
+  String chegou(int nivel) =>
+      '${feminino ? 'Uma' : 'Um'} $nome de nível $nivel apareceu!';
   String get caiu => feminino ? 'A $nome caiu!' : 'O $nome caiu!';
 }

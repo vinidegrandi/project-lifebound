@@ -8,8 +8,10 @@ import 'avatar.dart';
 import 'equipamento.dart';
 import 'rotina.dart';
 
+/// O `name` de cada valor é gravado no aparelho: não renomeie.
 enum Atributo {
   forca('força'),
+  destreza('destreza'),
   inteligencia('inteligência'),
   estamina('estamina');
 
@@ -42,7 +44,7 @@ class Progresso {
   });
 
   static const valorInicial = 5;
-  static const pontosPorNivel = 3;
+  static const pontosPorNivel = 5;
 
   final List<Registro> registros;
 
@@ -52,8 +54,10 @@ class Progresso {
 
   int get _xpTotal => registros.fold(0, (soma, r) => soma + r.atividade.xp);
 
-  /// XP para sair do [nivel] e chegar ao próximo.
-  static int xpDoNivel(int nivel) => 50 * nivel;
+  /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
+  /// de 550, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
+  /// meses.
+  static int xpDoNivel(int nivel) => 150 * nivel;
 
   (int nivel, int xp) get _nivelEXp {
     var nivel = 1;
@@ -221,6 +225,7 @@ class Salvo {
     final json = jsonDecode(texto) as Map<String, dynamic>;
     // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar' e 'compras' não
     // existem no que as primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
+    // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
