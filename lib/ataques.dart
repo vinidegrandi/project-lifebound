@@ -2,8 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'arena.dart';
-import 'arte_bosses.dart';
-import 'arte_itens.dart' show Tintas, brilhoDaArma, rampaDaCondicao;
+import 'arte_itens.dart' show brilhoDaArma, rampaDaCondicao;
 import 'avatar_arte.dart';
 import 'efeitos.dart';
 import 'equipamento.dart';
@@ -31,7 +30,11 @@ abstract class Coreografia {
 
   /// Onde os golpes acertam: o meio do corpo do monstro ou, no boss, a frente.
   double get mx => monstro.position.x - arena.frente;
-  double get my => monstro.position.y - arena.alturaDoMonstro * .48;
+  double get my =>
+      monstro.position.y - min(arena.alturaDoMonstro * .48, _alcanceDoBraco);
+
+  /// Nos bosses muito altos, os golpes não chegam ao meio do corpo.
+  static const _alcanceDoBraco = 54.0;
 
   Future<void> espera(double segundos) => arena.espera(segundos);
   Future<void> anima(double segundos, void Function(double k) passo) =>
@@ -329,6 +332,47 @@ abstract class Coreografia {
     som(arco ? Efeito.corda : Efeito.magia, .6, arco ? 1 : 1.1);
     return espera(dura);
   }
+
+  /// O herói leva [dano], fica com [resta] de vida e escorrega para trás. Vai
+  /// voltando para [casa] depois que isto termina. A [forca] vai de 1, um golpe
+  /// comum, a 3.
+  Future<void> ferirHeroi(
+    int dano,
+    int resta,
+    double casa, {
+    double forca = 1,
+  }) async {
+    final x = casa + 8, y = chao - 30, recuo = 7 * forca;
+    heroi
+      ..vida = resta
+      ..piscar(const Color(0xFFFF8A6B))
+      ..pose(Pose.ferido, depois: Pose.parado);
+    const brasa = [0x7a1a2f, 0xd6503f, 0xf2ab5c, 0xfff4d0];
+    fx
+      ..add(Estrela(x, y, 0xfff4d0, raio: 13 * forca))
+      ..add(Onda(x, y, brasa[2], raio: 22 * forca, largura: 5, dura: .28))
+      ..faiscas(
+        x,
+        y,
+        (12 * forca).round(),
+        brasa,
+        de: 120,
+        ate: 250,
+        forca: 150,
+      )
+      ..poeira(casa - 6, 7, lado: -1);
+    arena
+      ..numero('$dano', casa, y - 14, 0xff8a6b, tamanho: 16 + (forca - 1) * 6)
+      ..tremer(.18, 1.3 * forca)
+      ..pausa = .05;
+    som(Efeito.pancada, .8);
+    await anima(.1, (k) => heroi.position.x = casa - recuo * k);
+    await espera(.14);
+    // Quem caiu fica onde está.
+    if (resta > 0) {
+      anima(.2, (k) => heroi.position.x = casa - recuo * (1 - k));
+    }
+  }
 }
 
 /// Os golpes comuns, do herói e do monstro.
@@ -466,145 +510,10 @@ class Ataques extends Coreografia {
     monstro.pose(Pose.atacando);
     som(Efeito.golpe, .6, .7);
     await espera(.22);
-    await _ferirHeroi(g, casa);
+    await ferirHeroi(g.dano, g.vidaRestante, casa);
     monstro.irPara(arena.casaDoMonstro, .26, Pose.parado);
     await espera(.3);
     heroi.position.x = casa;
-  }
-
-  /// O herói leva o golpe e escorrega para trás. Vai voltando para [casa]
-  /// depois que isto termina. A [forca] vai de 1, um golpe comum, a 3.
-  Future<void> _ferirHeroi(Golpe g, double casa, {double forca = 1}) async {
-    final x = casa + 8, y = chao - 30, recuo = 7 * forca;
-    heroi
-      ..vida = g.vidaRestante
-      ..piscar(const Color(0xFFFF8A6B))
-      ..pose(Pose.ferido, depois: Pose.parado);
-    const brasa = [0x7a1a2f, 0xd6503f, 0xf2ab5c, 0xfff4d0];
-    fx
-      ..add(Estrela(x, y, 0xfff4d0, raio: 13 * forca))
-      ..add(Onda(x, y, brasa[2], raio: 22 * forca, largura: 5, dura: .28))
-      ..faiscas(
-        x,
-        y,
-        (12 * forca).round(),
-        brasa,
-        de: 120,
-        ate: 250,
-        forca: 150,
-      )
-      ..poeira(casa - 6, 7, lado: -1);
-    arena
-      ..numero(
-        '${g.dano}',
-        casa,
-        y - 14,
-        0xff8a6b,
-        tamanho: 16 + (forca - 1) * 6,
-      )
-      ..tremer(.18, 1.3 * forca)
-      ..pausa = .05;
-    som(Efeito.pancada, .8);
-    await anima(.1, (k) => heroi.position.x = casa - recuo * k);
-    await espera(.14);
-    // Quem caiu fica onde está.
-    if (g.vidaRestante > 0) {
-      anima(.2, (k) => heroi.position.x = casa - recuo * (1 - k));
-    }
-  }
-
-  /// O boss bate com a garra ou, de vez em quando, dá o golpe pesado.
-  Future<void> doBoss(Golpe g) async {
-    monstro
-      ..congelado = false
-      // Passa na frente do herói.
-      ..priority = 7;
-    await (g.especial ? _golpePesado(g) : _patada(g));
-    monstro.priority = 5;
-  }
-
-  Future<void> _patada(Golpe g) async {
-    final casa = heroi.position.x, de = mx + arena.frente;
-    monstro.pose(Pose.atacando, depois: Pose.parado);
-    som(Efeito.rugido, .3, 1.15);
-    await anima(.22, (k) => monstro.position.x = de + 7 * k);
-    som(Efeito.vento, .8, .7);
-    final ate = casa + 128;
-    await anima(.07, (k) => monstro.position.x = de + 7 + (ate - de - 7) * k);
-    await _ferirHeroi(g, casa, forca: 1.3);
-    await anima(.3, (k) {
-      monstro.position.x = ate + (arena.casaDoMonstro - ate) * k;
-    });
-  }
-
-  /// Boceja, salta e cai de barriga em cima do herói.
-  Future<void> _golpePesado(Golpe g) async {
-    final casa = heroi.position.x, de = monstro.position.x;
-    final ate = casa + 96;
-    monstro.pose(PoseDoBoss.prepara);
-    som(Efeito.rugido, .5, .5);
-    arena
-      ..escurecer(.5)
-      ..numero(
-        arena.boss!.golpe,
-        arena.vista.center.dx,
-        chao - 172,
-        0xa4b8ec,
-        tamanho: 24,
-        fixo: true,
-      );
-    for (var i = 0; i < 4; i++) {
-      arena.numero(
-        'z',
-        de - 40 - i * 7,
-        chao - 128 - i * 5,
-        0xefeaf6,
-        tamanho: 13 + i * 3,
-        fixo: true,
-      );
-      await espera(.2);
-    }
-    monstro.pose(PoseDoBoss.agacha);
-    await espera(.16);
-    monstro.pose(PoseDoBoss.salta);
-    som(Efeito.vento, .9, .6);
-    fx.poeira(de, 18);
-    await anima(.46, (k) {
-      monstro.position
-        ..x = de + (ate - de) * k
-        ..y = chao - sin(k * pi) * 64;
-    });
-    monstro
-      ..position.y = chao
-      ..pose(PoseDoBoss.cai);
-    som(Efeito.estrondo, 1, .8);
-    som(Efeito.queda, .9, .8);
-    for (var i = 0; i < 3; i++) {
-      fx.add(
-        Onda.rasteira(
-          ate - 24,
-          chao,
-          const [0xfff4d0, 0xe2d0a0, 0xb39a73][i],
-          raio: 80 + i * 34,
-          largura: 10 - i * 2,
-          dura: .4 + i * .12,
-        ),
-      );
-    }
-    fx
-      ..add(Rachadura(ate - 30, chao, Tintas.pedra, quantas: 12, alcance: 46))
-      ..pedras(ate - 40, 18)
-      ..poeira(ate - 70, 16, lado: -1)
-      ..poeira(ate + 50, 16);
-    arena.clarao(.25);
-    await _ferirHeroi(g, casa, forca: 2);
-    arena.tremer(.35, 3);
-    await espera(.3);
-    monstro.pose(PoseDoBoss.levanta);
-    arena.escurecer(0);
-    await espera(.3);
-    monstro.irPara(arena.casaDoMonstro, .55, Pose.correndo);
-    await espera(.6);
   }
 
   /// Veneno, fogo, gelo e os outros, logo depois do golpe.

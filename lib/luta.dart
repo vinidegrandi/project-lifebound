@@ -120,21 +120,22 @@ class Luta {
   /// A luta da semana, contra o [boss]. Aqui o herói pode perder.
   ///
   /// O boss começa sempre com a vida cheia, a luta é mais longa, o especial sai
-  /// duas vezes e um a cada quatro golpes do boss é o pesado.
+  /// duas vezes e, de tantos em tantos golpes, o boss dá o pesado.
   factory Luta.contraBoss(Ficha ficha, FichaDoBoss boss, {Random? sorte}) =>
       Luta._sorteada(
         ficha,
         (vida: boss.vida, dano: boss.dano, velocidade: boss.boss.velocidade),
         sorte ?? Random(),
-        noBoss: true,
+        boss: boss.boss,
       );
 
   factory Luta._sorteada(
     Ficha ficha,
     ({int vida, int dano, int velocidade}) rival,
     Random rng, {
-    bool noBoss = false,
+    Boss? boss,
   }) {
+    final noBoss = boss != null;
     final arma = ficha.equipamento?.arma;
     final condicao = arma?.condicao;
     final poder = ficha.dano;
@@ -263,9 +264,13 @@ class Luta {
           continue;
         }
         golpesDele++;
-        final pesado = noBoss && golpesDele % Boss.golpesAtePesado == 0;
+        final pesado = boss != null && golpesDele % boss.golpesAtePesado == 0;
         final contra = varia(
-          pesado ? (rival.dano * Boss.forcaDoPesado).round() : rival.dano,
+          pesado
+              ? (rival.dano *
+                        boss.forcaDoPesado(golpesDele ~/ boss.golpesAtePesado))
+                    .round()
+              : rival.dano,
         );
         // Por um fio, o herói junta as últimas forças e encerra a luta. Contra
         // o boss, não: ali ele cai.

@@ -157,7 +157,7 @@ class PainelBoss extends StatelessWidget {
             ? ''
             : proxima.certa
             ? 'Chega ${quandoChega(proxima, agenda.hoje)}. '
-                  'Até lá, fique mais forte.'
+                  '${agenda.boss.dica}'
             : 'Chega ao fechar a semana, ou no domingo.',
         style: Letras.texto,
       ),

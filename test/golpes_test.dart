@@ -145,15 +145,14 @@ void main() {
 
   for (final classe in Classe.values) {
     test('${classe.name}: a luta contra o boss chega ao fim', () async {
-      for (final arma in Arma.values.where((a) => a.classe == classe)) {
-        // Uma vitória e uma derrota.
-        for (final forca in const [0, 9000]) {
+      final armas = Arma.values.where((a) => a.classe == classe);
+      for (final (i, arma) in armas.indexed) {
+        // Uma vitória e uma derrota, cada uma contra um boss.
+        for (final (j, forca) in const [0, 9000].indexed) {
           final avatar = armado(arma);
-          final arena = Arena(
-            alturaPainel: 110,
-            avatar: avatar,
-            boss: Boss.preguica,
-          )..onGameResize(Vector2(390, 844));
+          final boss = Boss.values[(i + i ~/ 4 + j) % Boss.values.length];
+          final arena = Arena(alturaPainel: 110, avatar: avatar, boss: boss)
+            ..onGameResize(Vector2(390, 844));
           // ignore: invalid_use_of_internal_member
           await arena.load();
           // ignore: invalid_use_of_internal_member
@@ -165,10 +164,10 @@ void main() {
               classe: classe,
               equipamento: avatar.equipamento,
             ),
-            FichaDoBoss(Boss.preguica, forca),
+            FichaDoBoss(boss, forca),
             sorte: Random(1),
           );
-          final motivo = '${arma.name}, força $forca';
+          final motivo = '${arma.name}, ${boss.name}, força $forca';
           expect(luta.venceu, forca == 0, reason: motivo);
           var fim = false;
           unawaited(arena.enfrentar(luta, 3).then((_) => fim = true));
