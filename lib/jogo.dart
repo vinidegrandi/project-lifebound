@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'arena.dart';
 import 'atividades.dart';
 import 'avatar.dart';
+import 'boss.dart';
 import 'cena.dart';
 import 'formulario.dart';
 import 'equipamento.dart';
@@ -14,6 +15,7 @@ import 'ficha.dart';
 import 'luta.dart';
 import 'painel_ajustes.dart';
 import 'painel_atributos.dart';
+import 'painel_boss.dart';
 import 'painel_heroi.dart';
 import 'painel_loja.dart';
 import 'painel_lutar.dart';
@@ -25,7 +27,16 @@ import 'santuario.dart';
 import 'som.dart';
 import 'visual.dart';
 
-enum _Lugar { formulario, heroi, santuario, atributos, ajustes, loja, lutar }
+enum _Lugar {
+  formulario,
+  heroi,
+  santuario,
+  atributos,
+  ajustes,
+  loja,
+  lutar,
+  boss,
+}
 
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
@@ -59,6 +70,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   Rotina? _rotinaDaLista;
   bool _lutando = false;
 
+  /// A luta contra o boss que acabou de acontecer.
+  Duelo? _duelo;
+
   /// A loja desce para o golpe especial aparecer na tela toda.
   bool _mostrandoGolpe = false;
   bool _subiuDeNivel = false;
@@ -69,6 +83,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     alturaPainel: alturaPainel,
     refugio: Refugio.doNivel(_salvo.progresso.nivel),
     avatar: _avatar,
+    trofeus: _salvo.progresso.trofeus,
   );
 
   /// Até a pessoa criar o próprio herói, vale o cavaleiro padrão.
@@ -269,6 +284,61 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (_subiuDeNivel) Som.jogo.tocar(Efeito.nivel, volume: .8);
   }
 
+  AgendaDoBoss get _agendaDoBoss => AgendaDoBoss(_salvo, _agora);
+
+  /// O boss com a força de agora ou, se ele não está aqui, da próxima visita.
+  FichaDoBoss _fichaDoBoss(AgendaDoBoss agenda) {
+    final visita = agenda.aberta ?? agenda.proxima;
+    return FichaDoBoss(
+      agenda.boss,
+      visita == null ? 0 : forcaDoBoss(_salvo, visita),
+    );
+  }
+
+  void _irAoBoss() {
+    final agenda = _agendaDoBoss;
+    if (agenda.aberta != null) Som.jogo.trilha(Trilha.luta);
+    setState(() {
+      _duelo = agenda.feito;
+      _cena = Arena(
+        alturaPainel: _cena.alturaPainel,
+        avatar: _avatar,
+        boss: agenda.boss,
+        bossEsperando: !(_duelo?.venceu ?? false),
+      );
+      _lugar = _Lugar.boss;
+    });
+  }
+
+  Future<void> _enfrentar() async {
+    final agora = _agora;
+    final arena = _cena;
+    final agenda = _agendaDoBoss;
+    if (_lutando || arena is! Arena) return;
+    // A tela ficou aberta até a visita acabar ou o mês virar.
+    if (agenda.aberta == null || agenda.boss != arena.boss) return _irAoBoss();
+    final boss = _fichaDoBoss(agenda);
+    final luta = Luta.contraBoss(Ficha.de(_salvo.progresso, _avatar), boss);
+    final Duelo duelo = (
+      boss: boss.boss,
+      quando: agora,
+      forca: boss.forca,
+      venceu: luta.venceu,
+      sobra: luta.sobra,
+    );
+    final depois = _salvo.progresso.comDuelo(duelo);
+    _lutando = true;
+    // Salva antes da luta: fechar o app no meio não dá outra tentativa.
+    _guardar(_salvo.com(progresso: depois));
+    await arena.enfrentar(luta, boss.nivel);
+    if (!mounted) return;
+    setState(() {
+      _visivel = depois;
+      _duelo = duelo;
+      _lutando = false;
+    });
+  }
+
   void _voltar() {
     Som.jogo.trilha(Trilha.refugio);
     setState(() {
@@ -348,11 +418,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.atributos => PainelAtributos.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
+          _Lugar.boss => PainelBoss.altura,
         };
     // Durante a luta a lista não serve para nada: em telas baixas, ela desce e
     // deixa à mostra só a mensagem.
     final visivel = _mostrandoGolpe
         ? 0.0
+        : _lutando && _lugar == _Lugar.boss
+        ? margem.bottom + PainelBoss.alturaNaLuta
         : _lutando
         ? min(altura, max(margem.bottom + 96, alturaDaTela - margem.top - 400))
         : altura;
@@ -390,6 +463,17 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                   aoTocarAjustes: _lugar == _Lugar.santuario
                       ? () => _abrir(_Lugar.ajustes)
                       : null,
+                ),
+              if (_lugar == _Lugar.santuario && _salvo.rotina != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 12, 14, 0),
+                    child: BotaoDoBoss(
+                      agenda: _agendaDoBoss,
+                      aoTocar: _irAoBoss,
+                    ),
+                  ),
                 ),
               if (_subiuDeNivel) ...[
                 const SizedBox(height: 14),
@@ -489,6 +573,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoEscolher: _registrar,
                       aoVoltar: _voltar,
                     ),
+                    _Lugar.boss => _painelDoBoss(),
                   },
                 ),
               ),
@@ -499,9 +584,30 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     );
   }
 
+  Widget _painelDoBoss() {
+    final agenda = _agendaDoBoss;
+    return PainelBoss(
+      agenda: agenda,
+      boss: _fichaDoBoss(agenda),
+      heroi: Ficha.de(_salvo.progresso, _avatar),
+      lutando: _lutando,
+      resultado: _duelo,
+      aoEnfrentar: _enfrentar,
+      aoVoltar: _voltar,
+    );
+  }
+
   /// A frase do refúgio, com a novidade mais próxima.
   String get _recado {
     final proximo = Refugio.depoisDoNivel(_salvo.progresso.nivel);
+    final agenda = _agendaDoBoss;
+    if (agenda.aberta case final visita?) {
+      final fim = diasAte(agenda.hoje, visita.fim) == 0
+          ? 'ainda hoje'
+          : 'até ${diasLongos[visita.fim.weekday - 1]}';
+      return '${agenda.boss.nome} acordou! Toque '
+          '${agenda.boss.feminino ? 'nela' : 'nele'} para lutar $fim.';
+    }
     if (_trocaMarcada != null) {
       return 'O que você fez hoje? Sua rotina nova começa na segunda-feira.';
     }

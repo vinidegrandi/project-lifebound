@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/painting.dart' show Shadow, TextStyle;
 
 import 'avatar_arte.dart';
+import 'cena.dart';
 import 'efeitos.dart';
 
 const _contorno = Color(0xFF0F0B18);
@@ -93,6 +94,51 @@ class Veu extends Component {
               .withValues(alpha: min(1, _brilho)),
       );
     }
+  }
+}
+
+/// O nome e a vida do boss, no alto da tela. Fica presa à tela, sem zoom nem
+/// tremor.
+class BarraDoBoss extends Component {
+  BarraDoBoss({required this.nome, required this.vida, required this.cena});
+
+  final String nome;
+
+  /// De 0 a 1.
+  final double Function() vida;
+  final Cena cena;
+  double _idade = 0;
+
+  static final _letras = _letra(const Color(0xFFFFDF83), 27);
+
+  @override
+  void update(double dt) => _idade += dt;
+
+  @override
+  void render(Canvas canvas) {
+    final entra = min(1.0, _idade / .5);
+    final p = cena.pontosPorPixel;
+    final meio = cena.size.x / 2, topo = cena.alturaBarra + 12;
+    _letras.render(canvas, nome, Vector2(meio, topo), anchor: Anchor.topCenter);
+    final largura = (cena.size.x - 40) * entra;
+    final esquerda = meio - largura / 2;
+    void barra(double y, double w, double h, int cor, [double borda = 0]) =>
+        canvas.drawRect(
+          Rect.fromLTWH(
+            esquerda - borda,
+            topo + 33 + y - borda,
+            w + borda * 2,
+            h + borda * 2,
+          ),
+          Paint()
+            ..isAntiAlias = false
+            ..color = Color(cor),
+        );
+    barra(0, largura, p * 6, 0xFF0F0B18, p);
+    barra(0, largura, p * 6, 0xFF3A2036);
+    final cheia = largura * vida();
+    barra(0, cheia, p * 6, 0xFFC83438);
+    barra(0, cheia, p * 2, 0xFFE8705A);
   }
 }
 

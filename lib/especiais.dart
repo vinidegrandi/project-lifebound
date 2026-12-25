@@ -194,6 +194,8 @@ class Especial extends Coreografia {
 
   /// O efeito que fica no monstro depois do especial.
   void _marcar() {
+    // Contra o boss, o especial sai duas vezes.
+    fx.marcas.clear();
     switch (arma.condicao) {
       case Condicao.veneno:
         avisar('Envenenado!', cor[2]);
@@ -323,7 +325,7 @@ class Especial extends Coreografia {
       await anima(.42, (k) {
         heroi.position
           ..x = x + (casa - x) * k
-          ..y = chao - sin(k * pi) * (arena.tipo.altura + 24);
+          ..y = chao - sin(k * pi) * (arena.alturaDoMonstro + 24);
       });
       heroi
         ..position.y = chao
@@ -415,11 +417,11 @@ class Especial extends Coreografia {
       ..tinta = const Color(0x885CADE3);
     fx.add(
       BlocoDeGelo(
-        mx,
+        monstro.position.x,
         chao,
         Tintas.gelo,
-        largura: 26,
-        altura: arena.tipo.altura + 8,
+        largura: arena.larguraDoGelo + 2,
+        altura: arena.alturaDoMonstro + 8,
         dura: dura,
       ),
     );
@@ -438,7 +440,7 @@ class Especial extends Coreografia {
       fx.particula(
         Particula(
           mx + entre(-18, 18),
-          chao - entre(4, arena.tipo.altura),
+          chao - entre(4, arena.alturaDoMonstro),
           vx: entre(-110, 110),
           vy: -entre(30, 150),
           peso: 420,
@@ -508,6 +510,7 @@ class Especial extends Coreografia {
     monstro
       ..pose(Pose.ferido)
       ..rastro = cor[1];
+    if (arena.boss != null) alto *= .3;
     await anima(dura, (k) => monstro.position.y = chao - sin(k * pi) * alto);
     monstro
       ..rastro = null

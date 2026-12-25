@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'atividades.dart';
 import 'avatar.dart';
+import 'boss.dart';
 import 'equipamento.dart';
 import 'rotina.dart';
 
@@ -41,6 +42,7 @@ class Progresso {
     this.registros, {
     this.distribuidos = const {},
     this.compras = const [],
+    this.duelos = const [],
   });
 
   static const valorInicial = 5;
@@ -52,6 +54,22 @@ class Progresso {
   final Map<Atributo, int> distribuidos;
   final List<Compra> compras;
 
+  /// As lutas contra o boss, da primeira à última.
+  final List<Duelo> duelos;
+
+  /// O que muda. O resto continua igual.
+  Progresso _com({
+    List<Registro>? registros,
+    Map<Atributo, int>? distribuidos,
+    List<Compra>? compras,
+    List<Duelo>? duelos,
+  }) => Progresso(
+    registros ?? this.registros,
+    distribuidos: distribuidos ?? this.distribuidos,
+    compras: compras ?? this.compras,
+    duelos: duelos ?? this.duelos,
+  );
+
   int get _xpTotal => registros.fold(0, (soma, r) => soma + r.atividade.xp);
 
   /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
@@ -59,9 +77,9 @@ class Progresso {
   /// meses.
   static int xpDoNivel(int nivel) => 150 * nivel;
 
-  (int nivel, int xp) get _nivelEXp {
+  /// O nível de quem juntou [xp] ao todo e o que sobra dentro dele.
+  static (int nivel, int xp) nivelComXp(int xp) {
     var nivel = 1;
-    var xp = _xpTotal;
     while (xp >= xpDoNivel(nivel)) {
       xp -= xpDoNivel(nivel);
       nivel++;
@@ -69,10 +87,10 @@ class Progresso {
     return (nivel, xp);
   }
 
-  int get nivel => _nivelEXp.$1;
+  int get nivel => nivelComXp(_xpTotal).$1;
 
   /// XP já ganho dentro do nível atual.
-  int get xp => _nivelEXp.$2;
+  int get xp => nivelComXp(_xpTotal).$2;
 
   /// Cada registro fortalece um pouco o atributo da atividade.
   int valor(Atributo a) => registros.fold(
@@ -87,11 +105,12 @@ class Progresso {
         distribuidos.values.fold(0, (soma, n) => soma + n),
   );
 
-  /// Moedas de todos os registros, também os de antes de a loja existir, menos
-  /// o que já foi gasto.
+  /// Moedas de todos os registros, também os de antes de a loja existir, e dos
+  /// bosses vencidos, menos o que já foi gasto.
   int get moedas => max(
     0,
-    registros.fold(0, (soma, r) => soma + r.atividade.moedas) -
+    registros.fold(0, (soma, r) => soma + r.atividade.moedas) +
+        duelos.where((d) => d.venceu).length * Boss.premio -
         compras.fold(0, (soma, c) => soma + c.preco),
   );
 
@@ -100,28 +119,30 @@ class Progresso {
   /// Compra o [item], ou não muda nada se já for da pessoa ou faltar moeda.
   Progresso comCompra(Item item) => tem(item) || item.preco > moedas
       ? this
-      : Progresso(
-          registros,
-          distribuidos: distribuidos,
-          compras: [...compras, (item: item.id, preco: item.preco)],
-        );
+      : _com(compras: [...compras, (item: item.id, preco: item.preco)]);
+
+  /// Os bosses já vencidos, cada um com o seu troféu no refúgio.
+  Set<Boss> get trofeus => {
+    for (final d in duelos)
+      if (d.venceu) d.boss,
+  };
+
+  Progresso comDuelo(Duelo d) => _com(duelos: [...duelos, d]);
 
   /// Aplica [pontos], ou não muda nada se passarem dos pontos livres.
   Progresso comPontos(Map<Atributo, int> pontos) {
     final total = pontos.values.fold(0, (soma, n) => soma + n);
     if (total > pontosLivres) return this;
-    return Progresso(
-      registros,
+    return _com(
       distribuidos: {
         for (final a in Atributo.values)
           a: (distribuidos[a] ?? 0) + (pontos[a] ?? 0),
       },
-      compras: compras,
     );
   }
 
-  Progresso comRegistro(Tarefa t, DateTime agora) => Progresso(
-    [
+  Progresso comRegistro(Tarefa t, DateTime agora) => _com(
+    registros: [
       ...registros,
       (
         atividade: t.atividade,
@@ -130,8 +151,6 @@ class Progresso {
         atributo: t.atributo,
       ),
     ],
-    distribuidos: distribuidos,
-    compras: compras,
   );
 }
 
@@ -223,11 +242,13 @@ class Salvo {
     final texto = await SharedPreferencesAsync().getString(_chave);
     if (texto == null) return const Salvo();
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar' e 'compras' não
-    // existem no que as primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
+    // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar', 'compras' e
+    // 'duelos' não existem no que as primeiras versões salvaram, nem 'tarefa' e
+    // 'atributo' nos registros delas.
     // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
+    final bosses = Boss.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
     return Salvo(
       progresso: Progresso(
@@ -247,6 +268,17 @@ class Salvo {
         compras: [
           for (final c in json['compras'] as List? ?? const [])
             (item: c['item'] as String, preco: c['preco'] as int),
+        ],
+        duelos: [
+          for (final d in json['duelos'] as List? ?? const [])
+            if (bosses[d['boss']] case final boss?)
+              (
+                boss: boss,
+                quando: DateTime.parse(d['quando']),
+                forca: d['forca'] as int,
+                venceu: d['venceu'] as bool,
+                sobra: d['sobra'] as int,
+              ),
         ],
       ),
       diasPulados: json['diasPulados'] as int,
@@ -289,6 +321,16 @@ class Salvo {
       },
       'compras': [
         for (final c in progresso.compras) {'item': c.item, 'preco': c.preco},
+      ],
+      'duelos': [
+        for (final d in progresso.duelos)
+          {
+            'boss': d.boss.name,
+            'quando': d.quando.toIso8601String(),
+            'forca': d.forca,
+            'venceu': d.venceu,
+            'sobra': d.sobra,
+          },
       ],
       'diasPulados': diasPulados,
       'nome': nome,
