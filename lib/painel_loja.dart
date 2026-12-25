@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -9,14 +8,13 @@ import 'avatar_arte.dart';
 import 'equipamento.dart';
 import 'golpes.dart';
 import 'miniatura.dart';
+import 'pecas.dart';
 import 'progresso.dart';
-import 'som.dart';
 import 'visual.dart';
 
-const _pequeno = TextStyle(fontSize: 19, height: 1.1, color: Cores.texto);
-
-/// Armas e roupas da classe do herói. Tocar em um item o veste na arena, acima,
-/// sem comprar: a pessoa pode provar peças de várias abas juntas.
+/// Armas e roupas da classe do herói, numa vitrine. Tocar em um item o veste na
+/// arena, acima, sem comprar: a pessoa pode provar peças de várias abas juntas.
+/// O que ele faz e quanto custa aparecem uma vez só, embaixo da vitrine.
 class PainelLoja extends StatefulWidget {
   const PainelLoja({
     super.key,
@@ -29,7 +27,8 @@ class PainelLoja extends StatefulWidget {
     required this.aoVoltar,
   });
 
-  static double altura(double tela) => min(540, max(372, tela * .6));
+  /// Em telas altas, a vitrine cabe inteira, e o resto fica para a arena.
+  static double altura(double tela) => min(462, max(372, tela * .6));
 
   /// O herói com o que está usando de verdade.
   final Avatar avatar;
@@ -52,13 +51,16 @@ class _PainelLojaState extends State<PainelLoja> {
   Vaga _vaga = Vaga.arma;
   late Equipamento _prova = widget.avatar.equipamento;
 
-  /// Abre a lista perto do que está vestido.
+  /// Abre a vitrine na fileira do que está vestido.
   late ScrollController _rolagem = _rolar();
+
+  /// As armas são 8, e as peças de cada lugar, 6: a última fileira fica cheia.
+  int get _colunas => _vaga == Vaga.arma ? 4 : 3;
 
   ScrollController _rolar() {
     final onde = itensDaLoja(widget.avatar.classe, _vaga).indexOf(_escolhido);
     return ScrollController(
-      initialScrollOffset: max(0, onde - 1) * _Cartao.altura,
+      initialScrollOffset: max(0, onde ~/ _colunas) * _Vitrine.passo,
     );
   }
 
@@ -71,7 +73,6 @@ class _PainelLojaState extends State<PainelLoja> {
   Item get _escolhido => _prova.em(_vaga);
 
   void _provar(Item item) {
-    Som.jogo.tocar(Efeito.toque, volume: .4);
     setState(() => _prova = _prova.com(item));
     final vestido = widget.avatar.vestindo(_prova);
     widget.aoProvar(
@@ -82,7 +83,6 @@ class _PainelLojaState extends State<PainelLoja> {
   }
 
   void _abrir(Vaga vaga) {
-    Som.jogo.tocar(Efeito.toque, volume: .4);
     if (vaga == _vaga) return;
     final antiga = _rolagem;
     setState(() {
@@ -93,74 +93,116 @@ class _PainelLojaState extends State<PainelLoja> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        spacing: 6,
-        children: [
-          for (final v in Vaga.values)
+  Widget build(BuildContext context) {
+    final itens = itensDaLoja(widget.avatar.classe, _vaga);
+    final item = _escolhido;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            BotaoDeIcone(
+              rotulo: 'Voltar',
+              desenho: Desenhos.voltar,
+              aoTocar: widget.aoVoltar,
+            ),
+            const SizedBox(width: 12),
             Expanded(
-              child: _Aba(
-                vaga: v,
-                aberta: v == _vaga,
-                aoTocar: () => _abrir(v),
+              child: LetraIgual(
+                textos: Vaga.values.map((v) => v.nome),
+                estilo: Letras.texto.copyWith(height: 1),
+                colunas: Vaga.values.length,
+                ocupado: 3 * umPixel,
+                construir: (letra) => Row(
+                  spacing: umPixel,
+                  children: [
+                    for (final v in Vaga.values)
+                      Expanded(
+                        child: _Aba(
+                          vaga: v,
+                          letra: letra,
+                          aberta: v == _vaga,
+                          aoTocar: () => _abrir(v),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-        ],
-      ),
-      const SizedBox(height: 10),
-      if (_vaga == Vaga.cabeca && !widget.avatar.cobreCabeca)
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8),
-          child: Text(
-            'Você escolheu esconder esta peça na luta, mas ela vale igual. '
-            'Para mostrar, abra Meu herói.',
-            style: TextStyle(fontSize: 19, height: 1.1, color: Cores.texto),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Expanded(
+          child: Rolavel(
+            child: ListView(
+              key: ValueKey(_vaga),
+              controller: _rolagem,
+              padding: EdgeInsets.zero,
+              children: [
+                for (var i = 0; i < itens.length; i += _colunas)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: _Vitrine.espaco),
+                    child: Row(
+                      spacing: _Vitrine.espaco,
+                      children: [
+                        for (final item in itens.skip(i).take(_colunas))
+                          Expanded(
+                            child: _Vitrine(
+                              item: item,
+                              avatar: widget.avatar,
+                              provando: item == _escolhido,
+                              usando:
+                                  item == widget.avatar.equipamento.em(_vaga),
+                              dela: widget.progresso.tem(item),
+                              cabeNoBolso:
+                                  item.preco <= widget.progresso.moedas,
+                              aoTocar: () => _provar(item),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
-      Expanded(
-        child: ScrollConfiguration(
-          behavior: const ScrollBehavior().copyWith(
-            dragDevices: PointerDeviceKind.values.toSet(),
-          ),
-          child: ListView(
-            key: ValueKey(_vaga),
-            controller: _rolagem,
-            padding: EdgeInsets.zero,
+        const SizedBox(height: 8),
+        // Altura fixa: o botão não pula ao passar de um item a outro.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 74),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final item in itensDaLoja(widget.avatar.classe, _vaga))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: _Cartao(
-                    item: item,
-                    avatar: widget.avatar,
-                    provando: item == _escolhido,
-                    usando: item == widget.avatar.equipamento.em(_vaga),
-                    dela: widget.progresso.tem(item),
-                    aoTocar: () => _provar(item),
-                    aoVerEspecial: () =>
-                        widget.aoVerEspecial(widget.avatar.vestindo(_prova)),
-                  ),
+              _Descricao(item),
+              if (_vaga == Vaga.cabeca && !widget.avatar.cobreCabeca)
+                Text(
+                  'Você escolheu esconder esta peça na luta, mas ela vale '
+                  'igual. Para mostrar, abra Meu herói.',
+                  style: Letras.texto,
                 ),
             ],
           ),
         ),
-      ),
-      const SizedBox(height: 10),
-      Row(
-        spacing: 14,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Botao(rotulo: 'Voltar', aoTocar: widget.aoVoltar),
-          ),
-          Expanded(flex: 3, child: _acao()),
-        ],
-      ),
-      const SizedBox(height: 14),
-    ],
-  );
+        const SizedBox(height: 8),
+        Row(
+          spacing: 10,
+          children: [
+            if (item case final Arma arma)
+              Expanded(
+                flex: 4,
+                child: _VerGolpe(
+                  arma: arma,
+                  aoTocar: () =>
+                      widget.aoVerEspecial(widget.avatar.vestindo(_prova)),
+                ),
+              ),
+            Expanded(flex: 5, child: _acao()),
+          ],
+        ),
+        const SizedBox(height: 14),
+      ],
+    );
+  }
 
   Widget _acao() {
     final item = _escolhido;
@@ -183,7 +225,6 @@ class _PainelLojaState extends State<PainelLoja> {
     }
     return Botao(
       rotulo: 'Comprar por ${item.preco}',
-      desenho: Desenhos.moeda,
       principal: true,
       aoTocar: () => widget.aoComprar(item),
     );
@@ -191,99 +232,73 @@ class _PainelLojaState extends State<PainelLoja> {
 }
 
 class _Aba extends StatelessWidget {
-  const _Aba({required this.vaga, required this.aberta, required this.aoTocar});
+  const _Aba({
+    required this.vaga,
+    required this.letra,
+    required this.aberta,
+    required this.aoTocar,
+  });
 
   final Vaga vaga;
+  final TextStyle letra;
   final bool aberta;
   final VoidCallback aoTocar;
 
   @override
   Widget build(BuildContext context) {
-    final cor = aberta ? Cores.tintaNoOuro : Cores.osso;
-    return Semantics(
-      button: true,
-      selected: aberta,
-      label: vaga.nome,
-      onTap: aoTocar,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: aoTocar,
-        child: Container(
-          height: 58,
-          decoration: ShapeDecoration(
-            shape: const BordaPixel(),
-            color: aberta ? Cores.ouro : Cores.cartao,
-          ),
-          padding: const EdgeInsets.fromLTRB(3, 6, 3, 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icone(switch (vaga) {
-                Vaga.arma => Desenhos.espada,
-                Vaga.cabeca => Desenhos.elmo,
-                Vaga.torso => Desenhos.camisa,
-                Vaga.pernas => Desenhos.calca,
-                Vaga.pes => Desenhos.bota,
-              }, cor: cor),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  vaga.nome,
-                  style: TextStyle(fontSize: 19, height: 1, color: cor),
-                ),
-              ),
-            ],
-          ),
+    final cor = aberta ? Cores.osso : Cores.texto;
+    return Ladrilho(
+      rotulo: vaga.nome,
+      marcado: aberta,
+      aoTocar: aoTocar,
+      padding: const EdgeInsets.fromLTRB(3, 7, 3, 5),
+      child: SizedBox(
+        height: 44,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Icone(switch (vaga) {
+              Vaga.arma => Desenhos.espada,
+              Vaga.cabeca => Desenhos.elmo,
+              Vaga.torso => Desenhos.camisa,
+              Vaga.pernas => Desenhos.calca,
+              Vaga.pes => Desenhos.bota,
+            }, cor: cor),
+            Text(vaga.nome, maxLines: 1, style: letra.copyWith(color: cor)),
+          ],
         ),
       ),
     );
   }
 }
 
-class _Cartao extends StatelessWidget {
-  const _Cartao({
+/// Um item na vitrine: o desenho, a raridade e o preço.
+class _Vitrine extends StatelessWidget {
+  const _Vitrine({
     required this.item,
     required this.avatar,
     required this.provando,
     required this.usando,
     required this.dela,
+    required this.cabeNoBolso,
     required this.aoTocar,
-    required this.aoVerEspecial,
   });
+
+  static const espaco = 2 * umPixel;
+  static const _figura = 76.0;
+  static const _rodape = 26.0;
+
+  /// De uma fileira ao começo da próxima.
+  static const passo = _figura + _rodape + espaco;
 
   final Item item;
   final Avatar avatar;
-
-  /// Traz para a vista um cartão que estava cortado pela borda da lista.
-  void _tocar(BuildContext context) {
-    aoTocar();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!context.mounted) return;
-      for (final borda in const [
-        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      ]) {
-        Scrollable.ensureVisible(
-          context,
-          duration: const Duration(milliseconds: 200),
-          alignmentPolicy: borda,
-        );
-      }
-    });
-  }
-
-  final bool provando, usando, dela;
-  final VoidCallback aoTocar, aoVerEspecial;
-
-  /// Cada desenho ocupa o mesmo espaço, com pixels de tamanho inteiro.
-  static const _lado = ladoDoIcone * 2.0;
-
-  /// De um cartão ao começo do próximo, quando o texto não passa do desenho.
-  static const altura = _lado + 24;
+  final bool provando, usando, dela, cabeNoBolso;
+  final VoidCallback aoTocar;
 
   Widget _desenho() {
     if (item case final Arma arma) {
-      return Miniatura(
+      return Recorte(
         () => desenharIcone(arma),
         chave: arma,
         recorte: Rect.fromLTWH(
@@ -303,151 +318,191 @@ class _Cartao extends StatelessWidget {
       corDoCabelo: avatar.corDoCabelo,
       barba: false,
     ).vestindo(avatar.equipamento.com(item));
-    return Miniatura(
+    return Recorte(
       () => desenharLuta(manequim, 0, soRoupa: true),
       chave: manequim,
+      pontos: 3,
       recorte: switch (item.vaga) {
-        Vaga.cabeca => const Rect.fromLTWH(39, 34, 26, 26),
-        Vaga.torso => const Rect.fromLTWH(36, 55, 26, 26),
-        Vaga.pernas => const Rect.fromLTWH(37, 68, 26, 26),
-        _ => const Rect.fromLTWH(40, 74.5, 19.5, 19.5),
+        Vaga.cabeca => const Rect.fromLTWH(37, 35, 30, 24),
+        Vaga.torso => const Rect.fromLTWH(34, 56, 30, 24),
+        Vaga.pernas => const Rect.fromLTWH(35, 69, 30, 24),
+        _ => const Rect.fromLTWH(35, 71, 30, 24),
       },
     );
   }
 
-  String get _poder => switch (item) {
-    Arma(inicial: true, :final condicao?) => condicao.nome,
-    Arma(inicial: true) => 'Arma inicial',
-    Arma(:final dano, condicao: null) => '+$dano% dano',
-    Arma(:final dano, :final condicao?) => '+$dano% dano, ${condicao.nome}',
-    Peca(inicial: true) => 'Roupa inicial',
-    Peca(:final vida) => '+$vida% vida',
-    _ => '',
-  };
+  /// Traz para a vista um item que estava cortado pela borda da vitrine.
+  void _tocar(BuildContext context) {
+    aoTocar();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return;
+      for (final borda in const [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        Scrollable.ensureVisible(
+          context,
+          duration: duracao(context, 200),
+          alignmentPolicy: borda,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Ladrilho(
+    rotulo:
+        '${item.nome}, ${item.raridade.nome}, ${_poder(item)}, '
+        '${usando
+            ? 'Em uso'
+            : dela
+            ? 'Já é sua'
+            : '${item.preco} moedas'}',
+    marcado: provando,
+    halo: _figura / 2,
+    aoTocar: () => _tocar(context),
+    child: Column(
+      children: [
+        SizedBox(
+          height: _figura,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              _desenho(),
+              Positioned(
+                left: 7,
+                top: 7,
+                child: Icone(
+                  Desenhos.gema,
+                  cor: Cores.daRaridade(item.raridade),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: _rodape,
+          child: Align(
+            alignment: const Alignment(0, -.4),
+            child: usando
+                ? Text(
+                    'Em uso',
+                    style: Letras.texto.copyWith(height: 1, color: Cores.osso),
+                  )
+                : dela
+                ? Text(
+                    'Sua',
+                    style: Letras.texto.copyWith(height: 1, color: Cores.bom),
+                  )
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Moedas(
+                      item.preco,
+                      cor: cabeNoBolso
+                          ? null
+                          // Em cima da brasa, o cinza precisa de mais luz.
+                          : provando
+                          ? Cores.texto
+                          : Cores.apagado,
+                    ),
+                  ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+String _poder(Item item) => switch (item) {
+  Arma(inicial: true) => 'Arma inicial',
+  Arma(:final dano) => '+$dano% dano',
+  Peca(inicial: true) => 'Roupa inicial',
+  Peca(:final vida) => '+$vida% vida',
+  _ => '',
+};
+
+/// O item que está sendo provado: nome, raridade, poder e o que ele faz.
+class _Descricao extends StatelessWidget {
+  const _Descricao(this.item);
+
+  final Item item;
 
   @override
   Widget build(BuildContext context) {
-    final cor = Cores.daRaridade(item.raridade);
-    final estado = usando
-        ? 'Em uso'
-        : dela
-        ? 'Já é sua'
-        : null;
     final condicao = switch (item) {
       Arma(:final condicao?) => condicao,
       _ => null,
     };
-    final cartao = Semantics(
-      button: true,
-      selected: provando,
-      label:
-          '${item.nome}, ${item.raridade.nome}, $_poder, '
-          '${estado ?? '${item.preco} moedas'}',
-      onTap: () => _tocar(context),
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _tocar(context),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(5, 5, 12, 5),
-          child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(item.nome, style: Letras.nome),
+        Text.rich(
+          TextSpan(
             children: [
-              Container(
-                width: _lado,
-                height: _lado,
-                color: Cores.noite,
-                child: _desenho(),
+              TextSpan(
+                text: item.raridade.nome,
+                style: TextStyle(color: Cores.daRaridade(item.raridade)),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.nome,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        height: 1,
-                        color: Cores.osso,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: item.raridade.nome,
-                            style: TextStyle(color: cor),
-                          ),
-                          TextSpan(
-                            text: item.inicial
-                                ? '  Inicial'
-                                : '  ${_poder.split(', ').first}',
-                          ),
-                        ],
-                      ),
-                      style: _pequeno,
-                    ),
-                    // A explicação só aparece na arma que está sendo provada.
-                    if (condicao != null)
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: condicao.nome,
-                              style: TextStyle(
-                                color: Color(
-                                  0xFF000000 | rampaDaCondicao(condicao)[2],
-                                ),
-                              ),
-                            ),
-                            if (provando)
-                              TextSpan(text: ': ${condicao.descricao}'),
-                          ],
-                        ),
-                        style: _pequeno,
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (estado == null)
-                Moedas(item.preco)
-              else
-                Text(
-                  estado,
-                  style: _pequeno.copyWith(
-                    color: usando ? Cores.ouroClaro : null,
+              TextSpan(text: '   ${_poder(item)}'),
+            ],
+          ),
+          style: Letras.texto,
+        ),
+        if (condicao != null)
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: condicao.nome,
+                  style: TextStyle(
+                    color: Color(0xFF000000 | rampaDaCondicao(condicao)[2]),
                   ),
                 ),
-            ],
+                TextSpan(text: ': ${condicao.descricao}'),
+              ],
+            ),
+            style: Letras.texto,
+          ),
+      ],
+    );
+  }
+}
+
+/// Mostra o golpe especial da arma, com o nome dele.
+class _VerGolpe extends StatelessWidget {
+  const _VerGolpe({required this.arma, required this.aoTocar});
+
+  final Arma arma;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => Apertavel(
+    rotulo: 'Ver ${nomeDoEspecial(arma)}',
+    aoTocar: aoTocar,
+    construir: (apertado) => SizedBox(
+      height: Botao.altura,
+      child: Tecla(
+        face: const Color(0xFF423B5B),
+        luz: const Color(0xFF655D83),
+        sombra: Cores.contorno,
+        apertado: apertado,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              children: [
+                Text('Ver golpe', style: Letras.texto.copyWith(height: 1.05)),
+                Text(
+                  nomeDoEspecial(arma),
+                  style: Letras.texto.copyWith(height: 1.05, color: Cores.osso),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    );
-    return Container(
-      decoration: BoxDecoration(
-        color: Cores.cartao,
-        border: Border.all(
-          color: provando ? Cores.ouro : Cores.cartao,
-          width: 3,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          cartao,
-          if (item case final Arma arma when provando)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 5, 8, 8),
-              child: Botao(
-                rotulo: 'Ver ${nomeDoEspecial(arma)}',
-                desenho: Desenhos.espadas,
-                aoTocar: aoVerEspecial,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+    ),
+  );
 }
