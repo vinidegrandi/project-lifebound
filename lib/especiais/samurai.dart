@@ -61,7 +61,7 @@ extension _DoSamurai on Especial {
     _arremate(n, dy: 8, batida: Efeito.pancada);
     heroi.pose(Gesto.conjura);
     // Estrelinhas de tontura
-    final (x, y) = (mx, chao - arena.tipo.altura + 3);
+    final (x, y) = (mx, chao - monstro.alturaBarra + 3);
     fx.add(
       Emissor(.7, .05, (i) {
         for (final f in const [0.0, 2.1, 4.2]) {
