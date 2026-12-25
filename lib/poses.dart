@@ -25,6 +25,8 @@ class Postura {
     this.apoiado = false,
     this.giro = 0,
     this.deCostas = false,
+    this.embainhada = false,
+    this.umaMao = false,
   });
 
   /// Quadril, com as pernas de altura média.
@@ -54,6 +56,13 @@ class Postura {
 
   /// O boneco inteiro espelhado, no giro.
   final bool deCostas;
+
+  /// A katana está na bainha, com a mão da frente no cabo e a de trás na boca
+  /// da bainha.
+  final bool embainhada;
+
+  /// Só a mão da frente segura a arma de duas mãos.
+  final bool umaMao;
 
   Postura com({
     Ponto? q,
@@ -87,6 +96,8 @@ class Postura {
     apoiado: apoiado,
     giro: giro ?? this.giro,
     deCostas: deCostas ?? this.deCostas,
+    embainhada: embainhada,
+    umaMao: umaMao,
   );
 
   /// A postura a [f] do caminho até [b].
@@ -336,8 +347,32 @@ Postura posturaDaLuta(int i, Arma arma) {
           arma: 76,
         ),
       };
+    case TipoDeArma.katana:
+      // As duas mãos na frente do corpo, e a ponta na altura dos olhos.
+      if (i < 4) return base.com(bracoF: (30 + 2 * s, 78), arma: 128 + 2 * s);
+      // Corre com a lâmina para trás.
+      if (i < 10) return base.com(bracoF: (-14, 40), arma: -106);
+      return switch (ataque) {
+        // Vence de espada guardada.
+        8 || 9 when arma.saca => _guardada.com(capa: ataque == 8 ? 2 : 4),
+        _ => base,
+      };
   }
 }
+
+/// De pé, em calma, com a katana na bainha.
+const _guardada = Postura(
+  (30, 43),
+  -2,
+  (12, 2),
+  (-14, -16),
+  (18, 46),
+  (-22, 24),
+  -64,
+  capa: 2,
+  apoiado: true,
+  embainhada: true,
+);
 
 /// Os movimentos dos golpes, além dos quadros comuns da luta.
 enum Gesto {
@@ -384,7 +419,10 @@ enum Gesto {
 extension GestosDaArma on TipoDeArma {
   /// Os que a coreografia deste tipo de arma usa.
   List<Gesto> get gestos => switch (this) {
-    TipoDeArma.espada || TipoDeArma.machado || TipoDeArma.adaga => Gesto.values,
+    TipoDeArma.espada ||
+    TipoDeArma.machado ||
+    TipoDeArma.adaga ||
+    TipoDeArma.katana => Gesto.values,
     TipoDeArma.cajado => const [
       Gesto.golpe1,
       Gesto.golpe2,
@@ -420,6 +458,8 @@ Postura _p(
   double forca = 0,
   bool? corda,
   bool virada = false,
+  bool embainhada = false,
+  bool umaMao = false,
 }) => Postura(
   (x, 43),
   tronco,
@@ -433,6 +473,8 @@ Postura _p(
   corda: corda,
   virada: virada,
   apoiado: true,
+  embainhada: embainhada,
+  umaMao: umaMao,
 );
 
 Postura posturaDoGesto(Gesto gesto, int i, Arma arma) {
@@ -463,6 +505,152 @@ Postura posturaDoGesto(Gesto gesto, int i, Arma arma) {
       return _comCajado(gesto, i, volta, tremula);
     case TipoDeArma.arco:
       return _comArco(gesto, i, volta, tremula);
+    case TipoDeArma.katana:
+      return _comKatana(gesto, i, arma, volta, tremula) ??
+          _corpoACorpo(gesto, i, arma, volta, tremula);
+  }
+}
+
+/// O que a katana faz do seu jeito. O resto, nulo, é igual ao do machado.
+Postura? _comKatana(
+  Gesto gesto,
+  int i,
+  Arma arma,
+  Postura Function(Postura, double) volta,
+  double tremula,
+) {
+  if (!arma.saca) {
+    // A naginata, de cabo comprido
+    return switch (gesto) {
+      Gesto.carrega => _p(
+        29,
+        8,
+        (58, 8),
+        (-50, -34),
+        (4, 70),
+        (0, 0),
+        -58,
+        capa: 3 + tremula,
+      ),
+      Gesto.conjura => _p(
+        30,
+        -2,
+        (16, 2),
+        (-18, -16),
+        (46, 92),
+        (0, 0),
+        180,
+        capa: 3 + tremula,
+      ),
+      _ => null,
+    };
+  }
+  // Agachado, com a mão no cabo, pronto para sacar.
+  final pronto = _p(
+    27,
+    24,
+    (70, -8),
+    (-46, -68),
+    (-14, 64),
+    (-30, 0),
+    -68,
+    capa: 3,
+    embainhada: true,
+  );
+  switch (gesto) {
+    case Gesto.golpe2:
+      // O saque: a lâmina sai da bainha já cortando para cima.
+      final bate = _p(
+        39,
+        14,
+        (58, 6),
+        (-56, -50),
+        (92, 104),
+        (-40, 10),
+        108,
+        capa: 8,
+        virada: true,
+        umaMao: true,
+      );
+      final solta = _p(
+        38,
+        2,
+        (50, 6),
+        (-52, -46),
+        (140, 160),
+        (-40, 4),
+        176,
+        capa: 2,
+        virada: true,
+        umaMao: true,
+      );
+      return switch (i) {
+        0 || 1 => pronto,
+        2 => bate,
+        3 => solta,
+        4 => solta.com(capa: 0),
+        _ => volta(solta, .5),
+      };
+    case Gesto.golpe3:
+      // O corte único, na horizontal, com o corpo todo.
+      final bate = _p(
+        38,
+        33,
+        (84, 8),
+        (-62, -68),
+        (92, 92),
+        (-62, -70),
+        94,
+        capa: 12,
+        umaMao: true,
+      );
+      return switch (i) {
+        0 => pronto,
+        1 => pronto.com(q: const (26, 43), tronco: 30, capa: 5),
+        2 => pronto.com(q: const (25, 43), tronco: 34, capa: 7),
+        3 => bate,
+        4 => bate.com(capa: 9),
+        5 => bate.com(tronco: 30, capa: 6),
+        6 => volta(bate, .4),
+        _ => volta(bate, .75),
+      };
+    case Gesto.investida:
+      return pronto.com(
+        q: const (32, 43),
+        tronco: 46,
+        pernaF: const (84, 0),
+        pernaT: const (-60, -78),
+        capa: 12 + tremula,
+      );
+    case Gesto.carrega:
+      return pronto.com(capa: 3 + tremula);
+    case Gesto.conjura:
+      // Guarda a espada, devagar.
+      return switch (i) {
+        0 => _p(
+          30,
+          2,
+          (14, 2),
+          (-16, -18),
+          (60, 74),
+          (-22, 24),
+          -84,
+          umaMao: true,
+        ),
+        1 => _p(
+          30,
+          0,
+          (14, 2),
+          (-16, -18),
+          (40, 60),
+          (-22, 24),
+          -72,
+          umaMao: true,
+        ),
+        _ => _guardada,
+      };
+    case _:
+      return null;
   }
 }
 
@@ -509,7 +697,7 @@ Postura _corpoACorpo(
   double tremula,
 ) {
   final tipo = arma.tipo;
-  final machado = tipo == TipoDeArma.machado;
+  final machado = tipo == TipoDeArma.machado || tipo == TipoDeArma.katana;
   final adaga = tipo == TipoDeArma.adaga;
   // A lâmina curva nunca estoca: acertaria com as costas.
   final estoca = adaga && !arma.curva;

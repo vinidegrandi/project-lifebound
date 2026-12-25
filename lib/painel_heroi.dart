@@ -93,9 +93,9 @@ class _PainelHeroiState extends State<PainelHeroi> {
     LetraIgual(
       textos: Classe.values.map((c) => c.nome),
       estilo: Letras.texto.copyWith(height: 1),
-      colunas: _Grade.colunas,
+      colunas: _colunasDasClasses,
       ocupado: 4 * umPixel,
-      construir: (letra) => _Grade([
+      construir: (letra) => _Grade(colunas: _colunasDasClasses, [
         for (final c in Classe.values)
           Ladrilho(
             rotulo: c.nome,
@@ -203,15 +203,18 @@ class _PainelHeroiState extends State<PainelHeroi> {
     const SizedBox(height: 14),
   ];
 
-  /// Da cintura para cima, com o chapéu ou o elmo da classe.
+  /// Duas fileiras de três: em uma só, os nomes ficariam miúdos.
+  static const _colunasDasClasses = 3;
+
+  /// Da cintura para cima, com o chapéu ou o elmo e a arma da classe.
   Widget _busto(Avatar v) => Recorte(
     () => desenharLuta(v.com(cobreCabeca: true), 0),
     chave: v.com(cobreCabeca: true),
     recorte: Rect.fromLTWH(
-      34,
+      24,
       (35 - (v.altura.escala - 1) * 55).roundToDouble(),
-      34,
-      38,
+      54,
+      30,
     ),
   );
 
@@ -329,12 +332,12 @@ class _Titulo extends StatelessWidget {
 
 /// Fileiras de cinco iguais. A última fica alinhada com as outras.
 class _Grade extends StatelessWidget {
-  const _Grade(this.filhos);
+  const _Grade(this.filhos, {this.colunas = 5});
 
   static const _espaco = 2 * umPixel;
-  static const colunas = 5;
 
   final List<Widget> filhos;
+  final int colunas;
 
   @override
   Widget build(BuildContext context) => Column(

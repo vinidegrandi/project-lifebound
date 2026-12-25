@@ -45,6 +45,8 @@ abstract final class Tintas {
   static const purpura = [0x26123c, 0x43206a, 0x693798, 0x9a66c6];
   static const prata = [0x4c6a78, 0x86aab4, 0xc2dcdf, 0xf4ffff];
   static const lava = [0x2a1a1e, 0x47282a, 0x6e3a34, 0xf07a2c];
+  static const laca = [0x4e1014, 0x8e1f1c, 0xc93a28, 0xf07a4e];
+  static const flor = [0x8a2f56, 0xd46a92, 0xffb3cc, 0xfff0f5];
 }
 
 typedef Rampa = List<int>;
@@ -63,6 +65,11 @@ Rampa rampaDaCondicao(Condicao c) => switch (c) {
 double comprimentoDaArma(Arma a) => switch (a) {
   Arma.varinha => 13,
   Arma.montante => 27,
+  Arma.nodachiDoDragao => 27,
+  Arma.naginata => 28,
+  Arma.cerejeira => 25,
+  Arma.bokken => 21,
+  Arma(tipo: TipoDeArma.katana) => 23,
   Arma.florete || Arma.cajadoDeGelo || Arma.cajadoDeFogo => 20,
   Arma.krisDaVibora || Arma.presaDeGelo || Arma.sussurro => 15,
   Arma(tipo: TipoDeArma.adaga) => 12,
@@ -71,15 +78,35 @@ double comprimentoDaArma(Arma a) => switch (a) {
 
 /// O brilho da arma: o da condição ou, sem ela, o da magia ou do metal.
 Rampa brilhoDaArma(Arma a) => switch (a) {
+  Arma.cerejeira => Tintas.flor,
   Arma(:final condicao?) => rampaDaCondicao(condicao),
   Arma.varinha => Tintas.veneno,
   Arma(tipo: TipoDeArma.cajado) => Tintas.cristal,
   _ => Tintas.lamina,
 };
 
+/// Cor da bainha, que fica na cintura do samurai. Nula em quem não tem.
+Rampa? bainhaDaArma(Arma a) => switch (a) {
+  Arma.katana => Tintas.breu,
+  Arma.uchigatana => Tintas.vinho,
+  Arma.katanaDaGeada => Tintas.azul,
+  Arma.nodachiDoDragao => Tintas.lava,
+  Arma.muramasa => Tintas.purpura,
+  Arma.cerejeira => Tintas.branco,
+  _ => null,
+};
+
 // --------------------------------------------------------------------- roupas
 
-enum Ombreira { placa, pelo, espinhos, penas }
+enum Ombreira {
+  placa,
+  pelo,
+  espinhos,
+  penas,
+
+  /// Placa comprida de lâminas amarradas, da armadura do samurai.
+  lamelas,
+}
 
 /// Desenho pequeno no peito.
 enum Marca {
@@ -92,6 +119,12 @@ enum Marca {
   costelas,
   laco,
   folhas,
+
+  /// Fileiras de lâminas amarradas, da armadura do samurai.
+  lamelas,
+
+  /// As duas abas do quimono, cruzadas.
+  transpasse,
 }
 
 /// Cores do tronco e dos braços. O que é nulo fica à mostra.
@@ -143,17 +176,32 @@ class VisualDoTorso {
 }
 
 class VisualDasPernas {
-  const VisualDasPernas(this.cor, {this.tras, this.joelheira, this.longa});
+  const VisualDasPernas(
+    this.cor, {
+    this.tras,
+    this.joelheira,
+    this.longa,
+    this.larga = false,
+  });
 
   final Rampa cor;
   final Rampa? tras, joelheira;
 
   /// Saia até os pés, que cobre as pernas.
   final Rampa? longa;
+
+  /// Calça que abre para baixo, como a hakama.
+  final bool larga;
 }
 
 class VisualDosPes {
-  const VisualDosPes(this.cor, {this.tras, this.cano, this.garras = false});
+  const VisualDosPes(
+    this.cor, {
+    this.tras,
+    this.cano,
+    this.garras = false,
+    this.sola,
+  });
 
   final Rampa cor;
   final Rampa? tras;
@@ -161,6 +209,9 @@ class VisualDosPes {
   /// Faixa no alto da bota.
   final Rampa? cano;
   final bool garras;
+
+  /// Sandália ou tamanco, que aparece debaixo do pé.
+  final Rampa? sola;
 }
 
 typedef VisualDoConjunto = ({
@@ -625,6 +676,95 @@ const Map<Conjunto, VisualDoConjunto> _visuais = {
     pernas: VisualDasPernas(Tintas.marrom, joelheira: Tintas.ouro),
     pes: VisualDosPes(Tintas.ouro, cano: Tintas.branco, garras: true),
   ),
+
+  // Samurai
+  Conjunto.laca: (
+    torso: VisualDoTorso(
+      tronco: Tintas.laca,
+      manga: Tintas.marinho,
+      punho: Tintas.laca,
+      luva: Tintas.breu,
+      ombreira: Tintas.laca,
+      tipoDeOmbreira: Ombreira.lamelas,
+      saia: Tintas.laca,
+      cinto: Tintas.branco,
+      marca: Marca.lamelas,
+    ),
+    pernas: VisualDasPernas(Tintas.marinho, larga: true),
+    pes: VisualDosPes(Tintas.branco, sola: Tintas.areia),
+  ),
+  Conjunto.ronin: (
+    torso: VisualDoTorso(
+      tronco: Tintas.azul,
+      manga: Tintas.azul,
+      cinto: Tintas.areia,
+      pulsoLargo: true,
+      marca: Marca.transpasse,
+      corDaMarca: Tintas.branco,
+    ),
+    pernas: VisualDasPernas(Tintas.cinza, larga: true),
+    pes: VisualDosPes(Tintas.areia, sola: Tintas.couro),
+  ),
+  Conjunto.monge: (
+    torso: VisualDoTorso(
+      tronco: Tintas.branco,
+      manga: Tintas.branco,
+      tira: Tintas.mostarda,
+      cinto: Tintas.mostarda,
+      pulsoLargo: true,
+      marca: Marca.transpasse,
+      corDaMarca: Tintas.cinza,
+    ),
+    pernas: VisualDasPernas(Tintas.marrom, larga: true),
+    pes: VisualDosPes(Tintas.branco, sola: Tintas.madeira),
+  ),
+  Conjunto.raposa: (
+    torso: VisualDoTorso(
+      tronco: Tintas.branco,
+      manga: Tintas.branco,
+      capa: Tintas.fogo,
+      capaCurta: true,
+      cinto: Tintas.ouro,
+      pulsoLargo: true,
+      gola: Tintas.fogo,
+      marca: Marca.transpasse,
+      corDaMarca: Tintas.laca,
+    ),
+    pernas: VisualDasPernas(Tintas.laca, larga: true),
+    pes: VisualDosPes(Tintas.fogo, sola: Tintas.breu, garras: true),
+  ),
+  Conjunto.oni: (
+    torso: VisualDoTorso(
+      tronco: Tintas.breu,
+      manga: Tintas.sangue,
+      punho: Tintas.ferro,
+      luva: Tintas.ferro,
+      ombreira: Tintas.breu,
+      tipoDeOmbreira: Ombreira.lamelas,
+      saia: Tintas.breu,
+      cinto: Tintas.areia,
+      marca: Marca.lamelas,
+      corDaMarca: Tintas.sangue,
+    ),
+    pernas: VisualDasPernas(Tintas.vinho, larga: true),
+    pes: VisualDosPes(Tintas.breu, sola: Tintas.sangue, garras: true),
+  ),
+  Conjunto.xogum: (
+    torso: VisualDoTorso(
+      tronco: Tintas.breu,
+      manga: Tintas.purpura,
+      punho: Tintas.ouro,
+      luva: Tintas.breu,
+      capa: Tintas.laca,
+      ombreira: Tintas.ouro,
+      tipoDeOmbreira: Ombreira.lamelas,
+      saia: Tintas.ouro,
+      cinto: Tintas.laca,
+      marca: Marca.lamelas,
+    ),
+    pernas: VisualDasPernas(Tintas.purpura, larga: true),
+    pes: VisualDosPes(Tintas.breu, cano: Tintas.ouro, sola: Tintas.ouro),
+  ),
 };
 
 // -------------------------------------------------------------------- chapéus
@@ -637,6 +777,9 @@ bool elmoFechado(Conjunto c) => const {
   Conjunto.obsidiana,
   Conjunto.dragao,
   Conjunto.falcao,
+  Conjunto.monge,
+  Conjunto.oni,
+  Conjunto.xogum,
 }.contains(c);
 
 /// Chapéu, capuz ou elmo do [conjunto] na cabeça de centro [h].
@@ -682,6 +825,24 @@ void desenharChapeu(
   void capuz(Rampa cor) {
     m(-3.6, -2.4, -5, 6, 4.8, 3.2, cor);
     m(-3, -5.6, 3.6, -6, 3, 2, cor);
+  }
+
+  // Casco do samurai, com a aba da frente e as da nuca.
+  void kabuto(Rampa cor, Rampa borda, {bool abas = true}) {
+    if (abas) {
+      forma(
+        [(-6.4, -4.4), (-1.4, -3.4), (-2.4, 4.4), (-11, 6.4), (-9.4, 1)],
+        cor,
+        .1,
+      );
+      m(-7.6, -.6, -1.8, .4, .4, .4, borda);
+      m(-11, 6, -2.4, 4.2, .6, .6, borda);
+    }
+    m(-3, -5.6, 2.4, -6, 4, 3.6, cor);
+    for (final x in const [-3.6, -.4, 2.8]) {
+      m(-.4 + x * .3, -9.4, x, -4, .3, .3, borda);
+    }
+    m(-6.6, -3, 7.8, -4.2, 1.2, .9, borda);
   }
 
   void rostoDeBicho(Rampa cor, {required bool redondo}) {
@@ -1006,6 +1167,123 @@ void desenharChapeu(
       for (var x = 3.0; x < 7; x++) {
         p(x, 2, Tintas.ouro[0]);
       }
+
+    // Samurai
+    case Conjunto.laca:
+      // Os chifres dourados, o casco e as abas da nuca
+      m(1.4, -8, -.6, -13, 1.2, 1, Tintas.ouro);
+      m(-.6, -13, 1, -17, 1, .4, Tintas.ouro);
+      kabuto(Tintas.laca, Tintas.breu);
+      m(4.4, -7, 7.6, -11.6, 1.3, 1.1, Tintas.ouro);
+      m(7.6, -11.6, 7, -16, 1.1, .4, Tintas.ouro);
+      bola(4.2, -6.4, 1.4, 1.4, Tintas.ouro);
+      if (!noChao) m(-1.4, -2, 1.4, 6, .6, .6, Tintas.branco);
+    case Conjunto.ronin:
+      forma(
+        [(-11.6, -2.6), (-1.6, -11.6), (1.4, -11.8), (11.6, -4)],
+        Tintas.areia,
+        .1,
+      );
+      forma([(0, -3.4), (.4, -11.8), (11.6, -4)], Tintas.areia, .5);
+      for (final x in const [-7.0, -3.6, 3.8, 7.4]) {
+        m(x * .16, -10.6, x, -4, .3, .3, Tintas.couro);
+      }
+      m(-11.6, -2.6, 11.6, -4, .8, .8, Tintas.couro);
+      if (!noChao) m(-1.6, -2, 1.6, 6, .6, .6, Tintas.laca);
+    case Conjunto.monge:
+      forma(
+        [(-3, -11), (3, -11.4), (6, -8), (7.6, 5.4), (-7.6, 6), (-6, -7.4)],
+        Tintas.areia,
+        .1,
+      );
+      forma(
+        [(1, -11.4), (3, -11.4), (6, -8), (7.6, 5.4), (3, 5.8)],
+        [...Tintas.areia],
+        .5,
+      );
+      // A trama da palha e a janelinha para enxergar
+      for (var y = -9.0; y < 5; y += 2) {
+        for (var x = -5.0; x < 7; x += 3) {
+          p(x + (y + 9) % 4 * .75, y, Tintas.couro[2]);
+          p(x + (y + 9) % 4 * .75 + 1, y, Tintas.couro[2]);
+        }
+      }
+      m(-6.4, -6.6, 6, -7.2, .6, .6, Tintas.couro);
+      m(-7.6, 5.8, 7.6, 5.2, .8, .8, Tintas.couro);
+      for (final x in const [3.0, 5.0]) {
+        p(x, -1, contorno);
+        p(x, 0, contorno);
+      }
+    case Conjunto.raposa:
+      forma([(-5.6, -4), (-6, -11), (0, -6)], Tintas.branco, .1);
+      p(-4.4, -7.6, Tintas.laca[2]);
+      m(-6.4, -2, 0, -3, .8, .8, Tintas.laca);
+      bola(1.4, -.8, 5.2, 6.2, Tintas.branco);
+      forma([(-1.6, -5), (.4, -12.4), (4.6, -4.6)], Tintas.branco, .5);
+      m(.8, -6.6, .8, -8.6, .9, .4, Tintas.laca);
+      m(3.6, 1.6, 9, 3.4, 2.7, .9, Tintas.branco);
+      p(10, 3, contorno);
+      // Olhos puxados e pintura
+      for (final (x, y) in const [(2.0, .6), (3.0, 0.0), (4.4, -.8)]) {
+        p(x, y, contorno);
+        p(x + .4, y - 1.4, Tintas.laca[2]);
+      }
+      for (final (x, y) in const [
+        (.4, 3.0),
+        (1.6, 3.6),
+        (.8, 5.0),
+        (6.0, 4.4),
+      ]) {
+        p(x, y, Tintas.laca[2]);
+      }
+      for (final x in const [5.0, 6.0, 7.0]) {
+        p(x, 4.6, Tintas.laca[1]);
+      }
+    case Conjunto.oni:
+      // A juba branca desce pelas costas
+      m(-3, -6, -8 - vento * .5, 3, 4.6, 4, Tintas.branco);
+      m(-8 - vento * .5, 3, -9.6 - vento, 12, 4, 1.4, Tintas.branco);
+      m(-3.4, -8, 2, -8.4, 3, 2.2, Tintas.branco);
+      m(1, -7, -.6, -12, 1.7, 1.1, Tintas.osso);
+      m(-.6, -12, 1.2, -16, 1.1, .4, Tintas.osso);
+      bola(1, .4, 5.2, 6, Tintas.sangue);
+      m(4.4, -6, 7.6, -10.4, 1.7, 1.2, Tintas.osso);
+      m(7.6, -10.4, 7, -14.6, 1.2, .4, Tintas.osso);
+      m(5, .6, 7.4, 1.4, 1.7, 1.2, Tintas.sangue);
+      m(2, -2.6, 6, -1.4, .9, .9, Tintas.breu);
+      p(4, 0, Tintas.raio[2]);
+      p(5, 0, Tintas.raio[3]);
+      for (var x = 2.0; x < 7; x++) {
+        p(x, 4, contorno);
+      }
+      for (final (x, y) in const [(3.0, 3.0), (3.0, 5.0), (6.0, 3.0)]) {
+        p(x, y, Tintas.osso[3]);
+      }
+    case Conjunto.xogum:
+      kabuto(Tintas.breu, Tintas.ouro);
+      // A lua dourada na testa, maior de um lado
+      t.tira([
+        for (final (x, y, r) in const [
+          (-3.6, -15.0, .3),
+          (-2.6, -11.4, 1.0),
+          (.6, -8.4, 1.5),
+          (4.6, -7.6, 1.7),
+          (8.6, -9.2, 1.5),
+          (11.0, -13.0, 1.0),
+          (11.2, -18.0, .3),
+        ])
+          (em(x, y), r * k),
+      ], Tintas.ouro);
+      // Meia máscara
+      if (!noChao) {
+        bola(1.6, .4, 5, 6, Tintas.ferro);
+        m(0, -3.6, 6, -3, 1.2, 1.2, Tintas.breu);
+        m(5, 2, 7, 2.6, 1.6, 1, Tintas.ferro);
+        p(4, -1, Tintas.ouro[3]);
+        p(5, -1, Tintas.ouro[2]);
+        m(2, 4, 6, 4.4, .7, .7, Tintas.ouro);
+        kabuto(Tintas.breu, Tintas.ouro, abas: false);
+      }
   }
 }
 
@@ -1048,7 +1326,9 @@ void chapeuNoChao(Tela t, Conjunto c) {
         Conjunto.arquimago ||
         Conjunto.guerra ||
         Conjunto.cacador ||
-        Conjunto.elfico => -3.0,
+        Conjunto.elfico ||
+        Conjunto.ronin => -3.0,
+        Conjunto.oni => 11.0,
         _ => 7.0,
       };
       desenharChapeu(t, c, (28, -base - .5), -1, .9, noChao: true);
@@ -1097,6 +1377,23 @@ void desenharArma(
   void punho(Rampa guarda, {Rampa cabo = Tintas.couro, double largura = 3.4}) {
     barra(2.5, largura, 2.5, -largura, 1, 1, guarda);
     barra(0, 0, -3, 0, 1, 1.2, cabo);
+  }
+
+  // Lâmina que se curva para as costas, com o fio no lado do monstro.
+  void katana(double ate, double raio, Rampa cor) => lamina([
+    (3, 0, raio),
+    (ate * .5, -.6, raio),
+    (ate * .82, .2, raio * .95),
+    (ate, 2, .4),
+  ], cor);
+
+  // Cabo de duas mãos, trançado, com a guarda redonda.
+  void cabo(Rampa guarda, Rampa trama, {double largura = 2.5}) {
+    barra(1, 0, -7, 0, 1.2, 1.2, trama);
+    for (final d in const [-1.0, -3.0, -5.0]) {
+      p(d, 0, Tintas.osso[2]);
+    }
+    barra(2.4, largura, 2.4, -largura, .9, .9, guarda);
   }
 
   // Lâmina que ondula, em chamas ou como cobra.
@@ -1492,6 +1789,69 @@ void desenharArma(
       p(24, -8, Tintas.raio[3]);
       p(25, 0, Tintas.raio[2]);
       p(24, 8, Tintas.raio[3]);
+
+    // Samurai
+    case Arma.katana:
+      katana(23, 1.1, Tintas.lamina);
+      cabo(Tintas.ouro, Tintas.breu);
+    case Arma.bokken:
+      katana(21, 1.4, Tintas.madeira);
+      barra(3, 0, -7, 0, 1.4, 1.5, Tintas.madeira);
+      barra(1, 0, -5, 0, 1.4, 1.4, Tintas.areia);
+    case Arma.naginata:
+      haste(de: -16, ate: 14, cor: Tintas.laca);
+      lamina(const [
+        (14, 0, 1.4),
+        (20, -1, 1.9),
+        (25, .4, 1.6),
+        (28.4, 3, .4),
+      ], Tintas.lamina);
+      barra(14, 2.4, 14, -2.4, 1, 1, Tintas.ouro);
+      barra(11.6, 0, 9.4, 0, 1.6, 1.6, Tintas.branco);
+    case Arma.uchigatana:
+      katana(23, 1.3, Tintas.lamina);
+      barra(7, -.8, 18, -.4, .5, .6, Tintas.sangue);
+      cabo(Tintas.ferro, Tintas.sangue);
+      gotas(Tintas.sangue, const [12, 18]);
+    case Arma.katanaDaGeada:
+      katana(23, 1.5, Tintas.gelo);
+      for (final (d, l) in const [(8.0, 2.6), (13.0, 3.2), (18.0, 4.0)]) {
+        barra(d - 2, 0, d, l, 1.1, .3, Tintas.gelo);
+      }
+      cabo(Tintas.prata, Tintas.azul);
+      for (final (d, l) in const [(10.0, -4.0), (17.0, -4.6), (22.0, -2.0)]) {
+        p(d, l, Tintas.gelo[3]);
+      }
+    case Arma.nodachiDoDragao:
+      katana(27, 1.8, Tintas.breu);
+      barra(5, -1, 23, -1, .8, .5, Tintas.fogo);
+      cabo(Tintas.ouro, Tintas.laca, largura: 3);
+      for (final (d, l) in const [(9.0, -4.0), (15.0, -4.6), (21.0, -3.6)]) {
+        p(d, l, Tintas.fogo[2]);
+        p(d + 1, l - 1, Tintas.fogo[1]);
+      }
+    case Arma.muramasa:
+      katana(24, 1.6, Tintas.breu);
+      barra(4, -.6, 20, -.4, .6, .5, Tintas.vazio);
+      cabo(Tintas.osso, Tintas.purpura);
+      bola(2.6, 1.3, Tintas.sangue);
+      for (final (d, l) in const [(8.0, -3.6), (14.0, 3.6), (20.0, -3.0)]) {
+        p(d, l, Tintas.vazio[3]);
+        p(d + 1, l, Tintas.vazio[1]);
+      }
+    case Arma.cerejeira:
+      katana(25, 1.5, Tintas.flor);
+      barra(5, .4, 18, .6, .4, .4, Tintas.branco);
+      cabo(Tintas.ouro, Tintas.branco, largura: 2.8);
+      // A flor na guarda e as pétalas soltas
+      for (var i = 0; i < 5; i++) {
+        t.elipse(anda(em(2.6), i * 72.0, 1.7), 1.2, 1.2, Tintas.flor);
+      }
+      p(2.6, 0, Tintas.ouro[3]);
+      for (final (d, l) in const [(10.0, 4.0), (16.0, -4.0), (22.0, 5.0)]) {
+        p(d, l, Tintas.flor[2]);
+        p(d + 1, l, Tintas.flor[1]);
+      }
 
     // Os arcos têm um desenho próprio
     case _:

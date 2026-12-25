@@ -268,7 +268,7 @@ class Arena extends Cena {
         cor: cor,
         dura: segundos,
         rosto: _folhaDoHeroi,
-        alturaDoRosto: alturaNaLuta(_avatar),
+        alturaDoRosto: alturaDoRosto(_avatar),
         largura: size.x,
         meio: alturaBarra + (size.y - alturaPainel - alturaBarra) * .3,
         pixel: pontosPorPixel,

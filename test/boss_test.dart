@@ -302,7 +302,9 @@ void main() {
           }
         }
       }
-      expect(vitorias, inInclusiveRange(200, 950));
+      // Nem impossível nem de graça, com 200 lutas de cada classe.
+      final lutas = 200 * Classe.values.length;
+      expect(vitorias / lutas, inInclusiveRange(0.2, 0.95));
     });
   });
 

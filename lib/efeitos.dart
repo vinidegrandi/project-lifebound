@@ -69,6 +69,7 @@ class Particula {
     this.alvo,
     this.espera = 0,
     this.curva = 0,
+    this.balanca = 0,
   });
 
   double x, y, vx, vy;
@@ -89,6 +90,9 @@ class Particula {
   /// Depois de [espera], vai até lá.
   final Ponto Function()? alvo;
   final double espera, curva;
+
+  /// Vai de um lado para o outro enquanto cai, como uma pétala.
+  final double balanca;
 
   double idade = 0;
   (double, double, double)? _partida;
@@ -249,6 +253,34 @@ class Efeitos {
     }
   }
 
+  /// Pétalas que caem devagar, espalhadas até [largura] para cada lado.
+  void petalas(
+    double x,
+    double y,
+    int quantas,
+    Rampa cor, {
+    double largura = 30,
+    double forca = 0,
+  }) {
+    for (var i = 0; i < quantas; i++) {
+      final a = entre(0, _volta), v = entre(.2, 1) * forca;
+      particula(
+        Particula(
+          x + entre(-largura, largura),
+          y + entre(-6, 6),
+          vx: cos(a) * v + entre(-16, 6),
+          vy: sin(a) * v + entre(4, 16),
+          peso: 26,
+          freio: 1.3,
+          dura: entre(1.2, 2.8),
+          tamanho: algum(const [1, 2, 2, 3]),
+          cores: [cor[3], cor[2], cor[2], cor[1]],
+          balanca: entre(16, 40),
+        ),
+      );
+    }
+  }
+
   void bolhas(
     double x,
     double y,
@@ -293,7 +325,7 @@ class Efeitos {
       final f = exp(-p.freio * dt);
       p.vx *= f;
       p.vy = p.vy * f + p.peso * dt;
-      p.x += p.vx * dt;
+      p.x += (p.vx + sin(p.idade * 5 + p.y * .1) * p.balanca) * dt;
       p.y += p.vy * dt;
       if (p.y > chaoY - 1 && p.vy > 0) {
         if (p.mancha) {
@@ -1348,6 +1380,546 @@ class Serpente extends Visual {
       ..retangulo(p(.9, -1).$1, p(.9, -1).$2, 2, 2, 0xffe060)
       ..opacidade = 1;
     q.luz(hx, hy, g * 5, cor[1], .5 * some);
+  }
+}
+
+/// O dragão do Oriente: uma [Serpente] com crina, chifres e bigodes.
+class Dragao extends Serpente {
+  Dragao(
+    super.caminho,
+    super.cor, {
+    super.grossura = 6,
+    super.corpo = .6,
+    super.chegada = .8,
+    required super.dura,
+  });
+
+  Ponto get cabeca => caminho(_limita(k / chegada));
+
+  @override
+  void passar(double dt, Efeitos fx) {
+    if (k > chegada) return;
+    final (x, y) = cabeca;
+    fx.chamas(x, y, 3, largura: grossura, forca: .5, cor: cor);
+  }
+
+  @override
+  void desenhar(Quadro q) {
+    final ate = _limita(k / chegada), some = min(1.0, (1 - k) / .2);
+    q.malha.opacidade = some;
+    // A crina, em pontas que ondulam ao longo das costas
+    for (var i = 26; i > 0; i--) {
+      final f = ate - corpo * i / 26;
+      if (f < .01) continue;
+      final (x, y) = caminho(f);
+      final (ax, ay) = caminho(f - .01);
+      final d = atan2(y - ay, x - ax);
+      final g = grossura * (1 - pow(i / 26, 3) * .7);
+      final o = sin(idade * 14 + i) * g * .5;
+      for (final lado in const [-1.0, 1.0]) {
+        final (nx, ny) = (-sin(d) * lado, cos(d) * lado);
+        q.malha.poligono([
+          (
+            x + nx * g * .6 + cos(d) * g * .6,
+            y + ny * g * .6 + sin(d) * g * .6,
+          ),
+          (
+            x + nx * g * 2.1 - cos(d) * (g + o),
+            y + ny * g * 2.1 - sin(d) * (g + o),
+          ),
+          (
+            x + nx * g * .6 - cos(d) * g * .6,
+            y + ny * g * .6 - sin(d) * g * .6,
+          ),
+        ], cor[i.isEven ? 0 : 1]);
+      }
+      if (i % 4 == 0) q.luz(x, y, g * 4, cor[1], .22 * some);
+    }
+    super.desenhar(q);
+    q.malha.opacidade = some;
+    final (hx, hy) = caminho(ate);
+    final (ax, ay) = caminho(max(0, ate - .03));
+    final a = atan2(hy - ay, hx - ax), g = grossura;
+    Ponto p(double d, double l) => (
+      hx + cos(a) * d * g - sin(a) * l * g,
+      hy + sin(a) * d * g + cos(a) * l * g,
+    );
+    for (final s in const [-1.0, 1.0]) {
+      final o = sin(idade * 12 + s) * .5;
+      q.malha
+        // Chifres
+        ..poligono([
+          p(-.2, s * 1.2),
+          p(-2.4, s * 2.6),
+          p(-4, s * 2.3),
+          p(-1.2, s * .8),
+        ], 0xfff4d0)
+        ..linha(p(-2.2, s * 2.4), p(-2.8, s * 3.6), 0xe2d0a0, 2)
+        // Bigodes
+        ..linha(p(2.6, s * .8), p(1, s * 2.6 + o), cor[3])
+        ..linha(p(1, s * 2.6 + o), p(-1.6, s * 3 - o), cor[2]);
+    }
+    q.malha.opacidade = 1;
+  }
+}
+
+/// Máscara de demônio que voa pelo [caminho].
+class Oni extends Visual {
+  Oni(
+    this.caminho,
+    this.cor, {
+    this.escala = 2,
+    this.paraTras = false,
+    required double dura,
+    super.atras,
+  }) : super(dura);
+
+  final Ponto Function(double k) caminho;
+  final Rampa cor;
+  final double escala;
+
+  /// Olha para a esquerda.
+  final bool paraTras;
+
+  static const _rosto = [
+    'w...........w',
+    'ww.........ww',
+    '.ww.xxxxx.ww.',
+    '.xwx#####xwx.',
+    '.x#########x.',
+    'x#xx#####xx#x',
+    'x##oox#xoo##x',
+    'x+##ox#xo##+x',
+    'x++###+###++x',
+    '.x#+#+++#+#x.',
+    '.x#xxxxxxx#x.',
+    '.x#wxwxwxw#x.',
+    '..x#wxxxw#x..',
+    '...xx###xx...',
+    '.....xxx.....',
+  ];
+
+  /// Dobra o desenho arredondando as escadas (Scale2x), para o rosto grande
+  /// não ficar feito de blocos.
+  static List<String> _dobrar(List<String> d) {
+    String em(int x, int y) =>
+        y < 0 || y >= d.length || x < 0 || x >= d[y].length ? '.' : d[y][x];
+    final saida = <String>[];
+    for (var y = 0; y < d.length; y++) {
+      final cima = StringBuffer(), baixo = StringBuffer();
+      for (var x = 0; x < d[y].length; x++) {
+        final p = em(x, y);
+        final (a, b) = (em(x, y - 1), em(x + 1, y));
+        final (c, e) = (em(x - 1, y), em(x, y + 1));
+        cima
+          ..write(c == a && c != e && a != b ? a : p)
+          ..write(a == b && a != c && b != e ? b : p);
+        baixo
+          ..write(e == c && e != b && c != a ? c : p)
+          ..write(b == e && b != a && e != c ? e : p);
+      }
+      saida
+        ..add('$cima')
+        ..add('$baixo');
+    }
+    return saida;
+  }
+
+  static final _grande = _dobrar(_dobrar(_rosto));
+
+  @override
+  void desenhar(Quadro q) {
+    final (x, y) = caminho(k);
+    final v = min(1.0, min(k / .15, (1 - k) / .2));
+    final s = escala;
+    // Labareda fria atrás da cabeça
+    for (var i = 0; i < 7; i++) {
+      final a = (i - 3) * .32;
+      final l = (11 + 2.4 * sin(idade * 16 + i * 2)) * s;
+      q.malha
+        ..opacidade = .55 * v
+        ..poligono([
+          (x + sin(a - .2) * 6 * s, y - cos(a - .2) * 5 * s),
+          (x + sin(a) * l, y - cos(a) * l),
+          (x + sin(a + .2) * 6 * s, y - cos(a + .2) * 5 * s),
+        ], cor[i.isEven ? 1 : 0]);
+    }
+    q.malha.opacidade = v;
+    final (desenho, t) = s < 4 ? (_rosto, s) : (_grande, s / 4);
+    final (x0, y0) = (x - 6.5 * s, y - 7.5 * s);
+    for (final (l, linha) in desenho.indexed) {
+      final n = linha.length;
+      String em(int c) => linha[paraTras ? n - 1 - c : c];
+      for (var c = 0; c < n;) {
+        // Os iguais, lado a lado, viram um retângulo só.
+        final letra = em(c), de = c;
+        while (c < n && em(c) == letra) {
+          c++;
+        }
+        final tom = switch (letra) {
+          'x' => cor[0] >> 1 & 0x7f7f7f,
+          '#' => cor[1],
+          '+' => cor[2],
+          'o' => 0xffe98a,
+          'w' => 0xfff4d0,
+          _ => null,
+        };
+        if (tom == null) continue;
+        final a = (x0 + de * t).round(), b = (x0 + c * t).round();
+        final e = (y0 + l * t).round(), f = (y0 + (l + 1) * t).round();
+        q.malha.retangulo(a, e, b - a, f - e, tom);
+      }
+    }
+    q.malha.opacidade = 1;
+    q
+      ..luz(x, y, 14 * s, cor[1], .5 * v)
+      ..luz(x - 2.5 * s, y - s, 4 * s, 0xffb040, .5 * v)
+      ..luz(x + 2.5 * s, y - s, 4 * s, 0xffb040, .5 * v);
+  }
+}
+
+/// Flor que se abre: larga, como a de cerejeira, ou de pétalas finas que se
+/// enrolam, como o lírio-aranha.
+class Flor extends Visual {
+  Flor(
+    this.x,
+    this.y,
+    this.cor, {
+    this.raio = 40,
+    this.petalas = 5,
+    this.fina = false,
+    double dura = .9,
+    super.atras,
+  }) : super(dura);
+
+  final double x, y, raio;
+  final Rampa cor;
+  final int petalas;
+  final bool fina;
+
+  @override
+  void desenhar(Quadro q) {
+    final abre = 1 - pow(1 - _limita(k / .35), 3).toDouble();
+    final v = min(1.0, (1 - k) / .3), r = raio * abre;
+    q.malha.opacidade = v;
+    Ponto em(double a, double d) => (x + cos(a) * d, y + sin(a) * d);
+    if (fina) {
+      // Os fios, compridos e virados para cima, saem por trás das pétalas.
+      for (var i = 0; i < 7; i++) {
+        final a = -pi / 2 + (i - 3) * .42;
+        var antes = (x, y);
+        for (var j = 1; j <= 6; j++) {
+          final t = j / 6;
+          final (px, py) = em(a + (i - 3) * .1 * t, r * 1.35 * t);
+          final agora = (px, py + r * .3 * t * t);
+          q.malha.linha(antes, agora, cor[2]);
+          antes = agora;
+        }
+        q.malha.retangulo(antes.$1 - 1, antes.$2 - 1, 3, 2, 0xffdf83);
+      }
+    }
+    for (var i = 0; i < petalas; i++) {
+      final a = i / petalas * _volta - pi / 2 + (1 - abre) * .8;
+      if (fina) {
+        // Cada pétala é uma fita que se enrola na ponta.
+        for (final (tom, folga) in const [(0, 2.0), (1, 0.0), (2, -2.0)]) {
+          final fora = <Ponto>[], dentro = <Ponto>[];
+          var (px, py, d) = (x, y, a);
+          for (var j = 0; j <= 12; j++) {
+            final t = j / 12;
+            final g = max(.5, raio * .11 * sin((.12 + t * .88) * pi) + folga);
+            fora.add((px - sin(d) * g, py + cos(d) * g));
+            dentro.add((px + sin(d) * g, py - cos(d) * g));
+            px += cos(d) * r / 11;
+            py += sin(d) * r / 11;
+            d += t * t * .62;
+          }
+          q.malha.poligono([...fora, ...dentro.reversed], cor[tom]);
+        }
+      } else {
+        for (final (fatia, larga, tom) in const [
+          (1.0, 1.0, 1),
+          (.93, .88, 3),
+          (.72, .62, 2),
+          (.42, .5, 1),
+        ]) {
+          final d = r * fatia;
+          Ponto b(double da, double f) => em(a + da * larga, d * f);
+          q.malha.poligono([
+            (x, y),
+            b(-.4, .4),
+            b(-.52, .66),
+            b(-.42, .88),
+            b(-.18, 1),
+            b(0, .87),
+            b(.18, 1),
+            b(.42, .88),
+            b(.52, .66),
+            b(.4, .4),
+          ], cor[tom]);
+        }
+      }
+    }
+    if (fina) {
+      q.malha
+        ..anel((x, y), raio * .1, raio * .1, cor[3])
+        ..anel((x, y), raio * .05, raio * .05, 0xffdf83);
+    } else {
+      for (var i = 0; i < petalas * 2; i++) {
+        final a = i / petalas * pi + .2;
+        final (px, py) = em(a, r * (i.isEven ? .36 : .26));
+        q.malha
+          ..linha((x, y), (px, py), cor[0])
+          ..retangulo(px - 1, py - 1, 2, 2, 0xffdf83);
+      }
+      q.malha.anel((x, y), raio * .07, raio * .07, cor[0]);
+    }
+    q.malha.opacidade = 1;
+    q.luz(x, y, raio * 1.7, cor[1], .5 * v);
+  }
+}
+
+/// Uma cerejeira, que cresce atrás dos lutadores e perde as pétalas no fim.
+class ArvoreEmFlor extends Visual {
+  ArvoreEmFlor(this.x, this.y, this.cor, {this.altura = 104, double dura = 5})
+    : super(dura, atras: true) {
+    _florir();
+  }
+
+  final double x, y, altura;
+  final Rampa cor;
+
+  static const _tronco = [0x24141c, 0x4a2a30, 0x6e4444];
+
+  /// As partes da copa: centro e raio, em alturas da árvore.
+  static const _copas = [
+    (-.62, .62, .2), (-.44, .8, .24), (-.2, .92, .26), (.08, .98, .27), //
+    (.36, .86, .25), (.6, .68, .2), (-.3, .66, .2), (.22, .72, .22),
+    (-.78, .5, .13), (.78, .52, .13), (-.02, .78, .2),
+  ];
+
+  /// Lado de cada tufo de flores, em pixels.
+  static const _lado = 2;
+
+  /// Fileiras de flores: posição, comprimento, tom, e a hora em que cada uma
+  /// se abre e cai, de 0 a 1.
+  final _flores = <(int, int, int, int, double, double)>[];
+
+  /// Cada copa é um monte de tufos pequenos, claros em cima e escuros embaixo.
+  void _florir() {
+    final h = altura;
+    final tufos = <(double, double, double, double)>[
+      for (final (ax, ay, r) in _copas) ...[
+        (ax * h, -ay * h, r * h * .86, -1),
+        for (var i = 0; i < 26; i++)
+          () {
+            final a = entre(0, _volta), d = sqrt(entre(0, 1)) * r * h * .92;
+            final (tx, ty) = (cos(a) * d, sin(a) * d * .8);
+            return (
+              ax * h + tx,
+              -ay * h + ty,
+              entre(3, 7),
+              // Quem está mais no alto da copa pega mais luz.
+              .5 - ty / (r * h) * .5 - tx / (r * h) * .12,
+            );
+          }(),
+      ],
+    ];
+    final n = (h * .95 / _lado).ceil();
+    for (var l = (-h * 1.28 / _lado).floor(); l < 0; l++) {
+      for (var c = -n; c <= n; c++) {
+        final (px, py) = (c * _lado + 1.0, l * _lado + 1.0);
+        double? luz;
+        for (final (tx, ty, r, claro) in tufos) {
+          final (dx, dy) = ((px - tx) / r, (py - ty) / r);
+          final d = dx * dx + dy * dy;
+          if (d > 1) continue;
+          final aqui = claro < 0 ? .12 : claro * .85 - dy * .3 - dx * .1;
+          // Os tufos de cima cobrem os de baixo.
+          if (luz == null || claro >= 0) luz = aqui;
+        }
+        if (luz == null) continue;
+        luz += entre(-.09, .09);
+        final tom = luz < .2
+            ? 0
+            : luz < .5
+            ? 1
+            : luz < .82
+            ? 2
+            : 3;
+        final longe = sqrt(px * px + pow(py + h * .55, 2)) / h;
+        final (abre, cai) = (longe.clamp(0, 1) * .8, entre(0, 1));
+        // Junta com a vizinha do mesmo tom, para desenhar menos.
+        if (_flores.isNotEmpty) {
+          final (ux, uy, ul, ut, ua, uc) = _flores.last;
+          if (uy == l * _lado && ut == tom && ux + ul == c * _lado && ul < 6) {
+            _flores.last = (ux, uy, ul + _lado, ut, ua, uc);
+            continue;
+          }
+        }
+        _flores.add((c * _lado, l * _lado, _lado, tom, abre, cai));
+      }
+    }
+  }
+
+  /// As pétalas vão todas embora de uma vez.
+  bool despida = false;
+  double _sai = 0;
+
+  @override
+  void passar(double dt, Efeitos fx) {
+    if (despida) {
+      if (_sai == 0) {
+        for (final (ax, ay, r) in _copas) {
+          fx.petalas(
+            x + ax * altura,
+            y - ay * altura,
+            16,
+            cor,
+            largura: r * altura,
+            forca: 130,
+          );
+        }
+      }
+      _sai += dt;
+    } else if (idade > .5 && _sorte.nextDouble() < dt * 26) {
+      final (ax, ay, r) = algum(_copas);
+      fx.petalas(x + ax * altura, y - ay * altura, 1, cor, largura: r * altura);
+    }
+  }
+
+  @override
+  void desenhar(Quadro q) {
+    final v = min(1.0, (dura - idade) / .4), h = altura;
+    final cresce = 1 - pow(1 - _limita(idade / .5), 3).toDouble();
+    Ponto p(double a, double b) => (x + a * h * cresce, y - b * h * cresce);
+    q.malha.opacidade = v;
+    // Tronco torto e galhos
+    for (final (tom, f) in const [(0, 1.0), (1, .62), (2, .24)]) {
+      q.malha.poligono([
+        p(-.13 * f, -.01),
+        p(-.06 * f - .02, .22),
+        p(-.05 * f + .03, .5),
+        p(.03 + .05 * f, .5),
+        p(.06 * f, .24),
+        p(.14 * f, -.01),
+      ], _tronco[tom]);
+    }
+    for (final (a0, b0, a1, b1, g) in const [
+      (.02, .44, -.3, .64, 5), (-.3, .64, -.6, .62, 3), //
+      (.04, .46, .3, .7, 5), (.3, .7, .58, .68, 3), (.03, .46, .04, .8, 4),
+    ]) {
+      q.malha
+        ..linha(p(a0, b0), p(a1, b1), _tronco[0], g)
+        ..linha(p(a0, b0), p(a1, b1), _tronco[1], g - 2);
+    }
+    final flor = _limita((idade - .3) / .55), queda = _sai / .4;
+    final brisa = [
+      for (var i = 0; i < 8; i++) (sin(idade * 1.7 + i * .8) * 1.3).round(),
+    ];
+    for (final (fx, fy, l, tom, abre, cai) in _flores) {
+      if (abre > flor || cai < queda) continue;
+      q.malha.retangulo(
+        x + fx + brisa[-fy ~/ 12 % 8],
+        y + fy,
+        l,
+        _lado,
+        cor[tom],
+      );
+    }
+    q.malha.opacidade = 1;
+    q.luz(x, y - h * .75, h * .95, cor[1], .2 * v * flor * (1 - min(1, queda)));
+  }
+}
+
+/// A lâmina girando como hélice, em volta de um ponto que anda.
+class Roda extends Visual {
+  Roda(this.onde, this.cor, {this.raio = 34, required double dura})
+    : super(dura);
+
+  final Ponto Function() onde;
+  final Rampa cor;
+  final double raio;
+
+  @override
+  void desenhar(Quadro q) {
+    final (x, y) = onde();
+    final v = min(1.0, min(k / .1, (1 - k) / .15)), giro = idade * 24;
+    for (final volta in const [0.0, pi]) {
+      for (final (fatia, tom) in const [(1.0, 1), (.7, 2), (.35, 3)]) {
+        final fora = <Ponto>[], dentro = <Ponto>[];
+        for (var i = 0; i <= 14; i++) {
+          final u = i / 14, a = giro + volta - (1 - u) * 2.3 * fatia;
+          final g = raio * .42 * fatia * u;
+          fora.add((x + cos(a) * raio, y + sin(a) * raio));
+          dentro.add((x + cos(a) * (raio - g), y + sin(a) * (raio - g)));
+        }
+        q.malha
+          ..opacidade = .85 * v
+          ..poligono([...fora, ...dentro.reversed], cor[tom]);
+      }
+    }
+    q.malha
+      ..anel((x, y), raio, raio, cor[2], 1)
+      ..opacidade = 1;
+    q.luz(x, y, raio * 1.5, cor[1], .35 * v);
+  }
+}
+
+/// Coluna de vento que gira e afunila perto do chão.
+class Redemoinho extends Visual {
+  Redemoinho(this.x, this.y, this.cor, {this.altura = 96, double dura = 1})
+    : super(dura);
+
+  final double x, y, altura;
+  final Rampa cor;
+
+  @override
+  void passar(double dt, Efeitos fx) {
+    if (k > .8) return;
+    final a = entre(0, _volta), h = entre(0, .9);
+    fx.particula(
+      Particula(
+        x + cos(a) * (8 + 26 * h),
+        y - h * altura,
+        vx: -sin(a) * 90,
+        vy: -entre(40, 110),
+        freio: .6,
+        dura: entre(.4, .8),
+        tamanho: algum(const [1, 2, 2]),
+        cores: algum(const [
+          [0xb8d070, 0x82b856, 0x528a3e],
+          [0xfff4d0, 0xe2d0a0, 0xb39a73],
+        ]),
+      ),
+    );
+  }
+
+  @override
+  void desenhar(Quadro q) {
+    final v = min(1.0, min(k / .15, (1 - k) / .25));
+    q.malha.opacidade = .8 * v;
+    for (var i = 0; i < 13; i++) {
+      final h = i / 12, raio = 7 + 30 * pow(h, 1.4);
+      final cx = x + sin(idade * 7 + h * 4) * 5 * h;
+      final comeca = idade * (17 - h * 6) + i * 1.3;
+      for (var j = 0; j < 16; j++) {
+        final a = comeca + j * .2, s = sin(a);
+        q.malha.retangulo(
+          cx + cos(a) * raio,
+          y - h * altura + s * raio * .24,
+          j > 11 ? 3 : 2,
+          j > 8 ? 2 : 1,
+          cor[s < 0
+              ? 1
+              : j > 10
+              ? 3
+              : 2],
+        );
+      }
+    }
+    q.malha.opacidade = 1;
+    q.luz(x, y - altura * .4, 44, cor[1], .25 * v);
   }
 }
 

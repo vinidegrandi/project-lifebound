@@ -62,7 +62,7 @@ Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para que
 
 - **Aparência:** homem ou mulher, altura, largura do corpo, cor da pele, estilo e cor do cabelo. A barba é sugestão do Claude.
 - **Elmo, capuz ou chapéu:** é um equipamento, sempre vestido e valendo na luta. Dá para escolher só se ele aparece (decisão do autor em 24/12/2026).
-- **Classes:** guerreiro, rogue e feiticeiro foram pedidos pelo autor, que deixou o Claude incluir outras: bárbaro e arqueiro.
+- **Classes:** guerreiro, rogue e feiticeiro foram pedidos pelo autor, que deixou o Claude incluir outras: bárbaro e arqueiro. O samurai foi pedido pelo autor em 25/12/2026.
 - Cada classe luta do seu jeito. O feiticeiro lança magia e nunca bate com o cajado.
 
 | Classe | Traje | Arma | Alcance |
@@ -72,11 +72,13 @@ Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para que
 | Feiticeiro | Manto e chapéu pontudo | Cajado, que lança magia | Longe |
 | Bárbaro | Peles e elmo de chifres | Machado de duas mãos | Perto |
 | Arqueiro | Túnica, gorro e aljava | Arco e flecha | Longe |
+| Samurai | Armadura de laca, calça larga e elmo de chifres dourados | Katana | Perto |
 
+- O golpe comum do samurai começa no saque, com a espada na bainha, e o crítico é um corte só. A naginata, que não tem bainha, tem a sua própria preparação. Traje, armas e golpes são sugestão do Claude.
 - A classe decide a animação, quais armas e roupas dá para usar e um bônus em alguns atributos, com um contraponto em outros. Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
 - O herói é desenhado pelo jogo em peças separadas (corpo, cabelo, traje, chapéu e arma). Uma peça nova já se move em todas as animações, como as da loja.
 
-Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mais resistente, mago com mais inteligência e menos resistente, rogue e arqueiro com mais destreza e menos resistentes ainda. O rogue "vai dar ataques mais rápidos, mas não tão poderosos". Os números e a linha do bárbaro são sugestão do Claude.
+Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mais resistente, mago com mais inteligência e menos resistente, rogue e arqueiro com mais destreza e menos resistentes ainda. O rogue "vai dar ataques mais rápidos, mas não tão poderosos". Os números e as linhas do bárbaro e do samurai são sugestão do Claude. O samurai é o do golpe crítico: acerta mais críticos que todos, com pouco mais de força e de destreza, mas não aguenta muito.
 
 | Classe | Força | Destreza | Inteligência | Estamina |
 |---|---:|---:|---:|---:|
@@ -85,6 +87,7 @@ Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mai
 | Feiticeiro | | | +30% | −20% |
 | Bárbaro | +50% | −25% | | |
 | Arqueiro | | +40% | +20% | −30% |
+| Samurai | +10% | +10% | +40% | −20% |
 
 As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e sobre os pontos da pessoa. No nível 1, sem equipamento, cada classe começa assim:
 
@@ -95,8 +98,9 @@ As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e 
 | Feiticeiro | 120 | 20 (magia) | 130% | 26% |
 | Bárbaro | 150 | 23 | 98% | 20% |
 | Arqueiro | 105 | 15 | 183% | 24% |
+| Samurai | 120 | 17 | 143% | 28% |
 
-- O dano vem do atributo da classe: a força no guerreiro, no rogue, no bárbaro e no arqueiro, e a inteligência no feiticeiro. No feiticeiro, a força não muda a magia.
+- O dano vem do atributo da classe: a força no guerreiro, no rogue, no bárbaro, no arqueiro e no samurai, e a inteligência no feiticeiro. No feiticeiro, a força não muda a magia.
 - O bônus é em porcento, e não em pontos fixos, porque uma semana comum já rende uns 30 pontos: um "+3" sumiria logo.
 - Ele não muda os pontos da pessoa, e nada disso é salvo. O que mais deve acontecer ao trocar de classe ainda está em aberto.
 - "Meu herói" mostra a vida, o dano, a velocidade e o crítico de cada classe, em barras, com os pontos que a pessoa já tem.
@@ -139,7 +143,7 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 
 O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
-A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava.
+A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava. Pontos livres em destreza aceleram o ataque de qualquer classe (confirmado pelo autor em 25/12/2026).
 
 ### Balanceamento
 
@@ -218,7 +222,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50.
 - **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
-- **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 40 armas e 120 peças, em `lib/equipamento.dart`.
+- **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
 - **Mistura:** as peças de todos os conjuntos da classe combinam entre si. Uma classe não usa as roupas de outra.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
 - O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri e a Foice Rubra cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24/12/2026).
@@ -249,6 +253,7 @@ O equipamento também é em porcento, para uma arma boa continuar boa em qualque
 | Feiticeiro | Cinzento, Aprendiz, Piromante, Astrólogo, Necromante, Arquimago |
 | Bárbaro | Peles, Pintura de Guerra, Lobo, Urso, Xamã, Rei do Norte |
 | Arqueiro | Bosque, Caçador, Patrulheiro, Deserto, Élfico, Falcão |
+| Samurai | Laca, Ronin, Monge, Raposa, Oni, Xogum |
 
 O autor quer pensar depois nos atributos de cada peça. Por enquanto a roupa só soma vida.
 
@@ -277,6 +282,7 @@ Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atua
 | Feiticeiro | Estilhaço Arcano, Faísca Travessa, Bola de Fogo, Lanças de Gelo, Abraço da Serpente, Chamado da Tempestade, Sol do Meio-Dia, Fim da Luz |
 | Bárbaro | Giro do Norte, Pancada Bruta, Talho Fundo, Racha-Chão, Fúria do Clã, Avalanche, Erupção, Martelo dos Céus |
 | Arqueiro | Tiro Certeiro, Flecha Perfurante, Chuva de Espinhos, Rajada, Ninho de Víboras, Nevasca, Voo da Fênix, Céu Partido |
+| Samurai | Saque Veloz, Lição do Mestre, Moinho de Vento, Lírio Vermelho, Primeira Neve, Dragão Ascendente, Cem Demônios, Última Primavera |
 
 Se o celular pede menos movimento, a câmera não treme nem se aproxima, e os clarões ficam fracos.
 

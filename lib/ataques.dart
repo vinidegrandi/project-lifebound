@@ -192,20 +192,14 @@ abstract class Coreografia {
     final c = cor ?? this.cor;
     final (x, y) = ombro(gesto, gesto.impacto);
     final adaga = tipo == TipoDeArma.adaga;
-    final raio =
-        (adaga
-            ? 28.0
-            : tipo == TipoDeArma.machado
-            ? 42.0
-            : 38.0) *
-        escala;
-    final largura =
-        (adaga
-            ? 10.0
-            : tipo == TipoDeArma.machado
-            ? 20.0
-            : 16.0) *
-        escala;
+    // A katana corta comprido e fino.
+    final (r, l) = switch (tipo) {
+      TipoDeArma.adaga => (28.0, 10.0),
+      TipoDeArma.machado => (42.0, 20.0),
+      TipoDeArma.katana => arma.saca ? (44.0, 11.0) : (48.0, 15.0),
+      _ => (38.0, 16.0),
+    };
+    final raio = r * escala, largura = l * escala;
     switch (gesto) {
       case Gesto.golpe1 when adaga && !arma.curva:
         fx.add(
@@ -241,6 +235,33 @@ abstract class Coreografia {
               achata: 1.6,
               largura: 3,
               dura: .22,
+            ),
+          );
+      case Gesto.golpe3 when arma.saca:
+        // O saque, na horizontal, na altura da cintura.
+        fx
+          ..add(
+            Corte(
+              x + 4,
+              y + 6,
+              c,
+              raio: 58 * escala,
+              largura: 18 * escala,
+              de: 176,
+              ate: -24,
+              achata: .22,
+              dura: .34,
+            ),
+          )
+          ..add(
+            Risco(
+              x + 38,
+              y + 7,
+              -4,
+              c,
+              comprimento: 58 * escala,
+              largura: 3.4 * escala,
+              dura: .3,
             ),
           );
       case Gesto.golpe3:
@@ -337,6 +358,9 @@ class Ataques extends Coreografia {
       ],
       (TipoDeArma.machado, false) => const [Gesto.golpe1, Gesto.golpe2],
       (TipoDeArma.machado, true) => const [Gesto.golpe2, Gesto.golpe3],
+      (TipoDeArma.katana, false) => const [Gesto.golpe2, Gesto.golpe1],
+      // O crítico do samurai é um corte só.
+      (TipoDeArma.katana, true) => const [Gesto.golpe3],
       (TipoDeArma.cajado || TipoDeArma.arco, false) => const [
         Gesto.golpe1,
         Gesto.golpe2,
@@ -391,13 +415,18 @@ class Ataques extends Coreografia {
   double get _distancia => switch (tipo) {
     TipoDeArma.adaga => 38,
     TipoDeArma.machado => 47,
+    TipoDeArma.katana => 48,
     _ => 45,
   };
 
   /// O golpe no ar, na criação do herói e na loja.
   Future<void> treinar() async {
     final quem = heroi;
-    for (final gesto in const [Gesto.golpe1, Gesto.golpe2]) {
+    // A katana sai da bainha no golpe que sobe.
+    final gestos = tipo == TipoDeArma.katana
+        ? const [Gesto.golpe2, Gesto.golpe1]
+        : const [Gesto.golpe1, Gesto.golpe2];
+    for (final gesto in gestos) {
       if (quem != arena.heroi) return;
       heroi.pose(gesto);
       await espera(gesto.preparo);
