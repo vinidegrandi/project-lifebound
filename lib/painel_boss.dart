@@ -107,7 +107,7 @@ class PainelBoss extends StatelessWidget {
     required this.aoVoltar,
   });
 
-  static const altura = 356.0;
+  static const altura = 364.0;
 
   /// Enquanto ele não chega, não há botão embaixo.
   static const alturaDaEspera = altura - Botao.altura;
@@ -175,6 +175,7 @@ class PainelBoss extends StatelessWidget {
                       '+${colheita.pontos}\u00A0ponto${s(colheita.pontos)}.',
             style: Letras.texto.copyWith(color: Cores.bom),
           ),
+          alinhamento: Alignment.centerLeft,
         ),
       ),
       if (aberta != null)
@@ -268,14 +269,16 @@ class PainelBoss extends StatelessWidget {
 
 /// Encolhe o conteúdo se, em telas estreitas, ele passar da altura que tem.
 class _Cabe extends StatelessWidget {
-  const _Cabe(this.child);
+  const _Cabe(this.child, {this.alinhamento = Alignment.center});
 
   final Widget child;
+  final Alignment alinhamento;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (_, espaco) => FittedBox(
       fit: BoxFit.scaleDown,
+      alignment: alinhamento,
       child: SizedBox(width: espaco.maxWidth, child: child),
     ),
   );
@@ -341,7 +344,7 @@ class _Linha extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: titulo ? 4 : 5),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Expanded(child: Text(nome, style: Letras.texto.copyWith(height: 1))),
