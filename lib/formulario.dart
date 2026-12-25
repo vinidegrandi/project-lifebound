@@ -1,15 +1,17 @@
-import 'dart:ui';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'atividades.dart';
+import 'painel_lutar.dart' show desenhoDaAtividade;
+import 'pecas.dart';
 import 'progresso.dart';
 import 'rotina.dart';
 import 'som.dart';
 import 'visual.dart';
 
-const _texto = TextStyle(fontSize: 21, height: 1.15, color: Cores.texto);
-const _rotulo = TextStyle(fontSize: 23, height: 1.1, color: Cores.osso);
+TextStyle get _texto => Letras.texto;
+TextStyle get _rotulo => Letras.nome;
 
 /// Um emprego ou esporte ainda sendo respondido.
 class _Rascunho {
@@ -150,15 +152,32 @@ class _FormularioState extends State<Formulario> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (_passo >= 1 && _passo <= _perguntas) ...[
+      if (_voltar case final voltar?) ...[
+        Row(
+          children: [
+            BotaoDeIcone(
+              rotulo: _passo == 1 && widget.atual != null
+                  ? 'Cancelar'
+                  : 'Voltar',
+              desenho: Desenhos.voltar,
+              aoTocar: voltar,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _Andamento(
+                passo: min(_passo, _perguntas),
+                total: _perguntas,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+      ] else if (_passo >= 1) ...[
         _Andamento(passo: _passo, total: _perguntas),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
       ],
       Expanded(
-        child: ScrollConfiguration(
-          behavior: const ScrollBehavior().copyWith(
-            dragDevices: PointerDeviceKind.values.toSet(),
-          ),
+        child: Rolavel(
           child: SingleChildScrollView(
             controller: _rolagem,
             child: Column(
@@ -178,58 +197,33 @@ class _FormularioState extends State<Formulario> {
         ),
       ),
       const SizedBox(height: 12),
-      Row(
-        children: [
-          if (_voltar case final voltar?) ...[
-            Expanded(
-              child: Botao(
-                rotulo: _passo == 1 && widget.atual != null
-                    ? 'Cancelar'
-                    : 'Voltar',
-                aoTocar: voltar,
-              ),
-            ),
-            const SizedBox(width: 12),
-          ],
-          Expanded(
-            flex: 2,
-            child: Botao(
-              rotulo: switch (_passo) {
-                0 => 'Começar',
-                _perguntas => 'Ver minhas batalhas',
-                _resumo =>
-                  widget.inicio == null
-                      ? 'Entrar no refúgio'
-                      : 'Salvar mudanças',
-                _ => 'Continuar',
-              },
-              principal: true,
-              aoTocar: _podeSeguir ? _seguir : null,
-            ),
-          ),
-        ],
+      Botao(
+        rotulo: switch (_passo) {
+          0 => 'Começar',
+          _perguntas => 'Ver minhas batalhas',
+          _resumo =>
+            widget.inicio == null ? 'Entrar no refúgio' : 'Salvar mudanças',
+          _ => 'Continuar',
+        },
+        principal: true,
+        aoTocar: _podeSeguir ? _seguir : null,
       ),
       const SizedBox(height: 14),
     ],
   );
 
-  Widget _titulo(String texto) => Semantics(
-    header: true,
-    child: Text(
-      texto,
-      style: const TextStyle(fontSize: 32, height: 1.02, color: Cores.osso),
-    ),
-  );
+  Widget _titulo(String texto) =>
+      Semantics(header: true, child: Text(texto, style: Letras.titulo));
 
   List<Widget> _abertura() => [
     _titulo('Antes da jornada, conte como é a sua vida'),
-    const Text(
+    Text(
       'São 5 perguntas rápidas. As respostas decidem quais atividades você '
       'pode registrar e em quais dias.',
       style: _texto,
     ),
     if (widget.jaJoga)
-      const Text(
+      Text(
         'Seu nível, seu XP e seus pontos continuam com você.',
         style: _texto,
       ),
@@ -266,27 +260,21 @@ class _FormularioState extends State<Formulario> {
       ),
     if (_empregos.length == 2) ...[
       ..._emprego(1),
-      const Text(
+      Text(
         'Cada emprego vira uma luta separada, com seu próprio atributo.',
         style: _texto,
       ),
     ],
     if (_ocupacao == Ocupacao.desempregado)
-      const Text(
+      Text(
         'Procurar emprego também é batalha. Essa atividade entra na sua '
         'lista, de segunda a sexta.',
         style: _texto,
       ),
     if (_ocupacao == Ocupacao.casa)
-      const Text(
-        'Cuidar da casa entra na sua lista, todos os dias.',
-        style: _texto,
-      ),
+      Text('Cuidar da casa entra na sua lista, todos os dias.', style: _texto),
     if (_ocupacao == Ocupacao.estudante || _ocupacao == Ocupacao.aposentado)
-      const Text(
-        'A atividade "Trabalhar" fica fora da sua lista.',
-        style: _texto,
-      ),
+      Text('A atividade "Trabalhar" fica fora da sua lista.', style: _texto),
   ];
 
   /// Falso enquanto o segundo emprego não foi escolhido nem escrito.
@@ -344,7 +332,7 @@ class _FormularioState extends State<Formulario> {
           campo: e.campo,
           aoMudar: () => setState(() {}),
         ),
-        const Text('Ele exige mais de você...', style: _rotulo),
+        Text('Ele exige mais de você...', style: _rotulo),
         Column(
           spacing: 8,
           children: [
@@ -423,15 +411,15 @@ class _FormularioState extends State<Formulario> {
         ),
       ),
       for (final e in escolhidos)
-        Container(
-          color: const Color(0xFF292340),
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
+              const Separador(),
               if (e.nome case final nome?)
-                Text(nome, style: _rotulo.copyWith(fontSize: 26))
+                Text(nome, style: _rotulo)
               else
                 _CampoDeTexto(
                   rotulo: 'Qual esporte?',
@@ -464,34 +452,37 @@ class _FormularioState extends State<Formulario> {
 
   List<Widget> _perguntaDoEstudo() => [
     _titulo('Você estuda?'),
-    const Text(
-      'Estudar rende 50% mais XP. Pode marcar mais de um.',
-      style: _texto,
-    ),
-    for (final estudo in Estudo.values) ...[
-      _Opcao(
-        texto: estudo.nome,
-        marcada: _estudos?.containsKey(estudo) ?? false,
-        varias: true,
-        aoTocar: () => setState(() {
-          final estudos = _estudos ??= {};
-          if (estudos.remove(estudo) == null) {
-            estudos[estudo] = const Agenda(diasUteis);
-          } else if (estudos.isEmpty) {
-            _estudos = null;
-          }
-        }),
-      ),
-      if (_estudos?[estudo] case final agenda?)
-        _EditorDeAgenda(
-          agenda: agenda,
-          aoMudar: (a) => setState(() => _estudos![estudo] = a),
+    Text('Estudar rende 50% mais XP.\nPode marcar mais de um.', style: _texto),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        for (final estudo in Estudo.values) ...[
+          _Opcao(
+            texto: estudo.nome,
+            marcada: _estudos?.containsKey(estudo) ?? false,
+            varias: true,
+            aoTocar: () => setState(() {
+              final estudos = _estudos ??= {};
+              if (estudos.remove(estudo) == null) {
+                estudos[estudo] = const Agenda(diasUteis);
+              } else if (estudos.isEmpty) {
+                _estudos = null;
+              }
+            }),
+          ),
+          if (_estudos?[estudo] case final agenda?)
+            _EditorDeAgenda(
+              agenda: agenda,
+              aoMudar: (a) => setState(() => _estudos![estudo] = a),
+            ),
+        ],
+        _Opcao(
+          texto: 'Não estou estudando',
+          marcada: _estudos?.isEmpty ?? false,
+          aoTocar: () => setState(() => _estudos = {}),
         ),
-    ],
-    _Opcao(
-      texto: 'Não estou estudando',
-      marcada: _estudos?.isEmpty ?? false,
-      aoTocar: () => setState(() => _estudos = {}),
+      ],
     ),
   ];
 
@@ -520,17 +511,18 @@ class _FormularioState extends State<Formulario> {
   ];
 
   List<Widget> _resumoDaRotina() => [
+    _titulo(
+      widget.inicio == null ? 'Suas batalhas estão prontas' : 'Sua rotina nova',
+    ),
     if (widget.inicio case final inicio?) ...[
-      _titulo('Sua rotina nova'),
       Text(
         'Ela começa na ${_segunda(inicio)}. Até lá, nada muda na sua lista de '
         'lutas.',
         style: _texto,
       ),
     ] else ...[
-      _titulo('Suas batalhas estão prontas'),
-      const Text(
-        'Cada atividade só abre nos dias marcados. Dia perdido não volta.',
+      Text(
+        'Cada atividade só abre nos dias marcados.\nDia perdido não volta.',
         style: _texto,
       ),
     ],
@@ -538,30 +530,33 @@ class _FormularioState extends State<Formulario> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        for (final t in _rotina.tarefas)
-          Container(
-            decoration: BoxDecoration(
-              color: Cores.cartao,
-              border: Border(
-                left: BorderSide(
-                  color: Cores.de(t.pontos.keys.first),
-                  width: 4,
+        for (final t in _rotina.tarefas) ...[
+          const Separador(),
+          Row(
+            children: [
+              SizedBox(
+                width: 38,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Icone(
+                    desenhoDaAtividade(t.atividade),
+                    cor: Cores.de(t.pontos.keys.first),
+                  ),
                 ),
               ),
-            ),
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.nome, style: _rotulo.copyWith(fontSize: 25)),
-                Text(
-                  '${_quando(t.agenda)}\n'
-                  '${descreverPontos(t.pontos)}, +${t.atividade.xp} XP',
-                  style: _texto.copyWith(fontSize: 19),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t.nome, style: _rotulo),
+                    Text(_quando(t.agenda), style: _texto),
+                    Ganhos.da(t),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ],
       ],
     ),
   ];
@@ -596,11 +591,11 @@ class _Andamento extends StatelessWidget {
           Expanded(
             child: ColoredBox(
               color: i <= passo ? Cores.ouro : Cores.contorno,
-              child: const SizedBox(height: 8),
+              child: const SizedBox(height: 4 * umPixel),
             ),
           ),
         const SizedBox(width: 4),
-        Text('$passo de $total', style: _texto.copyWith(fontSize: 19)),
+        Text('$passo de $total', style: _texto),
       ],
     ),
   );
@@ -647,59 +642,40 @@ class _Opcao extends StatelessWidget {
   final VoidCallback aoTocar;
 
   @override
-  Widget build(BuildContext context) {
-    void tocar() {
-      Som.jogo.tocar(Efeito.toque, volume: .5);
-      aoTocar();
-    }
-
-    return Semantics(
-      label: texto,
-      checked: marcada,
-      inMutuallyExclusiveGroup: !varias,
-      onTap: tocar,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: tocar,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          decoration: BoxDecoration(
-            color: Cores.cartao,
-            border: Border.all(
-              color: marcada ? Cores.ouro : Cores.cartao,
-              width: 3,
+  Widget build(BuildContext context) => Ladrilho(
+    rotulo: texto,
+    marcado: marcada,
+    exclusivo: !varias,
+    aoTocar: aoTocar,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 34),
+      child: Row(
+        children: [
+          // Quadrado aceita várias respostas, e losango, uma só.
+          SizedBox.square(
+            dimension: 11 * umPixel,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icone(
+                  varias ? Desenhos.caixa : Desenhos.losango,
+                  cor: marcada ? Cores.osso : Cores.apagado,
+                ),
+                if (marcada)
+                  Icone(
+                    varias ? Desenhos.certinho : Desenhos.gema,
+                    cor: Cores.ouroClaro,
+                  ),
+              ],
             ),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
-            children: [
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: marcada ? Cores.ouroClaro : Cores.painel,
-                  border: Border.all(
-                    color: marcada ? Cores.ouro : Cores.apagado,
-                    width: 3,
-                  ),
-                ),
-                child: marcada
-                    ? const Icone(
-                        Desenhos.certo,
-                        cor: Cores.tintaNoOuro,
-                        pixel: 1.5,
-                      )
-                    : null,
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(texto, style: _rotulo)),
-            ],
-          ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(texto, style: _rotulo)),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Campo que abre uma lista por cima da tela, dividida em grupos.
@@ -717,113 +693,98 @@ class _CampoDeLista extends StatelessWidget {
   final ValueChanged<String> aoEscolher;
 
   Future<void> _abrir(BuildContext context) async {
-    Som.jogo.tocar(Efeito.abrir);
     FocusManager.instance.primaryFocus?.unfocus();
     final escolha = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Cores.painel,
-      shape: const RoundedRectangleBorder(
-        side: BorderSide(color: Cores.borda, width: 3),
-      ),
+      shape: const RoundedRectangleBorder(),
+      sheetAnimationStyle: AnimationStyle(duration: duracao(context, 220)),
       constraints: BoxConstraints(
         maxWidth: 480,
         maxHeight: MediaQuery.sizeOf(context).height * .75,
       ),
-      builder: (context) => ListView(
-        shrinkWrap: true,
-        padding: EdgeInsets.fromLTRB(
-          20,
-          8,
-          20,
-          16 + MediaQuery.paddingOf(context).bottom,
-        ),
-        children: [
-          for (final MapEntry(key: grupo, value: nomes) in grupos.entries) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 14, bottom: 6),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  grupo,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    height: 1.1,
-                    color: Cores.ouroClaro,
-                  ),
+      builder: (context) => Moldura(
+        padding: EdgeInsets.zero,
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.fromLTRB(
+            20,
+            6,
+            20,
+            16 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            for (final MapEntry(key: grupo, value: nomes)
+                in grupos.entries) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 8),
+                child: Semantics(
+                  header: true,
+                  child: Text(grupo, style: _texto),
                 ),
               ),
-            ),
-            for (final nome in nomes)
-              Semantics(
-                button: true,
-                selected: nome == valor,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => Navigator.pop(context, nome),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 46),
-                    margin: const EdgeInsets.only(bottom: 4),
+              for (final nome in nomes)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: umPixel),
+                  child: Ladrilho(
+                    rotulo: nome,
+                    marcado: nome == valor,
+                    aoTocar: () => Navigator.pop(context, nome),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,
                     ),
-                    alignment: Alignment.centerLeft,
-                    color: nome == valor ? Cores.ouro : Cores.cartao,
-                    child: Text(
-                      nome,
-                      style: _rotulo.copyWith(
-                        color: nome == valor ? Cores.tintaNoOuro : null,
-                      ),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 34),
+                      alignment: Alignment.centerLeft,
+                      child: Text(nome, style: _rotulo),
                     ),
                   ),
                 ),
-              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
     if (escolha != null) aoEscolher(escolha);
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: '$rotulo: ${valor ?? 'escolha na lista'}',
-    onTap: () => _abrir(context),
-    excludeSemantics: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Text(rotulo, style: _rotulo),
-        GestureDetector(
-          onTap: () => _abrir(context),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 54),
-            decoration: BoxDecoration(
-              color: Cores.cartao,
-              border: Border.all(color: Cores.apagado, width: 3),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    valor ?? 'Escolha na lista',
-                    style: valor == null
-                        ? _rotulo.copyWith(color: Cores.texto)
-                        : _rotulo,
-                  ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      ExcludeSemantics(child: Text(rotulo, style: _rotulo)),
+      Apertavel(
+        rotulo: '$rotulo: ${valor ?? 'escolha na lista'}',
+        som: Efeito.abrir,
+        volume: 1,
+        aoTocar: () => _abrir(context),
+        construir: (apertado) => Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          decoration: BoxDecoration(
+            color: apertado ? Cores.contorno : Cores.noite,
+            border: Border.all(color: Cores.apagado, width: umPixel),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  valor ?? 'Escolha na lista',
+                  style: valor == null
+                      ? _rotulo.copyWith(color: Cores.texto)
+                      : _rotulo,
                 ),
-                const SizedBox(width: 10),
-                const Icone(Desenhos.seta, cor: Cores.ouroClaro, pixel: 1.5),
-              ],
-            ),
+              ),
+              const SizedBox(width: 10),
+              const Icone(Desenhos.seta, cor: Cores.texto),
+            ],
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 
@@ -841,29 +802,24 @@ class _CampoDeTexto extends StatelessWidget {
   final VoidCallback aoMudar;
 
   @override
-  Widget build(BuildContext context) => TextField(
-    controller: campo,
-    maxLength: 30,
-    textCapitalization: TextCapitalization.sentences,
-    onChanged: (_) => aoMudar(),
-    cursorColor: Cores.ouro,
-    style: const TextStyle(fontSize: 24, color: Cores.osso),
-    decoration: InputDecoration(
-      labelText: rotulo,
-      labelStyle: const TextStyle(fontSize: 22, color: Cores.osso),
-      floatingLabelBehavior: FloatingLabelBehavior.always,
-      hintText: dica,
-      hintStyle: const TextStyle(color: Cores.apagado),
-      counterText: '',
-      filled: true,
-      fillColor: Cores.cartao,
-      enabledBorder: const UnderlineInputBorder(
-        borderSide: BorderSide(color: Cores.apagado, width: 3),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      ExcludeSemantics(child: Text(rotulo, style: _rotulo)),
+      Semantics(
+        label: rotulo,
+        child: TextField(
+          controller: campo,
+          maxLength: 30,
+          textCapitalization: TextCapitalization.sentences,
+          onChanged: (_) => aoMudar(),
+          cursorColor: Cores.bronze,
+          style: _rotulo,
+          decoration: campoDeTexto(dica: dica),
+        ),
       ),
-      focusedBorder: const UnderlineInputBorder(
-        borderSide: BorderSide(color: Cores.ouro, width: 3),
-      ),
-    ),
+    ],
   );
 }
 
@@ -884,7 +840,6 @@ class _EditorDeAgenda extends StatelessWidget {
   final VoidCallback? aoRemover;
 
   void _alternar(int dia) {
-    Som.jogo.tocar(Efeito.toque, volume: .5);
     final dias = {...agenda.dias};
     if (!dias.remove(dia)) dias.add(dia);
     // Sempre sobra pelo menos um dia.
@@ -898,7 +853,7 @@ class _EditorDeAgenda extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (vezes == null) ...[
-          const Text('Em quais dias?', style: _rotulo),
+          Text('Em quais dias?', style: _rotulo),
           const SizedBox(height: 8),
           Row(
             spacing: 4,
@@ -909,7 +864,7 @@ class _EditorDeAgenda extends StatelessWidget {
         ] else ...[
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('Quantas vezes por semana?', style: _rotulo),
               ),
               _passo(Desenhos.menos, 'Menos vezes', vezes - 1),
@@ -918,7 +873,7 @@ class _EditorDeAgenda extends StatelessWidget {
                 child: Text(
                   '$vezes',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 30, color: Cores.ouroClaro),
+                  style: Letras.titulo.copyWith(height: 1),
                 ),
               ),
               _passo(Desenhos.mais, 'Mais vezes', vezes + 1),
@@ -954,29 +909,22 @@ class _EditorDeAgenda extends StatelessWidget {
 
   Widget _dia(int dia) {
     final marcado = agenda.dias.contains(dia);
-    return Semantics(
-      label: diasLongos[dia - 1],
-      checked: marcado,
-      onTap: () => _alternar(dia),
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: () => _alternar(dia),
-        child: Container(
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: marcado ? Cores.ouro : Cores.contorno,
-            border: Border.all(
-              color: marcado ? Cores.ouroClaro : Cores.contorno,
-              width: 3,
-            ),
-          ),
-          child: Text(
-            diasCurtos[dia - 1],
-            style: TextStyle(
-              fontSize: 20,
-              height: 1,
-              color: marcado ? Cores.tintaNoOuro : Cores.texto,
+    return Ladrilho(
+      rotulo: diasLongos[dia - 1],
+      marcado: marcado,
+      exclusivo: false,
+      aoTocar: () => _alternar(dia),
+      child: SizedBox(
+        height: 46,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              diasCurtos[dia - 1],
+              style: _texto.copyWith(
+                height: 1,
+                color: marcado ? Cores.osso : Cores.apagado,
+              ),
             ),
           ),
         ),
@@ -984,44 +932,30 @@ class _EditorDeAgenda extends StatelessWidget {
     );
   }
 
-  Widget _passo(List<String> desenho, String rotulo, int novo) {
-    final ativo = novo >= 1 && novo <= 7;
-    void tocar() {
-      Som.jogo.tocar(Efeito.toque, volume: .5);
-      aoMudar(Agenda(agenda.dias, vezes: novo));
-    }
+  Widget _passo(List<String> desenho, String rotulo, int novo) => BotaoDeIcone(
+    rotulo: rotulo,
+    desenho: desenho,
+    aoTocar: novo >= 1 && novo <= 7
+        ? () => aoMudar(Agenda(agenda.dias, vezes: novo))
+        : null,
+  );
 
-    return Semantics(
-      button: true,
-      enabled: ativo,
-      label: rotulo,
-      onTap: ativo ? tocar : null,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: ativo ? tocar : null,
-        child: Container(
-          width: 46,
-          height: 46,
-          alignment: Alignment.center,
-          color: ativo ? const Color(0xFF494263) : const Color(0xFF292340),
-          child: Icone(desenho, cor: ativo ? Cores.osso : Cores.apagado),
+  Widget _link(String texto, VoidCallback aoTocar) => Apertavel(
+    rotulo: texto,
+    aoTocar: aoTocar,
+    construir: (apertado) => SizedBox(
+      height: 44,
+      child: Align(
+        widthFactor: 1,
+        child: Text(
+          texto,
+          style: _texto.copyWith(
+            color: apertado ? Cores.osso : null,
+            decoration: TextDecoration.underline,
+            decorationColor: Cores.apagado,
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _link(String texto, VoidCallback aoTocar) => TextButton(
-    onPressed: aoTocar,
-    style: TextButton.styleFrom(
-      foregroundColor: Cores.texto,
-      padding: EdgeInsets.zero,
-      minimumSize: const Size(44, 44),
-      textStyle: const TextStyle(
-        fontFamily: 'Jersey',
-        fontSize: 20,
-        decoration: TextDecoration.underline,
       ),
     ),
-    child: Text(texto),
   );
 }

@@ -18,6 +18,7 @@ import 'painel_heroi.dart';
 import 'painel_loja.dart';
 import 'painel_lutar.dart';
 import 'painel_santuario.dart';
+import 'pecas.dart';
 import 'progresso.dart';
 import 'refugios.dart';
 import 'rotina.dart';
@@ -26,6 +27,9 @@ import 'som.dart';
 import 'visual.dart';
 
 enum _Lugar { formulario, heroi, santuario, atributos, ajustes, loja, lutar }
+
+/// Entre a beirada do painel e o conteúdo.
+const _respiro = 12.0;
 
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
@@ -64,6 +68,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   bool _subiuDeNivel = false;
   Refugio? _refugioNovo;
   String? _mensagem;
+
+  /// A atividade da luta que acabou de ser vencida.
+  Tarefa? _vencida;
 
   Santuario _refugio(double alturaPainel) => Santuario(
     alturaPainel: alturaPainel,
@@ -233,6 +240,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       _cena = Arena(alturaPainel: _cena.alturaPainel, avatar: _avatar);
       _lugar = _Lugar.lutar;
       _mensagem = null;
+      _vencida = null;
     });
   }
 
@@ -250,6 +258,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _lutando = true;
     _subiuDeNivel = false;
     _mensagem = monstro.chegou(antes.nivel);
+    _vencida = null;
     // Salva antes da luta: fechar o app no meio não perde o registro.
     _guardar(_salvo.com(progresso: depois));
     await arena.lutar(luta, monstro);
@@ -261,10 +270,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       _lutando = false;
       _subiuDeNivel = depois.nivel > antes.nivel;
       _refugioNovo = novo == antigo ? null : novo;
-      _mensagem =
-          '${monstro.caiu} ${descreverPontos(tarefa.pontos)}, '
-          '+${tarefa.atividade.xp}\u00A0XP '
-          'e +${tarefa.atividade.moedas}\u00A0moedas.';
+      _mensagem = monstro.caiu;
+      _vencida = tarefa;
     });
     if (_subiuDeNivel) Som.jogo.tocar(Efeito.nivel, volume: .8);
   }
@@ -293,22 +300,22 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   Future<void> _recomecar() async {
     final sim = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Cores.painel,
-        shape: const RoundedRectangleBorder(),
-        title: const Text('Recomeçar do zero?'),
-        content: const Text(
+      builder: (context) => Janela(
+        titulo: 'Recomeçar do zero?',
+        conteudo: Text(
           'Os registros, os pontos, as moedas, as compras, a rotina, a aparência '
           'e o nome do herói serão apagados deste aparelho.',
+          style: Letras.texto,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar', style: TextStyle(color: Cores.texto)),
+        botoes: [
+          Botao(
+            rotulo: 'Cancelar',
+            aoTocar: () => Navigator.pop(context, false),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Apagar', style: TextStyle(color: Cores.perigo)),
+          Botao(
+            rotulo: 'Apagar',
+            perigoso: true,
+            aoTocar: () => Navigator.pop(context, true),
           ),
         ],
       ),
@@ -364,7 +371,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       children: [
         Positioned.fill(
           child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 450),
+            duration: duracao(context, 450),
             layoutBuilder: (atual, anteriores) =>
                 Stack(fit: StackFit.expand, children: [...anteriores, ?atual]),
             child: ClipRect(
@@ -391,10 +398,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       ? () => _abrir(_Lugar.ajustes)
                       : null,
                 ),
-              if (_subiuDeNivel) ...[
-                const SizedBox(height: 14),
+              // Encostado na barra, para não cobrir o herói que comemora.
+              if (_subiuDeNivel)
                 _SubiuDeNivel(nivel: _visivel.nivel, refugio: _refugioNovo),
-              ],
             ],
           ),
         ),
@@ -411,21 +417,21 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             ),
           ),
         AnimatedPositioned(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOut,
+          duration: duracao(context, 220),
+          curve: Curves.easeOutCubic,
           left: 0,
           right: 0,
           bottom: visivel - altura,
           height: altura,
           child: Moldura(
-            padding: EdgeInsets.fromLTRB(0, 14, 0, margem.bottom),
+            padding: EdgeInsets.fromLTRB(0, _respiro, 0, margem.bottom),
             // Durante o deslize, o conteúdo já tem o tamanho final. A margem fica
             // dentro do corte, que não alcança o número no canto de um botão.
             child: ClipRect(
               child: OverflowBox(
                 alignment: Alignment.topCenter,
                 minHeight: 0,
-                maxHeight: altura - margem.bottom - 20,
+                maxHeight: altura - margem.bottom - _respiro - Moldura.beirada,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: switch (_lugar) {
@@ -486,6 +492,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       agora: _agora,
                       lutando: _lutando,
                       mensagem: _mensagem,
+                      vencida: _vencida,
                       aoEscolher: _registrar,
                       aoVoltar: _voltar,
                     ),
@@ -536,14 +543,14 @@ class _Barra extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final meta = Progresso.xpDoNivel(progresso.nivel);
-    const forte = TextStyle(fontSize: 28, height: 1, color: Cores.osso);
+    final forte = Letras.nome.copyWith(height: 1);
     return Moldura(
       noTopo: true,
       padding: EdgeInsets.fromLTRB(
         20,
         MediaQuery.paddingOf(context).top + 2,
         20,
-        10,
+        8,
       ),
       child: Column(
         children: [
@@ -603,11 +610,7 @@ class _Barra extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 '${progresso.xp}/$meta XP',
-                style: const TextStyle(
-                  fontSize: 19,
-                  height: 1,
-                  color: Cores.texto,
-                ),
+                style: Letras.texto.copyWith(height: 1),
               ),
               const SizedBox(width: 14),
               Moedas(progresso.moedas),
@@ -634,19 +637,15 @@ class _BotaoDaBarra extends StatelessWidget {
   final VoidCallback aoTocar;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: rotulo,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: aoTocar,
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: Icone(desenho, cor: cor),
-        ),
+  Widget build(BuildContext context) => Apertavel(
+    rotulo: rotulo,
+    aoTocar: aoTocar,
+    construir: (apertado) => SizedBox(
+      width: 44,
+      height: 44,
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Icone(desenho, cor: apertado ? Cores.osso : cor),
       ),
     ),
   );
@@ -676,35 +675,21 @@ class _DialogoDoNomeState extends State<_DialogoDoNome> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: Cores.painel,
-    shape: const RoundedRectangleBorder(),
-    title: const Text('Como seu herói se chama?'),
-    content: TextField(
+  Widget build(BuildContext context) => Janela(
+    titulo: 'Como seu herói se chama?',
+    conteudo: TextField(
       controller: _campo,
       autofocus: true,
       maxLength: 16,
       textCapitalization: TextCapitalization.words,
       onSubmitted: (_) => _salvar(),
-      cursorColor: Cores.ouro,
-      style: const TextStyle(fontSize: 26, color: Cores.osso),
-      decoration: const InputDecoration(
-        hintText: 'Nome do herói',
-        hintStyle: TextStyle(color: Cores.apagado),
-        focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: Cores.ouro, width: 3),
-        ),
-      ),
+      cursorColor: Cores.bronze,
+      style: Letras.nome,
+      decoration: campoDeTexto(dica: 'Nome do herói', conta: true),
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Agora não', style: TextStyle(color: Cores.texto)),
-      ),
-      TextButton(
-        onPressed: _salvar,
-        child: const Text('Salvar', style: TextStyle(color: Cores.ouroClaro)),
-      ),
+    botoes: [
+      Botao(rotulo: 'Agora não', aoTocar: () => Navigator.pop(context)),
+      Botao(rotulo: 'Salvar', principal: true, aoTocar: _salvar),
     ],
   );
 }
@@ -720,29 +705,45 @@ class _SubiuDeNivel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: 0, end: 1),
-    duration: const Duration(milliseconds: 450),
-    curve: Curves.easeOutBack,
-    builder: (context, t, filho) => Transform.scale(scaleY: t, child: filho),
+    duration: duracao(context, 420),
+    curve: Curves.easeOutCubic,
+    builder: (context, t, filho) => Transform.scale(
+      scaleY: t,
+      alignment: Alignment.topCenter,
+      child: filho,
+    ),
     child: ColoredBox(
-      color: const Color(0xE61D1830),
+      color: Cores.contorno,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Column(
-          children: [
-            Text(
-              'Você chegou ao nível $nivel!',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 32, color: Cores.ouroClaro),
+        padding: const EdgeInsets.only(bottom: umPixel),
+        child: ColoredBox(
+          color: Cores.ouroEscuro,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: umPixel),
+            child: ColoredBox(
+              color: Cores.painel,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
+                child: Column(
+                  children: [
+                    Text(
+                      'Você chegou ao nível $nivel!',
+                      textAlign: TextAlign.center,
+                      style: Letras.nome.copyWith(color: Cores.ouroClaro),
+                    ),
+                    Text(
+                      refugio == null
+                          ? '+${Progresso.pontosPorNivel} pontos de atributo'
+                          : '+${Progresso.pontosPorNivel} pontos. '
+                                'Novo refúgio: ${refugio!.nome}',
+                      textAlign: TextAlign.center,
+                      style: Letras.texto.copyWith(color: Cores.osso),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            Text(
-              refugio == null
-                  ? '+${Progresso.pontosPorNivel} pontos de atributo'
-                  : '+${Progresso.pontosPorNivel} pontos. '
-                        'Novo refúgio: ${refugio!.nome}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 21, color: Cores.osso),
-            ),
-          ],
+          ),
         ),
       ),
     ),

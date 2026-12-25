@@ -50,7 +50,7 @@ enum Ocupacao {
 enum Treino {
   nenhum('Não treino', null),
   musculacao('Musculação', Atividade.academia),
-  cardio('Cardio: corrida, caminhada, bike...', Atividade.corrida),
+  cardio('Cardio: corrida, bike...', Atividade.corrida),
   misto('Misto: musculação e cardio', Atividade.misto);
 
   const Treino(this.nome, this.atividade);
@@ -432,8 +432,3 @@ class Semana {
     ];
   }
 }
-
-/// Exemplo: '+1 força, +1 estamina'.
-String descreverPontos(Map<Atributo, int> pontos) =>
-    [for (final MapEntry(:key, :value) in pontos.entries) '+$value ${key.nome}']
-        .join(', ');
