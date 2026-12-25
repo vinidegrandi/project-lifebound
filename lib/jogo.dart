@@ -26,6 +26,7 @@ import 'refugios.dart';
 import 'rotina.dart';
 import 'santuario.dart';
 import 'som.dart';
+import 'versao.dart';
 import 'visual.dart';
 
 enum _Lugar {
@@ -120,6 +121,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (_lugar == _Lugar.santuario && _salvo.nome == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _nomear());
     }
+    if (_salvo.recuperado) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _avisarDaCopia());
+    }
   }
 
   @override
@@ -138,6 +142,25 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     setState(() => _salvo = novo);
     unawaited(novo.salvar());
   }
+
+  Future<void> _avisarDaCopia() => showDialog<void>(
+    context: context,
+    builder: (context) => Janela(
+      titulo: 'Seu progresso foi recuperado',
+      conteudo: Text(
+        'Os dados salvos estavam danificados. Voltei para a cópia da última vez '
+        'em que o jogo abriu. Confira se falta algum registro de hoje.',
+        style: Letras.texto,
+      ),
+      botoes: [
+        Botao(
+          rotulo: 'Entendi',
+          principal: true,
+          aoTocar: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _nomear() async {
     final nome = await showDialog<String>(
@@ -461,7 +484,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                   aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
                   som: _salvo.som,
                   aoTocarSom: _alternarSom,
-                  aoTocarAjustes: _lugar == _Lugar.santuario
+                  // Hoje só há atalhos de teste nos ajustes.
+                  aoTocarAjustes: versaoDeTeste && _lugar == _Lugar.santuario
                       ? () => _abrir(_Lugar.ajustes)
                       : null,
                 ),
@@ -612,10 +636,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       return '${agenda.boss.nome} acordou! Toque '
           '${agenda.boss.feminino ? 'nela' : 'nele'} para lutar $fim.';
     }
+    final hoje = recadoDoDia([for (final t in _rotina.tarefas) _semana(t)]);
     if (_trocaMarcada != null) {
-      return 'O que você fez hoje? Sua rotina nova começa na segunda-feira.';
+      return '$hoje Sua rotina nova começa na segunda-feira.';
     }
-    return 'O que você fez hoje? Registre e veja seu herói lutar.'
+    return '$hoje'
         '${proximo == null ? '' : ' Novo refúgio no nível ${proximo.nivel}.'}';
   }
 }
@@ -788,7 +813,8 @@ class _DialogoDoNomeState extends State<_DialogoDoNome> {
       onSubmitted: (_) => _salvar(),
       cursorColor: Cores.bronze,
       style: Letras.nome,
-      decoration: campoDeTexto(dica: 'Nome do herói', conta: true),
+      decoration: campoDeTexto(dica: 'Nome do herói'),
+      buildCounter: contador,
     ),
     botoes: [
       Botao(rotulo: 'Agora não', aoTocar: () => Navigator.pop(context)),

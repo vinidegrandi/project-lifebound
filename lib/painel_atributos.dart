@@ -251,6 +251,7 @@ class _Linha extends StatelessWidget {
           rotulo: 'Tirar ponto de $nome',
           desenho: Desenhos.menos,
           velocidade: .9,
+          repete: true,
           aoTocar: aoTirar,
         ),
         SizedBox(
@@ -284,6 +285,7 @@ class _Linha extends StatelessWidget {
           rotulo: 'Pôr ponto em $nome',
           desenho: Desenhos.mais,
           velocidade: 1.2,
+          repete: true,
           aoTocar: aoPor,
         ),
       ],

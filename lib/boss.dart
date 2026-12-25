@@ -174,7 +174,12 @@ class AgendaDoBoss {
   /// Sobram pelo menos dois dias de semana entre uma visita e outra.
   static const maisLonga = 5;
 
-  List<Duelo> get _duelos => salvo.progresso.duelos;
+  /// Sem os que têm data depois de hoje: a data do celular foi adiantada e
+  /// voltou, e eles não podem fechar as visitas que ainda vêm.
+  late final List<Duelo> _duelos = [
+    for (final d in salvo.progresso.duelos)
+      if (diasAte(d.quando, hoje) >= 0) d,
+  ];
 
   /// Se o boss está esperando o herói agora.
   Visita? get aberta => switch (_visitaEm(hoje)) {
@@ -203,7 +208,7 @@ class AgendaDoBoss {
     final visita = _visitaEm(hoje) ?? proxima;
     if (visita == null) return Boss.doMes(hoje);
     if (_duelosEm(visita).lastOrNull case final feito?) return feito.boss;
-    final ultimo = _duelos.lastOrNull;
+    final ultimo = salvo.progresso.duelos.lastOrNull;
     return ultimo == null || ultimo.venceu
         ? Boss.doMes(visita.inicio)
         : ultimo.boss;
@@ -228,8 +233,11 @@ class AgendaDoBoss {
     );
   }
 
-  Iterable<Duelo> _duelosEm(Visita v) =>
-      _duelos.where((d) => diasAte(v.inicio, d.quando) >= 0);
+  /// Conta também um de amanhã: voltar a data no meio da visita não dá outra
+  /// tentativa.
+  Iterable<Duelo> _duelosEm(Visita v) => salvo.progresso.duelos.where(
+    (d) => diasAte(v.inicio, d.quando) >= 0 && diasAte(d.quando, v.fim) >= 0,
+  );
 
   Visita? _visitaEm(DateTime dia) {
     final rotina = salvo.rotinaEm(dia);

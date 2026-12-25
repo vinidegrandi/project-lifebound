@@ -3,6 +3,7 @@ import 'package:lifebound/avatar.dart';
 import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
 import 'package:lifebound/main.dart';
+import 'package:lifebound/orientacao.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/rotina.dart';
 import 'package:lifebound/visual.dart';
@@ -13,12 +14,12 @@ import 'package:material_ui/material_ui.dart';
 /// esperando hoje. Recomeça sempre do mesmo ponto, então abrir de novo dá outra
 /// tentativa. No alto, dá para trocar de boss.
 ///
-///     flutter build web --release -t tool/previa.dart
+///     flutter build web --release -t tool/previa.dart --dart-define=teste=true
 ///
 /// Para abrir com outra classe, some `--dart-define=classe=samurai`.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const Previa());
+  runApp(SempreEmPe(child: const Previa()));
 }
 
 const _classe = String.fromEnvironment('classe', defaultValue: 'guerreiro');

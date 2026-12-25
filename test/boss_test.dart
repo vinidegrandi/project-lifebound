@@ -187,6 +187,16 @@ void main() {
     }
   });
 
+  test('uma luta com data no futuro não fecha as visitas de antes', () {
+    final s = comDuelo(Salvo(rotina: rotina()), 19, venceu: true);
+    // A data do celular foi adiantada duas semanas e voltou.
+    expect(abertura(s), '.....BB .....BB');
+    // Voltar um dia dentro da mesma visita não dá outra tentativa.
+    expect(AgendaDoBoss(s, dia(19)).aberta, isNull);
+    final domingo = comDuelo(Salvo(rotina: rotina()), 6, venceu: false);
+    expect(AgendaDoBoss(domingo, dia(5)).aberta, isNull);
+  });
+
   test('cada mês tem o seu boss, e quem perde tem a revanche', () {
     Boss bossEm(Salvo s, int d) => AgendaDoBoss(s, dia(d)).boss;
     final s = Salvo(rotina: rotina());

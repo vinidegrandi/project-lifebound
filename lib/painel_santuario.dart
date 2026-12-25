@@ -6,7 +6,23 @@ import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'cena.dart';
 import 'miniatura.dart';
+import 'rotina.dart';
 import 'visual.dart';
+
+/// O que ainda dá para registrar hoje, conforme a semana de cada atividade.
+String recadoDoDia(List<Semana> semanas) {
+  final abertas = [
+    for (final s in semanas)
+      if (s.situacao == Situacao.aberta) s.tarefa.nome,
+  ];
+  return switch (abertas) {
+    [] when semanas.any((s) => s.situacao == Situacao.feita) =>
+      'Tudo feito por hoje. Seu herói descansa.',
+    [] => 'Hoje é folga. Seu herói descansa.',
+    [final nome] => 'O que você fez hoje? Falta uma luta: $nome.',
+    _ => 'O que você fez hoje? Há ${abertas.length} lutas esperando.',
+  };
+}
 
 /// Os botões do refúgio: lutar em destaque, a lojinha e o que é do herói.
 class PainelSantuario extends StatelessWidget {

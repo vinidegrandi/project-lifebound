@@ -180,6 +180,11 @@ class Progresso {
 /// Respostas novas do formulário, que só valem a partir do [inicio].
 typedef Troca = ({Rotina rotina, DateTime inicio});
 
+/// Nem o que foi salvo nem a cópia dele abrem.
+class ProgressoDanificado implements Exception {
+  const ProgressoDanificado();
+}
+
 /// O que fica salvo no aparelho.
 class Salvo {
   const Salvo({
@@ -190,6 +195,7 @@ class Salvo {
     this.troca,
     this.som = true,
     this.avatar,
+    this.recuperado = false,
   });
 
   final Progresso progresso;
@@ -211,7 +217,13 @@ class Salvo {
   /// Mudança mais recente nas respostas, mesmo depois de já estar valendo.
   final Troca? troca;
 
+  /// Se o progresso não abriu e este é a cópia da última vez que ele abriu. Só
+  /// serve para avisar a pessoa e não é gravado.
+  final bool recuperado;
+
   static const _chave = 'lifebound.v1';
+  static const _copia = '$_chave.copia';
+  static const _danificado = '$_chave.danificado';
 
   /// A [troca] vem numa função porque nulo também é uma resposta: a apaga.
   Salvo com({
@@ -299,9 +311,38 @@ class Salvo {
     );
   }
 
+  /// Abre o que foi salvo ou, se ele estiver danificado, a cópia da última vez
+  /// que ele abriu. Lança [ProgressoDanificado] se nenhum dos dois servir.
   static Future<Salvo> carregar() async {
-    final texto = await SharedPreferencesAsync().getString(_chave);
+    final guardado = SharedPreferencesAsync();
+    String? texto;
+    try {
+      texto = await guardado.getString(_chave);
+      if (texto != null) {
+        final salvo = _ler(texto);
+        await guardado.setString(_copia, texto);
+        return salvo;
+      }
+    } on Object {
+      // O que não abriu fica à parte, para não se perder ao salvar por cima.
+      if (texto != null) await guardado.setString(_danificado, texto);
+    }
+    try {
+      final copia = await guardado.getString(_copia);
+      if (copia != null) {
+        final salvo = _ler(copia, recuperado: true);
+        await guardado.setString(_chave, copia);
+        return salvo;
+      }
+    } on Object {
+      throw const ProgressoDanificado();
+    }
+    // Sem nada salvo e sem cópia, é a primeira vez que o jogo abre.
     if (texto == null) return const Salvo();
+    throw const ProgressoDanificado();
+  }
+
+  static Salvo _ler(String texto, {bool recuperado = false}) {
     final json = jsonDecode(texto) as Map<String, dynamic>;
     // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar', 'compras' e
     // 'duelos' não existem no que as primeiras versões salvaram, nem 'tarefa' e
@@ -342,6 +383,7 @@ class Salvo {
               ),
         ],
       ),
+      recuperado: recuperado,
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
       rotina: switch (json['rotina']) {

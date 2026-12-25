@@ -11,6 +11,7 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 
 - **Gênero:** tracker de progresso + RPG idle. Ninguém joga ativamente, só registra e assiste.
 - **Plataforma:** celular, com publicação na App Store e no Google Play como objetivo final.
+- **Só na vertical:** "jamais no horizontal" (decisão do autor em 25/12/2026). Se a pessoa vira o celular, o jogo não vira junto. No navegador do iPhone, que não deixa travar a tela, o jogo gira de volta. Em um tablet ou computador, ele fica em uma coluna em pé, no meio da tela.
 - **Visual:** pixel art medieval, na linha de Dark Souls, mas talvez não tão sombrio.
 
 ## Como funciona
@@ -40,7 +41,8 @@ Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado
 - "Lutar" continua o maior, em ouro e na largura toda.
 - A loja é uma barraca com toldo listrado, e o vendedor joga uma moeda para o alto. O desenho inteiro é o botão, com o nome no balcão. Se o celular pede menos movimento, ela fica parada.
 - Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
-- A engrenagem no alto abre os "Ajustes", com o que se usa pouco: recomeçar e o botão de teste. As próximas configurações entram ali.
+- A engrenagem no alto abre os "Ajustes". Hoje eles só têm os atalhos da versão de teste, e por isso ela não aparece na versão final. As próximas configurações entram ali.
+- A frase do refúgio diz quantas lutas ainda esperam hoje, ou que está tudo feito.
 
 ### Interface
 
@@ -331,10 +333,19 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
 - Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
 - Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
-- Pontos confirmados não voltam.
-- Um botão de teste, nos ajustes, pula para o dia seguinte. Com ele também dá para chegar logo ao boss. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. Deve sair antes de o jogo ir para outras pessoas.
+- Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez.
+- Um botão de teste, nos ajustes, pula para o dia seguinte. Com ele também dá para chegar logo ao boss. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
+- **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub ainda é a de teste.
+- Cada vez que o jogo abre bem, ele guarda uma cópia do progresso. Se os dados se estragarem, volta para ela e avisa. Se nem a cópia abrir, pergunta antes de começar de novo.
 
 **Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
+
+**Ideias do autor em 25/12/2026, ainda sem data:**
+
+- Uma torre ou dungeon no estilo boss rush, para o fim do jogo: um boss por andar, cada vez mais difícil.
+- Um ranking geral e, talvez, PvP. O autor não tem certeza do PvP. Os dois precisam de servidor e login, que a primeira versão não tem.
+- A loja deve crescer sempre, com mais armas.
+- O dia a dia precisa de algo além de registrar e assistir a uma luta que sempre se vence.
 
 ## Decisões
 
@@ -351,11 +362,10 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 ## Em aberto
 
 - Nome definitivo. Lifebound é provisório; falta checar se já existe app ou marca com esse nome.
-- Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Que atributos cada roupa deve ter? Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
-- Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
+- Backup: com tudo só no celular, perder o aparelho apaga o progresso, mesmo com a cópia. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
 - Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.

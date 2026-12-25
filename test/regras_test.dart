@@ -12,6 +12,7 @@ import 'package:lifebound/ficha.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/momento.dart';
+import 'package:lifebound/orientacao.dart';
 import 'package:lifebound/painel_ajustes.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/painel_heroi.dart';
@@ -841,6 +842,105 @@ void main() {
     expect(apagou, isTrue);
   });
 
+  test('o refúgio diz o que falta registrar hoje', () {
+    final treino = tarefa(Atividade.academia, agenda: const Agenda({1}));
+    final leitura = tarefa(Atividade.leitura, agenda: const Agenda({1, 2}));
+    String em(int d, [Progresso p = const Progresso([])]) => recadoDoDia([
+      for (final t in [treino, leitura]) Semana(t, p.registros, dia(0), dia(d)),
+    ]);
+    expect(em(0), contains('2 lutas'));
+    final umaFeita = const Progresso([]).comRegistro(treino, dia(0));
+    expect(em(0, umaFeita), contains('uma luta: ${leitura.nome}'));
+    expect(
+      em(0, umaFeita.comRegistro(leitura, dia(0))),
+      contains('Tudo feito'),
+    );
+    expect(em(2), contains('folga'));
+  });
+
+  group('quando os dados salvos se estragam', () {
+    const chave = 'lifebound.v1';
+    late SharedPreferencesAsync guardado;
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      guardado = SharedPreferencesAsync();
+    });
+
+    test('o jogo volta para a cópia da última vez que abriu', () async {
+      await Salvo(nome: 'Aldo', progresso: comTreinos(3)).salvar();
+      expect((await Salvo.carregar()).recuperado, isFalse);
+      await guardado.setString(chave, '{"registros": [');
+      final salvo = await Salvo.carregar();
+      expect((salvo.nome, salvo.recuperado), ('Aldo', true));
+      expect(salvo.progresso.registros, hasLength(3));
+      expect(salvo.com(som: false).recuperado, isFalse);
+      // Da próxima vez, ele abre sem aviso, e o que estragou continua à parte.
+      expect((await Salvo.carregar()).recuperado, isFalse);
+      expect(await guardado.getString('$chave.danificado'), '{"registros": [');
+
+      // O navegador lê como vazio o que nem texto é mais.
+      await guardado.remove(chave);
+      expect((await Salvo.carregar()).nome, 'Aldo');
+    });
+
+    test('sem cópia, avisa em vez de começar do zero', () async {
+      await guardado.setString(chave, '[]');
+      await expectLater(Salvo.carregar(), throwsA(isA<ProgressoDanificado>()));
+      expect(await guardado.getString(chave), '[]');
+    });
+  });
+
+  testWidgets('com o celular virado, o jogo continua em pé', (tester) async {
+    final angulo = ValueNotifier(0);
+    late MediaQueryData visto;
+    final chave = GlobalKey();
+    Future<void> abrir(Size tela, FakeViewPadding margem) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = tela
+        ..padding = margem
+        ..viewPadding = margem;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (_, filho) => SempreEmPe(angulo: angulo, child: filho!),
+          home: Builder(
+            builder: (context) {
+              visto = MediaQuery.of(context);
+              return Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(key: chave, width: 10, height: 10),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    addTearDown(tester.view.reset);
+    Offset alto() => tester.getCenter(find.byKey(chave));
+
+    await abrir(const Size(390, 844), const FakeViewPadding(top: 47));
+    expect(alto(), offsetMoreOrLessEquals(const Offset(195, 5)));
+
+    // O recorte fica do lado para onde foi o alto do celular.
+    angulo.value = 90;
+    await abrir(const Size(844, 390), const FakeViewPadding(left: 47));
+    expect(alto(), offsetMoreOrLessEquals(const Offset(5, 195)));
+    expect(visto.size, const Size(390, 844));
+    expect(visto.padding, const EdgeInsets.only(top: 47));
+
+    angulo.value = 270;
+    await abrir(const Size(844, 390), const FakeViewPadding(right: 47));
+    expect(alto(), offsetMoreOrLessEquals(const Offset(839, 195)));
+    expect(visto.padding, const EdgeInsets.only(top: 47));
+
+    // Em um tablet deitado cabe a coluna em pé: nada gira.
+    await abrir(const Size(1180, 820), FakeViewPadding.zero);
+    expect(alto(), offsetMoreOrLessEquals(const Offset(590, 5)));
+  });
+
   test('o dia do jogo vira às 4h, e não à meia-noite', () {
     final t = tarefa(Atividade.academia, agenda: const Agenda({2}));
     Situacao as(int d, int hora, int minuto) => Semana(
@@ -970,6 +1070,50 @@ void main() {
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));
     expect(confirmado![Atributo.inteligencia], 4);
+  });
+
+  testWidgets('segurar o botão põe vários pontos, até acabarem', (
+    tester,
+  ) async {
+    Map<Atributo, int>? confirmado;
+    final progresso = comTreinos(40);
+    final livres = progresso.pontosLivres;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 390,
+            height: PainelAtributos.altura,
+            child: PainelAtributos(
+              progresso: progresso,
+              avatar: const Avatar(),
+              aoConfirmar: (p) => confirmado = p,
+              aoVoltar: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final por = find.bySemanticsLabel('Pôr ponto em Força');
+    Future<void> segurar(int repeticoes) async {
+      final dedo = await tester.startGesture(tester.getCenter(por));
+      await tester.pump(const Duration(milliseconds: 510));
+      for (var i = 0; i < repeticoes; i++) {
+        await tester.pump(const Duration(milliseconds: 90));
+      }
+      await dedo.up();
+      await tester.pump();
+    }
+
+    await segurar(4);
+    expect(find.text('${livres - 5} pontos livres'), findsOneWidget);
+    // Soltou: não anda mais.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('${livres - 5} pontos livres'), findsOneWidget);
+    await segurar(livres + 5);
+    expect(find.text('0 pontos livres'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Confirmar'));
+    expect(confirmado![Atributo.forca], livres);
   });
 
   testWidgets('o formulário só avança com resposta e monta a rotina', (
