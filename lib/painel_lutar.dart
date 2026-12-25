@@ -1,9 +1,9 @@
 import 'dart:math';
-import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'atividades.dart';
+import 'pecas.dart';
 import 'rotina.dart';
 import 'som.dart';
 import 'visual.dart';
@@ -17,6 +17,7 @@ class PainelLutar extends StatelessWidget {
     required this.agora,
     required this.lutando,
     required this.mensagem,
+    this.vencida,
     required this.aoEscolher,
     required this.aoVoltar,
   });
@@ -30,6 +31,9 @@ class PainelLutar extends StatelessWidget {
 
   /// O que está acontecendo na arena.
   final String? mensagem;
+
+  /// A atividade da luta que acabou de ser vencida, para mostrar o que rendeu.
+  final Tarefa? vencida;
   final ValueChanged<Tarefa> aoEscolher;
   final VoidCallback aoVoltar;
 
@@ -37,58 +41,40 @@ class PainelLutar extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SizedBox(
-        height: 44,
-        child: Center(
-          child: Text(
-            mensagem ?? 'O que você fez hoje?',
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: const TextStyle(fontSize: 22, height: 1, color: Cores.osso),
-          ),
-        ),
+      Cabecalho.recado(
+        mensagem ?? 'O que você fez hoje?',
+        forte: mensagem == null,
+        detalhe: switch (vencida) {
+          final t? => Ganhos.da(t),
+          null => null,
+        },
+        aoVoltar: lutando ? null : aoVoltar,
       ),
-      const SizedBox(height: 4),
-      Padding(
-        padding: _Cartao.margemDaSemana,
-        child: ExcludeSemantics(
-          child: Row(
-            spacing: _espaco,
-            children: [
-              for (final (i, dia) in diasCurtos.indexed)
-                Expanded(
-                  child: Container(
-                    height: 22,
-                    alignment: Alignment.center,
-                    color: i + 1 == agora.weekday ? Cores.ouro : Cores.noite,
-                    child: Text(
-                      dia,
-                      style: TextStyle(
-                        fontSize: 17,
-                        height: 1,
-                        color: i + 1 == agora.weekday
-                            ? Cores.tintaNoOuro
-                            : Cores.texto,
-                      ),
-                    ),
-                  ),
+      const SizedBox(height: 10),
+      ExcludeSemantics(
+        child: _Dias(
+          filhos: [
+            for (final (i, dia) in diasCurtos.indexed)
+              Text(
+                dia,
+                textAlign: TextAlign.center,
+                style: Letras.texto.copyWith(
+                  height: 1,
+                  color: i + 1 == agora.weekday ? Cores.ouroClaro : Cores.texto,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
       const SizedBox(height: 6),
+      const Separador(),
       Expanded(
-        child: ScrollConfiguration(
-          // No computador, também rola arrastando com o mouse.
-          behavior: const ScrollBehavior().copyWith(
-            dragDevices: PointerDeviceKind.values.toSet(),
-          ),
+        child: Rolavel(
           child: ListView.separated(
-            padding: EdgeInsets.zero,
+            padding: const EdgeInsets.only(bottom: 14),
             itemCount: semanas.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (_, i) => _Cartao(
+            separatorBuilder: (_, _) => const Separador(),
+            itemBuilder: (_, i) => _Linha(
               semana: semanas[i],
               aoTocar: !lutando && semanas[i].situacao == Situacao.aberta
                   ? () => aoEscolher(semanas[i].tarefa)
@@ -97,166 +83,189 @@ class PainelLutar extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: 10),
-      Botao(
-        rotulo: lutando ? 'Lutando...' : 'Voltar ao refúgio',
-        aoTocar: lutando ? null : aoVoltar,
-      ),
-      const SizedBox(height: 14),
     ],
   );
 }
 
-/// Entre os sete dias da semana, no alto da lista e nos cartões.
-const _espaco = 4.0;
+/// As sete colunas da semana, iguais no alto da lista e em cada linha, e a da
+/// conta, no fim.
+class _Dias extends StatelessWidget {
+  const _Dias({required this.filhos, this.conta});
 
-class _Cartao extends StatelessWidget {
-  const _Cartao({required this.semana, required this.aoTocar});
+  final List<Widget> filhos;
+  final Widget? conta;
 
-  static const margemDaSemana = EdgeInsets.only(left: 14, right: 12);
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (final filho in filhos) Expanded(child: filho),
+      SizedBox(width: 58, child: conta),
+    ],
+  );
+}
+
+/// O ícone de cada atividade, na lista de lutas e no resumo da rotina.
+List<String> desenhoDaAtividade(Atividade a) => switch (a) {
+  Atividade.academia || Atividade.misto => Desenhos.halter,
+  Atividade.corrida => Desenhos.bota,
+  Atividade.esporte => Desenhos.taca,
+  Atividade.trabalho => Desenhos.pergaminho,
+  Atividade.procura => Desenhos.lupa,
+  Atividade.casa => Desenhos.casa,
+  Atividade.estudo => Desenhos.capelo,
+  Atividade.leitura => Desenhos.livro,
+  Atividade.alimentacao => Desenhos.maca,
+  Atividade.sono => Desenhos.lua,
+};
+
+/// Uma atividade e a semana dela.
+class _Linha extends StatelessWidget {
+  const _Linha({required this.semana, required this.aoTocar});
 
   final Semana semana;
   final VoidCallback? aoTocar;
-
-  static List<String> _desenho(Atividade a) => switch (a) {
-    Atividade.academia || Atividade.misto => Desenhos.halter,
-    Atividade.corrida => Desenhos.bota,
-    Atividade.esporte => Desenhos.taca,
-    Atividade.trabalho => Desenhos.pergaminho,
-    Atividade.procura => Desenhos.lupa,
-    Atividade.casa => Desenhos.casa,
-    Atividade.estudo => Desenhos.capelo,
-    Atividade.leitura => Desenhos.livro,
-    Atividade.alimentacao => Desenhos.maca,
-    Atividade.sono => Desenhos.lua,
-  };
 
   @override
   Widget build(BuildContext context) {
     final t = semana.tarefa;
     final situacao = semana.situacao;
     final aberta = situacao == Situacao.aberta;
-    final cor = Cores.de(t.pontos.keys.first);
     final conta = '${semana.feitas} de ${t.agenda.porSemana}';
     final volta = aberta ? null : semana.volta;
-    final quando = volta == null ? conta : '$conta, volta $volta';
-    const pequeno = TextStyle(fontSize: 18, height: 1.1, color: Cores.texto);
-    return Semantics(
-      button: true,
-      enabled: aoTocar != null,
-      label: '${t.nome}, ${situacao.rotulo}, $quando',
-      onTap: aoTocar,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: aoTocar == null
-            ? null
-            : () {
-                Som.jogo.tocar(Efeito.abrir);
-                aoTocar!();
-              },
-        child: Opacity(
-          opacity: aberta ? 1 : .6,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Cores.cartao,
-              border: Border(left: BorderSide(color: cor, width: 4)),
-            ),
-            padding: EdgeInsets.fromLTRB(
-              margemDaSemana.left - 4,
-              9,
-              margemDaSemana.right,
-              9,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Apertavel(
+      rotulo:
+          '${t.nome}, ${situacao.rotulo}, '
+          '${volta == null ? conta : '$conta, volta $volta'}',
+      som: Efeito.abrir,
+      volume: 1,
+      aoTocar: aoTocar,
+      construir: (apertado) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 34,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Icone(_desenho(t.atividade), cor: cor),
-                      ),
+                SizedBox(
+                  width: 38,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Icone(
+                      desenhoDaAtividade(t.atividade),
+                      cor: aberta
+                          ? Cores.de(t.pontos.keys.first)
+                          : Cores.apagado,
                     ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          Text(
-                            t.nome,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 25,
-                              height: 1,
-                              color: Cores.osso,
+                          Expanded(
+                            child: Text(
+                              t.nome,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Letras.nome.copyWith(
+                                color: aberta ? null : Cores.texto,
+                              ),
                             ),
                           ),
-                          Text(
-                            '${descreverPontos(t.pontos)}, '
-                            '+${t.atividade.xp} XP, '
-                            '+${t.atividade.moedas}\u00A0moedas',
-                            style: pequeno,
-                          ),
+                          const SizedBox(width: 8),
+                          if (aberta)
+                            _TeclaLutar(
+                              apertada: apertado,
+                              // Durante uma luta, as outras esperam.
+                              ligada: aoTocar != null,
+                            )
+                          else ...[
+                            Text(situacao.rotulo, style: Letras.texto),
+                            if (situacao == Situacao.feita ||
+                                situacao == Situacao.completa) ...[
+                              const SizedBox(width: 8),
+                              const Icone(Desenhos.certo, cor: Cores.bom),
+                            ],
+                          ],
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Row(
-                          spacing: 7,
-                          children: [
-                            Text(
-                              situacao.rotulo,
-                              style: pequeno.copyWith(
-                                fontSize: aberta ? 22 : 18,
-                                color: aberta ? Cores.ouroClaro : null,
-                              ),
-                            ),
-                            if (aberta)
-                              const Icone(
-                                Desenhos.espadas,
-                                cor: Cores.ouroClaro,
-                                pixel: 1.5,
-                              ),
-                          ],
-                        ),
-                        Text(quando, style: pequeno),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                Row(
-                  spacing: _espaco,
-                  children: [
-                    for (final casa in semana.casas)
-                      Expanded(
-                        child: Container(
-                          height: 9,
-                          decoration: BoxDecoration(
-                            color: switch (casa) {
-                              Casa.feita => Cores.ouro,
-                              Casa.perdida => Cores.perdido,
-                              _ => Cores.noite,
-                            },
-                            border: casa == Casa.marcada
-                                ? Border.all(color: Cores.ouro, width: 2)
-                                : null,
-                          ),
-                        ),
-                      ),
-                  ],
+                      if (aberta)
+                        Ganhos.da(t)
+                      else if (volta != null)
+                        Text('Volta $volta', style: Letras.texto),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 6),
+            _Dias(
+              conta: Text(
+                conta,
+                textAlign: TextAlign.right,
+                style: Letras.texto.copyWith(height: 1),
+              ),
+              filhos: [for (final casa in semana.casas) _DiaDaSemana(casa)],
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// O toque vale na linha inteira; a tecla só mostra que ela é um botão.
+class _TeclaLutar extends StatelessWidget {
+  const _TeclaLutar({required this.apertada, required this.ligada});
+
+  final bool apertada;
+  final bool ligada;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = ligada ? Cores.osso : Cores.apagado;
+    return Tecla(
+      face: ligada ? const Color(0xFF423B5B) : const Color(0xFF251F3A),
+      luz: const Color(0xFF655D83),
+      sombra: Cores.contorno,
+      apertado: apertada,
+      ligada: ligada,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 4, 8, 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Text(
+              Situacao.aberta.rotulo,
+              style: Letras.texto.copyWith(height: 1, color: cor),
+            ),
+            Icone(Desenhos.espadas, cor: cor),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Cada situação tem uma forma, e não só uma cor.
+class _DiaDaSemana extends StatelessWidget {
+  const _DiaDaSemana(this.casa);
+
+  final Casa casa;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 7 * umPixel,
+    child: Center(
+      child: switch (casa) {
+        Casa.feita => const Icone(Desenhos.diaFeito, cor: Cores.ouro),
+        Casa.marcada => const Icone(Desenhos.diaMarcado, cor: Cores.apagado),
+        Casa.perdida => const Icone(Desenhos.diaPerdido, cor: Cores.perdido),
+        Casa.vazia => const Icone(Desenhos.diaVazio, cor: Cores.linha),
+      },
+    ),
+  );
 }

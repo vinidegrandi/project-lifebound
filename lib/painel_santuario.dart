@@ -49,11 +49,7 @@ class PainelSantuario extends StatelessWidget {
               child: Text(
                 recado,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 21,
-                  height: 1.1,
-                  color: Cores.texto,
-                ),
+                style: Letras.texto,
               ),
             ),
           ),
@@ -147,7 +143,7 @@ class _BotaoDaLojaState extends State<BotaoDaLoja> {
           fit: StackFit.expand,
           children: [
             _cena,
-            const Positioned(
+            Positioned(
               left: 0,
               right: 0,
               bottom: 2,
@@ -155,12 +151,13 @@ class _BotaoDaLojaState extends State<BotaoDaLoja> {
               child: Center(
                 child: Text(
                   'Loja',
-                  style: TextStyle(
-                    fontSize: 29,
+                  style: Letras.nome.copyWith(
                     height: 1,
-                    color: Cores.osso,
-                    shadows: [
-                      Shadow(color: Color(0xFF2E1A14), offset: Offset(0, 2)),
+                    shadows: const [
+                      Shadow(
+                        color: Color(0xFF2E1A14),
+                        offset: Offset(0, umPixel),
+                      ),
                     ],
                   ),
                 ),

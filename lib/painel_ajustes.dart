@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'pecas.dart';
 import 'rotina.dart';
 import 'visual.dart';
 
@@ -13,7 +14,7 @@ class PainelAjustes extends StatelessWidget {
     required this.aoVoltar,
   });
 
-  static const altura = 312.0;
+  static const altura = 248.0;
 
   /// O dia do jogo, que o botão de teste adianta.
   final DateTime agora;
@@ -27,19 +28,8 @@ class PainelAjustes extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SizedBox(
-        height: 34,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Semantics(
-            header: true,
-            child: const Text(
-              'Ajustes',
-              style: TextStyle(fontSize: 28, height: 1, color: Cores.osso),
-            ),
-          ),
-        ),
-      ),
+      Cabecalho(lugar: 'Ajustes', aoVoltar: aoVoltar),
+      const SizedBox(height: 8),
       Expanded(
         child: _Linha(
           nome: 'Pular um dia',
@@ -51,6 +41,7 @@ class PainelAjustes extends StatelessWidget {
           aoTocar: aoPularDia,
         ),
       ),
+      const Separador(),
       Expanded(
         child: _Linha(
           nome: 'Recomeçar',
@@ -58,12 +49,11 @@ class PainelAjustes extends StatelessWidget {
               ? 'Ainda não há registros.'
               : 'Apaga todo o progresso.',
           acao: 'Apagar',
+          perigosa: true,
           aoTocar: aoRecomecar,
         ),
       ),
-      const SizedBox(height: 6),
-      Botao(rotulo: 'Voltar', aoTocar: aoVoltar),
-      const SizedBox(height: 14),
+      const SizedBox(height: 8),
     ],
   );
 }
@@ -74,12 +64,14 @@ class _Linha extends StatelessWidget {
     required this.descricao,
     required this.acao,
     required this.aoTocar,
+    this.perigosa = false,
   });
 
   final String nome;
   final String descricao;
   final String acao;
   final VoidCallback? aoTocar;
+  final bool perigosa;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -91,28 +83,14 @@ class _Linha extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 3,
           children: [
-            Text(
-              nome,
-              style: const TextStyle(
-                fontSize: 25,
-                height: 1,
-                color: Cores.osso,
-              ),
-            ),
-            Text(
-              descricao,
-              style: const TextStyle(
-                fontSize: 19,
-                height: 1.1,
-                color: Cores.texto,
-              ),
-            ),
+            Text(nome, style: Letras.nome),
+            Text(descricao, style: Letras.texto),
           ],
         ),
       ),
       SizedBox(
         width: 104,
-        child: Botao(rotulo: acao, aoTocar: aoTocar),
+        child: Botao(rotulo: acao, perigoso: perigosa, aoTocar: aoTocar),
       ),
     ],
   );

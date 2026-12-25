@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'boss.dart';
 import 'ficha.dart';
+import 'pecas.dart';
 import 'rotina.dart';
 import 'visual.dart';
 
@@ -19,7 +20,7 @@ String quandoChega(Visita visita, DateTime hoje) {
             '${'${visita.inicio.month}'.padLeft(2, '0')}';
 }
 
-/// O rosto do boss, no alto do refúgio. Dourado quando ele está esperando.
+/// O rosto do boss, no alto do refúgio. Aceso quando ele está esperando.
 class BotaoDoBoss extends StatelessWidget {
   const BotaoDoBoss({super.key, required this.agenda, required this.aoTocar});
 
@@ -43,15 +44,15 @@ class BotaoDoBoss extends StatelessWidget {
         : faltam == 1
         ? ('amanhã', 'chega amanhã')
         : ('$faltam dias', 'chega em $faltam dias');
-    final borda = aberto ? Cores.ouro : Cores.borda;
+    final borda = aberto ? Cores.bronze : Cores.borda;
     return Apertavel(
       rotulo: 'Boss da semana: ${agenda.boss.nome}, $leitura',
       aoTocar: aoTocar,
       construir: (apertado) => Transform.translate(
-        offset: Offset(0, apertado ? 3 : 0),
+        offset: Offset(0, apertado ? umPixel : 0),
         child: Container(
           decoration: ShapeDecoration(shape: const BordaPixel(), color: borda),
-          padding: const EdgeInsets.all(3),
+          padding: const EdgeInsets.all(umPixel),
           child: Container(
             width: _rosto.width,
             clipBehavior: Clip.hardEdge,
@@ -76,13 +77,11 @@ class BotaoDoBoss extends StatelessWidget {
                   height: 25,
                   width: double.infinity,
                   alignment: Alignment.center,
-                  color: aberto ? Cores.ouro : const Color(0xFF292340),
+                  color: aberto ? Cores.brasa : const Color(0xFF292340),
                   child: Text(
                     legenda,
-                    style: TextStyle(
-                      fontSize: aberto ? 25 : 20,
+                    style: (aberto ? Letras.nome : Letras.texto).copyWith(
                       height: 1,
-                      color: aberto ? Cores.tintaNoOuro : Cores.texto,
                     ),
                   ),
                 ),
@@ -108,7 +107,10 @@ class PainelBoss extends StatelessWidget {
     required this.aoVoltar,
   });
 
-  static const altura = 344.0;
+  static const altura = 364.0;
+
+  /// Enquanto ele não chega, não há botão embaixo.
+  static const alturaDaEspera = altura - Botao.altura;
 
   /// O que aparece durante a luta: só a frase do alto.
   static const alturaNaLuta = 82.0;
@@ -123,26 +125,12 @@ class PainelBoss extends StatelessWidget {
   final VoidCallback aoEnfrentar;
   final VoidCallback aoVoltar;
 
-  static const _texto = TextStyle(
-    fontSize: 21,
-    height: 1.12,
-    color: Cores.texto,
-  );
-
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (lutando)
-        const SizedBox(
-          height: 44,
-          child: Center(
-            child: Text(
-              'Seu herói enfrenta o boss...',
-              style: TextStyle(fontSize: 24, height: 1, color: Cores.osso),
-            ),
-          ),
-        )
+        const Cabecalho.recado('Seu herói enfrenta o boss...', aoVoltar: null)
       else if (resultado case final duelo?)
         ..._depois(duelo)
       else
@@ -156,8 +144,12 @@ class PainelBoss extends StatelessWidget {
     final colheita = agenda.colheita;
     String s(int n) => n == 1 ? '' : 's';
     return [
-      _Titulo(boss.boss.nome),
-      const SizedBox(height: 4),
+      Cabecalho(
+        lugar: boss.boss.nome,
+        volta: 'Voltar ao refúgio',
+        aoVoltar: aoVoltar,
+      ),
+      const SizedBox(height: 10),
       Text(
         aberta != null
             ? '${_ate(aberta)} É uma tentativa só.'
@@ -167,10 +159,9 @@ class PainelBoss extends StatelessWidget {
             ? 'Chega ${quandoChega(proxima, agenda.hoje)}. '
                   'Até lá, fique mais forte.'
             : 'Chega ao fechar a semana, ou no domingo.',
-        textAlign: TextAlign.center,
-        style: _texto,
+        style: Letras.texto,
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: 8),
       _Comparacao(boss: boss, heroi: heroi),
       Expanded(
         child: _Cabe(
@@ -182,31 +173,18 @@ class PainelBoss extends StatelessWidget {
                       '${s(colheita.atividades)}, '
                       '+${colheita.xp}\u00A0XP e '
                       '+${colheita.pontos}\u00A0ponto${s(colheita.pontos)}.',
-            textAlign: TextAlign.center,
-            style: _texto.copyWith(color: Cores.bom),
+            style: Letras.texto.copyWith(color: Cores.bom),
           ),
+          alinhamento: Alignment.centerLeft,
         ),
       ),
-      Row(
-        spacing: 12,
-        children: [
-          if (aberta != null)
-            SizedBox(
-              width: 112,
-              child: Botao(rotulo: 'Voltar', aoTocar: aoVoltar),
-            ),
-          Expanded(
-            child: aberta == null
-                ? Botao(rotulo: 'Voltar ao refúgio', aoTocar: aoVoltar)
-                : Botao(
-                    rotulo: 'Enfrentar',
-                    desenho: Desenhos.espadas,
-                    principal: true,
-                    aoTocar: aoEnfrentar,
-                  ),
-          ),
-        ],
-      ),
+      if (aberta != null)
+        Botao(
+          rotulo: 'Enfrentar',
+          desenho: Desenhos.espadas,
+          principal: true,
+          aoTocar: aoEnfrentar,
+        ),
       const SizedBox(height: 14),
     ];
   }
@@ -252,22 +230,21 @@ class PainelBoss extends StatelessWidget {
                     : '${d.boss.nome} ficou com ${d.sobra}% da vida. '
                           'Você não perdeu nada do que ganhou.',
                 textAlign: TextAlign.center,
-                style: _texto.copyWith(fontSize: 23, color: Cores.osso),
+                style: Letras.nome,
               ),
               if (d.venceu)
-                const Row(
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 6,
                   children: [
                     Text(
                       '+',
-                      style: TextStyle(
-                        fontSize: 30,
+                      style: Letras.titulo.copyWith(
                         height: 1,
                         color: Cores.ouroClaro,
                       ),
                     ),
-                    Moedas(Boss.premio, tamanho: 30),
+                    Moedas(Boss.premio, tamanho: Letras.titulo.fontSize),
                   ],
                 ),
               Text(
@@ -278,13 +255,13 @@ class PainelBoss extends StatelessWidget {
                     : '$ela volta$volta, um pouco mais '
                           '${d.boss.feminino ? 'fraca' : 'fraco'}.',
                 textAlign: TextAlign.center,
-                style: _texto,
+                style: Letras.texto,
               ),
             ],
           ),
         ),
       ),
-      Botao(rotulo: 'Voltar ao refúgio', aoTocar: aoVoltar),
+      Botao(rotulo: 'Voltar ao refúgio', principal: true, aoTocar: aoVoltar),
       const SizedBox(height: 14),
     ];
   }
@@ -292,33 +269,36 @@ class PainelBoss extends StatelessWidget {
 
 /// Encolhe o conteúdo se, em telas estreitas, ele passar da altura que tem.
 class _Cabe extends StatelessWidget {
-  const _Cabe(this.child);
+  const _Cabe(this.child, {this.alinhamento = Alignment.center});
 
   final Widget child;
+  final Alignment alinhamento;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (_, espaco) => FittedBox(
       fit: BoxFit.scaleDown,
+      alignment: alinhamento,
       child: SizedBox(width: espaco.maxWidth, child: child),
     ),
   );
 }
 
+/// Como a luta terminou.
 class _Titulo extends StatelessWidget {
-  const _Titulo(this.texto, {this.cor = Cores.ouroClaro});
+  const _Titulo(this.texto, {required this.cor});
 
   final String texto;
   final Color cor;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 34,
+    height: Cabecalho.altura,
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: Semantics(
         header: true,
-        child: Text(texto, style: TextStyle(fontSize: 32, color: cor)),
+        child: Text(texto, style: Letras.titulo.copyWith(color: cor)),
       ),
     ),
   );
@@ -333,12 +313,13 @@ class _Comparacao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    spacing: 4,
     children: [
       const _Linha('', 'Você', 'Boss', titulo: true),
-      _Linha('Nível', '${heroi.nivel}', '${boss.nivel}'),
-      _Linha('Vida', '${heroi.vida}', '${boss.vida}'),
-      _Linha('Dano', '${heroi.dano}', '${boss.dano}'),
+      for (final (nome, meu, dele) in [
+        ('Nível', heroi.nivel, boss.nivel),
+        ('Vida', heroi.vida, boss.vida),
+        ('Dano', heroi.dano, boss.dano),
+      ]) ...[const Separador(), _Linha(nome, '$meu', '$dele')],
     ],
   );
 }
@@ -356,24 +337,17 @@ class _Linha extends StatelessWidget {
       child: Text(
         texto,
         textAlign: TextAlign.right,
-        style: TextStyle(fontSize: titulo ? 20 : 24, height: 1, color: cor),
+        style: (titulo ? Letras.texto : Letras.nome).copyWith(
+          height: 1,
+          color: cor,
+        ),
       ),
     );
-    return Container(
-      color: titulo ? null : Cores.cartao,
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: titulo ? 0 : 3),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Expanded(
-            child: Text(
-              nome,
-              style: const TextStyle(
-                fontSize: 21,
-                height: 1,
-                color: Cores.texto,
-              ),
-            ),
-          ),
+          Expanded(child: Text(nome, style: Letras.texto.copyWith(height: 1))),
           celula(meu, titulo ? Cores.texto : Cores.osso),
           celula(dele, titulo ? Cores.texto : Cores.perigo),
         ],

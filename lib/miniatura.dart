@@ -61,6 +61,37 @@ class _MiniaturaState extends State<Miniatura> {
   );
 }
 
+/// Uma [Miniatura] em que cada pixel da arte ocupa [pontos] inteiros da tela. O
+/// que não cabe na largura fica cortado, sem encolher.
+class Recorte extends StatelessWidget {
+  const Recorte(
+    this.desenhar, {
+    super.key,
+    required this.chave,
+    required this.recorte,
+    this.pontos = 2,
+  });
+
+  final Tela Function() desenhar;
+  final Object chave;
+  final Rect recorte;
+  final double pontos;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: recorte.height * pontos,
+    child: ClipRect(
+      child: OverflowBox(
+        maxWidth: double.infinity,
+        child: SizedBox(
+          width: recorte.width * pontos,
+          child: Miniatura(desenhar, chave: chave, recorte: recorte),
+        ),
+      ),
+    ),
+  );
+}
+
 class _PintorDeRecorte extends CustomPainter {
   _PintorDeRecorte(this.imagem, this.recorte);
 

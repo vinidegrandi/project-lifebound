@@ -42,6 +42,20 @@ Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado
 - Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
 - A engrenagem no alto abre os "Ajustes", com o que se usa pouco: recomeçar e o botão de teste. As próximas configurações entram ali.
 
+### Interface
+
+Em 24/12/2026 o autor pôs arrumar a interface no alto do roadmap e, depois, pediu para usar a skill de design [Hallmark](https://www.usehallmark.com/). O estilo em pixel art não mudou. As regras abaixo são a proposta do Claude a partir dela:
+
+- **Ouro só para três coisas:** a ação principal da tela (um botão por tela), as moedas e o XP.
+- **O que está escolhido fica aceso pela fogueira:** fundo cor de brasa, moldura de bronze e um clarão atrás do desenho.
+- **Um pixel da interface mede o mesmo que um pixel do cenário**, 2 pontos, em bordas, ícones e letras.
+- **Quatro tamanhos de texto**, em `Letras`. A letra gótica fica só no título de um painel, de uma ou duas palavras.
+- Listas são linhas separadas por um fio. Nada de cartão dentro de cartão nem faixa colorida na lateral.
+- Voltar é uma seta no alto da tela, e o botão grande fica para o que a pessoa foi fazer ali.
+- Quando a lista continua, a borda dela escurece e aparece uma seta.
+- Nada depende só da cor: os dias da semana têm um desenho para feito, marcado e perdido, e a escolha única (losango) é diferente da múltipla (caixa).
+- Se o celular pede menos movimento, as transições somem.
+
 ### Avatar e classes
 
 Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para quem já jogava, e pode ser mudado depois em "Meu herói".
@@ -175,7 +189,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte.
 - **Quem vence** ganha 50 moedas e, na primeira vez, um troféu que fica no refúgio. O boss não rende XP.
 - **Um por mês,** igual para todas as classes: A Grande Preguiça em janeiro, a Hidra das Notificações em fevereiro e o Dragão dos Boletos em março. Por enquanto só existe a Preguiça, que vale para todos os meses.
-- No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Dourado, ele está esperando.
+- No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
 
 O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 10, ela soma uns 7% aos atributos.
 
@@ -202,8 +216,8 @@ Milestones e eventos ficam para depois.
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
 - **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50.
-- **Loja:** fica no santuário. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
-- Na arma escolhida, o botão "Ver", com o nome do golpe, mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
+- **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
+- Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 40 armas e 120 peças, em `lib/equipamento.dart`.
 - **Mistura:** as peças de todos os conjuntos da classe combinam entre si. Uma classe não usa as roupas de outra.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
