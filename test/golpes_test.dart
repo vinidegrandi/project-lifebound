@@ -7,6 +7,7 @@ import 'package:lifebound/arena.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
+import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/golpes.dart';
@@ -140,5 +141,53 @@ void main() {
         }
       },
     );
+  }
+
+  for (final classe in Classe.values) {
+    test('${classe.name}: a luta contra o boss chega ao fim', () async {
+      for (final arma in Arma.values.where((a) => a.classe == classe)) {
+        // Uma vitória e uma derrota.
+        for (final forca in const [0, 9000]) {
+          final avatar = armado(arma);
+          final arena = Arena(
+            alturaPainel: 110,
+            avatar: avatar,
+            boss: Boss.preguica,
+          )..onGameResize(Vector2(390, 844));
+          // ignore: invalid_use_of_internal_member
+          await arena.load();
+          // ignore: invalid_use_of_internal_member
+          arena.mount();
+          final luta = Luta.contraBoss(
+            Ficha(
+              const {},
+              nivel: 4,
+              classe: classe,
+              equipamento: avatar.equipamento,
+            ),
+            FichaDoBoss(Boss.preguica, forca),
+            sorte: Random(1),
+          );
+          final motivo = '${arma.name}, força $forca';
+          expect(luta.venceu, forca == 0, reason: motivo);
+          var fim = false;
+          unawaited(arena.enfrentar(luta, 3).then((_) => fim = true));
+          var quadros = 0;
+          while (!fim && quadros < 30 * 90) {
+            await Future<void>.delayed(Duration.zero);
+            arena.update(1 / 30);
+            quadros++;
+          }
+          expect(fim, isTrue, reason: motivo);
+          expect(arena.heroi.visivel, isTrue, reason: motivo);
+          expect(arena.heroi.position.y, arena.chaoY, reason: motivo);
+          expect((arena.zoom, arena.ritmo), (1, 1), reason: motivo);
+          if (!luta.venceu) {
+            expect(arena.monstro.position.y, arena.chaoY, reason: motivo);
+            expect(arena.monstro.visivel, isTrue, reason: motivo);
+          }
+        }
+      }
+    });
   }
 }

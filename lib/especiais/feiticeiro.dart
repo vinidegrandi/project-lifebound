@@ -191,7 +191,10 @@ extension _DoFeiticeiro on Especial {
   Future<void> _abracoDaSerpente() async {
     heroi.pose(Gesto.golpe3);
     await espera(Gesto.golpe3.preparo);
-    final x = mx, alto = arena.tipo.altura;
+    // No boss, a serpente é maior e dá a volta no corpo todo.
+    final noBoss = arena.boss != null;
+    final x = monstro.position.x, alto = arena.alturaDoMonstro;
+    final raio = noBoss ? 54 : 26, voltas = noBoss ? 2.5 : 4.5;
     fx
       ..add(Rachadura(x, chao, cor, quantas: 8))
       ..pedras(x, 14)
@@ -208,13 +211,20 @@ extension _DoFeiticeiro on Especial {
       }
       final u = f / .8;
       return (
-        x - cos(u * 4.5 * pi) * (26 - 2 * u) * min(1, u * 6 + .2),
+        x - cos(u * voltas * pi) * (raio - 2 * u) * min(1, u * 6 + .2),
         chao + 2 - u * (alto + 36),
       );
     }
 
     fx.add(
-      Serpente(espiral, cor, grossura: 7, corpo: .95, chegada: .62, dura: 1.9),
+      Serpente(
+        espiral,
+        cor,
+        grossura: noBoss ? 12 : 7,
+        corpo: .95,
+        chegada: .62,
+        dura: 1.9,
+      ),
     );
     monstro.treme = 1;
     for (var i = 0; i < 3; i++) {

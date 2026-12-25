@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 
 import 'avatar.dart';
 import 'avatar_arte.dart';
+import 'boss.dart';
 import 'cena.dart';
 import 'equipamento.dart';
 import 'folha.dart';
@@ -17,10 +18,19 @@ class Santuario extends Cena {
     required super.alturaPainel,
     required this.refugio,
     required this.avatar,
+    this.trofeus = const {},
   }) : super(centroX: 160, chaoY: 452, folga: 46, larguraMinima: 234);
 
   final Refugio refugio;
   final Avatar avatar;
+
+  /// Os bosses já vencidos.
+  final Set<Boss> trofeus;
+
+  /// Onde fica o troféu de cada um, à esquerda da fogueira.
+  static Vector2 _estante(Boss b) => switch (b) {
+    Boss.preguica => Vector2(66, 470),
+  };
 
   static final _fogo = Vector2(104, 456);
 
@@ -48,6 +58,12 @@ class Santuario extends Cena {
         paint: Cena.pixelado,
       ),
       _HeroiDescansando(await folhaDoDescanso(avatar), Vector2(164, chaoY)),
+      for (final b in trofeus)
+        SpriteComponent(
+          sprite: Sprite(await images.load(b.trofeu)),
+          position: _estante(b) - Vector2(22, 47),
+          paint: Cena.pixelado,
+        ),
       TimerComponent(period: .28, repeat: true, onTick: soltarBrasa),
     ]);
   }

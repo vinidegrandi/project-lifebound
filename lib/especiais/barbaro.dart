@@ -72,7 +72,7 @@ extension _DoBarbaro on Especial {
     acertar(_dano(0, 2), empurra: false);
     fx.sangue(mx - 8, my, 16);
     await espera(.1);
-    final de = mx;
+    final de = monstro.position.x;
     await anima(.12, (k) => monstro.position.x = de - 12 * k);
     await _gesto(Gesto.golpe3, escala: 1.35);
     _arremate(2);
@@ -278,7 +278,8 @@ extension _DoBarbaro on Especial {
     monstro
       ..pose(Pose.ferido)
       ..treme = 2;
-    unawaited(anima(1, (k) => monstro.position.y = chao - sin(k * pi) * 30));
+    final alto = arena.boss == null ? 30 : 10;
+    unawaited(anima(1, (k) => monstro.position.y = chao - sin(k * pi) * alto));
     fx
       ..add(Coluna(x, chao, magma, largura: 46, dura: 1.2))
       ..add(

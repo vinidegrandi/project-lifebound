@@ -2,7 +2,8 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'arena.dart';
-import 'arte_itens.dart' show brilhoDaArma, rampaDaCondicao;
+import 'arte_bosses.dart';
+import 'arte_itens.dart' show Tintas, brilhoDaArma, rampaDaCondicao;
 import 'avatar_arte.dart';
 import 'efeitos.dart';
 import 'equipamento.dart';
@@ -28,9 +29,9 @@ abstract class Coreografia {
 
   double get chao => arena.chaoY;
 
-  /// O meio do corpo do monstro.
-  double get mx => monstro.position.x;
-  double get my => monstro.position.y - arena.tipo.altura * .48;
+  /// Onde os golpes acertam: o meio do corpo do monstro ou, no boss, a frente.
+  double get mx => monstro.position.x - arena.frente;
+  double get my => monstro.position.y - arena.alturaDoMonstro * .48;
 
   Future<void> espera(double segundos) => arena.espera(segundos);
   Future<void> anima(double segundos, void Function(double k) passo) =>
@@ -69,6 +70,12 @@ abstract class Coreografia {
     return (heroi.position.x + x, heroi.position.y + y);
   }
 
+  /// O boss ocupa boa parte da tela: se piscasse inteiro, cansaria a vista.
+  void _piscarMonstro(int cor, double segundos) => monstro.piscar(
+    Color(0xFF000000 | cor).withValues(alpha: arena.boss == null ? 1 : .35),
+    segundos,
+  );
+
   /// Quanto [dano] tira da barra de vida.
   int tira(int dano) => dano;
 
@@ -85,9 +92,8 @@ abstract class Coreografia {
   }) {
     final c = cor ?? this.cor;
     final x = mx - 8 + dx, y = my + dy;
-    monstro
-      ..vida = max(0, monstro.vida - tira(dano))
-      ..piscar(Color(0xFF000000 | (forca > 1.4 ? c[3] : 0xfff4d0)), .07);
+    monstro.vida = max(0, monstro.vida - tira(dano));
+    _piscarMonstro(forca > 1.4 ? c[3] : 0xfff4d0, .07);
     if (!monstro.congelado) {
       monstro.pose(Pose.ferido, depois: Pose.parado);
     }
@@ -126,14 +132,16 @@ abstract class Coreografia {
   void avisar(String texto, int cor) => arena.numero(
     texto,
     mx,
-    monstro.position.y - arena.tipo.altura - 12,
+    monstro.position.y - arena.alturaDoMonstro - 12,
     cor,
     fixo: true,
   );
 
   /// O monstro escorrega para trás e volta depois.
   void empurrar(double quanto) {
-    final x = mx, volta = arena.casaDoMonstro;
+    final x = monstro.position.x, volta = arena.casaDoMonstro;
+    // O boss quase não sai do lugar.
+    if (arena.boss != null) quanto *= .4;
     anima(.12, (k) => monstro.position.x = x + quanto * k * (2 - k)).then((_) {
       final de = monstro.position.x;
       if (de > volta) {
@@ -458,28 +466,145 @@ class Ataques extends Coreografia {
     monstro.pose(Pose.atacando);
     som(Efeito.golpe, .6, .7);
     await espera(.22);
-    final x = casa + 8, y = chao - 30;
+    await _ferirHeroi(g, casa);
+    monstro.irPara(arena.casaDoMonstro, .26, Pose.parado);
+    await espera(.3);
+    heroi.position.x = casa;
+  }
+
+  /// O herói leva o golpe e escorrega para trás. Vai voltando para [casa]
+  /// depois que isto termina. A [forca] vai de 1, um golpe comum, a 3.
+  Future<void> _ferirHeroi(Golpe g, double casa, {double forca = 1}) async {
+    final x = casa + 8, y = chao - 30, recuo = 7 * forca;
     heroi
       ..vida = g.vidaRestante
       ..piscar(const Color(0xFFFF8A6B))
       ..pose(Pose.ferido, depois: Pose.parado);
     const brasa = [0x7a1a2f, 0xd6503f, 0xf2ab5c, 0xfff4d0];
     fx
-      ..add(Estrela(x, y, 0xfff4d0, raio: 13))
-      ..add(Onda(x, y, brasa[2], raio: 22, largura: 5, dura: .28))
-      ..faiscas(x, y, 12, brasa, de: 120, ate: 250, forca: 150)
+      ..add(Estrela(x, y, 0xfff4d0, raio: 13 * forca))
+      ..add(Onda(x, y, brasa[2], raio: 22 * forca, largura: 5, dura: .28))
+      ..faiscas(
+        x,
+        y,
+        (12 * forca).round(),
+        brasa,
+        de: 120,
+        ate: 250,
+        forca: 150,
+      )
       ..poeira(casa - 6, 7, lado: -1);
     arena
-      ..numero('${g.dano}', casa, y - 14, 0xff8a6b)
-      ..tremer(.18, 1.3)
+      ..numero(
+        '${g.dano}',
+        casa,
+        y - 14,
+        0xff8a6b,
+        tamanho: 16 + (forca - 1) * 6,
+      )
+      ..tremer(.18, 1.3 * forca)
       ..pausa = .05;
     som(Efeito.pancada, .8);
-    await anima(.1, (k) => heroi.position.x = casa - 7 * k);
+    await anima(.1, (k) => heroi.position.x = casa - recuo * k);
     await espera(.14);
-    anima(.2, (k) => heroi.position.x = casa - 7 * (1 - k));
-    monstro.irPara(arena.casaDoMonstro, .26, Pose.parado);
+    // Quem caiu fica onde está.
+    if (g.vidaRestante > 0) {
+      anima(.2, (k) => heroi.position.x = casa - recuo * (1 - k));
+    }
+  }
+
+  /// O boss bate com a garra ou, de vez em quando, dá o golpe pesado.
+  Future<void> doBoss(Golpe g) async {
+    monstro
+      ..congelado = false
+      // Passa na frente do herói.
+      ..priority = 7;
+    await (g.especial ? _golpePesado(g) : _patada(g));
+    monstro.priority = 5;
+  }
+
+  Future<void> _patada(Golpe g) async {
+    final casa = heroi.position.x, de = mx + arena.frente;
+    monstro.pose(Pose.atacando, depois: Pose.parado);
+    som(Efeito.rugido, .3, 1.15);
+    await anima(.22, (k) => monstro.position.x = de + 7 * k);
+    som(Efeito.vento, .8, .7);
+    final ate = casa + 128;
+    await anima(.07, (k) => monstro.position.x = de + 7 + (ate - de - 7) * k);
+    await _ferirHeroi(g, casa, forca: 1.3);
+    await anima(.3, (k) {
+      monstro.position.x = ate + (arena.casaDoMonstro - ate) * k;
+    });
+  }
+
+  /// Boceja, salta e cai de barriga em cima do herói.
+  Future<void> _golpePesado(Golpe g) async {
+    final casa = heroi.position.x, de = monstro.position.x;
+    final ate = casa + 96;
+    monstro.pose(PoseDoBoss.prepara);
+    som(Efeito.rugido, .5, .5);
+    arena
+      ..escurecer(.5)
+      ..numero(
+        arena.boss!.golpe,
+        arena.vista.center.dx,
+        chao - 172,
+        0xa4b8ec,
+        tamanho: 24,
+        fixo: true,
+      );
+    for (var i = 0; i < 4; i++) {
+      arena.numero(
+        'z',
+        de - 40 - i * 7,
+        chao - 128 - i * 5,
+        0xefeaf6,
+        tamanho: 13 + i * 3,
+        fixo: true,
+      );
+      await espera(.2);
+    }
+    monstro.pose(PoseDoBoss.agacha);
+    await espera(.16);
+    monstro.pose(PoseDoBoss.salta);
+    som(Efeito.vento, .9, .6);
+    fx.poeira(de, 18);
+    await anima(.46, (k) {
+      monstro.position
+        ..x = de + (ate - de) * k
+        ..y = chao - sin(k * pi) * 64;
+    });
+    monstro
+      ..position.y = chao
+      ..pose(PoseDoBoss.cai);
+    som(Efeito.estrondo, 1, .8);
+    som(Efeito.queda, .9, .8);
+    for (var i = 0; i < 3; i++) {
+      fx.add(
+        Onda.rasteira(
+          ate - 24,
+          chao,
+          const [0xfff4d0, 0xe2d0a0, 0xb39a73][i],
+          raio: 80 + i * 34,
+          largura: 10 - i * 2,
+          dura: .4 + i * .12,
+        ),
+      );
+    }
+    fx
+      ..add(Rachadura(ate - 30, chao, Tintas.pedra, quantas: 12, alcance: 46))
+      ..pedras(ate - 40, 18)
+      ..poeira(ate - 70, 16, lado: -1)
+      ..poeira(ate + 50, 16);
+    arena.clarao(.25);
+    await _ferirHeroi(g, casa, forca: 2);
+    arena.tremer(.35, 3);
     await espera(.3);
-    heroi.position.x = casa;
+    monstro.pose(PoseDoBoss.levanta);
+    arena.escurecer(0);
+    await espera(.3);
+    monstro.irPara(arena.casaDoMonstro, .55, Pose.correndo);
+    await espera(.6);
   }
 
   /// Veneno, fogo, gelo e os outros, logo depois do golpe.
@@ -501,11 +626,11 @@ class Ataques extends Coreografia {
         som(Efeito.gelo, .4, 1.2);
         fx.add(
           BlocoDeGelo(
-            mx,
+            monstro.position.x,
             chao,
             cor,
-            largura: 24,
-            altura: arena.tipo.altura + 6,
+            largura: arena.larguraDoGelo,
+            altura: arena.alturaDoMonstro + 6,
             dura: .62,
           ),
         );
@@ -537,7 +662,7 @@ class Ataques extends Coreografia {
         ..piscar(Color(cor[2] | 0xFF000000));
       arena.numero('+${g.cura}', heroi.position.x, chao - 48, cor[2]);
     }
-    monstro.piscar(Color(0xFF000000 | cor[2]), .12);
+    _piscarMonstro(cor[2], .12);
     await espera(g.vidaRestante == 0 ? .3 : .4);
     if (condicao == Condicao.gelo) {
       monstro.congelado = false;

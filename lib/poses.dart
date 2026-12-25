@@ -393,7 +393,10 @@ enum Gesto {
 
   /// Arma erguida ou apontada, enquanto a magia acontece.
   conjura(3, .1),
-  giro(4, .05, repete: true);
+  giro(4, .05, repete: true),
+
+  /// Cai de joelhos, apoiado na arma. Só acontece contra o boss.
+  derrota(5, .16);
 
   const Gesto(
     this.quadros,
@@ -427,6 +430,7 @@ extension GestosDaArma on TipoDeArma {
       Gesto.carrega,
       Gesto.pouso,
       Gesto.conjura,
+      Gesto.derrota,
     ],
     TipoDeArma.arco => const [
       Gesto.golpe1,
@@ -436,6 +440,7 @@ extension GestosDaArma on TipoDeArma {
       Gesto.mortal,
       Gesto.pouso,
       Gesto.conjura,
+      Gesto.derrota,
     ],
   };
 }
@@ -492,6 +497,7 @@ Postura posturaDoGesto(Gesto gesto, int i, Arma arma) {
       giro: 45.0 * i,
     );
   }
+  if (gesto == Gesto.derrota) return _derrota(i, arma);
   switch (arma.tipo) {
     case TipoDeArma.espada || TipoDeArma.machado || TipoDeArma.adaga:
       return _corpoACorpo(gesto, i, arma, volta, tremula);
@@ -646,6 +652,41 @@ Postura? _comKatana(
     case _:
       return null;
   }
+}
+
+/// Cambaleia, crava a arma no chão, dobra os joelhos e baixa a cabeça.
+Postura _derrota(int i, Arma arma) {
+  final arco = arma.tipo == TipoDeArma.arco;
+  // O cajado se apoia no pé, e não na ponta que brilha.
+  final cajado = arma.tipo == TipoDeArma.cajado ? 180.0 : 0.0;
+  final ferido = posturaDaLuta(16, arma);
+  final deJoelhos = _p(
+    30,
+    22,
+    (86, -4),
+    (6, -86),
+    arco ? (24, 40) : (58, 96),
+    (40, 60),
+    arco ? 84 : cajado + 4,
+    capa: 1,
+  );
+  final caido = _p(
+    30,
+    40,
+    (86, -4),
+    (6, -86),
+    arco ? (14, 26) : (44, 92),
+    (26, 40),
+    arco ? 80 : cajado + 8,
+    capa: 0,
+  );
+  return switch (i) {
+    0 => ferido,
+    1 => ferido.ate(deJoelhos, .5),
+    2 => deJoelhos,
+    3 => deJoelhos.ate(caido, .6),
+    _ => caido,
+  };
 }
 
 Postura _corpoACorpo(
@@ -905,7 +946,7 @@ Postura _corpoACorpo(
               180,
               capa: 4 + tremula,
             );
-    case Gesto.giro || Gesto.mortal:
+    case Gesto.giro || Gesto.mortal || Gesto.derrota:
       final aberto = _p(
         31,
         10,

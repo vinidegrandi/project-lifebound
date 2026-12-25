@@ -5,10 +5,12 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 
+import 'arte_bosses.dart';
 import 'ataques.dart';
 import 'atividades.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
+import 'boss.dart';
 import 'cena.dart';
 import 'efeitos.dart';
 import 'equipamento.dart';
@@ -23,16 +25,45 @@ import 'som.dart';
 /// Cenário e lutadores. As coreografias dos golpes estão em ataques.dart e
 /// especiais.dart, e usam o que é público aqui.
 class Arena extends Cena {
-  Arena({required super.alturaPainel, required this._avatar})
-    : super(centroX: 160, chaoY: 353, folga: 26);
+  Arena({
+    required super.alturaPainel,
+    required this._avatar,
+    this.boss,
+    this.bossEsperando = true,
+  }) : super(
+         centroX: 160,
+         chaoY: 353,
+         folga: 26,
+         // O boss é enorme: a câmera se afasta para caber.
+         larguraMinima: boss == null ? 170 : 234,
+       );
+
+  /// O da semana, quando a arena é a dele. Ele já está lá quando ela abre, se
+  /// estiver [bossEsperando].
+  final Boss? boss;
+  final bool bossEsperando;
 
   Avatar _avatar;
   Avatar get avatar => _avatar;
   Arma get arma => _avatar.equipamento.arma;
 
   /// Quem ataca de longe mantém distância do monstro.
-  double get casaDoHeroi => arma.tipo.alcance ? 104 : 118;
-  double get casaDoMonstro => arma.tipo.alcance ? 212 : 202;
+  double get casaDoHeroi => switch ((boss, arma.tipo.alcance)) {
+    (null, false) => 118,
+    (null, true) => 104,
+    (_, false) => 76,
+    (_, true) => 66,
+  };
+  double get casaDoMonstro => boss != null
+      ? 206
+      : arma.tipo.alcance
+      ? 212
+      : 202;
+
+  /// Do meio do corpo do monstro até onde os golpes acertam.
+  double get frente => boss == null ? 0 : 32;
+  double get alturaDoMonstro => boss?.altura ?? tipo.altura;
+  double get larguraDoGelo => boss == null ? 24 : 78;
 
   late Lutador heroi;
 
@@ -43,6 +74,7 @@ class Arena extends Cena {
   late final fx = Efeitos(chaoY);
   late final _veu = Veu();
   late final Fundo _fundo;
+  late Image _folhaDoMonstro;
   late Image _folhaDoHeroi;
   Image get folhaDoHeroi => _folhaDoHeroi;
 
@@ -92,6 +124,20 @@ class Arena extends Cena {
     ]);
     heroi = await _criarHeroi(_avatar);
     await world.add(heroi);
+    if (boss case final boss? when bossEsperando) {
+      _folhaDoMonstro = (await loadSprite(boss.arquivo)).image;
+      monstro = Lutador(
+        folha: _folhaDoMonstro,
+        quadro: quadroDoBoss,
+        pe: peDoBoss,
+        colunas: colunasDoBoss,
+        alturaBarra: boss.altura,
+        larguraDaSombra: 150,
+        poses: posesDoBoss,
+        onde: Vector2(casaDoMonstro, chaoY),
+      )..comBarra = false;
+      await world.add(monstro);
+    }
   }
 
   Future<Lutador> _criarHeroi(Avatar v) async {
@@ -109,8 +155,9 @@ class Arena extends Cena {
         Pose.ferido: (de: 16, ate: 17, tempo: .14, repete: false),
         Pose.vitoria: (de: 18, ate: 19, tempo: .3, repete: true),
       },
-      onde: Vector2(centroX - 6, chaoY),
-    );
+      onde: Vector2(boss == null ? centroX - 6 : casaDoHeroi, chaoY),
+      // Na frente do boss, para as garras dele não taparem o herói.
+    )..priority = boss == null ? 5 : 6;
   }
 
   /// Os quadros dos golpes só são desenhados quando alguém vai lutar.
@@ -159,7 +206,7 @@ class Arena extends Cena {
         a.pronto.complete();
       }
     }
-    if (!_lutando && isLoaded && tempo > _proximoTreino) {
+    if (!_lutando && boss == null && isLoaded && tempo > _proximoTreino) {
       _proximoTreino = tempo + 5 + sorte.nextDouble() * 4;
       unawaited(_treinar());
     }
@@ -239,9 +286,9 @@ class Arena extends Cena {
     _lutas++;
     this.tipo = tipo;
     heroi.irPara(centroX - 6, .1, Pose.parado);
-    final folha = (await loadSprite(tipo.arquivo)).image;
+    _folhaDoMonstro = (await loadSprite(tipo.arquivo)).image;
     monstro = Lutador(
-      folha: folha,
+      folha: _folhaDoMonstro,
       quadro: Vector2(128, 92),
       pe: const Offset(62, 91),
       alturaBarra: tipo.altura,
@@ -268,7 +315,65 @@ class Arena extends Cena {
     heroi.mostrarVida(luta.vidaHeroi);
     monstro.mostrarVida(luta.vidaMonstro);
     await espera(.35);
+    await _trocarGolpes(luta);
+    heroi.esconderVida();
+    Som.jogo.tocar(voz, volume: .8, velocidade: tom * .75);
+    await _desfazer();
+    heroi.pose(Pose.vitoria);
+    Som.jogo.tocar(Efeito.vitoria, volume: .8);
+    await espera(.6);
+    unawaited(_descansar());
+  }
 
+  /// Reproduz a luta contra o boss, que já está em cena. Termina quando um dos
+  /// dois cai.
+  Future<void> enfrentar(Luta luta, int nivel) async {
+    await loaded;
+    _lutando = true;
+    await _aprenderGolpes(heroi, _avatar);
+    Som.jogo.tocar(Efeito.rugido, velocidade: .55);
+    monstro.pose(PoseDoBoss.prepara, depois: Pose.parado);
+    tremer(.7, 1.6);
+    monstro.mostrarVida(luta.vidaMonstro);
+    heroi.mostrarVida(luta.vidaHeroi);
+    final barra = BarraDoBoss(
+      nome: '${boss!.nome}, nível $nivel',
+      vida: () => monstro.fracaoDaVida,
+      cena: this,
+    );
+    camera.viewport.add(barra);
+    await espera(1.1);
+    await _trocarGolpes(luta);
+    fx.marcas.clear();
+    if (luta.venceu) {
+      heroi.esconderVida();
+      // O último golpe, em câmera lenta.
+      ritmo = .35;
+      clarao(.3);
+      await espera(.2);
+      ritmo = 1;
+      Som.jogo.tocar(Efeito.rugido, velocidade: .4);
+      await _desfazer();
+      heroi.pose(Pose.vitoria);
+      Som.jogo.tocar(Efeito.vitoria);
+    } else {
+      // O herói se apoia na arma e cai de joelhos.
+      heroi
+        ..position.y = chaoY
+        ..pose(Gesto.derrota);
+      monstro
+        ..tinta = null
+        ..treme = 0;
+      escurecer(.45);
+      Som.jogo.tocar(Efeito.sino, volume: .6, velocidade: .6);
+      await espera(1.2);
+      heroi.esconderVida();
+    }
+    barra.removeFromParent();
+    await espera(.6);
+  }
+
+  Future<void> _trocarGolpes(Luta luta) async {
     final ataques = Ataques(this);
     // Quem tem mais destreza também se mexe mais depressa.
     final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
@@ -292,7 +397,7 @@ class Arena extends Cena {
       if (g.condicao != null) {
         await ataques.condicao(g);
       } else if (!g.doHeroi) {
-        await ataques.doMonstro(g);
+        await (boss == null ? ataques.doMonstro(g) : ataques.doBoss(g));
       } else if (g.especial) {
         await Especial(this, g).executar();
       } else {
@@ -303,18 +408,10 @@ class Arena extends Cena {
       if (g.vidaRestante == 0) break;
       await espera(.2);
     }
-
-    heroi.esconderVida();
-    Som.jogo.tocar(voz, volume: .8, velocidade: tom * .75);
-    await _desfazer(folha);
-    heroi.pose(Pose.vitoria);
-    Som.jogo.tocar(Efeito.vitoria, volume: .8);
-    await espera(.6);
-    unawaited(_descansar());
   }
 
   /// O monstro cai e se desfaz nos próprios pixels, que sobem como experiência.
-  Future<void> _desfazer(Image folha) async {
+  Future<void> _desfazer() async {
     monstro
       ..esconderVida()
       ..congelado = false
@@ -324,9 +421,10 @@ class Arena extends Cena {
       ..pose(Pose.caindo);
     fx.marcas.clear();
     Som.jogo.tocar(Efeito.queda);
-    fx.poeira(monstro.position.x, 14);
+    fx.poeira(monstro.position.x, boss == null ? 14 : 34);
+    final folha = _folhaDoMonstro;
     final dados = await folha.toByteData(format: ImageByteFormat.rawRgba);
-    await espera(.62);
+    await espera(boss == null ? .62 : 1.1);
     if (dados != null) _pixelsDoMonstro(dados, folha.width);
     monstro.removeFromParent();
     Som.jogo.tocar(Efeito.fantasma, volume: .5, velocidade: 1.5);
@@ -334,18 +432,23 @@ class Arena extends Cena {
   }
 
   void _pixelsDoMonstro(ByteData dados, int largura) {
-    const quadro = 22, passo = 2;
+    const passo = 2;
+    final quadro = boss == null ? 22 : ultimoQuadroDoBoss;
+    final (l, a) = (monstro.quadro.x.toInt(), monstro.quadro.y.toInt());
+    final porLinha = largura ~/ l;
+    final canto = quadro ~/ porLinha * a * largura + quadro % porLinha * l;
     final alto = vista.top + 12;
-    for (var y = 0; y < 92; y += passo) {
-      for (var x = 0; x < 128; x += passo) {
-        final i = (y * largura + quadro * 128 + x) * 4;
+    for (var y = 0; y < a; y += passo) {
+      for (var x = 0; x < l; x += passo) {
+        final i = (canto + y * largura + x) * 4;
         if (dados.getUint8(i + 3) == 0) continue;
         final cor =
             dados.getUint8(i) << 16 |
             dados.getUint8(i + 1) << 8 |
             dados.getUint8(i + 2);
         final sobe = sorte.nextDouble() < .35;
-        final px = monstro.position.x + x - 62, py = chaoY + y - 91;
+        final px = monstro.position.x + x - monstro.pe.dx;
+        final py = chaoY + y - monstro.pe.dy;
         fx.particula(
           Particula(
             px,
