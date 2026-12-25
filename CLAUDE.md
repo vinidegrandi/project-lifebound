@@ -17,13 +17,14 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 - Antes de usar código ou arte de terceiros, confira a licença. A do código e a da arte costumam ser diferentes. Registre a origem e o crédito de cada asset.
 - As ideias ainda estão abertas. Quando uma decisão mudar, atualize `docs/design.md`.
 
-## Situação em 24/12/2026
+## Situação em 25/12/2026
 
 - Na primeira vez, o protótipo abre no formulário inicial (`lib/formulario.dart`), que monta a rotina da pessoa: o que ela pode registrar e em quais dias (`lib/rotina.dart`). Depois, abre no santuário (hub), com nome, nível e XP no alto. Os botões dele ficam em `lib/painel_santuario.dart`, e o que se usa pouco, em `lib/painel_ajustes.dart`. Dali se registram as atividades, que viram lutas, se distribuem os atributos e se abre a loja. Regras em `lib/progresso.dart`, `lib/atividades.dart`, `lib/refugios.dart`, `lib/ficha.dart` (o que os atributos, a classe, o equipamento e os monstros valem na luta) e `lib/luta.dart`, cenários em `lib/santuario.dart` e `lib/arena.dart` (base em `lib/cena.dart`, hora do dia em `lib/momento.dart`), telas em `lib/jogo.dart` e `lib/painel_*.dart`.
 - As cores, as letras, os botões e as molduras ficam em `lib/visual.dart`, e as peças que as telas repetem (cabeçalho, ladrilho, fileira, janela), em `lib/pecas.dart`. Monte telas novas com elas e siga as regras de "Interface", no design.
 - O herói é criado em `lib/painel_heroi.dart` e desenhado na hora por `lib/avatar_arte.dart`, em peças que podem ser trocadas. As opções e as classes, com o bônus de cada uma, ficam em `lib/avatar.dart`.
 - As coreografias das lutas ficam em `lib/ataques.dart` (golpes comuns) e `lib/especiais.dart`, com um arquivo por classe em `lib/especiais/`. Elas usam as poses de `lib/poses.dart`, os efeitos de `lib/efeitos.dart` e os nomes e forças de `lib/golpes.dart`. `tool/previa.dart` abre o jogo com todas as armas, para mostrar algo antes de publicar.
 - Ao mexer em um número da luta, dos monstros, dos níveis ou da loja, rode `flutter test test/balanco_test.dart`, que simula milhares de lutas. A tabela está em "Balanceamento", no design.
+- O boss da semana fica em `lib/boss.dart`: quando ele vem, a força dele e a agenda. A tela é `lib/painel_boss.dart`, a luta é `Luta.contraBoss`, e a cena, `Arena(boss: ...)`. A arte sai de `tool/arte_bosses.py`, com a ordem dos quadros em `lib/arte_bosses.dart`. Para criar outro, acrescente um valor em `Boss`, os desenhos no script e o lugar do troféu em `lib/santuario.dart`, e confira `test/boss_test.dart`.
 - As armas e as roupas da loja ficam em `lib/equipamento.dart` (nome, preço e poder) e `lib/arte_itens.dart` (desenho e cores). Os nomes dos valores são gravados no aparelho: não renomeie. A loja é `lib/painel_loja.dart`.
 - O som usa a Web Audio do navegador (`lib/som_web.dart`). Fora da web o jogo fica mudo: a versão de loja vai precisar de outra implementação de `Som`.
 - Já existe progresso salvo no iPhone do Vini. Mudanças no formato salvo precisam continuar lendo o antigo.

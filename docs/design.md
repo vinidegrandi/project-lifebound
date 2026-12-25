@@ -180,17 +180,42 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, 
 
 ### Boss semanal
 
-- Aparece no fim da semana, e vencer depende do nível e do equipamento acumulados.
-- É o único que pode derrotar o herói: difícil, mas possível.
-- Faltar ao trabalho, faltar à academia ou comer mal faz ganhar menos experiência, ou talvez perder.
-- Quem perde tenta de novo na semana seguinte.
-- Também haveria milestones e eventos.
+Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pessoa, difícil, mas possível. É o único que pode derrotar o herói. O plano foi aprovado em 25/12/2026, menos a ideia de o boss perder vida conforme as atividades: ele começa sempre com a vida cheia, e "os atributos que a pessoa ganha durante a semana já deviam ser o suficiente". Os números e a regra do nível são sugestão do Claude.
+
+- **Quando vem:** no primeiro dia da folga, que é a maior sequência de dias da semana sem trabalho nem estudo. No empate, vale a que tem o domingo. Fica até a folga acabar, por no máximo cinco dias. Sem trabalho nem estudo, valem os treinos. Sem folga nenhuma, vem no domingo.
+- **Com dias que variam,** vem no dia seguinte ao último registro de trabalho e estudo da semana, de quinta em diante, ou no domingo, e fica até o domingo acabar.
+- Quem respondeu o formulário há menos de três dias espera a próxima folga.
+- **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
+- **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte.
+- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu que fica no refúgio. O boss não rende XP.
+- **Um por mês,** igual para todas as classes: A Grande Preguiça em janeiro, a Hidra das Notificações em fevereiro e o Dragão dos Boletos em março. Por enquanto só existe a Preguiça, que vale para todos os meses.
+- No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
+
+O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 10, ela soma uns 7% aos atributos.
+
+| O que aconteceu | Força do próximo boss |
+|---|---|
+| Primeiro boss | A de um herói que fez a semana inteira, sem faltas |
+| Vitória | Sobe 1,4 semana inteira de XP |
+| Derrota | A mesma |
+| Terceira derrota seguida em diante | Desce uma semana inteira de XP |
+
+Na luta, ele tem 340% da vida, 68% do ataque e 80% da velocidade de um monstro comum do nível dele, sem os 2% por nível dos monstros. A força sobe sem degraus dentro de cada nível.
+
+- O especial da arma sai duas vezes: no terceiro ataque e quando o boss chega a 35% da vida.
+- Um a cada quatro golpes do boss é o pesado, com 1,8 vez o dano. O da Preguiça é a Soneca Pesada: ela boceja, salta e cai de barriga.
+- O veneno para de crescer em oito doses, e não existe "Última força!".
+- Uma luta tem uns dez ataques do herói e dura de 30 a 40 segundos.
+
+Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 76% a 93%. `test/boss_test.dart` confere isso e as regras de quando ele vem.
+
+Milestones e eventos ficam para depois.
 
 ### Moedas, loja e arsenal
 
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
-- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150.
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50.
 - **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 40 armas e 120 peças, em `lib/equipamento.dart`.
@@ -282,7 +307,7 @@ Escopo sugerido pelo Claude:
 - [ ] Registro manual em um toque, com 5 ou 6 tipos de atividade, cada um ligado a um atributo
 - [ ] Experiência, níveis e limite anti-trapaça
 - [ ] Idle simples: um cenário, o personagem e 3 ou 4 monstros temáticos
-- [ ] Boss semanal simples, comparando os atributos e mostrando a luta
+- [x] Boss semanal simples, comparando os atributos e mostrando a luta
 - [ ] Tudo salvo no próprio celular, sem servidor e sem login
 
 ### Protótipo (24/12/2026)
@@ -294,7 +319,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
 - Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam.
-- Um botão de teste, nos ajustes, pula para o dia seguinte. Deve sair antes de o jogo ir para outras pessoas.
+- Um botão de teste, nos ajustes, pula para o dia seguinte. Com ele também dá para chegar logo ao boss. Deve sair antes de o jogo ir para outras pessoas.
 
 **Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
 
@@ -317,7 +342,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Que atributos cada roupa deve ter? Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
-- Semana ruim tira experiência ou só dá menos?
+- O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
 - Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.

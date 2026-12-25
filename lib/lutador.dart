@@ -19,11 +19,13 @@ class Lutador extends PositionComponent {
     required this.quadro,
     required this.pe,
     required this.alturaBarra,
-    required Map<Pose, Quadros> poses,
+    required Map<Enum, Quadros> poses,
     required Vector2 onde,
+    int? colunas,
+    this.larguraDaSombra = 40,
   }) : _chao = onde.y,
        super(position: onde, priority: 5) {
-    juntar(folha, poses);
+    juntar(folha, poses, colunas: colunas);
     pose(Pose.parado);
   }
 
@@ -35,6 +37,7 @@ class Lutador extends PositionComponent {
   /// Ponto do quadro que encosta no chão.
   final Offset pe;
   final double alturaBarra;
+  final double larguraDaSombra;
   final double _chao;
 
   late SpriteAnimationTicker _ticker;
@@ -46,6 +49,10 @@ class Lutador extends PositionComponent {
   int vida = 0;
   int _vidaMaxima = 0;
   double _vidaNaBarra = 0;
+
+  /// O quanto a barra mostra, de 0 a 1. Ela esvazia aos poucos.
+  double get fracaoDaVida =>
+      _vidaMaxima == 0 ? 0 : (_vidaNaBarra / _vidaMaxima).clamp(0, 1);
 
   /// Mostra a barra de vida, se [mostrarVida] já a ligou.
   bool comBarra = true;
@@ -220,8 +227,8 @@ class Lutador extends PositionComponent {
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(1, altura - .5),
-        width: 40 * s,
-        height: 7 * s,
+        width: larguraDaSombra * s,
+        height: (4 + larguraDaSombra * .075) * s,
       ),
       Paint()..color = const Color(0x66090712),
     );
@@ -247,7 +254,7 @@ class Lutador extends PositionComponent {
               ..color = Color(cor)
               ..isAntiAlias = false,
           );
-      final cheio = largura * (_vidaNaBarra / _vidaMaxima).clamp(0, 1);
+      final cheio = largura * fracaoDaVida;
       barra(-largura / 2 - 1, topo - 1, largura + 2, 6, 0xFF0F0B18);
       barra(-largura / 2, topo, largura, 4, 0xFF3A2036);
       barra(-largura / 2, topo, cheio, 4, 0xFFAD2C36);

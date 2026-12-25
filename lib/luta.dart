@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'atividades.dart';
+import 'boss.dart';
 import 'equipamento.dart';
 import 'ficha.dart';
 import 'golpes.dart';
@@ -27,7 +28,7 @@ class Golpe {
   final int vidaRestante;
   final bool critico;
 
-  /// O golpe especial da arma, que sai uma vez por luta.
+  /// O golpe especial da arma ou, se não é do herói, o golpe pesado do boss.
   final bool especial;
 
   /// O herói ataca de novo antes do monstro, por ser mais rápido.
@@ -59,8 +60,25 @@ class Luta {
   /// Ataques do herói a cada 100 do monstro.
   final int velocidade;
 
+  /// Só o boss pode derrotar o herói.
+  bool get venceu => golpes.last.doHeroi;
+
+  /// O que sobrou da vida do inimigo, em porcento.
+  int get sobra {
+    final vida = golpes.lastWhere((g) => g.doHeroi).vidaRestante;
+    return vida == 0 ? 0 : max(1, vida * 100 ~/ vidaMonstro);
+  }
+
   /// Ataque em que o especial sai, se o monstro não estiver para cair antes.
   static const rodadaDoEspecial = 3;
+
+  /// Contra o boss, o especial sai de novo quando ele chega a esta vida, em
+  /// porcento.
+  static const segundoEspecial = 35;
+
+  /// O máximo de doses de veneno no boss. A luta é longa, e sem um limite o
+  /// veneno a ganharia sozinho.
+  static const dosesNoBoss = 8;
 
   /// Uma luta só com o golpe especial da arma, para mostrar como ele é.
   factory Luta.amostra(Equipamento equipamento) {
@@ -91,8 +109,32 @@ class Luta {
   /// real. A força do monstro decide só o quanto a luta é apertada. Perder fica
   /// reservado ao boss da semana.
   factory Luta.simular(Ficha ficha, Monstro monstro, {Random? sorte}) {
-    final rng = sorte ?? Random();
     final rival = FichaDoMonstro(monstro, ficha.nivel);
+    return Luta._sorteada(ficha, (
+      vida: rival.vida,
+      dano: rival.dano,
+      velocidade: rival.velocidade,
+    ), sorte ?? Random());
+  }
+
+  /// A luta da semana, contra o [boss]. Aqui o herói pode perder.
+  ///
+  /// O boss começa sempre com a vida cheia, a luta é mais longa, o especial sai
+  /// duas vezes e um a cada quatro golpes do boss é o pesado.
+  factory Luta.contraBoss(Ficha ficha, FichaDoBoss boss, {Random? sorte}) =>
+      Luta._sorteada(
+        ficha,
+        (vida: boss.vida, dano: boss.dano, velocidade: boss.boss.velocidade),
+        sorte ?? Random(),
+        noBoss: true,
+      );
+
+  factory Luta._sorteada(
+    Ficha ficha,
+    ({int vida, int dano, int velocidade}) rival,
+    Random rng, {
+    bool noBoss = false,
+  }) {
     final arma = ficha.equipamento?.arma;
     final condicao = arma?.condicao;
     final poder = ficha.dano;
@@ -111,19 +153,34 @@ class Luta {
     var rodada = 0;
     // Depois do especial, o efeito da arma fica mais forte.
     var marcado = false;
+    var especiais = 0;
+    // Conta os golpes do inimigo.
+    var golpesDele = 0;
     var virada = false;
     var turnosCongelado = 0;
     final golpes = <Golpe>[];
     final luta = Luta._(ficha.vida, rival.vida, golpes, velocidade: velocidade);
     // Sobra sempre um terço da vida do monstro para o especial.
-    int guarda() =>
-        arma == null || marcado ? 0 : min(inimigo - 1, rival.vida ~/ 3);
+    int guarda() => arma == null || marcado || noBoss
+        ? 0
+        : min(inimigo - 1, rival.vida ~/ 3);
+    int doses() {
+      final n = rodada + (marcado ? 2 + arma!.raridade.index : 0);
+      return noBoss ? min(n, dosesNoBoss) : n;
+    }
+
     while (true) {
       rodada++;
       final especial =
           arma != null &&
-          !marcado &&
-          (virada || rodada == rodadaDoEspecial || inimigo <= poder);
+          switch (especiais) {
+            0 =>
+              virada ||
+                  rodada == rodadaDoEspecial ||
+                  (!noBoss && inimigo <= poder),
+            1 => noBoss && inimigo <= rival.vida * segundoEspecial ~/ 100,
+            _ => false,
+          };
       final critico =
           virada ||
           rng.nextInt(100) < ficha.critico ||
@@ -135,6 +192,7 @@ class Luta {
       if (virada) dano = max(dano, inimigo);
       if (especial) {
         marcado = true;
+        especiais++;
         // Mostra a força toda, mesmo que passe da vida do monstro. No veneno, o
         // fim fica para ele.
         inimigo = max(condicao == Condicao.veneno ? 1 : 0, inimigo - dano);
@@ -155,8 +213,7 @@ class Luta {
       if (inimigo == 0) return luta;
 
       final int extra = switch (condicao) {
-        Condicao.veneno =>
-          poder * (rodada + (marcado ? 2 + arma!.raridade.index : 0)) ~/ 20,
+        Condicao.veneno => poder * doses() ~/ 20,
         Condicao.fogo => poder * (marcado ? 30 : 15) ~/ 100,
         Condicao.dreno => poder ~/ (especial ? 2 : 6),
         Condicao.sangramento =>
@@ -205,11 +262,24 @@ class Luta {
           turnosCongelado--;
           continue;
         }
-        final contra = varia(rival.dano);
-        // Por um fio, o herói junta as últimas forças e encerra a luta.
-        virada = contra >= heroi;
-        heroi = max(1, heroi - contra);
-        golpes.add(Golpe(doHeroi: false, dano: contra, vidaRestante: heroi));
+        golpesDele++;
+        final pesado = noBoss && golpesDele % Boss.golpesAtePesado == 0;
+        final contra = varia(
+          pesado ? (rival.dano * Boss.forcaDoPesado).round() : rival.dano,
+        );
+        // Por um fio, o herói junta as últimas forças e encerra a luta. Contra
+        // o boss, não: ali ele cai.
+        virada = !noBoss && contra >= heroi;
+        heroi = max(noBoss ? 0 : 1, heroi - contra);
+        golpes.add(
+          Golpe(
+            doHeroi: false,
+            dano: contra,
+            vidaRestante: heroi,
+            especial: pesado,
+          ),
+        );
+        if (heroi == 0) return luta;
       }
     }
   }

@@ -15,6 +15,7 @@ class Cabecalho extends StatelessWidget {
     super.key,
     required String this.lugar,
     required this.aoVoltar,
+    this.volta = 'Voltar',
     this.temVolta = true,
     this.lado,
   }) : recado = null,
@@ -28,6 +29,7 @@ class Cabecalho extends StatelessWidget {
     this.detalhe,
     this.forte = false,
     required this.aoVoltar,
+    this.volta = 'Voltar',
     this.temVolta = true,
     this.lado,
   }) : lugar = null;
@@ -45,6 +47,9 @@ class Cabecalho extends StatelessWidget {
 
   /// Nulo desliga o botão, sem tirá-lo do lugar.
   final VoidCallback? aoVoltar;
+
+  /// O que o leitor de tela diz da seta.
+  final String volta;
   final bool temVolta;
   final Widget? lado;
 
@@ -55,7 +60,7 @@ class Cabecalho extends StatelessWidget {
       children: [
         if (temVolta) ...[
           BotaoDeIcone(
-            rotulo: 'Voltar',
+            rotulo: volta,
             desenho: Desenhos.voltar,
             aoTocar: aoVoltar,
           ),
