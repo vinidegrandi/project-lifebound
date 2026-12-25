@@ -199,6 +199,19 @@ class _Corpo {
           p(f, x * l, 2);
           p(f + .08, x * l + 1, 3);
         }
+      case Marca.lamelas:
+        for (final (i, f) in const [.24, .48, .72, .96].indexed) {
+          for (var x = -4.0; x <= 5; x++) {
+            p(f, x * l, (x + i) % 3 == 0 ? 3 : 1);
+          }
+        }
+      case Marca.transpasse:
+        for (var i = 0; i <= 6; i++) {
+          final f = 1.12 - i * .13;
+          p(f, (i * .75 - .6) * l, 3);
+          p(f, (i * .75 + .4) * l, 2);
+          if (i < 3) p(f, (4.6 - i * .7) * l, 2);
+        }
     }
   }
 
@@ -207,6 +220,12 @@ class _Corpo {
     if (cor == null) return;
     if (torso.ombreira == null) {
       t.elipse((o.$1, o.$2 + .5), 2.9 * membros * k, 2.5 * membros * k, cor);
+      if (torso.marca == Marca.transpasse) {
+        // O brasão da família, na manga do quimono
+        for (final (x, y) in const [(0, 0), (1, 0), (0, 1), (1, 1)]) {
+          t.ponto(o.$1 + x, o.$2 + 1 + y, torso.corDaMarca[2]);
+        }
+      }
       return;
     }
     switch (torso.tipoDeOmbreira) {
@@ -232,6 +251,25 @@ class _Corpo {
           t.membro(o, (o.$1 + d * x * k, o.$2 + y * k), 2.4 * k, .9 * k, cor);
         }
         t.elipse((o.$1, o.$2), 3.4 * k, 2.8 * k, cor);
+      case Ombreira.lamelas:
+        final g = membros * k;
+        Ponto em(double x, double y) => (o.$1 + d * x * g, o.$2 + y * k);
+        t.poligono(
+          [em(-3, -2.4), em(2.2, -2.8), em(3.4, 5), em(-3.6, 5.6)],
+          cor,
+          .1,
+        );
+        t.poligono(
+          [em(-3, -2.4), em(2.2, -2.8), em(2.6, -1), em(-3.2, -.6)],
+          torso.corDaMarca,
+          .5,
+        );
+        for (final y in const [1.0, 3.4]) {
+          for (var x = -3.0; x <= 2; x++) {
+            final (a, b) = em(x, y);
+            t.ponto(a, b, x.toInt().isEven ? torso.corDaMarca[2] : cor[0]);
+          }
+        }
     }
   }
 
@@ -293,6 +331,27 @@ class _Corpo {
       1.4,
       bota,
     );
+    if (pes.sola case final sola?) {
+      for (var x = -1.0; x <= m.pe; x++) {
+        t.ponto(pe.$1 + d * x, pe.$2 + 2.6, (tras ? _naSombra(sola) : sola)[2]);
+      }
+    }
+    if (pernas.larga) {
+      // A hakama abre até o tornozelo, com uma prega.
+      final barra = (j.$1 + (pe.$1 - j.$1) * .74, j.$2 + (pe.$2 - j.$2) * .74);
+      t.tira([
+        (q, m.coxa * g),
+        (j, (m.joelho + .9) * g),
+        (barra, (m.canela + 2) * g),
+      ], cor);
+      for (var f = 0.0; f <= 1; f += .1) {
+        t.ponto(
+          j.$1 + (barra.$1 - j.$1) * f,
+          j.$2 + (barra.$2 + 1 - j.$2) * f,
+          cor[0],
+        );
+      }
+    }
     if (pes.garras) {
       final (x, y) = (pe.$1 + d * (m.pe + 1.4), pe.$2 + 2);
       t.ponto(x, y, Tintas.osso[3]);
@@ -474,8 +533,7 @@ const _chao = 60.0;
 
 /// O boneco sem a pele: onde fica cada junta em uma postura.
 class _Juntas {
-  _Juntas(Postura p, double alto, {required bool duasMaos})
-    : osso = 8.5 * alto {
+  _Juntas(Postura p, double alto, Arma arma) : osso = 8.5 * alto {
     final (x, y) = p.q;
     double desce(Ponto a) => anda(anda((0, 0), a.$1, osso), a.$2, osso).$2;
     // O quadril sobe ou desce com as pernas, para os pés ficarem no chão.
@@ -487,8 +545,16 @@ class _Juntas {
     cabeca = anda(q, 180 - p.tronco * 1.1, 14 * alto + 7);
     cotoveloF = anda(ombro, p.bracoF.$1, 6.5 * alto);
     maoF = anda(cotoveloF, p.bracoF.$2, 6 * alto);
-    if (duasMaos) {
-      maoT = anda(maoF, p.arma + 180, 7);
+    // Do punho da frente ao de trás, nas armas de duas mãos.
+    final pegada = p.umaMao || p.embainhada
+        ? null
+        : switch (arma.tipo) {
+            TipoDeArma.machado => 7.0,
+            TipoDeArma.katana => arma.saca ? 4.6 : 8.0,
+            _ => null,
+          };
+    if (pegada != null) {
+      maoT = anda(maoF, p.arma + 180, pegada);
       cotoveloT = _cotovelo(ombro, maoT, 6.4 * alto);
     } else {
       cotoveloT = anda(ombro, p.bracoT.$1, 6.5 * alto);
@@ -501,16 +567,15 @@ class _Juntas {
   late final Ponto cotoveloF, maoF, cotoveloT, maoT;
 }
 
-/// Do pé do herói à ponta da arma, no quadro do gesto. No arco, à mão dele.
+/// Do pé do herói à ponta da arma, no quadro do gesto. No arco e na katana
+/// embainhada, à mão dele.
 Ponto pontaDaArma(Avatar v, Gesto gesto, int quadro) {
   final arma = v.equipamento.arma;
   final p = posturaDoGesto(gesto, quadro, arma);
-  final j = _Juntas(
-    p,
-    _Corpo(v).alto,
-    duasMaos: arma.tipo == TipoDeArma.machado,
-  );
-  final (x, y) = arma.tipo == TipoDeArma.arco
+  final j = _Juntas(p, _Corpo(v).alto, arma);
+  final (x, y) = p.embainhada
+      ? j.maoF
+      : arma.tipo == TipoDeArma.arco
       ? anda(j.maoT, p.arma, 6)
       : anda(j.maoF, p.arma, comprimentoDaArma(arma));
   return (x - _origemX, y - _origemY);
@@ -518,11 +583,11 @@ Ponto pontaDaArma(Avatar v, Gesto gesto, int quadro) {
 
 /// Do pé do herói ao ombro.
 Ponto ombroNoGesto(Avatar v, Gesto gesto, int quadro) {
-  final tipo = v.equipamento.arma.tipo;
+  final arma = v.equipamento.arma;
   final (x, y) = _Juntas(
-    posturaDoGesto(gesto, quadro, v.equipamento.arma),
+    posturaDoGesto(gesto, quadro, arma),
     _Corpo(v).alto,
-    duasMaos: tipo == TipoDeArma.machado,
+    arma,
   ).ombro;
   return (x - _origemX, y - _origemY);
 }
@@ -538,7 +603,7 @@ Tela _desenharPostura(Avatar v, Postura p, {bool soRoupa = false}) {
   final tipo = eq.arma.tipo;
   final t = Tela(larguraDaLuta, alturaDaLuta, 20, 30);
   final alto = corpo.alto;
-  final juntas = _Juntas(p, alto, duasMaos: tipo == TipoDeArma.machado);
+  final juntas = _Juntas(p, alto, eq.arma);
   final _Juntas(:osso, :q, :peito, :ombro, :cabeca) = juntas;
   final _Juntas(:cotoveloF, :maoF, :cotoveloT, :maoT) = juntas;
   final vento = p.capa * .5;
@@ -642,6 +707,17 @@ Tela _desenharPostura(Avatar v, Postura p, {bool soRoupa = false}) {
     );
   }
   desenhaPerna(pf, tras: false);
+  if (eq.arma.saca && !soRoupa) {
+    // A espada na cintura: a arma toda, atrás do corpo, ou só a bainha vazia.
+    if (p.embainhada) desenharArma(t, eq.arma, maoF, p.arma);
+    if (bainhaDaArma(eq.arma) case final bainha?) {
+      final a = p.embainhada ? p.arma : -64.0;
+      final boca = p.embainhada ? anda(maoF, a, 3.4) : (q.$1 + 3, q.$2 - 2.6);
+      final fim = anda(boca, a, comprimentoDaArma(eq.arma) - 4);
+      t.tira([(boca, 1.7), (fim, 1.4)], bainha);
+      t.elipse(anda(boca, a, 1), 1.5, 1.5, Tintas.ouro);
+    }
+  }
   void saia(Rampa cor, double comprimento) {
     final l = corpo.largo;
     Ponto barra((Ponto, Ponto) p) {
@@ -709,13 +785,13 @@ Tela _desenharPostura(Avatar v, Postura p, {bool soRoupa = false}) {
       .5,
     );
   }
-  if (soRoupa) {
+  if (soRoupa || p.embainhada) {
     // Mãos vazias
   } else if (tipo == TipoDeArma.arco) {
     desenharArco(t, eq.arma, maoT, p.arma, p.corda == true ? maoF : null);
   } else {
     desenharArma(t, eq.arma, maoF, p.arma, forca: p.forca, virada: p.virada);
-    if (tipo == TipoDeArma.machado) {
+    if (tipo == TipoDeArma.machado || tipo == TipoDeArma.katana && !p.umaMao) {
       t.elipse(maoT, 1.9, 1.8, torso.luva ?? corpo.pele);
     }
   }
@@ -866,9 +942,12 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
               desenharArma(t, arma, (-10, -23), -86);
             case TipoDeArma.arco:
               desenharArco(t, arma, (-11, -24), 180, null);
+            case TipoDeArma.katana:
+              desenharArma(t, arma, (arma.saca ? -4 : -14, -23), -84);
           }
-          if (arma.tipo.alcance) {
-            t.elipse((pedra.$1, pedra.$2 - .4), 2.8, 1.6, Tintas.vermelho);
+          if (arma.tipo.limpa) {
+            final pano = arma.tipo.alcance ? Tintas.vermelho : Tintas.branco;
+            t.elipse((pedra.$1, pedra.$2 - .4), 2.8, 1.6, pano);
             return;
           }
           t.elipse((pedra.$1, pedra.$2 - .6), 2.8, 1.5, Tintas.pedra);

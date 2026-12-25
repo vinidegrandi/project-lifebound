@@ -58,4 +58,13 @@ String nomeDoEspecial(Arma a) => switch (a) {
   Arma.arcoDoInverno => 'Nevasca',
   Arma.arcoDaFenix => 'Voo da Fênix',
   Arma.arcoDaTempestade => 'Céu Partido',
+  // Samurai
+  Arma.katana => 'Saque Veloz',
+  Arma.bokken => 'Lição do Mestre',
+  Arma.naginata => 'Moinho de Vento',
+  Arma.uchigatana => 'Lírio Vermelho',
+  Arma.katanaDaGeada => 'Primeira Neve',
+  Arma.nodachiDoDragao => 'Dragão Ascendente',
+  Arma.muramasa => 'Cem Demônios',
+  Arma.cerejeira => 'Última Primavera',
 };

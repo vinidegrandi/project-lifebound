@@ -50,12 +50,18 @@ enum TipoDeArma {
 
   /// Duas mãos.
   machado(alcance: false),
-  arco(alcance: true);
+  arco(alcance: true),
+
+  /// Duas mãos, menos no saque, quando a outra segura a bainha.
+  katana(alcance: false);
 
   const TipoDeArma({required this.alcance});
 
   /// Ataca de longe, com um projétil.
   final bool alcance;
+
+  /// Na fogueira, passa um pano na arma em vez de afiá-la.
+  bool get limpa => alcance || this == katana;
 }
 
 /// Lugar do corpo que cada item ocupa.
@@ -267,6 +273,41 @@ enum Arma implements Item {
     Classe.arqueiro,
     Raridade.lendario,
     condicao: Condicao.raio,
+  ),
+
+  // Samurai
+  katana('Katana do Ronin', Classe.samurai, Raridade.comum, inicial: true),
+  bokken('Bokken de Carvalho', Classe.samurai, Raridade.comum),
+  naginata('Naginata do Templo', Classe.samurai, Raridade.incomum),
+  uchigatana(
+    'Uchigatana Escarlate',
+    Classe.samurai,
+    Raridade.incomum,
+    condicao: Condicao.sangramento,
+  ),
+  katanaDaGeada(
+    'Katana da Geada',
+    Classe.samurai,
+    Raridade.raro,
+    condicao: Condicao.gelo,
+  ),
+  nodachiDoDragao(
+    'Nodachi do Dragão',
+    Classe.samurai,
+    Raridade.raro,
+    condicao: Condicao.fogo,
+  ),
+  muramasa(
+    'Muramasa Maldita',
+    Classe.samurai,
+    Raridade.epico,
+    condicao: Condicao.dreno,
+  ),
+  cerejeira(
+    'Cerejeira Eterna',
+    Classe.samurai,
+    Raridade.lendario,
+    condicao: Condicao.sangramento,
   );
 
   const Arma(
@@ -296,12 +337,16 @@ enum Arma implements Item {
   /// estocada, acertaria com as costas.
   bool get curva => this == kukri || this == foiceRubra;
 
+  /// Fica presa na cintura, e o samurai começa o golpe sacando.
+  bool get saca => tipo == TipoDeArma.katana && this != naginata;
+
   TipoDeArma get tipo => switch (classe) {
     Classe.guerreiro => TipoDeArma.espada,
     Classe.rogue => TipoDeArma.adaga,
     Classe.feiticeiro => TipoDeArma.cajado,
     Classe.barbaro => TipoDeArma.machado,
     Classe.arqueiro => TipoDeArma.arco,
+    Classe.samurai => TipoDeArma.katana,
   };
 
   /// Aumenta o dano, em porcento. A arma com condição bate um pouco menos.
@@ -602,6 +647,63 @@ enum Conjunto {
     'Asas do Falcão',
     'Grevas do Falcão',
     'Garras do Falcão',
+  ),
+
+  // Samurai
+  laca(
+    'Laca',
+    Classe.samurai,
+    Raridade.comum,
+    'Kabuto de Laca',
+    'Armadura de Laca',
+    'Hakama de Guerra',
+    'Sandálias de Palha',
+    inicial: true,
+  ),
+  ronin(
+    'Ronin',
+    Classe.samurai,
+    Raridade.comum,
+    'Chapéu de Palha',
+    'Quimono do Ronin',
+    'Hakama do Ronin',
+    'Sandálias do Ronin',
+  ),
+  monge(
+    'Monge',
+    Classe.samurai,
+    Raridade.incomum,
+    'Cesto do Monge',
+    'Hábito do Monge',
+    'Hakama do Monge',
+    'Tamancos do Monge',
+  ),
+  raposa(
+    'Raposa',
+    Classe.samurai,
+    Raridade.raro,
+    'Máscara de Raposa',
+    'Quimono da Raposa',
+    'Hakama da Raposa',
+    'Patas da Raposa',
+  ),
+  oni(
+    'Oni',
+    Classe.samurai,
+    Raridade.epico,
+    'Máscara de Oni',
+    'Couraça do Oni',
+    'Hakama do Oni',
+    'Garras do Oni',
+  ),
+  xogum(
+    'Xogum',
+    Classe.samurai,
+    Raridade.lendario,
+    'Kabuto do Xogum',
+    'Armadura do Xogum',
+    'Hakama do Xogum',
+    'Botas do Xogum',
   );
 
   const Conjunto(

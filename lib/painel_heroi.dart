@@ -122,7 +122,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
   );
 
   List<Widget> _opcoes() => [
-    _Grade(5, [
+    _Grade(3, [
       for (final c in Classe.values)
         _Escolha(
           texto: c.nome,
@@ -131,7 +131,8 @@ class _PainelHeroiState extends State<PainelHeroi> {
           desenho: Miniatura(
             () => desenharLuta(_v.com(classe: c), 0),
             chave: _v.com(classe: c),
-            recorte: const Rect.fromLTWH(22, 16, 66, 78),
+            // Da cintura para cima, para os valores da classe caberem embaixo.
+            recorte: const Rect.fromLTWH(20, 17, 72, 54),
           ),
         ),
     ]),

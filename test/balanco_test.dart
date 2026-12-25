@@ -170,6 +170,11 @@ void main() {
         expect(r[Classe.barbaro]!.ataques, lessThan(r[c]!.ataques));
       }
     }
+    // Com os mesmos pontos, o samurai é quem mais acerta o golpe crítico.
+    int critico(Classe c) => Ficha(const {}, nivel: 1, classe: c).critico;
+    for (final c in Classe.values.where((c) => c != Classe.samurai)) {
+      expect(critico(Classe.samurai), greaterThan(critico(c)));
+    }
     // Nenhuma é muito melhor que as outras.
     final sobras = [for (final c in Classe.values) r[c]!.sobra];
     expect(sobras.reduce(max) - sobras.reduce(min), lessThan(.12));
@@ -223,5 +228,25 @@ void main() {
     expect(ritmo(0), lessThan(1.05));
     expect(ritmo(60), greaterThan(ritmo(20) + .3));
     expect(ritmo(120), greaterThan(ritmo(60) + .3));
+  });
+
+  test('pontos livres em destreza aceleram qualquer classe', () {
+    for (final c in Classe.values) {
+      for (final nivel in [2, 3, 6, 10]) {
+        Resumo com(int livres) => lutar(
+          Ficha(
+            {Atributo.destreza: Progresso.valorInicial + livres},
+            nivel: nivel,
+            classe: c,
+          ),
+        );
+        double ritmo(Resumo r) => r.ataques / r.revides;
+        expect(
+          ritmo(com(Progresso.pontosPorNivel * (nivel - 1))),
+          greaterThan(ritmo(com(0)) * 1.08),
+          reason: '${c.name}, nível $nivel',
+        );
+      }
+    }
   });
 }

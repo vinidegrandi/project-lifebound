@@ -114,6 +114,16 @@ enum Classe {
       Atributo.inteligencia: 20,
       Atributo.estamina: -30,
     },
+  ),
+  samurai(
+    'Samurai',
+    'Armadura de laca e katana. Saca a espada num corte só, mortal.',
+    bonus: {
+      Atributo.inteligencia: 40,
+      Atributo.forca: 10,
+      Atributo.destreza: 10,
+      Atributo.estamina: -20,
+    },
   );
 
   const Classe(

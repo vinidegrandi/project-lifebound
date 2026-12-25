@@ -20,6 +20,7 @@ part 'especiais/rogue.dart';
 part 'especiais/feiticeiro.dart';
 part 'especiais/barbaro.dart';
 part 'especiais/arqueiro.dart';
+part 'especiais/samurai.dart';
 
 /// O golpe especial da arma: um por arma, com a cena que a condição dela pede.
 /// Quanto mais rara a arma, maior o preparo, o cenário e o estrago.
@@ -177,6 +178,15 @@ class Especial extends Coreografia {
     Arma.arcoDoInverno => _nevasca(),
     Arma.arcoDaFenix => _vooDaFenix(),
     Arma.arcoDaTempestade => _ceuPartido(),
+    // Samurai
+    Arma.katana => _saqueVeloz(),
+    Arma.bokken => _licaoDoMestre(),
+    Arma.naginata => _moinhoDeVento(),
+    Arma.uchigatana => _lirioVermelho(),
+    Arma.katanaDaGeada => _primeiraNeve(),
+    Arma.nodachiDoDragao => _dragaoAscendente(),
+    Arma.muramasa => _cemDemonios(),
+    Arma.cerejeira => _ultimaPrimavera(),
   };
 
   Future<void> _encerrar() async {

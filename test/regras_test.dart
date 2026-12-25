@@ -509,7 +509,7 @@ void main() {
         ids.addAll(itens.map((i) => i.id));
       }
     }
-    expect(ids.length, 5 * (8 + 4 * 6));
+    expect(ids.length, Classe.values.length * (8 + 4 * 6));
   });
 
   test('os registros rendem moedas, que compram itens uma vez só', () {

@@ -7,14 +7,18 @@ import 'package:lifebound/rotina.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// O jogo de verdade, para mostrar antes de publicar: já passou do formulário,
-/// tem todas as armas e várias lutas abertas todos os dias.
+/// tem todas as armas e roupas e várias lutas abertas todos os dias.
 ///
 ///     flutter build web --release -t tool/previa.dart
+///
+/// Para abrir com outra classe, some `--dart-define=classe=samurai`.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final salvo = await Salvo.carregar();
   runApp(LifeboundApp(salvo: salvo.rotina == null ? _pronto() : salvo));
 }
+
+const _classe = String.fromEnvironment('classe', defaultValue: 'guerreiro');
 
 Salvo _pronto() {
   final agora = DateTime.now();
@@ -38,7 +42,7 @@ Salvo _pronto() {
   return Salvo(
     nome: 'Herói',
     rotina: rotina,
-    avatar: const Avatar(),
+    avatar: Avatar(classe: Classe.values.byName(_classe)),
     progresso: Progresso(
       [
         for (var i = 0; i < 60; i++)
@@ -49,7 +53,12 @@ Salvo _pronto() {
             atributo: null,
           ),
       ],
-      compras: [for (final arma in Arma.values) (item: arma.id, preco: 0)],
+      compras: [
+        for (final arma in Arma.values) (item: arma.id, preco: 0),
+        for (final conjunto in Conjunto.values)
+          for (final vaga in Vaga.values)
+            if (vaga != Vaga.arma) (item: Peca(conjunto, vaga).id, preco: 0),
+      ],
     ),
   );
 }

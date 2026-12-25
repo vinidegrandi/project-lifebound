@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -81,3 +82,10 @@ double alturaNaLuta(Avatar v) {
   }
   return 0;
 }
+
+/// O mesmo, para a faixa do golpe especial. Um enfeite alto demais, como os
+/// chifres de um elmo, não pode empurrar o rosto para fora dela.
+double alturaDoRosto(Avatar v) => min(
+  alturaNaLuta(v),
+  alturaNaLuta(v.com(cobreCabeca: false, cabelo: Cabelo.careca)) + 4,
+);

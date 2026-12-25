@@ -62,7 +62,7 @@ class Santuario extends Cena {
   Descanso.cuidarDaArma => (
     tempo: .13,
     // Cajado e arco são lustrados com um pano, em silêncio.
-    som: arma.tipo.alcance ? null : Efeito.amolar,
+    som: arma.tipo.limpa ? null : Efeito.amolar,
   ),
 };
 
