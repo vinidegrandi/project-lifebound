@@ -1,20 +1,20 @@
 """Os bosses da semana, um por mês. Olham para a esquerda, como os monstros.
 
 Cada quadro é grande, então a folha tem várias linhas de `COLUNAS` quadros. A
-ordem dos movimentos está em lib/arte_bosses.dart: se mudar aqui, mude lá.
+ordem dos movimentos está em lib/arte_bosses.dart: se mudar aqui, mude lá. A
+Preguiça é desenhada aqui, e cada um dos outros, em um boss_*.py.
 """
 import math
 import random
 
-import numpy as np
 from PIL import Image
 
-from gerar_arte import BAYER, CONTORNO, IMAGENS, OSSO, OURO, Tela, anda, cor
+import boss_dragao
+import boss_hidra
+import boss_relogio
 from arte_monstros import BRANCO
-
-COLUNAS = 6
-LARGURA, ALTURA = 304, 212
-PE = (160, 206)  # onde o boss pisa, dentro do quadro
+from boss_base import ALTURA, COLUNAS, LARGURA, PE, esmaga, pedestal, some as desfaz
+from gerar_arte import CONTORNO, IMAGENS, OSSO, OURO, Tela, anda, cor
 
 PELO = [cor(c) for c in ("2b211f", "4a3a30", "76604a", "a68c66")]
 PELO_T = [cor(c) for c in ("201919", "382c28", "57473a", "7a6650")]
@@ -24,7 +24,6 @@ COBERTOR = [cor(c) for c in ("1c2450", "33417e", "5a6fb4", "a4b8ec")]
 REMENDO = [cor(c) for c in ("4a1026", "7a1a2f", "ad2c36", "d6503f")]
 MUSGO = [cor(c) for c in ("1f3a24", "356033", "5a8c3c", "93bd58")]
 BOCA = [cor(c) for c in ("3a0f1c", "5c1a2a", "7d2836", "a83c48")]
-PEDRA = [cor(c) for c in ("2b2f45", "4a5068", "6f7690", "a3abc0")]
 VERMELHO = cor("c9302c")
 
 
@@ -42,11 +41,7 @@ def coroa(t, cx, cy):
 
 def trofeu_preguica():
     """A coroa num pedestal. Pisa em (22, 47)."""
-    t = Tela(44, 50, 22, 47)
-    t.poligono([(-14, 0), (-14, -4), (14, -4), (14, 0)], PEDRA, .1)
-    t.poligono([(-11, -4), (-10, -17), (10, -17), (11, -4)], PEDRA, .4)
-    t.poligono([(-13, -17), (-13, -21), (13, -21), (13, -17)], PEDRA, .9)
-    t.poligono([(-6, -7), (-6, -14), (6, -14), (6, -7)], OURO, .4)
+    t = pedestal()
     coroa(t, 0, -24)
     return t.fecha()
 
@@ -190,18 +185,7 @@ def preguica(sobe=0, tronco=0, cab=(0, 0), braco_f=(-58, -19, -8), braco_t=(124,
     coroa(t, cx + 4, cy - 20)
     # Braço da frente, comprido, apoiado nas garras
     braco(p(-14, -90), braco_f, (45, 32, 14, 12, 9.5), PELO, 1, True)
-    img = t.fecha()
-    if achata != 1:
-        # Esmaga ou estica o corpo sem tirar os pés do chão.
-        larga = 1 / math.sqrt(achata)
-        img = img.transform(img.size, Image.AFFINE,
-                            (1 / larga, 0, PE[0] * (1 - 1 / larga), 0, 1 / achata, PE[1] * (1 - 1 / achata)),
-                            Image.NEAREST)
-    if some:
-        a = np.array(img)
-        a[np.tile(BAYER, (ALTURA // 4 + 1, LARGURA // 4 + 1))[:ALTURA, :LARGURA] * 16 < some * 16] = 0
-        img = Image.fromarray(a)
-    return img
+    return desfaz(esmaga(t.fecha(), achata), some)
 
 
 def quadros_preguica():
@@ -260,7 +244,12 @@ def quadros_preguica():
 
 
 # Os quadros, o troféu e o canto do rosto, de 56 x 60, no primeiro quadro
-BOSSES = {"preguica": (quadros_preguica, trofeu_preguica, (108, 53))}
+BOSSES = {
+    "preguica": (quadros_preguica, trofeu_preguica, (108, 53)),
+    "hidra": (boss_hidra.quadros, boss_hidra.trofeu, (97, 30)),
+    "dragao": (boss_dragao.quadros, boss_dragao.trofeu, (77, 42)),
+    "relogio": (boss_relogio.quadros, boss_relogio.trofeu, (143, 53)),
+}
 
 
 def gerar():

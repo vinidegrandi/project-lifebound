@@ -16,6 +16,7 @@ import 'efeitos.dart';
 import 'equipamento.dart';
 import 'especiais.dart';
 import 'folha.dart';
+import 'golpes_dos_bosses.dart';
 import 'letreiros.dart';
 import 'luta.dart';
 import 'lutador.dart';
@@ -35,13 +36,15 @@ class Arena extends Cena {
          chaoY: 353,
          folga: 26,
          // O boss é enorme: a câmera se afasta para caber.
-         larguraMinima: boss == null ? 170 : 234,
+         larguraMinima: artesDosBosses[boss]?.vista ?? 170,
+         ceuAMais: boss == null ? 0 : 75,
        );
 
   /// O da semana, quando a arena é a dele. Ele já está lá quando ela abre, se
   /// estiver [bossEsperando].
   final Boss? boss;
   final bool bossEsperando;
+  late final arteDoBoss = artesDosBosses[boss];
 
   Avatar _avatar;
   Avatar get avatar => _avatar;
@@ -61,9 +64,9 @@ class Arena extends Cena {
       : 202;
 
   /// Do meio do corpo do monstro até onde os golpes acertam.
-  double get frente => boss == null ? 0 : 32;
-  double get alturaDoMonstro => boss?.altura ?? tipo.altura;
-  double get larguraDoGelo => boss == null ? 24 : 78;
+  double get frente => arteDoBoss?.frente ?? 0;
+  double get alturaDoMonstro => arteDoBoss?.altura ?? tipo.altura;
+  double get larguraDoGelo => arteDoBoss?.larguraDoGelo ?? 24;
 
   late Lutador heroi;
 
@@ -124,16 +127,16 @@ class Arena extends Cena {
     ]);
     heroi = await _criarHeroi(_avatar);
     await world.add(heroi);
-    if (boss case final boss? when bossEsperando) {
-      _folhaDoMonstro = (await loadSprite(boss.arquivo)).image;
+    if (arteDoBoss case final arte? when bossEsperando) {
+      _folhaDoMonstro = (await loadSprite(boss!.arquivo)).image;
       monstro = Lutador(
         folha: _folhaDoMonstro,
         quadro: quadroDoBoss,
         pe: peDoBoss,
         colunas: colunasDoBoss,
-        alturaBarra: boss.altura,
-        larguraDaSombra: 150,
-        poses: posesDoBoss,
+        alturaBarra: arte.altura,
+        larguraDaSombra: arte.larguraDaSombra,
+        poses: arte.poses,
         onde: Vector2(casaDoMonstro, chaoY),
       )..comBarra = false;
       await world.add(monstro);
@@ -241,6 +244,11 @@ class Arena extends Cena {
   /// Tira a lua do cenário, para o céu não ficar com duas.
   set semLua(bool v) => _fundo.semLua = v;
 
+  /// Um dia inteiro passa no céu em [segundos].
+  void voarHoras(double segundos) {
+    if (!calma) _fundo.voarHoras(segundos);
+  }
+
   void clarao(double quanto, [int cor = 0xfff4d0]) =>
       _veu.piscar(calma ? quanto * .25 : quanto, cor);
 
@@ -330,9 +338,10 @@ class Arena extends Cena {
   Future<void> enfrentar(Luta luta, int nivel) async {
     await loaded;
     _lutando = true;
+    final arte = arteDoBoss!;
     await _aprenderGolpes(heroi, _avatar);
-    Som.jogo.tocar(Efeito.rugido, velocidade: .55);
-    monstro.pose(PoseDoBoss.prepara, depois: Pose.parado);
+    Som.jogo.tocar(arte.voz, velocidade: arte.tom);
+    monstro.pose(PoseDoBoss.ruge);
     tremer(.7, 1.6);
     monstro.mostrarVida(luta.vidaMonstro);
     heroi.mostrarVida(luta.vidaHeroi);
@@ -342,7 +351,9 @@ class Arena extends Cena {
       cena: this,
     );
     camera.viewport.add(barra);
-    await espera(1.1);
+    await espera(.65);
+    monstro.pose(Pose.parado);
+    await espera(.45);
     await _trocarGolpes(luta);
     fx.marcas.clear();
     if (luta.venceu) {
@@ -352,7 +363,7 @@ class Arena extends Cena {
       clarao(.3);
       await espera(.2);
       ritmo = 1;
-      Som.jogo.tocar(Efeito.rugido, velocidade: .4);
+      Som.jogo.tocar(arte.voz, velocidade: arte.tom * .75);
       await _desfazer();
       heroi.pose(Pose.vitoria);
       Som.jogo.tocar(Efeito.vitoria);
@@ -375,6 +386,7 @@ class Arena extends Cena {
 
   Future<void> _trocarGolpes(Luta luta) async {
     final ataques = Ataques(this);
+    final doBoss = boss == null ? null : GolpesDoBoss(this);
     // Quem tem mais destreza também se mexe mais depressa.
     final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
     for (final g in luta.golpes) {
@@ -397,7 +409,7 @@ class Arena extends Cena {
       if (g.condicao != null) {
         await ataques.condicao(g);
       } else if (!g.doHeroi) {
-        await (boss == null ? ataques.doMonstro(g) : ataques.doBoss(g));
+        await (doBoss?.executar(g) ?? ataques.doMonstro(g));
       } else if (g.especial) {
         await Especial(this, g).executar();
       } else {
@@ -433,7 +445,7 @@ class Arena extends Cena {
 
   void _pixelsDoMonstro(ByteData dados, int largura) {
     const passo = 2;
-    final quadro = boss == null ? 22 : ultimoQuadroDoBoss;
+    final quadro = arteDoBoss?.ultimoQuadro ?? 22;
     final (l, a) = (monstro.quadro.x.toInt(), monstro.quadro.y.toInt());
     final porLinha = largura ~/ l;
     final canto = quadro ~/ porLinha * a * largura + quadro % porLinha * l;

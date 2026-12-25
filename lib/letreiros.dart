@@ -24,6 +24,16 @@ TextPaint _letra(Color cor, double tamanho) => TextPaint(
   ),
 );
 
+/// A letra de [tamanho] ou a maior, abaixo dele, em que o [texto] cabe em
+/// [largura].
+TextPaint _queCaiba(Color cor, String texto, double tamanho, double largura) {
+  var letra = _letra(cor, tamanho);
+  while (tamanho > 8 && letra.getLineMetrics(texto).width > largura) {
+    letra = _letra(cor, --tamanho);
+  }
+  return letra;
+}
+
 /// O dano, a cura ou um aviso, que sobe e some.
 class Numero extends TextComponent {
   Numero(
@@ -109,7 +119,8 @@ class BarraDoBoss extends Component {
   final Cena cena;
   double _idade = 0;
 
-  static final _letras = _letra(const Color(0xFFFFDF83), 27);
+  late final _letras = _queCaiba(_ouro, nome, 27, cena.size.x - 24);
+  static const _ouro = Color(0xFFFFDF83);
 
   @override
   void update(double dt) => _idade += dt;
@@ -171,14 +182,8 @@ class Faixa extends PositionComponent {
 
   static const _h = 17.0;
 
-  late final _texto = () {
-    var tamanho = 26.0;
-    // Nomes compridos precisam caber ao lado do rosto.
-    while (_letra(_branco, tamanho).getLineMetrics(nome).width > _l - 74) {
-      tamanho--;
-    }
-    return _letra(_branco, tamanho);
-  }();
+  /// Nomes compridos precisam caber ao lado do rosto.
+  late final _texto = _queCaiba(_branco, nome, 26, _l - 74);
   static const _branco = Color(0xFFFFF4D0);
 
   @override

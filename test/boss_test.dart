@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifebound/arte_bosses.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/boss.dart';
@@ -14,6 +15,7 @@ import 'package:lifebound/luta.dart';
 import 'package:lifebound/painel_boss.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/rotina.dart';
+import 'package:lifebound/santuario.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -62,16 +64,21 @@ Salvo comRegistros(Salvo s, List<int> dias) {
   );
 }
 
-Salvo comDuelo(Salvo s, int d, {required bool venceu, int forca = 1000}) =>
-    s.com(
-      progresso: s.progresso.comDuelo((
-        boss: Boss.preguica,
-        quando: dia(d),
-        forca: forca,
-        venceu: venceu,
-        sobra: venceu ? 0 : 30,
-      )),
-    );
+Salvo comDuelo(
+  Salvo s,
+  int d, {
+  required bool venceu,
+  int forca = 1000,
+  Boss boss = Boss.preguica,
+}) => s.com(
+  progresso: s.progresso.comDuelo((
+    boss: boss,
+    quando: dia(d),
+    forca: forca,
+    venceu: venceu,
+    sobra: venceu ? 0 : 30,
+  )),
+);
 
 void main() {
   group('o boss vem na folga de cada pessoa', () {
@@ -149,6 +156,25 @@ void main() {
     });
   });
 
+  test('todo boss tem desenho, rosto, troféu e lugar no refúgio', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    expect(artesDosBosses.keys, unorderedEquals(Boss.values));
+    expect(Santuario.estante.keys, unorderedEquals(Boss.values));
+    for (final boss in Boss.values) {
+      for (final arquivo in [boss.arquivo, boss.rosto, boss.trofeu]) {
+        await rootBundle.load('assets/images/$arquivo');
+      }
+      final folha = await decodeImageFromList(
+        (await rootBundle.load('assets/images/${boss.arquivo}')).buffer
+            .asUint8List(),
+      );
+      final quadros =
+          folha.width ~/ quadroDoBoss.x * (folha.height ~/ quadroDoBoss.y);
+      expect(folha.width, quadroDoBoss.x * colunasDoBoss);
+      expect(artesDosBosses[boss]!.ultimoQuadro, lessThan(quadros));
+    }
+  });
+
   test('é uma tentativa por visita', () {
     final s = Salvo(rotina: rotina());
     for (final venceu in [true, false]) {
@@ -159,6 +185,25 @@ void main() {
       expect(agenda.proxima!.inicio, DateTime(2027, 1, 16));
       expect(AgendaDoBoss(depois, dia(7)).feito, isNull);
     }
+  });
+
+  test('cada mês tem o seu boss, e quem perde tem a revanche', () {
+    Boss bossEm(Salvo s, int d) => AgendaDoBoss(s, dia(d)).boss;
+    final s = Salvo(rotina: rotina());
+    const mes = {5: Boss.preguica, 33: Boss.hidra, 61: Boss.dragao};
+    for (final MapEntry(key: d, value: boss) in mes.entries) {
+      expect(bossEm(s, d), boss);
+    }
+    // Em maio, a lista recomeça.
+    expect(bossEm(s, 96), Boss.relogio);
+    expect(bossEm(s, 118), Boss.preguica);
+    // O sábado 30/1 é o último de janeiro.
+    final ganhou = comDuelo(s, 26, venceu: true);
+    expect(bossEm(ganhou, 27), Boss.preguica);
+    expect(bossEm(ganhou, 28), Boss.hidra);
+    final perdeu = comDuelo(s, 26, venceu: false);
+    expect(bossEm(perdeu, 28), Boss.preguica);
+    expect(bossEm(comDuelo(perdeu, 33, venceu: true), 35), Boss.hidra);
   });
 
   test('mudar a rotina não rende um boss a mais', () {
@@ -216,12 +261,14 @@ void main() {
     });
 
     test('cresce sem degraus', () {
-      for (var xp = 0; xp < 30000; xp += 10) {
-        final a = FichaDoBoss(Boss.preguica, xp);
-        final b = FichaDoBoss(Boss.preguica, xp + 10);
-        expect(b.vida, greaterThanOrEqualTo(a.vida));
-        expect(b.vida, lessThan(a.vida * 1.05));
-        expect(b.dano, greaterThanOrEqualTo(a.dano));
+      for (final boss in Boss.values) {
+        for (var xp = 0; xp < 30000; xp += 10) {
+          final a = FichaDoBoss(boss, xp);
+          final b = FichaDoBoss(boss, xp + 10);
+          expect(b.vida, greaterThanOrEqualTo(a.vida));
+          expect(b.vida, lessThan(a.vida * 1.05));
+          expect(b.dano, greaterThanOrEqualTo(a.dano));
+        }
       }
     });
   });
@@ -281,7 +328,7 @@ void main() {
       var vitorias = 0;
       for (final c in Classe.values) {
         for (var i = 0; i < 200; i++) {
-          final boss = FichaDoBoss(Boss.preguica, 1900);
+          final boss = FichaDoBoss(Boss.values[i % Boss.values.length], 1900);
           final luta = Luta.contraBoss(heroi(c), boss, sorte: Random(i));
           final golpes = luta.golpes;
           final doBoss = golpes.where((g) => !g.doHeroi).toList();
@@ -291,7 +338,7 @@ void main() {
           expect(golpes.last.vidaRestante, 0);
           expect(golpes.where((g) => g.vidaRestante == 0), hasLength(1));
           for (final (n, g) in doBoss.indexed) {
-            expect(g.especial, (n + 1) % Boss.golpesAtePesado == 0);
+            expect(g.especial, (n + 1) % boss.boss.golpesAtePesado == 0);
           }
           if (luta.venceu) {
             vitorias++;
@@ -308,6 +355,35 @@ void main() {
     });
   });
 
+  test('o golpe pesado do Dragão cresce a cada vez, como os juros', () {
+    double media(Boss boss, int vez) {
+      final danos = <int>[];
+      for (var i = 0; i < 400; i++) {
+        final luta = Luta.contraBoss(
+          // Aguenta muito e bate pouco, para a luta render vários golpes.
+          const Ficha({Atributo.estamina: 500}, nivel: 5),
+          FichaDoBoss(boss, 1900),
+          sorte: Random(i),
+        );
+        final pesados = luta.golpes.where((g) => !g.doHeroi && g.especial);
+        danos.add(pesados.elementAt(vez - 1).dano);
+      }
+      return danos.reduce((a, b) => a + b) / danos.length;
+    }
+
+    for (final boss in Boss.values) {
+      final comum = FichaDoBoss(boss, 1900).dano;
+      for (final vez in [1, 2]) {
+        expect(
+          media(boss, vez) / comum,
+          closeTo(boss.pesado + boss.juros * (vez - 1), .05),
+          reason: '${boss.name}, golpe pesado $vez',
+        );
+      }
+    }
+    expect(Boss.values.where((b) => b.juros > 0), [Boss.dragao]);
+  });
+
   test('a semana da pessoa decide a luta, em toda classe', () {
     const util = Agenda(diasUteis);
     final rotinas = [
@@ -321,6 +397,10 @@ void main() {
       ),
     ];
     const semanas = 26;
+    final contra = {
+      for (final parte in const [.5, 1.0])
+        parte: {for (final b in Boss.values) b: <bool>[]},
+    };
 
     /// Uma pessoa que cumpre a [parte] da rotina, gasta os pontos no que a
     /// classe usa, compra o que mais ajuda e enfrenta todos os bosses.
@@ -373,15 +453,28 @@ void main() {
         }
         s = s.com(progresso: p, avatar: s.avatar!.vestindo(veste));
         final forca = forcaDoBoss(s, visita);
+        final boss = AgendaDoBoss(s, dia(d)).boss;
+        final heroi = Ficha.de(p, s.avatar!);
         final luta = Luta.contraBoss(
-          Ficha.de(p, s.avatar!),
-          FichaDoBoss(Boss.preguica, forca),
+          heroi,
+          FichaDoBoss(boss, forca),
           sorte: sorte,
         );
         resultado.add(luta.venceu);
+        // E se, neste mesmo dia, fosse outro?
+        for (final outro in Boss.values) {
+          contra[parte]![outro]!.addAll([
+            for (var i = 0; i < 3; i++)
+              Luta.contraBoss(
+                heroi,
+                FichaDoBoss(outro, forca),
+                sorte: sorte,
+              ).venceu,
+          ]);
+        }
         s = s.com(
           progresso: p.comDuelo((
-            boss: Boss.preguica,
+            boss: boss,
             quando: dia(d),
             forca: forca,
             venceu: luta.venceu,
@@ -411,6 +504,17 @@ void main() {
     }
     for (final v in vitorias[.5]!.values) {
       expect(v, inInclusiveRange(.35, .62), reason: motivo);
+    }
+    // Nenhum boss é muito mais fácil que os outros.
+    for (final MapEntry(key: parte, value: bosses) in contra.entries) {
+      final chances = {
+        for (final MapEntry(:key, :value) in bosses.entries) key: media(value),
+      };
+      final (menor, maior) = (
+        chances.values.reduce(min),
+        chances.values.reduce(max),
+      );
+      expect(maior - menor, lessThan(.1), reason: '$parte: $chances');
     }
   });
 
@@ -485,6 +589,20 @@ void main() {
       derrotas = comDuelo(derrotas, 19, venceu: false);
       await abrir(derrotas, 20, largura: largura);
       expect(find.textContaining('mais fraca'), findsOneWidget);
+
+      for (final boss in Boss.values) {
+        // Perdeu na semana anterior: agora é a revanche.
+        final volta = comDuelo(s, -2, venceu: false, boss: boss);
+        await abrir(volta, 3, largura: largura);
+        expect(find.text(boss.nome), findsOneWidget);
+        expect(find.textContaining(boss.dica), findsOneWidget);
+        await abrir(
+          comDuelo(volta, 5, venceu: true, boss: boss),
+          5,
+          largura: largura,
+        );
+        expect(find.textContaining('${boss.nome} caiu!'), findsOneWidget);
+      }
     }
   });
 

@@ -17,20 +17,51 @@ enum Boss {
   preguica(
     'A Grande Preguiça',
     golpe: 'Soneca Pesada',
-    altura: 112,
+    dica: 'Bate devagar, mas cai com todo o peso.',
     vida: 340,
     ataque: 68,
     velocidade: 80,
     feminino: true,
+  ),
+  hidra(
+    'A Hidra das Notificações',
+    golpe: 'Enxurrada de Avisos',
+    dica: 'Morde fraco, mas não para nunca.',
+    vida: 340,
+    ataque: 48,
+    velocidade: 110,
+    feminino: true,
+  ),
+  dragao(
+    'O Dragão dos Boletos',
+    golpe: 'Juros em Chamas',
+    dica: 'O fogo dele fica mais forte a cada vez.',
+    vida: 330,
+    ataque: 70,
+    velocidade: 72,
+    golpesAtePesado: 2,
+    pesado: 1.3,
+    juros: .4,
+  ),
+  relogio(
+    'O Devorador de Horas',
+    golpe: 'Hora Extra',
+    dica: 'Tem muita vida e cansa você aos poucos.',
+    vida: 420,
+    ataque: 53,
+    velocidade: 80,
   );
 
   const Boss(
     this.nome, {
     required this.golpe,
-    required this.altura,
+    required this.dica,
     required this.vida,
     required this.ataque,
     required this.velocidade,
+    this.golpesAtePesado = 4,
+    this.pesado = 1.8,
+    this.juros = 0,
     this.feminino = false,
   });
 
@@ -40,17 +71,20 @@ enum Boss {
   /// O golpe pesado, que sai a cada [golpesAtePesado].
   final String golpe;
 
-  /// Em pixels da arte, dos pés até o alto da cabeça.
-  final double altura;
+  /// Como ele luta, para a pessoa se preparar durante a semana.
+  final String dica;
 
   /// Em relação a um monstro comum do mesmo nível, em porcento.
   final int vida, ataque, velocidade;
+  final int golpesAtePesado;
+
+  /// Quanto o primeiro golpe pesado tira, em golpes comuns do boss, e quanto
+  /// cada um dos seguintes tira a mais.
+  final double pesado, juros;
   final bool feminino;
 
-  static const golpesAtePesado = 4;
-
-  /// Quanto o golpe pesado tira, em golpes comuns do boss.
-  static const forcaDoPesado = 1.8;
+  /// A do golpe pesado número [vez] da luta, a partir de 1.
+  double forcaDoPesado(int vez) => pesado + juros * (vez - 1);
 
   /// Moedas de cada vitória.
   static const premio = 50;
@@ -163,12 +197,17 @@ class AgendaDoBoss {
     return null;
   }
 
-  /// O que está aqui, o que acabou de ser enfrentado ou o próximo.
-  Boss get boss => switch (_visitaEm(hoje) ?? proxima) {
-    final visita? =>
-      _duelosEm(visita).lastOrNull?.boss ?? Boss.doMes(visita.inicio),
-    _ => Boss.doMes(hoje),
-  };
+  /// O que está aqui, o que acabou de ser enfrentado ou o próximo. Quem perdeu
+  /// tem a revanche, mesmo que o mês já tenha virado.
+  Boss get boss {
+    final visita = _visitaEm(hoje) ?? proxima;
+    if (visita == null) return Boss.doMes(hoje);
+    if (_duelosEm(visita).lastOrNull case final feito?) return feito.boss;
+    final ultimo = _duelos.lastOrNull;
+    return ultimo == null || ultimo.venceu
+        ? Boss.doMes(visita.inicio)
+        : ultimo.boss;
+  }
 
   /// O que a pessoa fez desde o último boss ou, antes do primeiro, nos últimos
   /// sete dias.

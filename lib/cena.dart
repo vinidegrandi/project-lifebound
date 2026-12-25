@@ -15,6 +15,7 @@ abstract class Cena extends FlameGame {
     required this.chaoY,
     required this.folga,
     this.larguraMinima = 170,
+    this.ceuAMais = 0,
   });
 
   /// Espaço, em pontos da tela, que o painel cobre embaixo. Ao mudar, a câmera
@@ -33,6 +34,9 @@ abstract class Cena extends FlameGame {
 
   /// Quantos pixels da arte cabem na largura da tela, no mínimo.
   final double larguraMinima;
+
+  /// Quanto a câmera pode subir além do alto da arte, em telas compridas.
+  final double ceuAMais;
 
   static final pixelado = Paint()..filterQuality = FilterQuality.none;
 
@@ -71,7 +75,7 @@ abstract class Cena extends FlameGame {
 
   double get _cameraX => centroX - size.x / _pontosPorPixel / 2;
   double get _alvoY =>
-      max(0, chaoY - (size.y - alturaPainel - folga) / _pontosPorPixel);
+      max(-ceuAMais, chaoY - (size.y - alturaPainel - folga) / _pontosPorPixel);
 
   /// Primeiro pixel da arte fora da tela, à direita.
   double get bordaDireita => _cameraX + size.x / _pontosPorPixel;
@@ -145,7 +149,8 @@ abstract class Cena extends FlameGame {
 }
 
 /// Arte de fundo, com um quadro por [Momento] lado a lado na mesma imagem.
-/// Acompanha o relógio do celular, também com o jogo aberto.
+/// Acompanha o relógio do celular, também com o jogo aberto. Em volta, continua
+/// espelhada, para as telas em que cabe mais do que ela.
 class Fundo extends PositionComponent {
   Fundo(this._folha, {this.ceuSemLua});
 
@@ -165,8 +170,19 @@ class Fundo extends PositionComponent {
   double _mudanca = 0;
   double _semOlhar = 0;
 
+  /// Segundos de um dia inteiro no céu, e quantos já passaram.
+  double _voo = 0;
+  double _voado = 0;
+
+  /// Os momentos passam todos, um depois do outro, e o céu volta à hora certa.
+  void voarHoras(double segundos) {
+    _voo = segundos;
+    _voado = 0;
+  }
+
   @override
   void update(double dt) {
+    if (_voado < _voo) _voado += dt;
     _cobertura = (_cobertura + (semLua ? dt : -dt) * 4).clamp(0, 1);
     if (_anterior != null) {
       _mudanca += dt / _transicao;
@@ -185,6 +201,13 @@ class Fundo extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
+    if (_voado < _voo) {
+      const todos = Momento.values;
+      final horas = _voado / _voo * todos.length;
+      Momento em(int n) => todos[(_atual.index + n) % todos.length];
+      _quadro(canvas, em(horas.floor()), 1);
+      return _quadro(canvas, em(horas.floor() + 1), horas % 1);
+    }
     final anterior = _anterior;
     if (anterior != null) _quadro(canvas, anterior, 1);
     _quadro(canvas, _atual, anterior == null ? 1 : _mudanca);
@@ -197,15 +220,30 @@ class Fundo extends PositionComponent {
   void _quadro(Canvas canvas, Momento m, double opacidade) {
     final largura = _folha.width / Momento.values.length;
     final altura = _folha.height.toDouble();
-    canvas.drawImageRect(
+    final inteiro = Rect.fromLTWH(0, 0, largura, altura);
+    final tinta = _tinta(opacidade);
+    void pinta() => canvas.drawImageRect(
       _folha,
-      Rect.fromLTWH(largura * m.index, 0, largura, altura),
-      Rect.fromLTWH(0, 0, largura, altura),
-      _tinta(opacidade),
+      inteiro.translate(largura * m.index, 0),
+      inteiro,
+      tinta,
     );
+    // O que ficar fora da tela não custa nada.
+    for (final (x, sx) in [(0.0, 1.0), (0.0, -1.0), (largura * 2, -1.0)]) {
+      for (final (y, sy) in [(0.0, 1.0), (0.0, -1.0), (altura * 2, -1.0)]) {
+        canvas
+          ..save()
+          ..translate(x, y)
+          ..scale(sx, sy);
+        pinta();
+        canvas.restore();
+      }
+    }
   }
 
   static Paint _tinta(double opacidade) => Paint()
     ..filterQuality = FilterQuality.none
+    // Suavizada, a emenda entre as cópias apareceria como um risco.
+    ..isAntiAlias = false
     ..color = Color.fromRGBO(0, 0, 0, opacidade);
 }

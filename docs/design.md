@@ -190,9 +190,9 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Com dias que variam,** vem no dia seguinte ao último registro de trabalho e estudo da semana, de quinta em diante, ou no domingo, e fica até o domingo acabar.
 - Quem respondeu o formulário há menos de três dias espera a próxima folga.
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
-- **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte.
+- **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
 - **Quem vence** ganha 50 moedas e, na primeira vez, um troféu que fica no refúgio. O boss não rende XP.
-- **Um por mês,** igual para todas as classes: A Grande Preguiça em janeiro, a Hidra das Notificações em fevereiro e o Dragão dos Boletos em março. Por enquanto só existe a Preguiça, que vale para todos os meses.
+- **Um por mês,** igual para todas as classes: A Grande Preguiça em janeiro, a Hidra das Notificações em fevereiro, o Dragão dos Boletos em março e o Devorador de Horas em abril. Em maio, a lista recomeça, até haver outros. O autor pediu os três últimos em 25/12/2026, por voz, como exemplos, e depois quis que virassem lutas de verdade.
 - No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
 
 O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 10, ela soma uns 7% aos atributos.
@@ -204,14 +204,21 @@ O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria p
 | Derrota | A mesma |
 | Terceira derrota seguida em diante | Desce uma semana inteira de XP |
 
-Na luta, ele tem 340% da vida, 68% do ataque e 80% da velocidade de um monstro comum do nível dele, sem os 2% por nível dos monstros. A força sobe sem degraus dentro de cada nível.
+Cada boss luta do seu jeito. Os números são em relação a um monstro comum do nível dele, sem os 2% por nível dos monstros, e a força sobe sem degraus dentro de cada nível.
+
+| Boss | Vida | Ataque | Velocidade | Golpe pesado | Quando sai | Força, em golpes comuns |
+|---|---:|---:|---:|---|---|---:|
+| A Grande Preguiça | 340% | 68% | 80% | Soneca Pesada: boceja, salta e cai de barriga | A cada 4 golpes | 1,8 |
+| A Hidra das Notificações | 340% | 48% | 110% | Enxurrada de Avisos: os avisos disparam e as três cabeças mordem em sequência | A cada 4 golpes | 1,8 |
+| O Dragão dos Boletos | 330% | 70% | 72% | Juros em Chamas: sopra fogo e boletos, mais caro a cada vez | A cada 2 golpes | 1,3, e mais 0,4 a cada vez |
+| O Devorador de Horas | 420% | 53% | 80% | Hora Extra: o sino toca, um dia inteiro passa no céu e o pêndulo sai pela boca | A cada 4 golpes | 1,8 |
 
 - O especial da arma sai duas vezes: no terceiro ataque e quando o boss chega a 35% da vida.
-- Um a cada quatro golpes do boss é o pesado, com 1,8 vez o dano. O da Preguiça é a Soneca Pesada: ela boceja, salta e cai de barriga.
+- Enquanto o boss não chega, a tela dele diz em uma frase como ele luta, para a pessoa se preparar.
 - O veneno para de crescer em oito doses, e não existe "Última força!".
-- Uma luta tem uns dez ataques do herói e dura de 30 a 40 segundos.
+- Uma luta tem uns dez ataques do herói e dura de 25 a 50 segundos.
 
-Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 76% a 93%. `test/boss_test.dart` confere isso e as regras de quando ele vem.
+Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 76% a 93%. Entre os bosses, a diferença é de menos de 10 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
 
 Milestones e eventos ficam para depois.
 

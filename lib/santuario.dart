@@ -27,9 +27,13 @@ class Santuario extends Cena {
   /// Os bosses já vencidos.
   final Set<Boss> trofeus;
 
-  /// Onde fica o troféu de cada um, à esquerda da fogueira.
-  static Vector2 _estante(Boss b) => switch (b) {
-    Boss.preguica => Vector2(66, 470),
+  /// Onde fica o troféu de cada um, dos dois lados da fogueira e do herói. Os
+  /// do fundo vêm primeiro.
+  static final estante = {
+    Boss.relogio: Vector2(60, 428),
+    Boss.dragao: Vector2(212, 440),
+    Boss.hidra: Vector2(252, 468),
+    Boss.preguica: Vector2(66, 470),
   };
 
   static final _fogo = Vector2(104, 456);
@@ -57,13 +61,14 @@ class Santuario extends Cena {
         position: _fogo - Vector2(20, 50),
         paint: Cena.pixelado,
       ),
+      for (final MapEntry(key: b, value: onde) in estante.entries)
+        if (trofeus.contains(b))
+          SpriteComponent(
+            sprite: Sprite(await images.load(b.trofeu)),
+            position: onde - Vector2(22, 47),
+            paint: Cena.pixelado,
+          ),
       _HeroiDescansando(await folhaDoDescanso(avatar), Vector2(164, chaoY)),
-      for (final b in trofeus)
-        SpriteComponent(
-          sprite: Sprite(await images.load(b.trofeu)),
-          position: _estante(b) - Vector2(22, 47),
-          paint: Cena.pixelado,
-        ),
       TimerComponent(period: .28, repeat: true, onTick: soltarBrasa),
     ]);
   }
