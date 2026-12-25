@@ -1,0 +1,296 @@
+/// O boss da semana: quando aparece, que força tem e o que rende. Só Dart, sem
+/// Flutter.
+///
+/// O desafio fica todo aqui: é a única luta que o herói pode perder.
+library;
+
+import 'dart:math';
+
+import 'atividades.dart';
+import 'progresso.dart';
+import 'rotina.dart';
+
+/// Cada mês tem o seu, igual para todas as classes.
+///
+/// O `name` de cada valor é gravado no aparelho: não renomeie.
+enum Boss {
+  preguica(
+    'A Grande Preguiça',
+    golpe: 'Soneca Pesada',
+    altura: 112,
+    vida: 340,
+    ataque: 68,
+    velocidade: 80,
+    feminino: true,
+  );
+
+  const Boss(
+    this.nome, {
+    required this.golpe,
+    required this.altura,
+    required this.vida,
+    required this.ataque,
+    required this.velocidade,
+    this.feminino = false,
+  });
+
+  /// Já com o artigo.
+  final String nome;
+
+  /// O golpe pesado, que sai a cada [golpesAtePesado].
+  final String golpe;
+
+  /// Em pixels da arte, dos pés até o alto da cabeça.
+  final double altura;
+
+  /// Em relação a um monstro comum do mesmo nível, em porcento.
+  final int vida, ataque, velocidade;
+  final bool feminino;
+
+  static const golpesAtePesado = 4;
+
+  /// Quanto o golpe pesado tira, em golpes comuns do boss.
+  static const forcaDoPesado = 1.8;
+
+  /// Moedas de cada vitória.
+  static const premio = 50;
+
+  String get arquivo => 'boss_$name.png';
+
+  /// O do mês. Enquanto houver menos de doze, eles se repetem.
+  static Boss doMes(DateTime dia) => values[(dia.month - 1) % values.length];
+}
+
+/// Uma luta contra o boss. Fica salva assim que começa: fechar o jogo no meio
+/// não dá outra tentativa.
+typedef Duelo = ({
+  Boss boss,
+  DateTime quando,
+
+  /// A força que o boss tinha, em XP. Ver [forcaDoBoss].
+  int forca,
+  bool venceu,
+
+  /// O que sobrou da vida do boss, em porcento.
+  int sobra,
+});
+
+/// O [boss] com a [forca] desta semana.
+///
+/// O nível dele sai da mesma conta do herói e sobe aos poucos, sem degraus, para
+/// uma semana de atividades sempre pesar na luta.
+class FichaDoBoss {
+  const FichaDoBoss(this.boss, this.forca);
+
+  final Boss boss;
+  final int forca;
+
+  int get nivel => Progresso.nivelComXp(forca).$1;
+
+  double get _porte {
+    final (nivel, xp) = Progresso.nivelComXp(forca);
+    final parte = xp / Progresso.xpDoNivel(nivel);
+    final meio = nivel == 1 ? 1 + parte / 2 : nivel + parte - .5;
+    return meio * meio + 4;
+  }
+
+  int get vida => (_porte * 18 * boss.vida / 100).round();
+
+  /// De cada golpe comum, em média.
+  int get dano => (_porte * 5 * boss.ataque / 100).round();
+}
+
+/// Os dias seguidos em que o boss espera, com o primeiro e o último.
+class Visita {
+  const Visita(this.inicio, this.fim, {this.certa = true});
+
+  final DateTime inicio, fim;
+
+  /// Falsa se o começo ainda depende de a pessoa fechar a semana antes.
+  final bool certa;
+}
+
+/// Soma no calendário, sem depender do horário de verão.
+DateTime _mais(DateTime d, int dias) => DateTime(d.year, d.month, d.day + dias);
+
+int _dias(DateTime de, DateTime ate) => DateTime.utc(
+  ate.year,
+  ate.month,
+  ate.day,
+).difference(DateTime.utc(de.year, de.month, de.day)).inDays;
+
+/// Quando o boss vem, conforme a rotina de cada pessoa: ele aparece na folga,
+/// depois do ciclo de trabalho e de estudo.
+class AgendaDoBoss {
+  AgendaDoBoss(this.salvo, DateTime agora) : hoje = _mais(agora, 0);
+
+  final Salvo salvo;
+  final DateTime hoje;
+
+  /// Antes disso, a pessoa mal começou: o primeiro boss fica para a próxima
+  /// folga. Também é o intervalo mínimo entre dois bosses, para mudar a rotina
+  /// não render um a mais.
+  static const intervalo = 3;
+
+  /// Sobram pelo menos dois dias de semana entre uma visita e outra.
+  static const maisLonga = 5;
+
+  List<Duelo> get _duelos => salvo.progresso.duelos;
+
+  /// Se o boss está esperando o herói agora.
+  Visita? get aberta => switch (_visitaEm(hoje)) {
+    final visita? when _duelosEm(visita).isEmpty => visita,
+    _ => null,
+  };
+
+  /// A luta desta visita, se já aconteceu.
+  Duelo? get feito => switch (_visitaEm(hoje)) {
+    final visita? => _duelosEm(visita).lastOrNull,
+    _ => null,
+  };
+
+  /// A primeira visita depois da de hoje. Nula só se a rotina não existir.
+  Visita? get proxima {
+    for (var i = 1; i <= 28; i++) {
+      final visita = _visitaEm(_mais(hoje, i));
+      if (visita != null && visita.inicio.isAfter(hoje)) return visita;
+    }
+    return null;
+  }
+
+  Iterable<Duelo> _duelosEm(Visita v) =>
+      _duelos.where((d) => _dias(v.inicio, d.quando) >= 0);
+
+  Visita? _visitaEm(DateTime dia) {
+    final rotina = salvo.rotinaEm(dia);
+    if (rotina == null) return null;
+    final principais = _principais(rotina);
+    final visita = principais.any((t) => t.agenda.vezes != null)
+        ? _depoisDaSemana(principais, dia)
+        : _naFolga(principais, dia);
+    if (visita == null || _dias(rotina.desde, visita.inicio) < intervalo) {
+      return null;
+    }
+    final perto = _duelos.any((d) {
+      final antes = _dias(d.quando, visita.inicio);
+      return antes > 0 && antes < intervalo;
+    });
+    return perto ? null : visita;
+  }
+
+  /// O que decide a folga: o trabalho e o estudo ou, para quem não tem nenhum
+  /// dos dois, os treinos.
+  static List<Tarefa> _principais(Rotina rotina) {
+    List<Tarefa> de(Set<Atividade> atividades) => [
+      for (final t in rotina.tarefas)
+        if (atividades.contains(t.atividade)) t,
+    ];
+    final obrigacoes = de({
+      Atividade.trabalho,
+      Atividade.procura,
+      Atividade.estudo,
+    });
+    return obrigacoes.isNotEmpty
+        ? obrigacoes
+        : de({
+            Atividade.academia,
+            Atividade.corrida,
+            Atividade.misto,
+            Atividade.esporte,
+          });
+  }
+
+  static Visita? _naFolga(List<Tarefa> principais, DateTime dia) {
+    final (primeiro, quantos) = folga({
+      for (final t in principais) ...t.agenda.dias,
+    });
+    final passados = (dia.weekday - primeiro) % 7;
+    if (passados >= quantos) return null;
+    final inicio = _mais(dia, -passados);
+    return Visita(inicio, _mais(inicio, quantos - 1));
+  }
+
+  /// A maior sequência de dias livres da semana: o primeiro dia e quantos são.
+  /// No empate, a do domingo. Sem nenhum dia livre, só o domingo. Quem só marca
+  /// hábitos tem o fim de semana.
+  static (int primeiro, int quantos) folga(Set<int> ocupados) {
+    if (ocupados.isEmpty) return (DateTime.saturday, 2);
+    (int, int) melhor = (DateTime.sunday, 1);
+    var nota = 0;
+    for (var dia = 1; dia <= 7; dia++) {
+      final vespera = (dia + 5) % 7 + 1;
+      if (ocupados.contains(dia) || !ocupados.contains(vespera)) continue;
+      var n = 1;
+      while (!ocupados.contains((dia - 1 + n) % 7 + 1)) {
+        n++;
+      }
+      bool tem(int outro) => (outro - dia) % 7 < n;
+      final pontos =
+          n * 100 +
+          (tem(DateTime.sunday) ? 20 : 0) +
+          (tem(DateTime.saturday) ? 10 : 0) +
+          dia;
+      if (pontos > nota) (melhor, nota) = ((dia, min(n, maisLonga)), pontos);
+    }
+    return melhor;
+  }
+
+  /// Com dias que variam, o boss vem no dia seguinte ao último registro da
+  /// semana, de quinta em diante, ou no domingo, e fica até o domingo acabar.
+  Visita? _depoisDaSemana(List<Tarefa> principais, DateTime dia) {
+    final segunda = _mais(dia, 1 - dia.weekday);
+    final domingo = _mais(segunda, 6);
+    bool terminou(DateTime ate) => principais.every((t) {
+      if (t.agenda.vezes case final vezes?) {
+        final feitos = salvo.progresso.registros.where(
+          (r) =>
+              r.tarefa == t.id &&
+              _dias(segunda, r.quando) >= 0 &&
+              _dias(r.quando, ate) > 0,
+        );
+        return feitos.length >= vezes;
+      }
+      return t.agenda.dias.every((d) => d < ate.weekday);
+    });
+    for (var i = 3; i <= 6; i++) {
+      final inicio = _mais(segunda, i);
+      final pronto = terminou(inicio);
+      if (inicio.isAfter(dia)) return null;
+      if (pronto || i == 6) {
+        return Visita(inicio, domingo, certa: pronto || !inicio.isAfter(hoje));
+      }
+    }
+    return null;
+  }
+}
+
+/// XP de uma semana inteira da [rotina], sem nenhuma falta.
+int xpDaSemana(Rotina rotina) => rotina.tarefas.fold(
+  0,
+  (soma, t) => soma + t.agenda.porSemana * t.atividade.xp,
+);
+
+/// A força do boss da [visita], em XP: é quanto um herói do tamanho dele teria
+/// acumulado.
+///
+/// O primeiro equivale ao herói depois de uma semana sem nenhuma falta. Cada
+/// vitória traz outro com 1,4 semana a mais. Quem perde encontra o mesmo, e a
+/// partir da terceira derrota seguida ele volta mais fraco. Assim, o que a
+/// pessoa faz na semana decide a luta em qualquer nível.
+int forcaDoBoss(Salvo salvo, Visita visita) {
+  final rotina = salvo.rotinaEm(visita.inicio)!;
+  final semana = xpDaSemana(rotina);
+  final duelos = salvo.progresso.duelos;
+  if (duelos.isEmpty) {
+    final dias = min(7, _dias(rotina.desde, visita.inicio));
+    final antes = _mais(visita.inicio, -7);
+    return semana * dias ~/ 7 +
+        salvo.progresso.registros
+            .where((r) => r.quando.isBefore(antes))
+            .fold(0, (soma, r) => soma + r.atividade.xp);
+  }
+  final ultimo = duelos.last;
+  if (ultimo.venceu) return ultimo.forca + semana * 7 ~/ 5;
+  final derrotas = duelos.reversed.takeWhile((d) => !d.venceu).length;
+  return derrotas < 3 ? ultimo.forca : max(0, ultimo.forca - semana);
+}
