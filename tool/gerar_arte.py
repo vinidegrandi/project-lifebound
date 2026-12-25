@@ -789,10 +789,12 @@ if __name__ == "__main__":
     tocha()
     folha(fogueira(), "fogueira.png")
     salva_momentos(ruinas, "refugio_ruinas.png")
+    import arte_bosses
     import arte_botoes
     import arte_monstros
     import arte_refugios
     import arte_rotina
+    arte_bosses.gerar()
     arte_botoes.gerar()
     arte_monstros.gerar()
     arte_rotina.gerar()

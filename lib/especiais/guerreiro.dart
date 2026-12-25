@@ -39,7 +39,7 @@ extension _DoGuerreiro on Especial {
     await espera(.16);
     await _saltar(mx - 40, 42, dura: .28);
     await _cair(mx - 36);
-    final x = mx - 2, y = chao - arena.tipo.altura - 4;
+    final x = mx - 2, y = chao - arena.alturaDoMonstro - 4;
     fx
       ..add(Estrela(x, y + 8, 0xffffff, raio: 34, dura: .2))
       ..add(Onda(x, y + 8, cor[2], raio: 44, largura: 9));

@@ -56,6 +56,8 @@ enum Boss {
   static const premio = 50;
 
   String get arquivo => 'boss_$name.png';
+  String get rosto => 'boss_${name}_rosto.png';
+  String get trofeu => 'boss_${name}_trofeu.png';
 
   /// O do mês. Enquanto houver menos de doze, eles se repetem.
   static Boss doMes(DateTime dia) => values[(dia.month - 1) % values.length];
@@ -110,10 +112,13 @@ class Visita {
   final bool certa;
 }
 
+typedef Colheita = ({int atividades, int xp, int pontos});
+
 /// Soma no calendário, sem depender do horário de verão.
 DateTime _mais(DateTime d, int dias) => DateTime(d.year, d.month, d.day + dias);
 
-int _dias(DateTime de, DateTime ate) => DateTime.utc(
+/// Dias do calendário de [de] a [ate], sem contar as horas.
+int diasAte(DateTime de, DateTime ate) => DateTime.utc(
   ate.year,
   ate.month,
   ate.day,
@@ -158,8 +163,34 @@ class AgendaDoBoss {
     return null;
   }
 
+  /// O que está aqui, o que acabou de ser enfrentado ou o próximo.
+  Boss get boss => switch (_visitaEm(hoje) ?? proxima) {
+    final visita? =>
+      _duelosEm(visita).lastOrNull?.boss ?? Boss.doMes(visita.inicio),
+    _ => Boss.doMes(hoje),
+  };
+
+  /// O que a pessoa fez desde o último boss ou, antes do primeiro, nos últimos
+  /// sete dias.
+  Colheita get colheita {
+    final desde = _duelos.lastOrNull?.quando ?? _mais(hoje, -6);
+    final novos = salvo.progresso.registros.where(
+      (r) => !r.quando.isBefore(desde),
+    );
+    return (
+      atividades: novos.length,
+      xp: novos.fold(0, (soma, r) => soma + r.atividade.xp),
+      pontos: novos.fold(
+        0,
+        (soma, r) =>
+            soma +
+            r.atividade.pontosEm(r.atributo).values.fold(0, (a, b) => a + b),
+      ),
+    );
+  }
+
   Iterable<Duelo> _duelosEm(Visita v) =>
-      _duelos.where((d) => _dias(v.inicio, d.quando) >= 0);
+      _duelos.where((d) => diasAte(v.inicio, d.quando) >= 0);
 
   Visita? _visitaEm(DateTime dia) {
     final rotina = salvo.rotinaEm(dia);
@@ -168,11 +199,11 @@ class AgendaDoBoss {
     final visita = principais.any((t) => t.agenda.vezes != null)
         ? _depoisDaSemana(principais, dia)
         : _naFolga(principais, dia);
-    if (visita == null || _dias(rotina.desde, visita.inicio) < intervalo) {
+    if (visita == null || diasAte(rotina.desde, visita.inicio) < intervalo) {
       return null;
     }
     final perto = _duelos.any((d) {
-      final antes = _dias(d.quando, visita.inicio);
+      final antes = diasAte(d.quando, visita.inicio);
       return antes > 0 && antes < intervalo;
     });
     return perto ? null : visita;
@@ -245,8 +276,8 @@ class AgendaDoBoss {
         final feitos = salvo.progresso.registros.where(
           (r) =>
               r.tarefa == t.id &&
-              _dias(segunda, r.quando) >= 0 &&
-              _dias(r.quando, ate) > 0,
+              diasAte(segunda, r.quando) >= 0 &&
+              diasAte(r.quando, ate) > 0,
         );
         return feitos.length >= vezes;
       }
@@ -282,7 +313,7 @@ int forcaDoBoss(Salvo salvo, Visita visita) {
   final semana = xpDaSemana(rotina);
   final duelos = salvo.progresso.duelos;
   if (duelos.isEmpty) {
-    final dias = min(7, _dias(rotina.desde, visita.inicio));
+    final dias = min(7, diasAte(rotina.desde, visita.inicio));
     final antes = _mais(visita.inicio, -7);
     return semana * dias ~/ 7 +
         salvo.progresso.registros

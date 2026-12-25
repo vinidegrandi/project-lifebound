@@ -3,6 +3,7 @@ library;
 
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
@@ -10,8 +11,10 @@ import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/luta.dart';
+import 'package:lifebound/painel_boss.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/rotina.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -35,7 +38,7 @@ Rotina rotina({
   ],
   treino: treino == null ? Treino.nenhum : tipo,
   agendaDoTreino: treino,
-  estudos: {if (estudo != null) Estudo.lingua: estudo},
+  estudos: {Estudo.lingua: ?estudo},
   habitos: habitos,
 );
 
@@ -407,5 +410,102 @@ void main() {
     for (final v in vitorias[.5]!.values) {
       expect(v, inInclusiveRange(.35, .62), reason: motivo);
     }
+  });
+
+  testWidgets('a tela do boss mostra a espera, a luta e o resultado', (
+    tester,
+  ) async {
+    final letra = FontLoader('Jersey')
+      ..addFont(rootBundle.load('assets/fonts/Jersey10-Regular.ttf'));
+    await tester.runAsync(letra.load);
+    final toques = <String>[];
+    Future<void> abrir(
+      Salvo s,
+      int d, {
+      double largura = 390,
+      bool lutando = false,
+    }) async {
+      final agenda = AgendaDoBoss(s, dia(d));
+      toques.clear();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(fontFamily: 'Jersey'),
+          home: Material(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: largura - 40,
+                height: PainelBoss.altura - 20,
+                child: PainelBoss(
+                  agenda: agenda,
+                  boss: FichaDoBoss(agenda.boss, 1200),
+                  heroi: Ficha.de(s.progresso, const Avatar()),
+                  lutando: lutando,
+                  resultado: agenda.feito,
+                  aoEnfrentar: () => toques.add('enfrentar'),
+                  aoVoltar: () => toques.add('voltar'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final s = comRegistros(Salvo(rotina: rotina()), [0, 1, 2]);
+    for (final largura in [320.0, 390.0, 480.0]) {
+      await abrir(s, 3, largura: largura);
+      expect(find.textContaining('Chega no sábado.'), findsOneWidget);
+      expect(
+        find.textContaining('3 atividades, +90\u00A0XP e +6\u00A0pontos'),
+        findsOneWidget,
+      );
+      expect(find.text('Enfrentar'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Voltar ao refúgio'));
+
+      await abrir(s, 5, largura: largura);
+      expect(find.textContaining('Fica até domingo.'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Enfrentar'));
+      expect(toques, ['enfrentar']);
+      await abrir(s, 6, largura: largura);
+      expect(find.textContaining('Só até hoje.'), findsOneWidget);
+      await abrir(s, 6, largura: largura, lutando: true);
+      expect(find.text('Enfrentar'), findsNothing);
+
+      await abrir(comDuelo(s, 5, venceu: true), 5, largura: largura);
+      expect(find.textContaining('O troféu já está'), findsOneWidget);
+      expect(find.textContaining('sábado, 16/01, mais forte'), findsOneWidget);
+      var derrotas = comDuelo(s, 5, venceu: false);
+      await abrir(derrotas, 5, largura: largura);
+      expect(find.textContaining('30% da vida'), findsOneWidget);
+      expect(find.textContaining('com a mesma força'), findsOneWidget);
+      derrotas = comDuelo(derrotas, 12, venceu: false);
+      derrotas = comDuelo(derrotas, 19, venceu: false);
+      await abrir(derrotas, 20, largura: largura);
+      expect(find.textContaining('mais fraca'), findsOneWidget);
+    }
+  });
+
+  testWidgets('o rosto do boss, no refúgio, diz quando ele chega', (
+    tester,
+  ) async {
+    Future<void> abrir(Salvo s, int d) => tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: BotaoDoBoss(agenda: AgendaDoBoss(s, dia(d)), aoTocar: () {}),
+        ),
+      ),
+    );
+    final s = Salvo(rotina: rotina());
+    await abrir(s, 0);
+    expect(find.text('5 dias'), findsOneWidget);
+    await abrir(s, 4);
+    expect(find.text('amanhã'), findsOneWidget);
+    await abrir(s, 5);
+    expect(find.text('Boss!'), findsOneWidget);
+    await abrir(comDuelo(s, 5, venceu: true), 5);
+    expect(find.text('7 dias'), findsOneWidget);
+    await abrir(Salvo(rotina: rotina(trabalho: const Agenda({}, vezes: 5))), 1);
+    expect(find.text('até dom'), findsOneWidget);
   });
 }
