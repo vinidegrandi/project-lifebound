@@ -10,6 +10,23 @@ const diasLongos = [
 const todosOsDias = {1, 2, 3, 4, 5, 6, 7};
 const diasUteis = {1, 2, 3, 4, 5};
 
+/// Hora em que um dia do jogo acaba e o outro começa. Quem treina à noite e
+/// registra depois da meia-noite não perde o dia.
+const viradaDoDia = 4;
+
+/// O dia e a hora do jogo quando o [relogio] do celular marca isto: às 3h59 de
+/// quarta ainda é terça. O botão de teste adianta os dias em [pulados].
+///
+/// Soma no calendário, e não em horas, por causa do horário de verão.
+DateTime tempoDoJogo(DateTime relogio, {int pulados = 0}) => DateTime(
+  relogio.year,
+  relogio.month,
+  relogio.day + pulados,
+  relogio.hour - viradaDoDia,
+  relogio.minute,
+  relogio.second,
+);
+
 /// Quando a pessoa faz uma atividade: em dias fixos ou, se eles mudam de uma
 /// semana para outra, só quantas [vezes] por semana.
 class Agenda {
@@ -170,6 +187,18 @@ class Rotina {
   final List<Pratica> esportes;
   final Map<Estudo, Agenda> estudos;
   final Set<Atividade> habitos;
+
+  /// As mesmas respostas, como se a pessoa as tivesse dado em [dia].
+  Rotina comecandoEm(DateTime dia) => Rotina(
+    desde: dia,
+    ocupacao: ocupacao,
+    empregos: empregos,
+    treino: treino,
+    agendaDoTreino: agendaDoTreino,
+    esportes: esportes,
+    estudos: estudos,
+    habitos: habitos,
+  );
 
   List<Tarefa> get tarefas {
     final iguais =

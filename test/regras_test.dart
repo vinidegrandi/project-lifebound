@@ -6,6 +6,7 @@ import 'package:lifebound/arte_itens.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
+import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/formulario.dart';
@@ -796,36 +797,144 @@ void main() {
     tester,
   ) async {
     var pulos = 0;
+    var voltas = 0;
     var apagou = false;
-    Future<void> abrir({required bool temRegistros}) => tester.pumpWidget(
-      MaterialApp(
-        theme: _comALetraDoJogo,
-        home: Material(
-          child: Center(
-            child: SizedBox(
-              width: 280,
-              height: PainelAjustes.altura - 20,
-              child: PainelAjustes(
-                agora: DateTime(2026, 12, 30),
-                aoPularDia: () => pulos++,
-                aoRecomecar: temRegistros ? () => apagou = true : null,
-                aoVoltar: () {},
+    Future<void> abrir({required bool temRegistros, int diasPulados = 0}) =>
+        tester.pumpWidget(
+          MaterialApp(
+            theme: _comALetraDoJogo,
+            home: Material(
+              child: Center(
+                child: SizedBox(
+                  width: 280,
+                  height: PainelAjustes.altura(diasPulados) - 20,
+                  child: PainelAjustes(
+                    agora: DateTime(2026, 12, 30),
+                    aoPularDia: () => pulos++,
+                    diasPulados: diasPulados,
+                    aoVoltarParaHoje: () => voltas++,
+                    aoRecomecar: temRegistros ? () => apagou = true : null,
+                    aoVoltar: () {},
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
+        );
 
     await abrir(temRegistros: false);
     expect(find.textContaining('quarta, 30/12'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Pular'));
     await tester.tap(find.bySemanticsLabel('Apagar'));
     expect((pulos, apagou), (1, false));
+    expect(find.text('Voltar para hoje'), findsNothing);
+
+    for (final (dias, texto) in [(1, '1 dia à'), (120, '120 dias à')]) {
+      await abrir(temRegistros: false, diasPulados: dias);
+      expect(find.textContaining(texto), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Voltar').last);
+    }
+    expect((pulos, voltas), (1, 2));
 
     await abrir(temRegistros: true);
     await tester.tap(find.bySemanticsLabel('Apagar'));
     expect(apagou, isTrue);
+  });
+
+  test('o dia do jogo vira às 4h, e não à meia-noite', () {
+    final t = tarefa(Atividade.academia, agenda: const Agenda({2}));
+    Situacao as(int d, int hora, int minuto) => Semana(
+      t,
+      const [],
+      dia(0),
+      tempoDoJogo(DateTime(2026, 12, 21 + d, hora, minuto)),
+    ).situacao;
+    // O treino de terça, dia 22.
+    expect(as(1, 3, 59), Situacao.folga);
+    expect(as(1, 4, 0), Situacao.aberta);
+    expect(as(1, 23, 59), Situacao.aberta);
+    expect(as(2, 0, 30), Situacao.aberta);
+    expect(as(2, 3, 59), Situacao.aberta);
+    expect(as(2, 4, 0), Situacao.folga);
+    // Na virada do ano e com dias pulados.
+    expect(tempoDoJogo(DateTime(2027, 1, 1, 2)), DateTime(2026, 12, 31, 22));
+    expect(
+      tempoDoJogo(DateTime(2026, 12, 31, 12), pulados: 2),
+      DateTime(2027, 1, 2, 8),
+    );
+  });
+
+  test('voltar para hoje desfaz os dias pulados sem tirar nada', () {
+    final rotina = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.aposentado,
+      habitos: const {Atividade.leitura},
+    );
+    final t = rotina.tarefas.single;
+    // Quinta-feira. Registrou de segunda a quarta e pulou dez dias, com um
+    // registro em cada um e dois bosses.
+    final relogio = dia(3);
+    var p = const Progresso([]);
+    for (var d = 0; d < 14; d++) {
+      if (d != 3) p = p.comRegistro(t, dia(d));
+    }
+    for (final d in [5, 12]) {
+      p = p.comDuelo((
+        boss: Boss.relogio,
+        quando: dia(d),
+        forca: 500 + d,
+        venceu: true,
+        sobra: 0,
+      ));
+    }
+    final antes = Salvo(progresso: p, diasPulados: 10, rotina: rotina);
+    final s = antes.semDiasPulados(relogio);
+    expect(s.diasPulados, 0);
+    expect(s.progresso.registros, hasLength(13));
+    expect(
+      (s.progresso.nivel, s.progresso.xp, s.progresso.moedas),
+      (p.nivel, p.xp, p.moedas),
+    );
+    expect(s.progresso.trofeus, p.trofeus);
+    expect(s.progresso.duelos.last.forca, 512);
+    // Os dias de verdade ficam, e hoje e os próximos abrem.
+    final registros = s.progresso.registros;
+    Semana em(int d) => Semana(t, registros, rotina.desde, dia(d));
+    expect(em(3).casas, [
+      Casa.feita,
+      Casa.feita,
+      Casa.feita,
+      Casa.marcada,
+      Casa.marcada,
+      Casa.marcada,
+      Casa.marcada,
+    ]);
+    expect(em(3).situacao, Situacao.aberta);
+    // E o boss volta a abrir já na folga desta semana.
+    expect(AgendaDoBoss(antes.com(diasPulados: 0), dia(5)).aberta, isNull);
+    expect(AgendaDoBoss(s, dia(5)).aberta, isNotNull);
+  });
+
+  test('voltar para hoje também traz a rotina de volta', () {
+    Rotina de(int d) => Rotina(
+      desde: dia(d),
+      ocupacao: Ocupacao.aposentado,
+      habitos: const {Atividade.leitura},
+    );
+    // Hoje é quinta. As respostas foram dadas num dia pulado.
+    final nova = Salvo(diasPulados: 20, rotina: de(20));
+    expect(nova.semDiasPulados(dia(3)).rotina!.desde, tempoDoJogo(dia(3)));
+    // Uma troca que já valia continua, e uma que esperava ainda espera.
+    Troca troca(int inicio) => (rotina: de(0), inicio: dia(inicio));
+    final valia = Salvo(diasPulados: 10, rotina: de(0), troca: troca(7));
+    expect(valia.semDiasPulados(dia(3)).troca!.inicio, DateTime(2026, 12, 24));
+    final espera = Salvo(diasPulados: 10, rotina: de(0), troca: troca(14));
+    expect(espera.semDiasPulados(dia(3)).troca!.inicio, DateTime(2026, 12, 28));
+    // Antes da virada, à 1h de quinta, hoje ainda é quarta.
+    expect(
+      valia.semDiasPulados(DateTime(2026, 12, 24, 1)).troca!.inicio,
+      DateTime(2026, 12, 23),
+    );
   });
 
   testWidgets('só gasta os pontos depois de confirmar', (tester) async {

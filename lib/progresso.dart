@@ -129,6 +129,29 @@ class Progresso {
 
   Progresso comDuelo(Duelo d) => _com(duelos: [...duelos, d]);
 
+  /// Troca a data de cada registro e de cada duelo. O que eles renderam não muda.
+  Progresso comDatas(DateTime Function(DateTime) data) => _com(
+    registros: [
+      for (final r in registros)
+        (
+          atividade: r.atividade,
+          quando: data(r.quando),
+          tarefa: r.tarefa,
+          atributo: r.atributo,
+        ),
+    ],
+    duelos: [
+      for (final d in duelos)
+        (
+          boss: d.boss,
+          quando: data(d.quando),
+          forca: d.forca,
+          venceu: d.venceu,
+          sobra: d.sobra,
+        ),
+    ],
+  );
+
   /// Aplica [pontos], ou não muda nada se passarem dos pontos livres.
   Progresso comPontos(Map<Atributo, int> pontos) {
     final total = pontos.values.fold(0, (soma, n) => soma + n);
@@ -235,6 +258,44 @@ class Salvo {
       rotina: inicio == null ? nova : atual,
       troca: () =>
           inicio == null || !mudou ? null : (rotina: nova, inicio: inicio),
+    );
+  }
+
+  /// Desfaz os dias pulados pelo botão de teste e volta ao dia do [relogio].
+  ///
+  /// Ninguém perde o que ganhou, mas nada pode ficar com data no futuro: os
+  /// registros fechariam os dias que ainda vêm, e um duelo, as visitas do boss.
+  /// Eles vão para antes da semana passada, longe de qualquer boss de agora.
+  Salvo semDiasPulados(DateTime relogio) {
+    final agora = tempoDoJogo(relogio);
+    final hoje = DateTime(agora.year, agora.month, agora.day);
+    final amanha = DateTime(hoje.year, hoje.month, hoje.day + 1);
+    final antes = DateTime(
+      hoje.year,
+      hoje.month,
+      hoje.day - hoje.weekday - 7,
+      12,
+    );
+    DateTime data(DateTime d) => d.isBefore(amanha) ? d : antes;
+    Rotina? desdeHoje(Rotina? r) =>
+        r == null || r.desde.isBefore(amanha) ? r : r.comecandoEm(agora);
+    final adiantado = tempoDoJogo(relogio, pulados: diasPulados);
+    final segunda = proximaSegunda(hoje);
+    return com(
+      diasPulados: 0,
+      rotina: desdeHoje(rotina),
+      troca: () => switch (troca) {
+        (rotina: final nova, :final inicio) => (
+          rotina: desdeHoje(nova)!,
+          // A que já valia continua valendo, e a que esperava a segunda-feira
+          // espera a primeira que vier.
+          inicio: !adiantado.isBefore(inicio)
+              ? (inicio.isAfter(hoje) ? hoje : inicio)
+              : (inicio.isAfter(segunda) ? segunda : inicio),
+        ),
+        null => null,
+      },
+      progresso: progresso.comDatas(data),
     );
   }
 

@@ -33,11 +33,14 @@ class Previa extends StatefulWidget {
 
 class _PreviaState extends State<Previa> {
   var _boss = Boss.values.first;
-  var _salvo = progressoDaPrevia(DateTime.now(), boss: Boss.values.first);
+  var _salvo = progressoDaPrevia(
+    tempoDoJogo(DateTime.now()),
+    boss: Boss.values.first,
+  );
   int _vez = 0;
 
   Future<void> _trocar(Boss boss) async {
-    var salvo = progressoDaPrevia(DateTime.now(), boss: boss);
+    var salvo = progressoDaPrevia(tempoDoJogo(DateTime.now()), boss: boss);
     try {
       // O herói continua como a pessoa deixou.
       salvo = salvo.com(avatar: (await Salvo.carregar()).avatar);

@@ -96,18 +96,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   /// Até a pessoa criar o próprio herói, vale o cavaleiro padrão.
   Avatar get _avatar => _salvo.avatar ?? const Avatar();
 
-  DateTime get _agora {
-    final hoje = DateTime.now();
-    // Soma no calendário, e não em horas, por causa do horário de verão.
-    return DateTime(
-      hoje.year,
-      hoje.month,
-      hoje.day + _salvo.diasPulados,
-      hoje.hour,
-      hoje.minute,
-      hoje.second,
-    );
-  }
+  /// O dia do jogo, que vira às 4h. Todas as regras usam este, e só o cenário
+  /// segue o relógio do celular.
+  DateTime get _agora =>
+      tempoDoJogo(DateTime.now(), pulados: _salvo.diasPulados);
 
   Rotina get _rotina => _salvo.rotinaEm(_agora)!;
 
@@ -421,7 +413,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.formulario => _alturaDoFormulario(alturaDaTela, margem),
           _Lugar.heroi => PainelHeroi.altura(alturaDaTela, margem),
           _Lugar.santuario => PainelSantuario.altura,
-          _Lugar.ajustes => PainelAjustes.altura,
+          _Lugar.ajustes => PainelAjustes.altura(_salvo.diasPulados),
           _Lugar.atributos => PainelAtributos.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
@@ -553,6 +545,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoPularDia: () => _guardar(
                         _salvo.com(diasPulados: _salvo.diasPulados + 1),
                       ),
+                      diasPulados: _salvo.diasPulados,
+                      aoVoltarParaHoje: () =>
+                          _guardar(_salvo.semDiasPulados(DateTime.now())),
                       aoRecomecar: _salvo.progresso.registros.isEmpty
                           ? null
                           : _recomecar,

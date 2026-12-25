@@ -242,7 +242,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 | Épico | +40% | +5% | 700 | 450 |
 | Lendário | +60% | +8% | 1400 | 900 |
 
-O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
+O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. No rogue, o veneno é o normal, porque a adaga inicial já é envenenada: ele não tira dano nem encarece. O Punhal de Ferro e o Florete também são envenenados, senão deixariam o herói mais fraco (corrigido em 25/12/2026). Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
 
 | Condição | O que faz na luta | No golpe especial, sempre |
 |---|---|---|
@@ -327,12 +327,12 @@ Escopo sugerido pelo Claude:
 
 Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores provisórios, escolhidos pelo Claude:
 
-- Os limites por dia valem pelo dia do calendário.
+- O dia do jogo vira às 4h, e não à meia-noite, para quem treina à noite e registra tarde não perder o dia (sugestão do Claude, 25/12/2026). Só o cenário segue o relógio do celular.
 - Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
 - Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
 - Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam.
-- Um botão de teste, nos ajustes, pula para o dia seguinte. Com ele também dá para chegar logo ao boss. Deve sair antes de o jogo ir para outras pessoas.
+- Um botão de teste, nos ajustes, pula para o dia seguinte. Com ele também dá para chegar logo ao boss. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. Deve sair antes de o jogo ir para outras pessoas.
 
 **Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
 

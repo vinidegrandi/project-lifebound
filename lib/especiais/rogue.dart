@@ -66,6 +66,7 @@ extension _DoRogue on Especial {
           ate: -240,
         ),
       );
+    _nuvemDeVeneno();
     _arremate(1);
     await espera(.3);
   }
@@ -127,6 +128,7 @@ extension _DoRogue on Especial {
         ),
       );
     }
+    _nuvemDeVeneno();
     _arremate(n);
     await espera(.35);
   }

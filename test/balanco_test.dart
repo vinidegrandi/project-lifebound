@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
+import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/luta.dart';
@@ -178,6 +179,51 @@ void main() {
     // Nenhuma é muito melhor que as outras.
     final sobras = [for (final c in Classe.values) r[c]!.sobra];
     expect(sobras.reduce(max) - sobras.reduce(min), lessThan(.12));
+  });
+
+  test('nenhuma arma da loja é pior que a inicial, nem contra o boss', () {
+    const igual = {
+      Atributo.forca: .25,
+      Atributo.destreza: .25,
+      Atributo.inteligencia: .25,
+      Atributo.estamina: .25,
+    };
+    for (final classe in Classe.values) {
+      for (final nivel in const [3, 6, 14]) {
+        final f = ficha(nivel, igual, classe);
+        double vitorias(Arma arma, int forca) {
+          final armado = Ficha(
+            f.pontos,
+            nivel: nivel,
+            classe: classe,
+            equipamento: Equipamento.inicial(classe).com(arma),
+          );
+          var n = 0;
+          for (var i = 0; i < 800; i++) {
+            final boss = FichaDoBoss(Boss.values[i % 4], forca);
+            if (Luta.contraBoss(armado, boss, sorte: Random(i)).venceu) n++;
+          }
+          return n / 800;
+        }
+
+        final inicial = Equipamento.inicial(classe).arma;
+        // Um boss que a arma inicial vence metade das vezes.
+        var (facil, dificil) = (0, 100000);
+        while (dificil - facil > 20) {
+          final meio = (facil + dificil) ~/ 2;
+          vitorias(inicial, meio) > .5 ? facil = meio : dificil = meio;
+        }
+        final antes = vitorias(inicial, facil);
+        for (final arma in Arma.values) {
+          if (arma.classe != classe || arma.inicial) continue;
+          expect(
+            vitorias(arma, facil),
+            greaterThan(antes + .04),
+            reason: '${arma.nome}, nível $nivel',
+          );
+        }
+      }
+    }
   });
 
   test('a magia sai da inteligência, e as armas, da força', () {

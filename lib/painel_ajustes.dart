@@ -10,15 +10,22 @@ class PainelAjustes extends StatelessWidget {
     super.key,
     required this.agora,
     required this.aoPularDia,
+    this.diasPulados = 0,
+    required this.aoVoltarParaHoje,
     required this.aoRecomecar,
     required this.aoVoltar,
   });
 
-  static const altura = 248.0;
+  /// Com dias pulados, há uma linha a mais, para voltar.
+  static double altura(int diasPulados) => diasPulados == 0 ? 248 : 372;
 
   /// O dia do jogo, que o botão de teste adianta.
   final DateTime agora;
   final VoidCallback aoPularDia;
+
+  /// Quantos dias o jogo está à frente do celular.
+  final int diasPulados;
+  final VoidCallback aoVoltarParaHoje;
 
   /// Nulo quando ainda não há o que apagar.
   final VoidCallback? aoRecomecar;
@@ -41,6 +48,20 @@ class PainelAjustes extends StatelessWidget {
           aoTocar: aoPularDia,
         ),
       ),
+      if (diasPulados > 0) ...[
+        const Separador(),
+        Expanded(
+          child: _Linha(
+            nome: 'Voltar para hoje',
+            descricao:
+                'O jogo está $diasPulados '
+                '${diasPulados == 1 ? 'dia' : 'dias'} à frente. '
+                'Você não perde nada.',
+            acao: 'Voltar',
+            aoTocar: aoVoltarParaHoje,
+          ),
+        ),
+      ],
       const Separador(),
       Expanded(
         child: _Linha(

@@ -137,14 +137,24 @@ enum Arma implements Item {
     condicao: Condicao.veneno,
     inicial: true,
   ),
-  punhal('Punhal de Ferro', Classe.rogue, Raridade.comum),
+  punhal(
+    'Punhal de Ferro',
+    Classe.rogue,
+    Raridade.comum,
+    condicao: Condicao.veneno,
+  ),
   kukri(
     'Kukri do Caçador',
     Classe.rogue,
     Raridade.incomum,
     condicao: Condicao.sangramento,
   ),
-  florete('Florete do Duelista', Classe.rogue, Raridade.incomum),
+  florete(
+    'Florete do Duelista',
+    Classe.rogue,
+    Raridade.incomum,
+    condicao: Condicao.veneno,
+  ),
   krisDaVibora(
     'Kris da Víbora',
     Classe.rogue,
@@ -349,16 +359,22 @@ enum Arma implements Item {
     Classe.samurai => TipoDeArma.katana,
   };
 
+  /// Se a condição é uma vantagem sobre a arma inicial da classe. No rogue, o
+  /// veneno não é: a adaga inicial já é envenenada.
+  bool get _condicaoAMais =>
+      condicao != null &&
+      !(classe == Classe.rogue && condicao == Condicao.veneno);
+
   /// Aumenta o dano, em porcento. A arma com condição bate um pouco menos.
-  int get dano => inicial ? 0 : raridade.dano - (condicao == null ? 0 : 5);
+  int get dano => inicial ? 0 : raridade.dano - (_condicaoAMais ? 5 : 0);
 
   /// A condição encarece a arma em um quinto.
   @override
   int get preco => inicial
       ? 0
-      : condicao == null
-      ? raridade.precoDaArma
-      : raridade.precoDaArma * 6 ~/ 5;
+      : _condicaoAMais
+      ? raridade.precoDaArma * 6 ~/ 5
+      : raridade.precoDaArma;
 }
 
 /// Quatro peças com o mesmo tema. Cada uma é comprada separada, e a pessoa
