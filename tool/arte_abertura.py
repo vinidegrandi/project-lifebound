@@ -1,15 +1,15 @@
 """O cenário da tela inicial: um santuário vazio, na beira de um penhasco.
 
-O dia nasce atrás do castelo, no fim da estrada. A fogueira está acesa, a espada
-da logo espera fincada na pedra, e ainda não há ninguém ali: a pessoa só entra na
-história depois do toque. É sempre a mesma hora, ao contrário dos refúgios.
+O dia nasce atrás do castelo, no fim da estrada. A fogueira está acesa e ainda
+não há ninguém ali: a pessoa só entra na história depois do toque. É sempre a
+mesma hora, ao contrário dos refúgios.
 """
 import math
 
 import numpy as np
 from PIL import Image
 
-from gerar_arte import ACO, BAYER, CAPA, CONTORNO, COURO, IMAGENS, LAMINA, Tela, cor, degrade, roda_de_pedras
+from gerar_arte import BAYER, CONTORNO, IMAGENS, Tela, cor, degrade, roda_de_pedras
 
 W, H = 320, 680
 MEIO = 160
@@ -291,46 +291,8 @@ def cenario():
     return a
 
 
-QUADROS = 10
-
-
-def espada():
-    """A espada da logo, fincada na pedra, com o pano ao vento. Quadros de 72x64; a pedra fica em y = 60."""
-    quadros = []
-    for q in range(QUADROS):
-        fase = q / QUADROS * math.tau
-        t = Tela(72, 64, 14, 0)
-        t.poligono([(-2.6, 20), (2.6, 20), (2.6, 60), (-2.6, 60)], LAMINA, .5)
-        for y in range(20, 60):
-            t.ponto(-2, y, cor("ffffff"))
-            t.ponto(0, y, cor("5b6b88"))
-            t.ponto(2, y, cor("f5a85c" if y > 40 else "9fb2c8"))
-        t.membro((-8, 18), (8, 18), 1.7, 1.7, ACO)
-        t.membro((0, 8), (0, 16), 1.6, 1.6, COURO)
-        t.elipse((0, 5), 3, 3, ACO)
-        # O pano sai do punho.
-        comprido = 36
-        for i in range(comprido):
-            p = i / comprido
-            y = 10 + i * .22 + math.sin(i * .24 - fase) * 3.4 * p ** .7
-            inclina = math.cos(i * .24 - fase)
-            tom = CAPA[1] if inclina > .5 else CAPA[3] if inclina < -.5 else CAPA[2]
-            corte = max(0, i - comprido + 5)
-            for j in range(6):
-                if abs(j - 2.5) >= corte * .6:
-                    t.ponto(2 + i, y + j, CAPA[3] if j == 0 else tom)
-        t.membro((-2, 12), (2, 12), 2, 2, CAPA)
-        quadros.append(t.fecha())
-    return quadros
-
-
 def gerar():
     Image.fromarray(cenario()).save(IMAGENS / "abertura.png", optimize=True)
-    q = espada()
-    folha = Image.new("RGBA", (72 * QUADROS, 64))
-    for i, img in enumerate(q):
-        folha.paste(img, (72 * i, 0))
-    folha.save(IMAGENS / "abertura_espada.png", optimize=True)
 
 
 if __name__ == "__main__":

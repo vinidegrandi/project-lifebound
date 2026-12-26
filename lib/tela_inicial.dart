@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +8,8 @@ import 'fogueira.dart';
 import 'som.dart';
 import 'visual.dart';
 
-/// O cenário da abertura: um santuário vazio, com a espada fincada ao lado da
-/// fogueira e o castelo no fim da estrada. A arte sai de tool/arte_abertura.py.
+/// O cenário da abertura: um santuário vazio, com a fogueira acesa e o
+/// castelo no fim da estrada. A arte sai de tool/arte_abertura.py.
 class Abertura extends Cena {
   Abertura()
     : super(
@@ -32,16 +31,6 @@ class Abertura extends Cena {
     await super.onLoad();
     await world.addAll([
       Fundo(await images.load('abertura.png'), comCeu: false),
-      SpriteAnimationComponent.fromFrameData(
-        await images.load('abertura_espada.png'),
-        SpriteAnimationData.sequenced(
-          amount: 10,
-          stepTime: .12,
-          textureSize: Vector2(72, 64),
-        ),
-        position: Vector2(182, 445),
-        paint: Cena.pixelado,
-      ),
       fogueira,
     ]);
   }
@@ -74,6 +63,7 @@ class TelaInicial extends StatelessWidget {
         final Size(width: largura, height: altura) = espaco.biggest;
         final margem = MediaQuery.paddingOf(context);
         final densidade = MediaQuery.devicePixelRatioOf(context);
+        cena.alturaPainel = margem.bottom + alturaDoConvite;
         // A logo tem os pixels do tamanho dos do cenário, menos em telas baixas.
         final pixel = Cena.escala(
           min(largura, altura * .56 / Logo.altura * Abertura.larguraVista),
@@ -91,7 +81,9 @@ class TelaInicial extends StatelessWidget {
         double inteiro(double x) => (x * densidade).round() / densidade;
         return Stack(
           children: [
-            Positioned.fill(child: GameWidget(game: cena, autofocus: false)),
+            Positioned.fill(
+              child: ClipRect(child: GameWidget(game: cena, autofocus: false)),
+            ),
             Positioned(
               left: inteiro((largura - Logo.largura * pixel) / 2),
               top: inteiro(margem.top + max(8, livre * .16)),

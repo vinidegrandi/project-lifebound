@@ -29,7 +29,7 @@ Pedido do autor em 26/12/2026: uma logo para o jogo e uma tela inicial, com "PRE
 
 - **Logo:** letras de ferro, frias em cima e em brasa embaixo, como se saíssem da forja. O "I" de STRIVE é uma espada que atravessa BOUND, e o pano vermelho amarrado no punho é o "bound", o que prende a pessoa ao próprio esforço.
 - **Carregando:** só a logo e a fogueira acesa no escuro. Quando o jogo fica pronto, o cenário aparece em volta delas.
-- **Tela inicial:** um cenário só dela. O autor não quis o refúgio no fundo e pediu algo "introdutório", talvez parecido com o Firelink Shrine, "só que vazio". É um santuário na beira de um penhasco, sem ninguém: a fogueira acesa, a espada da logo fincada na pedra, duas estátuas de cavaleiros e, no fim da estrada, o castelo contra o sol nascendo. É sempre a mesma hora. "Toque para começar" pisca embaixo, qualquer lugar da tela serve, e o refúgio entra depois do toque.
+- **Tela inicial:** um cenário só dela. O autor não quis o refúgio no fundo e pediu algo "introdutório", talvez parecido com o Firelink Shrine, "só que vazio". É um santuário na beira de um penhasco, sem ninguém: a fogueira acesa, duas estátuas de cavaleiros e, no fim da estrada, o castelo contra o sol nascendo. É sempre a mesma hora. "Toque para começar" pisca embaixo, qualquer lugar da tela serve, e o refúgio entra depois do toque. Havia também a espada da logo fincada ao lado da fogueira, que o autor pediu para tirar.
 - Ela aparece sempre que o jogo abre do zero, e não ao voltar de outro app. O toque também libera a música no iPhone.
 
 ### Santuário (hub)
