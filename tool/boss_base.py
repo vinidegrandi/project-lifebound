@@ -4,13 +4,11 @@ import math
 import numpy as np
 from PIL import Image
 
-from gerar_arte import BAYER, LUZ, OURO, Tela, cor
+from gerar_arte import BAYER, LUZ, Tela
 
 COLUNAS = 6
 LARGURA, ALTURA = 304, 212
 PE = (160, 206)  # onde o boss pisa, dentro do quadro
-
-PEDRA = [cor(c) for c in ("2b2f45", "4a5068", "6f7690", "a3abc0")]
 
 FONTE = {
     "0": ("111", "101", "101", "101", "111"), "1": ("010", "110", "010", "010", "111"),
@@ -106,13 +104,3 @@ def some(img, quanto):
     a = np.array(img)
     a[np.tile(BAYER, (ALTURA // 4 + 1, LARGURA // 4 + 1))[:ALTURA, :LARGURA] * 16 < quanto * 16] = 0
     return Image.fromarray(a)
-
-
-def pedestal():
-    """Onde cada troféu fica. Pisa em (22, 47), e a prenda pousa em y = -21."""
-    t = Tela(44, 50, 22, 47)
-    t.poligono([(-14, 0), (-14, -4), (14, -4), (14, 0)], PEDRA, .1)
-    t.poligono([(-11, -4), (-10, -17), (10, -17), (11, -4)], PEDRA, .4)
-    t.poligono([(-13, -17), (-13, -21), (13, -21), (13, -17)], PEDRA, .9)
-    t.poligono([(-6, -7), (-6, -14), (6, -14), (6, -7)], OURO, .4)
-    return t

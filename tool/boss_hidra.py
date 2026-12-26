@@ -1,7 +1,7 @@
 """A Hidra das Notificações: três cabeças que nunca param de avisar."""
 import math
 
-from boss_base import bez, escreve, esmaga, giro, normal, pedestal, quadro, some, tubo
+from boss_base import bez, escreve, esmaga, giro, normal, quadro, some, tubo
 from gerar_arte import OSSO, OURO, cor
 
 ESCAMA = [cor(c) for c in ("14304a", "22566f", "38899a", "86d0c4")]
@@ -222,13 +222,3 @@ def quadros():
     chao = esmaga(hidra([(-34, -48, -20, 8, 0), (-66, -26, -8, 6, 0), (-98, -14, 2, 4, 0)], sobe=-6, tronco=-3, avisos=zero), .86)
     q += [chao, some(chao, .4), some(chao, .8)]
     return q
-
-
-def trofeu():
-    """O selo vermelho, enfim zerado, com um sino."""
-    t = pedestal()
-    sino(t, 0, -27, 5.4)
-    t.elipse((0, -38), 8.6, 8.6, [CLARO] * 4)
-    t.elipse((0, -38), 7.4, 7.4, SELO)
-    escreve(t, -1, -40, "0", CLARO)
-    return t.fecha()

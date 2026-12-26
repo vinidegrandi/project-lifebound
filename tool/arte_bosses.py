@@ -13,7 +13,7 @@ import boss_dragao
 import boss_hidra
 import boss_relogio
 from arte_monstros import BRANCO
-from boss_base import ALTURA, COLUNAS, LARGURA, PE, esmaga, pedestal, some as desfaz
+from boss_base import ALTURA, COLUNAS, LARGURA, PE, esmaga, some as desfaz
 from gerar_arte import CONTORNO, IMAGENS, OSSO, OURO, Tela, anda, cor
 
 PELO = [cor(c) for c in ("2b211f", "4a3a30", "76604a", "a68c66")]
@@ -37,13 +37,6 @@ def coroa(t, cx, cy):
     t.poligono([p(-15, 3), p(-15, -1), p(14, 0), p(14, 4)], OURO, 1)
     for x in (-9, 0, 9):
         t.elipse(p(x, 1), 1.9, 1.9, REMENDO if x else COBERTOR)
-
-
-def trofeu_preguica():
-    """A coroa num pedestal. Pisa em (22, 47)."""
-    t = pedestal()
-    coroa(t, 0, -24)
-    return t.fecha()
 
 
 def preguica(sobe=0, tronco=0, cab=(0, 0), braco_f=(-58, -19, -8), braco_t=(124, 197, 174),
@@ -243,20 +236,19 @@ def quadros_preguica():
     return q
 
 
-# Os quadros, o troféu e o canto do rosto, de 56 x 60, no primeiro quadro
+# Os quadros e o canto do rosto, de 56 x 60, no primeiro quadro
 BOSSES = {
-    "preguica": (quadros_preguica, trofeu_preguica, (108, 53)),
-    "hidra": (boss_hidra.quadros, boss_hidra.trofeu, (97, 30)),
-    "dragao": (boss_dragao.quadros, boss_dragao.trofeu, (77, 42)),
-    "relogio": (boss_relogio.quadros, boss_relogio.trofeu, (143, 53)),
+    "preguica": (quadros_preguica, (108, 53)),
+    "hidra": (boss_hidra.quadros, (97, 30)),
+    "dragao": (boss_dragao.quadros, (77, 42)),
+    "relogio": (boss_relogio.quadros, (143, 53)),
 }
 
 
 def gerar():
-    for nome, (quadros, trofeu, (x, y)) in BOSSES.items():
+    for nome, (quadros, (x, y)) in BOSSES.items():
         q = quadros()
         q[0].crop((x, y, x + 56, y + 60)).save(IMAGENS / f"boss_{nome}_rosto.png")
-        trofeu().save(IMAGENS / f"boss_{nome}_trofeu.png")
         img = Image.new("RGBA", (LARGURA * COLUNAS, ALTURA * -(-len(q) // COLUNAS)))
         for i, quadro in enumerate(q):
             img.paste(quadro, (i % COLUNAS * LARGURA, i // COLUNAS * ALTURA))

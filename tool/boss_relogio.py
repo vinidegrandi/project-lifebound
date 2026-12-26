@@ -1,7 +1,7 @@
 """O Devorador de Horas: um relógio de pêndulo que ganhou pernas e fome."""
 import math
 
-from boss_base import esmaga, giro, pedestal, quadro, some
+from boss_base import esmaga, giro, quadro, some
 from gerar_arte import OSSO, OURO, anda, cor
 
 MADEIRA = [cor(c) for c in ("2c1420", "57282c", "8a4a34", "bf7a48")]
@@ -229,19 +229,3 @@ def quadros():
     chao = esmaga(relogio(sobe=-5, tronco=-10, braco_f=(-40, -30, -20), braco_t=(40, 26, 20), sino=48, **fim), .62)
     q += [chao, some(chao, .4), some(chao, .8)]
     return q
-
-
-def trofeu():
-    """O mostrador, parado na hora em que ele caiu."""
-    t = pedestal()
-    t.membro((-6, -23), (6, -23), 2, 2, OURO)
-    m = (0, -34)
-    t.elipse(m, 10.5, 10.5, OURO)
-    t.elipse(m, 8, 8, MOSTRADOR)
-    for i in range(0, 12, 3):
-        f = math.radians(i * 30)
-        t.ponto(m[0] + math.sin(f) * 6.4, m[1] - math.cos(f) * 6.4, TINTA)
-    t.membro(m, (m[0], m[1] - 5), .9, .6, [TINTA] * 4)
-    t.membro(m, (m[0] - 3.6, m[1] + 1.6), .9, .6, [TINTA] * 4)
-    t.membro((0, -45), (0, -46), 2, 2, OURO)
-    return t.fecha()

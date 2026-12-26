@@ -795,10 +795,14 @@ if __name__ == "__main__":
     import arte_monstros
     import arte_refugios
     import arte_rotina
+    import arte_sala
+    import arte_trofeus
     arte_bosses.gerar()
     arte_botoes.gerar()
     arte_masmorra.gerar()
     arte_monstros.gerar()
     arte_rotina.gerar()
     arte_refugios.gerar()
+    arte_sala.gerar()
+    arte_trofeus.gerar()
     icone()

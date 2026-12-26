@@ -28,6 +28,7 @@ import 'rotina.dart';
 import 'santuario.dart';
 import 'som.dart';
 import 'tela_expedicao.dart';
+import 'tela_trofeus.dart';
 import 'versao.dart';
 import 'visual.dart';
 
@@ -41,6 +42,7 @@ enum _Lugar {
   lutar,
   boss,
   expedicao,
+  trofeus,
 }
 
 /// Entre a beirada do painel e o conteúdo.
@@ -99,7 +101,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     alturaPainel: alturaPainel,
     refugio: Refugio.doNivel(_salvo.progresso.nivel),
     avatar: _avatar,
-    trofeus: _salvo.progresso.trofeus,
   );
 
   /// Até a pessoa criar o próprio herói, vale o cavaleiro padrão.
@@ -549,6 +550,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         aoVoltar: _voltar,
       );
     }
+    if (_lugar == _Lugar.trofeus) {
+      return TelaTrofeus(progresso: _salvo.progresso, aoVoltar: _voltar);
+    }
     final margem = MediaQuery.paddingOf(context);
     final altura =
         margem.bottom +
@@ -567,7 +571,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.boss when _agendaDoBoss.aberta == null && _duelo == null =>
             PainelBoss.alturaDaEspera,
           _Lugar.boss => PainelBoss.altura,
-          _Lugar.expedicao => 0.0,
+          _Lugar.expedicao || _Lugar.trofeus => 0.0,
         };
     // Durante a luta a lista não serve para nada: em telas baixas, ela desce e
     // deixa à mostra só a mensagem.
@@ -617,14 +621,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       : null,
                 ),
               if (_lugar == _Lugar.santuario && _salvo.rotina != null)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 12, 14, 0),
-                    child: BotaoDoBoss(
-                      agenda: _agendaDoBoss,
-                      aoTocar: _irAoBoss,
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BotaoDosTrofeus(aoTocar: () => _abrir(_Lugar.trofeus)),
+                      BotaoDoBoss(agenda: _agendaDoBoss, aoTocar: _irAoBoss),
+                    ],
                   ),
                 ),
               // Encostado na barra, para não cobrir o herói que comemora.
@@ -748,7 +753,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoVoltar: _voltar,
                     ),
                     _Lugar.boss => _painelDoBoss(),
-                    _Lugar.expedicao => const SizedBox.shrink(),
+                    _Lugar.expedicao ||
+                    _Lugar.trofeus => const SizedBox.shrink(),
                   },
                 ),
               ),

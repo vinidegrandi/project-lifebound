@@ -4,7 +4,7 @@ import random
 
 import numpy as np
 
-from boss_base import bez, esmaga, giro, iguais, normal, pedestal, quadro, some, tubo
+from boss_base import bez, esmaga, giro, iguais, normal, quadro, some, tubo
 from gerar_arte import OSSO, OURO, cor
 
 ESCAMA = [cor(c) for c in ("4a1020", "861f2c", "c0392f", "ee7a4a")]
@@ -319,16 +319,3 @@ def quadros():
     chao = esmaga(dragao(cab=(-96, -26, -6, 4), peito=-20, sobe=-8, abre=.4, bate=(44, 36), fechado=True), .82)
     q += [chao, some(chao, .4), some(chao, .8)]
     return q
-
-
-def trofeu():
-    """O boleto pago, enrolado em cima de um punhado de moedas."""
-    t = pedestal()
-    for x, y in ((-8, -22), (8, -22), (0, -21)):
-        t.elipse((x, y), 5, 2.6, OURO)
-    sorte = random.Random(2)
-    folha(t, (-10, -45), (10, -47), (11, -26), (-9, -24), PAPEL, .5, sorte)
-    verde = [cor(c) for c in ("1f5a34", "3f9a4a", "7ed069", "c8f49a")]
-    t.membro((-5, -37), (-1, -32), 1.9, 1.9, verde)
-    t.membro((-1, -32), (8, -43), 1.9, 1.9, verde)
-    return t.fecha()

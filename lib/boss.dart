@@ -91,7 +91,7 @@ enum Boss {
 
   String get arquivo => 'boss_$name.png';
   String get rosto => 'boss_${name}_rosto.png';
-  String get trofeu => 'boss_${name}_trofeu.png';
+  String get trofeu => 'trofeu_$name.png';
 
   /// O do mês. Enquanto houver menos de doze, eles se repetem.
   static Boss doMes(DateTime dia) => values[(dia.month - 1) % values.length];
