@@ -54,6 +54,7 @@ class Vantagens {
     this.furia = 0,
     this.especial = 0,
     this.emboscada = false,
+    this.casca = false,
     this.ultimaForca = false,
   });
 
@@ -70,6 +71,9 @@ class Vantagens {
 
   /// O primeiro golpe é sempre crítico.
   final bool emboscada;
+
+  /// O primeiro golpe do monstro não tira nada.
+  final bool casca;
 
   /// Se o herói fosse cair, ele encerra a luta, como nas do registro.
   final bool ultimaForca;
@@ -201,6 +205,7 @@ class Luta {
       vidaMaxima: vidaMaxima,
       vantagens: vantagens,
       temVirada: vantagens.ultimaForca,
+      pesado: monstro.pesado,
     );
   }
 
@@ -213,6 +218,7 @@ class Luta {
     int? vidaMaxima,
     Vantagens vantagens = const Vantagens(),
     bool? temVirada,
+    ({int cada, double forca})? pesado,
   }) {
     final noBoss = boss != null;
     final podeVirar = temVirada ?? !noBoss;
@@ -363,14 +369,16 @@ class Luta {
           continue;
         }
         golpesDele++;
-        final pesado = boss != null && golpesDele % boss.golpesAtePesado == 0;
-        final contra = varia(
-          pesado
-              ? (rival.dano *
-                        boss.forcaDoPesado(golpesDele ~/ boss.golpesAtePesado))
-                    .round()
-              : rival.dano * (100 - vantagens.escudo) ~/ 100,
-        );
+        final cada = boss?.golpesAtePesado ?? pesado?.cada;
+        final forte = cada != null && golpesDele % cada == 0;
+        final forca = !forte
+            ? 1.0
+            : boss?.forcaDoPesado(golpesDele ~/ cada) ?? pesado!.forca;
+        final contra = golpesDele == 1 && vantagens.casca
+            ? 0
+            : varia(
+                (rival.dano * forca * (100 - vantagens.escudo) / 100).round(),
+              );
         // Por um fio, o herói junta as últimas forças e encerra a luta. Contra
         // o boss e na expedição, não: ali ele cai.
         virada = podeVirar && contra >= heroi;
@@ -380,7 +388,7 @@ class Luta {
             doHeroi: false,
             dano: contra,
             vidaRestante: heroi,
-            especial: pesado,
+            especial: forte,
           ),
         );
         if (heroi == 0) return luta;

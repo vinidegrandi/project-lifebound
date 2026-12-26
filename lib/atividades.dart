@@ -192,6 +192,16 @@ enum Monstro {
     ataque: 85,
     velocidade: 115,
     feminino: true,
+  ),
+
+  /// Não vem de nenhuma atividade: guarda o meio da masmorra.
+  carcereiro(
+    'Carcereiro',
+    altura: 104,
+    vida: 170,
+    ataque: 100,
+    velocidade: 75,
+    pesado: (cada: 3, forca: 1.8),
   );
 
   const Monstro(
@@ -201,7 +211,11 @@ enum Monstro {
     required this.ataque,
     required this.velocidade,
     this.feminino = false,
+    this.pesado,
   });
+
+  /// Os que lutam com quem registra uma atividade.
+  static final comuns = [...values]..remove(carcereiro);
 
   final String nome;
 
@@ -211,6 +225,12 @@ enum Monstro {
   /// Em relação a um monstro comum do mesmo nível, em porcento.
   final int vida, ataque, velocidade;
   final bool feminino;
+
+  /// Tem uma folha de quadros maior.
+  bool get grande => this == carcereiro;
+
+  /// De quantos em quantos golpes sai um mais forte, e quanto, em golpes comuns.
+  final ({int cada, double forca})? pesado;
 
   String get arquivo => '$name.png';
   String chegou(int nivel) =>

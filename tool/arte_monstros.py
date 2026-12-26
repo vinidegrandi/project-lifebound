@@ -362,3 +362,5 @@ MONSTROS = {
 def gerar():
     for nome, desenho in MONSTROS.items():
         folha(quadros(desenho), f"{nome}.png")
+    import arte_carcereiro
+    arte_carcereiro.gerar()

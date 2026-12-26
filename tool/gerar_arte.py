@@ -186,16 +186,16 @@ def bruto(quadril=(46, 60), tronco=0, perna_f=(-14, 4), perna_t=(16, 2),
     return tomba(t.fecha(), (q[0] + 20, 60), gira, some)
 
 
-def tomba(img, centro, gira=0, some=0):
+def tomba(img, centro, gira=0, some=0, chao=91):
     """Gira o monstro que cai e, com `some`, desfaz o corpo em pontinhos."""
     if gira:
         img = img.rotate(-gira, Image.NEAREST, center=centro, translate=(-gira * .1, 0))
         base = img.getbbox()[3]  # apoia o corpo no chão
-        img = img.transform(img.size, Image.AFFINE, (1, 0, 0, 0, 1, base - 91))
+        img = img.transform(img.size, Image.AFFINE, (1, 0, 0, 0, 1, base - chao))
     if some:
         a = np.array(img)
         bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
-        a[np.tile(bayer, (23, 32)) < some * 16] = 0
+        a[np.tile(bayer, (img.height // 4, img.width // 4)) < some * 16] = 0
         img = Image.fromarray(a)
     return img
 

@@ -191,9 +191,11 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, 
 
 O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividade e assistir a uma luta que a gente sabe que sempre ganha". Aprovou o modelo e pediu para incluir no jogo em 26/12/2026: "Eu adorei, inclui isso no jogo". As regras e os números são sugestão do Claude.
 
-- **A masmorra tem cinco salas.** Em cada uma, a pessoa escolhe uma de três portas, vendo antes o que há atrás e o risco. A vida não volta entre as lutas, e aqui o herói pode cair.
-- **O que há nas portas:** monstros comuns e raros (os raros, violeta, pagam mais), fogueira, baú, altar e mercador. Na última, três guardiões, em vermelho. Depois de uma sala sem luta, a seguinte só tem monstros: senão, o melhor caminho seria sempre fugir das lutas.
-- **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 12.
+- **A masmorra tem dez salas.** Eram cinco, e o autor achou rápido demais, uns 3 minutos por tocha (26/12/2026, por voz). Agora uma tocha dura perto do dobro. Em cada sala, a pessoa escolhe uma de três portas, vendo antes o que há atrás e o risco. A vida não volta entre as lutas, e aqui o herói pode cair.
+- **O que há nas portas:** monstros comuns e raros (os raros, violeta, pagam mais), fogueira, baú, altar e mercador. Na última, três guardiões, em vermelho. A fogueira aparece nas salas 3, 4, 6, 8 e 9. Depois de uma sala sem luta, a seguinte só tem monstros: senão, o melhor caminho seria sempre fugir das lutas.
+- **O Carcereiro guarda a quinta sala.** É o mini-boss pedido na mesma conversa, e a única porta dela: ou a pessoa o enfrenta, ou vai para casa. Ele é maior que os outros monstros, usa uma chave gigante como arma e, a cada três golpes, dá a "Trancada", que vale 1,8 golpe comum. O nome, o desenho e o golpe são sugestão do Claude.
+- **Depois dele, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
+- **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 15, para sobrar escolha até a última sala.
 - **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
 - **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
@@ -202,16 +204,22 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 
 | Sala | Monstro comum | Monstro raro |
 |---|---|---|
-| 1 | força 60%, 1 moeda | força 81%, 2 moedas |
-| 2 | 71%, 1 | 94%, 3 |
-| 3 | 83%, 2 | 108%, 3 |
-| 4 | 95%, 2 | 121%, 4 |
-| 5 | guardião: 128%, 9 moedas | |
+| 1 | força 60%, 1 moeda | força 81%, 1 moeda |
+| 2 | 68%, 1 | 91%, 2 |
+| 3 | 77%, 1 | 101%, 2 |
+| 4 | 86%, 1 | 112%, 2 |
+| 5 | Carcereiro: 98%, 3 moedas | |
+| 6 | 98%, 1 | 127%, 2 |
+| 7 | 110%, 1 | 141%, 3 |
+| 8 | 122%, 2 | 155%, 3 |
+| 9 | 134%, 2 | 170%, 3 |
+| 10 | guardião: 178%, 7 moedas | |
 
-A força é em relação ao monstro comum do nível do herói, na profundidade 1. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
+A força é em relação ao monstro comum do nível do herói, na profundidade 1. O Carcereiro tem 170% da vida de um monstro comum e ataca a 75% da velocidade. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
 
-- No primeiro mês, quem escolhe com atenção vence perto de 70% das vezes. Depois, a profundidade leva todo mundo para perto da metade.
-- Uma expedição rende em média 10 moedas, como um registro. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 230 moedas por semana, e quem cumpre tudo, de umas 170 para umas 325. Com os prêmios do modelo, que eram o triplo, a expedição valeria mais que a vida real.
+- No primeiro mês, quem escolhe com atenção vence um pouco mais da metade das vezes ou, com poucas expedições por semana, perto de 80%. Depois, a profundidade leva todo mundo para perto da metade. Quem abre portas ao acaso vence bem menos.
+- Uma expedição rende em média 13 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar a loja inteira leva 33 semanas no primeiro caso e 23 no segundo.
+- **As expedições antigas continuam valendo:** a que ficou pela metade, de cinco salas, segue da mesma sala na masmorra maior.
 
 ### Boss semanal
 
@@ -257,7 +265,7 @@ Milestones e eventos ficam para depois.
 
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
-- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam umas 10 por tocha gasta.
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam umas 13 por tocha gasta.
 - **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
@@ -412,7 +420,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
-- As tochas, a profundidade e os prêmios da expedição: são sugestão do Claude, falta o autor jogar e confirmar.
+- As tochas, a profundidade, os prêmios da expedição e o Carcereiro: são sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso, mesmo com a cópia. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
 - Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.

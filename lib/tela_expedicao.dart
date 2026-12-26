@@ -80,10 +80,15 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
           alturaPainel: PainelDasPortas.altura,
           avatar: widget.avatar,
           masmorra: true,
+          // Ainda na porta, o herói está na sala anterior.
+          funda: _funda(_e.salaFeita ? _e.sala : _e.sala - 1),
         )
         ..aoMudarVida = (vida) {
           if (mounted) setState(() => _vida = vida);
         };
+
+  /// As salas depois do chefe são outras.
+  static bool _funda(int sala) => sala > Expedicao.salaDoChefe;
 
   Expedicao _nova() {
     final agora = widget.agora();
@@ -126,7 +131,7 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
     if (_e.noFim) return _mostrar(_Passo.fim);
     _e.avancar();
     _guardar();
-    _porta = null;
+    _porta = _e.noChefe ? 0 : null;
     _arena.heroi.pose(Pose.parado);
     _mostrar(_Passo.portas);
   }
@@ -145,7 +150,9 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
       _ => 'Seu herói atravessa a porta...',
     });
     await arena.passarPelaPorta(
-      indice,
+      // A do chefe é a do meio.
+      _e.noChefe ? 1 : indice,
+      funda: _funda(_e.sala),
       peca: switch (porta) {
         PortaDeMonstro() => null,
         PortaDaFogueira() => 'fogueira.png',
@@ -252,7 +259,7 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
       _e = _nova();
       _guardar();
     }
-    _porta = null;
+    _porta = _e.noChefe ? 0 : null;
     Som.jogo.tocar(Efeito.labareda, volume: .5);
     _e.salaFeita ? _seguir() : _mostrar(_Passo.portas);
   }
@@ -269,8 +276,8 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
   /// Com outra tocha guardada, dá para descer de novo sem passar pelo refúgio.
   void _deNovo() {
     if (_passo != _Passo.fim) return;
-    _arena = _novaArena();
     _e = _nova();
+    _arena = _novaArena();
     _passo = _Passo.entrada;
     _comecar();
   }
@@ -525,8 +532,8 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
                     (
                       Desenhos.lupa,
                       Cores.inteligencia,
-                      'São cinco salas. Em cada uma, você escolhe uma de três '
-                          'portas.',
+                      'São dez salas, com três portas em cada uma. O Carcereiro '
+                          'guarda a quinta.',
                     ),
                     (
                       Desenhos.coracao,
@@ -651,7 +658,7 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
                                 'trouxe $levou.',
                         }
                       : venceu
-                      ? 'Você passou pelas cinco salas com $_vida de vida.'
+                      ? 'Você passou pelas dez salas com $_vida de vida.'
                       : 'Você parou na porta da sala ${_e.sala} e ficou com '
                             'tudo o que achou.',
                   textAlign: TextAlign.center,

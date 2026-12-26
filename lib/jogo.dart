@@ -277,7 +277,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     await arena.vestir(avatar);
     await arena.lutar(
       Luta.amostra(avatar.equipamento),
-      Monstro.values[Random().nextInt(Monstro.values.length)],
+      Monstro.comuns[Random().nextInt(Monstro.comuns.length)],
     );
     if (mounted && _cena == arena) setState(() => _mostrandoGolpe = false);
   }

@@ -143,6 +143,55 @@ void main() {
     );
   }
 
+  test('na masmorra, a luta contra o Carcereiro chega ao fim', () async {
+    for (final classe in Classe.values) {
+      final avatar = Avatar(classe: classe);
+      final arena = Arena(alturaPainel: 110, avatar: avatar, masmorra: true)
+        ..onGameResize(Vector2(390, 844));
+      // ignore: invalid_use_of_internal_member
+      await arena.load();
+      // ignore: invalid_use_of_internal_member
+      arena.mount();
+      Future<void> ate(Future<void> cena, String motivo) async {
+        var fim = false;
+        unawaited(cena.then((_) => fim = true));
+        for (var q = 0; !fim && q < 30 * 90; q++) {
+          await Future<void>.delayed(Duration.zero);
+          arena.update(1 / 30);
+        }
+        expect(fim, isTrue, reason: motivo);
+      }
+
+      for (final forca in const [40, 900]) {
+        final motivo = '${classe.name}, força $forca';
+        final ficha = Ficha(
+          const {},
+          nivel: 6,
+          classe: classe,
+          equipamento: avatar.equipamento,
+        );
+        final luta = Luta.daExpedicao(
+          ficha,
+          Monstro.carcereiro,
+          forca: forca,
+          vida: ficha.vida,
+          vidaMaxima: ficha.vida,
+          vantagens: const Vantagens(casca: true),
+          sorte: Random(2),
+        );
+        expect(luta.venceu, forca == 40, reason: motivo);
+        // Entra no salão de baixo e volta, para trocar o cenário nos dois.
+        await ate(arena.passarPelaPorta(1, funda: forca == 900), motivo);
+        await ate(arena.lutar(luta, Monstro.carcereiro), motivo);
+        expect(arena.heroi.position.y, arena.chaoY, reason: motivo);
+        expect((arena.zoom, arena.ritmo), (1, 1), reason: motivo);
+        if (!luta.venceu) {
+          expect(arena.monstro.visivel, isTrue, reason: motivo);
+        }
+      }
+    }
+  });
+
   for (final classe in Classe.values) {
     test('${classe.name}: a luta contra o boss chega ao fim', () async {
       final armas = Arma.values.where((a) => a.classe == classe);

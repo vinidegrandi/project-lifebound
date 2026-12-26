@@ -88,7 +88,8 @@ typedef Resumo = ({
   double viradas,
 });
 
-Resumo lutar(Ficha f, [List<Monstro> monstros = Monstro.values]) {
+Resumo lutar(Ficha f, [List<Monstro>? quais]) {
+  final monstros = quais ?? Monstro.comuns;
   const vezes = 150;
   var (ataques, revides, sobra, viradas) = (0, 0, 0.0, 0);
   for (final m in monstros) {
