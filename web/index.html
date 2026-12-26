@@ -20,16 +20,62 @@
   <link rel="manifest" href="manifest.json">
   <style>
     html, body { margin: 0; height: 100%; background: #0d0b1e; overscroll-behavior: none; }
+    /* A logo e a fogueira ficam onde a tela inicial do jogo as desenha, com as mesmas
+       contas de lib/tela_inicial.dart. Assim o cenário só aparece em volta delas.
+       --p e --l: o tamanho de um pixel do cenário e o de um pixel da logo. */
     #carregando {
-      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-      color: #c9c2da; font: 18px ui-monospace, monospace;
+      --p: 1.6667px; --l: 1.6667px;
+      --topo: env(safe-area-inset-top, 0px); --base: env(safe-area-inset-bottom, 0px);
+      position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #0d0b1e;
+      transition: opacity .5s;
+    }
+    #carregando.pronto { opacity: 0; pointer-events: none; }
+    #carregando div { position: absolute; overflow: hidden; }
+    #carregando img { display: block; image-rendering: pixelated; }
+    #logo {
+      width: calc(204 * var(--l)); height: calc(154 * var(--l)); left: calc(50% - 102 * var(--l));
+      top: calc(var(--topo) + max(8px, (100% - var(--base) - 116px - 50 * var(--p) - var(--topo) - 154 * var(--l)) * .16));
+    }
+    #logo img { width: calc(2448 * var(--l)); animation: quadros 1.3s steps(12) infinite; }
+    #fogo {
+      width: calc(40 * var(--p)); height: calc(56 * var(--p)); left: calc(50% - 20 * var(--p));
+      top: calc(100% - var(--base) - 116px - 50 * var(--p));
+    }
+    /* A roda de pedras, sem o cenário. */
+    #lenha {
+      width: calc(60 * var(--p)); left: calc(50% - 30 * var(--p));
+      top: calc(100% - var(--base) - 116px - 16 * var(--p));
+    }
+    #lenha img { width: 100%; }
+    #fogo img { width: calc(240 * var(--p)); animation: quadros .66s steps(6) infinite; }
+    @keyframes quadros { to { transform: translateX(-100%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #carregando { transition: none; }
+      #logo img, #fogo img { animation: none; }
     }
   </style>
 </head>
 <body>
-  <div id="carregando" role="status">Carregando...</div>
+  <div id="carregando" role="status" aria-label="Strivebound está carregando">
+    <div id="logo"><img src="assets/assets/images/logo.png" alt=""></div>
+    <div id="lenha"><img src="lenha.png" alt=""></div>
+    <div id="fogo"><img src="assets/assets/images/fogueira.png" alt=""></div>
+  </div>
   <script>
-    addEventListener('flutter-first-frame', () => document.getElementById('carregando')?.remove());
+    const carregando = document.getElementById('carregando');
+    const medir = () => {
+      const largura = Math.min(innerWidth, 480);
+      const pixel = (l) => Math.max(1, Math.floor(l * devicePixelRatio / 234)) / devicePixelRatio + 'px';
+      carregando.style.setProperty('--p', pixel(largura));
+      carregando.style.setProperty('--l', pixel(Math.min(largura, innerHeight * .56 / 154 * 234)));
+    };
+    medir();
+    addEventListener('resize', medir);
+    addEventListener('jogo-pronto', () => {
+      removeEventListener('resize', medir);
+      carregando.classList.add('pronto');
+      setTimeout(() => carregando.remove(), 600);
+    }, { once: true });
 
     if ('serviceWorker' in navigator) {
       addEventListener('load', async () => {
