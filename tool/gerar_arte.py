@@ -551,14 +551,14 @@ def roda_de_fogo(a, rng, luz=None):
     return a
 
 
-def lenha_do_carregamento():
-    """Só a roda de pedras, sem o cenário, para a fogueira da tela de carregamento."""
-    claro, escuro = (roda_de_fogo(np.full((H, W, 3), c, np.uint8), np.random.default_rng(7)) for c in (255, 0))
-    luz_quente(escuro, np.ones((H, W), bool))
-    cheio = (claro == roda_de_fogo(np.zeros((H, W, 3), np.uint8), np.random.default_rng(7))).all(axis=2)
-    img = np.dstack([escuro, cheio * np.uint8(255)])
+def roda_de_pedras():
+    """Só a roda de pedras, sem o cenário: 60x32, com a base da chama em (30, 16)."""
+    preto, branco = (roda_de_fogo(np.full((H, W, 3), c, np.uint8), np.random.default_rng(7)) for c in (0, 255))
+    cheio = (preto == branco).all(axis=2)
+    luz_quente(preto, cheio)
+    img = np.dstack([preto, cheio * np.uint8(255)])
     fx, fy = FOGO
-    Image.fromarray(img[fy - 16:fy + 16, fx - 30:fx + 30]).save(WEB / "lenha.png")
+    return img[fy - 16:fy + 16, fx - 30:fx + 30]
 
 
 # Quanto a luz do fogo aparece em cada momento.
@@ -799,6 +799,7 @@ if __name__ == "__main__":
     tocha()
     folha(fogueira(), "fogueira.png")
     salva_momentos(ruinas, "refugio_ruinas.png")
+    import arte_abertura
     import arte_bosses
     import arte_botoes
     import arte_logo
@@ -806,6 +807,7 @@ if __name__ == "__main__":
     import arte_monstros
     import arte_refugios
     import arte_rotina
+    arte_abertura.gerar()
     arte_bosses.gerar()
     arte_botoes.gerar()
     arte_logo.gerar()
@@ -814,4 +816,4 @@ if __name__ == "__main__":
     arte_rotina.gerar()
     arte_refugios.gerar()
     icone()
-    lenha_do_carregamento()
+    Image.fromarray(roda_de_pedras()).save(WEB / "lenha.png")

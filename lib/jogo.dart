@@ -74,8 +74,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ? _Lugar.heroi
       : _Lugar.santuario;
 
-  /// A tela inicial está na frente, com o refúgio no fundo.
+  /// A tela inicial está na frente, com um cenário só dela. O refúgio carrega
+  /// atrás e espera parado, para já estar pronto no toque.
   bool _naAbertura = true;
+  final _abertura = Abertura();
   late Cena _cena = _refugio(TelaInicial.alturaDoConvite);
   int _passoDoFormulario = 0;
   late Salvo? _daOutraVersao = widget.daOutraVersao;
@@ -130,11 +132,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ..preparar()
       ..trilha(Trilha.refugio);
     WidgetsBinding.instance.addPostFrameCallback((_) => _mostrarAbertura());
+    final refugio = _cena;
+    refugio.loaded.then((_) {
+      if (_naAbertura) refugio.pauseEngine();
+    });
   }
 
   /// O carregamento só sai da frente com a logo e o cenário já desenhados.
   Future<void> _mostrarAbertura() async {
-    await Future.wait([precacheImage(Logo.imagem, context), _cena.loaded])
+    await Future.wait([precacheImage(Logo.imagem, context), _abertura.loaded])
         .timeout(const Duration(seconds: 5), onTimeout: () => const []);
     WidgetsBinding.instance
       ..addPostFrameCallback((_) => encerrarCarregamento())
@@ -143,11 +149,12 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _comecar() {
     if (!_naAbertura) return;
-    if (_cena case final Santuario refugio when !refugio.calma) {
+    if (!_abertura.calma) {
       for (var i = 0; i < 24; i++) {
-        refugio.soltarBrasa(altura: 44);
+        _abertura.fogueira.soltarBrasa(altura: 44);
       }
     }
+    _cena.resumeEngine();
     setState(() {
       _naAbertura = false;
       if (_lugar == _Lugar.heroi) {
@@ -573,18 +580,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             child: AnimatedSwitcher(
               duration: Duration.zero,
               reverseDuration: duracao(context, 380),
-              transitionBuilder: (tela, t) => FadeTransition(
-                opacity: t,
-                child: SlideTransition(
-                  position: Tween(
-                    begin: const Offset(0, -.12),
-                    end: Offset.zero,
-                  ).animate(t),
-                  child: tela,
-                ),
-              ),
               child: _naAbertura
-                  ? TelaInicial(aoComecar: _comecar)
+                  ? TelaInicial(cena: _abertura, aoComecar: _comecar)
                   : const SizedBox.shrink(),
             ),
           ),

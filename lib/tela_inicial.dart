@@ -1,27 +1,68 @@
 import 'dart:math';
 
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'cena.dart';
-import 'santuario.dart';
+import 'fogueira.dart';
 import 'som.dart';
 import 'visual.dart';
 
-/// A abertura do jogo: a logo no céu do refúgio, com o herói na fogueira.
-/// Qualquer toque começa, e é ele que libera o som no iPhone.
+/// O cenário da abertura: um santuário vazio, com a espada fincada ao lado da
+/// fogueira e o castelo no fim da estrada. A arte sai de tool/arte_abertura.py.
+class Abertura extends Cena {
+  Abertura()
+    : super(
+        alturaPainel: TelaInicial.alturaDoConvite,
+        centroX: 160,
+        chaoY: 500,
+        folga: folgaDoChao,
+        larguraMinima: larguraVista,
+      );
+
+  static const folgaDoChao = 44.0;
+  static const larguraVista = 234.0;
+
+  /// Na altura do chão, no meio da tela.
+  final fogueira = Fogueira(Vector2(160, 500));
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    await world.addAll([
+      Fundo(await images.load('abertura.png'), comCeu: false),
+      SpriteAnimationComponent.fromFrameData(
+        await images.load('abertura_espada.png'),
+        SpriteAnimationData.sequenced(
+          amount: 10,
+          stepTime: .12,
+          textureSize: Vector2(72, 64),
+        ),
+        position: Vector2(182, 445),
+        paint: Cena.pixelado,
+      ),
+      fogueira,
+    ]);
+  }
+}
+
+/// A abertura do jogo: a logo e o convite sobre o cenário dela. Qualquer toque
+/// começa, e é ele que libera o som no iPhone.
 ///
 /// Enquanto o jogo carrega, web/index.html mostra a mesma logo e a mesma
 /// fogueira, nos mesmos lugares. Ao mudar uma medida daqui, mude lá também.
 class TelaInicial extends StatelessWidget {
-  const TelaInicial({super.key, required this.aoComecar});
+  const TelaInicial({super.key, required this.cena, required this.aoComecar});
 
+  final Abertura cena;
   final VoidCallback aoComecar;
 
-  /// Espaço do convite, embaixo do herói, sem contar a margem do celular.
-  static const alturaDoConvite = 96.0;
+  /// Espaço do convite, embaixo da fogueira, sem contar a margem do celular.
+  static const alturaDoConvite = 72.0;
 
-  /// Pixels da arte, do chão até o alto da cabeça do herói sentado.
-  static const _heroi = 50;
+  /// Pixels da arte, da base da chama até a ponta.
+  static const _chama = 50;
 
   @override
   Widget build(BuildContext context) => Apertavel(
@@ -35,32 +76,25 @@ class TelaInicial extends StatelessWidget {
         final densidade = MediaQuery.devicePixelRatioOf(context);
         // A logo tem os pixels do tamanho dos do cenário, menos em telas baixas.
         final pixel = Cena.escala(
-          min(largura, altura * .56 / Logo.altura * Santuario.larguraVista),
-          Santuario.larguraVista,
+          min(largura, altura * .56 / Logo.altura * Abertura.larguraVista),
+          Abertura.larguraVista,
           densidade,
         );
         final livre =
             altura -
             margem.bottom -
             alturaDoConvite -
-            Santuario.folgaDoChao -
-            _heroi * Cena.escala(largura, Santuario.larguraVista, densidade) -
+            Abertura.folgaDoChao -
+            _chama * Cena.escala(largura, Abertura.larguraVista, densidade) -
             margem.top -
             Logo.altura * pixel;
         double inteiro(double x) => (x * densidade).round() / densidade;
         return Stack(
           children: [
-            // Começa nos pés do herói.
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: margem.bottom + alturaDoConvite + Santuario.folgaDoChao,
-              child: const CustomPaint(painter: _Penumbra()),
-            ),
+            Positioned.fill(child: GameWidget(game: cena, autofocus: false)),
             Positioned(
               left: inteiro((largura - Logo.largura * pixel) / 2),
-              top: inteiro(margem.top + max(8, livre * .4)),
+              top: inteiro(margem.top + max(8, livre * .16)),
               child: Logo(pixel: pixel),
             ),
             Positioned(
@@ -220,33 +254,4 @@ class _ConviteState extends State<_Convite>
       ),
     ),
   );
-}
-
-/// Escurece o chão aos poucos, na trama do cenário, para o convite ser lido
-/// também de dia.
-class _Penumbra extends CustomPainter {
-  const _Penumbra();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const p = umPixel;
-    final pontos = Path();
-    final linhas = (size.height / p).ceil();
-    for (var y = 0; y < linhas; y++) {
-      for (var x = 0; x < size.width / p; x++) {
-        if (y / linhas * 1.2 > trama(x, y)) {
-          pontos.addRect(Rect.fromLTWH(x * p, y * p, p, p));
-        }
-      }
-    }
-    canvas.drawPath(
-      pontos,
-      Paint()
-        ..isAntiAlias = false
-        ..color = Cores.contorno.withValues(alpha: .75),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Penumbra antigo) => false;
 }

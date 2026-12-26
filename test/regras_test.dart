@@ -1477,6 +1477,7 @@ void main() {
   ) async {
     addTearDown(tester.view.reset);
     var toques = 0;
+    final cena = Abertura();
     for (final (tamanho, densidade) in [
       (const Size(320, 480), 2.0),
       (const Size(390, 844), 3.0),
@@ -1488,7 +1489,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: _comALetraDoJogo,
-          home: Material(child: TelaInicial(aoComecar: () => toques++)),
+          home: Material(
+            child: TelaInicial(cena: cena, aoComecar: () => toques++),
+          ),
         ),
       );
       final logo = tester.getRect(find.byType(Logo));
