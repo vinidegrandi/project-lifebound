@@ -956,11 +956,11 @@ void main() {
     final p = comTreinos(10).paraTeste;
     expect(p.nivel, comTreinos(10).nivel);
     for (final n in [30, 1, 8, Progresso.nivelMaximoDeTeste]) {
-      expect((p.comNivel(n).nivel, p.comNivel(n).xp), (n, 0));
-      expect(p.comNivel(n).comNivel(2).nivel, 2);
+      expect((p.comNivel(n, null).nivel, p.comNivel(n, null).xp), (n, 0));
+      expect(p.comNivel(n, null).comNivel(2, null).nivel, 2);
     }
     // Continua subindo com os registros.
-    var sobe = p.comNivel(2);
+    var sobe = p.comNivel(2, null);
     for (final r in comTreinos(8).registros) {
       sobe = sobe.comRegistro(
         Tarefa(atividade: r.atividade, agenda: const Agenda(todosOsDias)),
@@ -973,11 +973,67 @@ void main() {
         expect(itensDaLoja(c, v).every(p.tem), isTrue);
       }
     }
-    final forte = p.comPontos({Atributo.forca: 500});
-    expect(forte.distribuidos[Atributo.forca], 500);
-    final fraco = forte.comPontos({Atributo.forca: -400});
-    expect(fraco.distribuidos[Atributo.forca], 100);
-    expect(fraco.pontosLivres, p.pontosLivres);
+  });
+
+  test('na versão de teste, os pontos são os de quem chegou àquele nível', () {
+    int soma(Map<Atributo, int> m) => m.values.fold(0, (x, n) => x + n);
+    // Por semana, 10 pontos do trabalho e 6 da academia, com 270 de XP.
+    final r = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.trabalho,
+      empregos: const [
+        (
+          nome: 'Tecnologia',
+          atributo: Atributo.inteligencia,
+          agenda: Agenda(diasUteis),
+        ),
+      ],
+      treino: Treino.musculacao,
+      agendaDoTreino: const Agenda({1, 3, 5}),
+    );
+    final jogo = comTreinos(10);
+    final p = jogo.paraTeste.comPontosDoNivel(r);
+    for (final a in Atributo.values) {
+      expect(p.valor(a), jogo.valor(a), reason: 'ao entrar, nada muda');
+    }
+    expect(p.pontosLivres, jogo.pontosLivres);
+    for (final n in const [1, 2, 6, 20, Progresso.nivelMaximoDeTeste]) {
+      final t = p.comNivel(n, r);
+      final livres = Progresso.pontosPorNivel * (n - 1);
+      expect(t.pontosLivres, livres);
+      // Mais que isso não entra, e dá para tirar e pôr em outro lugar.
+      expect(t.comPontos({Atributo.forca: livres + 1}).distribuidos, isEmpty);
+      final cheio = t.comPontos({Atributo.forca: livres});
+      expect(cheio.pontosLivres, 0);
+      expect(
+        cheio.comPontos({
+          Atributo.forca: -livres,
+          Atributo.destreza: livres,
+        }).distribuidos[Atributo.destreza],
+        livres,
+      );
+      // As atividades rendem o que renderiam até ali, com a mesma rotina.
+      final deAtividades = soma({
+        for (final a in Atributo.values)
+          a: t.valor(a) - Progresso.valorInicial, //
+      });
+      expect(deAtividades, closeTo(t.xpTotal * 16 / 270, t.xpTotal * .001 + 4));
+      // Descer de nível leva embora os pontos que passam da conta.
+      final desceu = cheio.comNivel(1, r);
+      expect((soma(desceu.distribuidos), desceu.pontosLivres), (0, 0));
+      for (final a in Atributo.values) {
+        expect(desceu.valor(a), Progresso.valorInicial, reason: '$n: $a');
+      }
+    }
+    // Quem deixou pontos infinitos salvos volta para o limite.
+    final antigo = Progresso(
+      const [],
+      distribuidos: const {Atributo.forca: 900, Atributo.estamina: 100},
+      xpDeTeste: const Progresso([]).paraTeste.comNivel(5, r).xpDeTeste,
+    ).comPontosDoNivel(r);
+    expect(antigo.distribuidos[Atributo.forca], 18);
+    expect(antigo.distribuidos[Atributo.estamina], 2);
+    expect(antigo.valor(Atributo.inteligencia), greaterThan(40));
   });
 
   test('a versão de teste fica salva à parte, sem mexer na final', () async {
@@ -991,7 +1047,7 @@ void main() {
     await Salvo.lembrarDoTeste(true);
     await jogo
         .com(
-          progresso: jogo.progresso.paraTeste.comNivel(20),
+          progresso: jogo.progresso.paraTeste.comNivel(20, null),
           nome: 'Teste',
           bossDeTeste: Boss.dragao,
         )
@@ -1245,7 +1301,7 @@ void main() {
     expect(confirmado![Atributo.inteligencia], 4);
   });
 
-  testWidgets('na versão de teste, os pontos vão de 10 em 10 e voltam', (
+  testWidgets('na versão de teste, os pontos voltam, e nada passa do limite', (
     tester,
   ) async {
     Map<Atributo, int>? confirmado;
@@ -1256,8 +1312,9 @@ void main() {
             width: 390,
             height: PainelAtributos.altura,
             child: PainelAtributos(
-              progresso: comTreinos(4).paraTeste
-                  .comPontos({Atributo.forca: 14}),
+              progresso: const Progresso([]).paraTeste
+                  .comNivel(31, null)
+                  .comPontos({Atributo.forca: 143, Atributo.estamina: 5}),
               avatar: const Avatar(),
               aoConfirmar: (p) => confirmado = p,
               aoVoltar: () {},
@@ -1266,17 +1323,20 @@ void main() {
         ),
       ),
     );
-    // Só há 14 para tirar, e o quarto toque não faz nada.
+    // Sobram 2 dos 150, e o segundo toque não faz nada. Só há 5 para tirar da
+    // estamina, e com eles sobram 5 de novo.
+    expect(find.text('2 pontos livres'), findsOneWidget);
     for (final rotulo in [
-      'Pôr ponto em Destreza',
-      for (var i = 0; i < 4; i++) 'Tirar ponto de Força',
+      for (var i = 0; i < 2; i++) 'Pôr ponto em Destreza',
+      for (var i = 0; i < 2; i++) 'Tirar ponto de Estamina',
     ]) {
       await tester.tap(find.bySemanticsLabel(rotulo));
       await tester.pump();
     }
+    expect(find.text('5 pontos livres'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Confirmar'));
-    expect(confirmado![Atributo.destreza], 10);
-    expect(confirmado![Atributo.forca], -14);
+    expect(confirmado![Atributo.destreza], 2);
+    expect(confirmado![Atributo.estamina], -5);
   });
 
   testWidgets('segurar o botão põe vários pontos, até acabarem', (

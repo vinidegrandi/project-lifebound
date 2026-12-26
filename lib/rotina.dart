@@ -200,6 +200,25 @@ class Rotina {
     habitos: habitos,
   );
 
+  /// Quantos pontos de cada atributo cada XP traz, numa semana sem faltas.
+  Map<Atributo, double> get pontosPorXp {
+    final semana = tarefas;
+    final xp = semana.fold(
+      0,
+      (soma, t) => soma + t.atividade.xp * t.agenda.porSemana,
+    );
+    return {
+      if (xp > 0)
+        for (final a in Atributo.values)
+          a:
+              semana.fold(
+                0,
+                (soma, t) => soma + (t.pontos[a] ?? 0) * t.agenda.porSemana,
+              ) /
+              xp,
+    };
+  }
+
   List<Tarefa> get tarefas {
     final iguais =
         empregos.length == 2 &&

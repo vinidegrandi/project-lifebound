@@ -478,7 +478,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _mudarDeNivel(int nivel) {
     final antes = Refugio.doNivel(_salvo.progresso.nivel);
-    _visivel = _salvo.progresso.comNivel(nivel);
+    _visivel = _salvo.progresso.comNivel(nivel, _salvo.rotinaEm(_agora));
     _guardar(_salvo.com(progresso: _visivel));
     if (Refugio.doNivel(nivel) == antes) return;
     setState(() => _cena = _refugio(_cena.alturaPainel));
@@ -683,10 +683,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     ),
                     _Lugar.santuario => PainelSantuario(
                       avatar: _avatar,
-                      // Na versão de teste eles não acabam.
-                      pontosLivres: _salvo.teste
-                          ? 0
-                          : _salvo.progresso.pontosLivres,
+                      pontosLivres: _salvo.progresso.pontosLivres,
                       recado: _recado,
                       temLuta: _semanasDeHoje.any(
                         (s) => s.situacao == Situacao.aberta,

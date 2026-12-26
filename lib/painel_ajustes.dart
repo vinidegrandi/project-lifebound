@@ -91,15 +91,14 @@ class PainelAjustes extends StatelessWidget {
 
   List<Widget> _atalhos() => [
     Text(
-      'Tudo da loja é seu, e os pontos e as tochas não acabam. O jogo final '
-      'não muda.',
+      'Tudo da loja é seu, e as tochas não acabam. O jogo final não muda.',
       style: Letras.texto,
     ),
     const SizedBox(height: 10),
     const Separador(),
     _Linha(
       nome: 'Nível',
-      descricao: 'Depois, ponha mais pontos nos atributos.',
+      descricao: 'Os pontos são os que você teria nele com a sua rotina.',
       lado: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

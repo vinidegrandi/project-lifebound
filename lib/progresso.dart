@@ -46,6 +46,7 @@ class Progresso {
     this.duelos = const [],
     this.jornadas = const [],
     this.xpDeTeste,
+    this.pontosDeTeste = const {},
   });
 
   static const valorInicial = 5;
@@ -68,8 +69,12 @@ class Progresso {
   /// nível que a pessoa escolheu. Pode ser negativo, para descer.
   final int? xpDeTeste;
 
-  /// Na versão de teste, tudo da loja é da pessoa, e os pontos e as tochas não
-  /// acabam.
+  /// Só na versão de teste: os pontos que as atividades de [xpDeTeste] teriam
+  /// rendido. Não é salvo, porque sai da rotina.
+  final Map<Atributo, int> pontosDeTeste;
+
+  /// Na versão de teste, tudo da loja é da pessoa, e as tochas não acabam. Os
+  /// pontos são os que ela teria naquele nível.
   bool get teste => xpDeTeste != null;
 
   /// O que muda. O resto continua igual.
@@ -80,6 +85,7 @@ class Progresso {
     List<Duelo>? duelos,
     List<Jornada>? jornadas,
     int? xpDeTeste,
+    Map<Atributo, int>? pontosDeTeste,
   }) => Progresso(
     registros ?? this.registros,
     distribuidos: distribuidos ?? this.distribuidos,
@@ -87,6 +93,7 @@ class Progresso {
     duelos: duelos ?? this.duelos,
     jornadas: jornadas ?? this.jornadas,
     xpDeTeste: xpDeTeste ?? this.xpDeTeste,
+    pontosDeTeste: pontosDeTeste ?? this.pontosDeTeste,
   );
 
   int get xpTotal =>
@@ -95,13 +102,45 @@ class Progresso {
   /// Uma cópia para a versão de teste.
   Progresso get paraTeste => _com(xpDeTeste: xpDeTeste ?? 0);
 
-  /// Só na versão de teste: põe a pessoa no começo do [nivel].
-  Progresso comNivel(int nivel) {
+  /// Só na versão de teste: põe a pessoa no começo do [nivel], como se ela
+  /// tivesse chegado lá com a [rotina].
+  Progresso comNivel(int nivel, Rotina? rotina) {
     var xp = 0;
     for (var n = 1; n < nivel; n++) {
       xp += xpDoNivel(n);
     }
-    return _com(xpDeTeste: xp - (xpTotal - (xpDeTeste ?? 0)));
+    return _com(xpDeTeste: xp - (xpTotal - (xpDeTeste ?? 0)))
+        .comPontosDoNivel(rotina);
+  }
+
+  /// Só na versão de teste: deixa os pontos como os de quem joga de verdade e
+  /// está neste nível. As atividades que faltam para chegar nele rendem o que a
+  /// [rotina] rende, e os pontos livres já aplicados não passam do que os níveis
+  /// deram.
+  Progresso comPontosDoNivel(Rotina? rotina) {
+    final extra = xpDeTeste ?? 0;
+    final feitos = {for (final a in Atributo.values) a: _dosRegistros(a)};
+    final porXp = extra < 0
+        // Desce tirando um pouco de cada registro.
+        ? {
+            for (final a in Atributo.values)
+              a: feitos[a]! / (xpTotal - extra), //
+          }
+        : (rotina?.pontosPorXp ?? const <Atributo, double>{});
+    final limite = pontosPorNivel * (nivel - 1);
+    final aplicados = distribuidos.values.fold(0, (soma, n) => soma + n);
+    return _com(
+      pontosDeTeste: {
+        for (final MapEntry(:key, :value) in porXp.entries)
+          key: (extra * value).round(),
+      },
+      distribuidos: aplicados <= limite
+          ? null
+          : {
+              for (final MapEntry(:key, :value) in distribuidos.entries)
+                key: value * limite ~/ aplicados,
+            },
+    );
   }
 
   /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
@@ -125,19 +164,23 @@ class Progresso {
   int get xp => nivelComXp(xpTotal).$2;
 
   /// Cada registro fortalece um pouco o atributo da atividade.
-  int valor(Atributo a) => registros.fold(
-    valorInicial + (distribuidos[a] ?? 0),
+  int valor(Atributo a) =>
+      valorInicial +
+      (distribuidos[a] ?? 0) +
+      (pontosDeTeste[a] ?? 0) +
+      _dosRegistros(a);
+
+  int _dosRegistros(Atributo a) => registros.fold(
+    0,
     (soma, r) => soma + (r.atividade.pontosEm(r.atributo)[a] ?? 0),
   );
 
   /// Pontos ganhos ao subir de nível que ainda não foram aplicados.
-  int get pontosLivres => teste
-      ? 9999
-      : max(
-          0,
-          pontosPorNivel * (nivel - 1) -
-              distribuidos.values.fold(0, (soma, n) => soma + n),
-        );
+  int get pontosLivres => max(
+    0,
+    pontosPorNivel * (nivel - 1) -
+        distribuidos.values.fold(0, (soma, n) => soma + n),
+  );
 
   /// Moedas de todos os registros, também os de antes de a loja existir, dos
   /// bosses vencidos e das expedições, menos o que já foi gasto.
@@ -407,7 +450,9 @@ class Salvo {
       final texto = await SharedPreferencesAsync().getString(_chaveDoTeste);
       if (texto == null) return null;
       final salvo = _ler(texto);
-      return salvo.com(progresso: salvo.progresso.paraTeste);
+      return salvo.com(
+        progresso: salvo.progresso.paraTeste.comPontosDoNivel(salvo.rotina),
+      );
     } on Object {
       return null;
     }

@@ -646,7 +646,7 @@ void main() {
   test('na versão de teste, o boss escolhido espera sempre, no nível dela', () {
     final s = Salvo(
       rotina: rotina(),
-      progresso: const Progresso([]).paraTeste.comNivel(12),
+      progresso: const Progresso([]).paraTeste.comNivel(12, rotina()),
       bossDeTeste: Boss.hidra,
     );
     for (var d = 0; d < 7; d++) {
