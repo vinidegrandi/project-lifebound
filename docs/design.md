@@ -20,7 +20,7 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 2. **Responder um formulário.** Com o que trabalha, se treina, pratica esporte ou estuda. As respostas decidem o que dá para registrar.
 3. **Registrar o dia.** Parte manual, parte automática, para a pessoa não ter que anotar tudo.
 4. **Ganhar recompensas.** Experiência, níveis, moedas e pontos de atributo.
-5. **Assistir às lutas.** O personagem enfrenta monstros ligados ao que foi registrado.
+5. **Assistir às lutas.** O personagem enfrenta monstros medievais. Cada atividade tem o seu, com uma pista dela no desenho.
 6. **Enfrentar o boss da semana.** O resultado depende de como foi a semana.
 
 ### Santuário (hub)
@@ -132,23 +132,46 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 
 | Na vida real | Pontos por registro | XP | Moedas | Monstro |
 |---|---|---:|---:|---|
-| Musculação | 2 de força | 40 | 10 | Brutamontes, um monstro musculoso |
-| Cardio | 2 de estamina | 40 | 10 | Sofá Faminto |
-| Musculação e cardio | 1 de força e 1 de estamina | 40 | 10 | Brutamontes |
-| Esporte | 2 de força, de destreza ou de estamina, conforme o esporte | 40 | 10 | Bola Endiabrada |
-| Trabalho braçal | 2 de força | 30 | 8 | Golem de Tijolos |
-| Trabalho em pé, com gente ou na rua | 2 de estamina | 30 | 8 | Bota de Chumbo |
-| Trabalho mental | 2 de inteligência | 30 | 8 | Golem de Papelada |
-| Procurar emprego | 2 de estamina | 30 | 8 | Porta Trancada |
-| Cuidar da casa | 2 de estamina | 30 | 8 | Torre de Louça |
-| Estudar | 2 de inteligência | 45 | 12 | Grimório Faminto |
-| Ler um livro | 2 de inteligência | 30 | 8 | Lesma Maga, de óculos |
-| Comer bem | 1 de força | 20 | 5 | Hambúrguer Maldito |
-| Dormir bem | 1 de inteligência | 20 | 5 | Insônia |
+| Musculação | 2 de força | 40 | 10 | Ogro da Montanha |
+| Cardio | 2 de estamina | 40 | 10 | Lobo Atroz |
+| Musculação e cardio | 1 de força e 1 de estamina | 40 | 10 | Ogro da Montanha |
+| Esporte | 2 de força, de destreza ou de estamina, conforme o esporte | 40 | 10 | Campeão Caído |
+| Trabalho braçal | 2 de força | 30 | 8 | Golem da Muralha |
+| Trabalho em pé, com gente ou na rua | 2 de estamina | 30 | 8 | Morto Errante |
+| Trabalho mental | 2 de inteligência | 30 | 8 | Gárgula |
+| Procurar emprego | 2 de estamina | 30 | 8 | Mímico |
+| Cuidar da casa | 2 de estamina | 30 | 8 | Bruxa do Pântano |
+| Estudar | 2 de inteligência | 45 | 12 | Necromante |
+| Ler um livro | 2 de inteligência | 30 | 8 | Serpente Anciã |
+| Comer bem | 1 de força | 20 | 5 | Carniçal |
+| Dormir bem | 1 de inteligência | 20 | 5 | Alma Penada |
 
-O autor pediu academia, trabalho e leitura, o monstro musculoso e a "lesma wizard" de óculos. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
+O autor pediu academia, trabalho e leitura. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
 A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava. Pontos livres em destreza aceleram o ataque de qualquer classe (confirmado pelo autor em 25/12/2026).
+
+#### Monstros medievais, com a vida real só nas pistas
+
+Decisão do autor em 26/12/2026. Os monstros e os bosses eram coisas da vida real, como uma bola de futebol e um dragão de boletos, e o autor repensou: "eu não sei se é tão interessante". Depois de comparar três versões, escolheu o meio-termo: monstros medievais, no clima de Dark Souls, com pistas sutis da tarefa na arma, na roupa e na pose. "A parte da vida real tem que ser uma sutileza no design", e nunca no nome. Os desenhos, os nomes e as pistas são sugestão do Claude.
+
+| Monstro | Pistas no desenho |
+|---|---|
+| Ogro da Montanha | Um tronco com duas mós, erguido como uma barra de pesos |
+| Lobo Atroz | A corrida, as faixas nas patas e a corrente que ele arrebentou |
+| Campeão Caído | Um mangual com bola de couro, a medalha e os louros |
+| Golem da Muralha | O peito de alvenaria, a corda e a marreta |
+| Morto Errante | As botas de ferro, o cajado, a mochila e o sino |
+| Gárgula | Uma pena de escrever como lança, e livros de contas no cinto |
+| Mímico | As cartas lacradas nos dentes e as chaves que não abrem nada |
+| Bruxa do Pântano | A vassoura, o caldeirão que espuma e o avental |
+| Necromante | As velas derretendo na coroa e o livro aberto |
+| Serpente Anciã | O desenho de óculos no capelo e o livro que ela guarda |
+| Carniçal | O guardanapo, o cutelo e o pernil |
+| Alma Penada | O capuz que cai como uma touca, a lanterna de lua e as olheiras |
+| O Urso Ancestral | Dormiu tanto que a floresta cresceu nas costas dele |
+| A Hidra Negra | As gemas vermelhas que não param de piscar e os sinos |
+| O Dragão das Cinzas | O ouro, as cobranças lacradas e a lista do que se deve |
+| O Ceifador | A ampulheta no peito, a auréola de mostrador e o pêndulo |
 
 ### Balanceamento
 
@@ -170,18 +193,18 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, 
 
 | Monstro | Vida | Ataque | Velocidade |
 |---|---:|---:|---:|
-| Brutamontes | 110% | 125% | 80% |
-| Golem de Papelada | 120% | 90% | 90% |
-| Golem de Tijolos | 135% | 110% | 70% |
-| Bota de Chumbo | 100% | 125% | 80% |
-| Porta Trancada | 150% | 70% | 90% |
-| Torre de Louça | 85% | 100% | 115% |
-| Bola Endiabrada | 90% | 95% | 130% |
-| Grimório Faminto | 110% | 115% | 100% |
-| Lesma Maga | 105% | 120% | 75% |
-| Sofá Faminto | 140% | 95% | 80% |
-| Hambúrguer Maldito | 95% | 80% | 90% |
-| Insônia | 75% | 85% | 115% |
+| Ogro da Montanha | 110% | 125% | 80% |
+| Gárgula | 120% | 90% | 90% |
+| Golem da Muralha | 135% | 110% | 70% |
+| Morto Errante | 100% | 125% | 80% |
+| Mímico | 150% | 70% | 90% |
+| Bruxa do Pântano | 85% | 100% | 115% |
+| Campeão Caído | 90% | 95% | 130% |
+| Necromante | 110% | 115% | 100% |
+| Serpente Anciã | 105% | 120% | 75% |
+| Lobo Atroz | 140% | 95% | 80% |
+| Carniçal | 95% | 80% | 90% |
+| Alma Penada | 75% | 85% | 115% |
 
 - **Níveis:** subir custa 150 XP vezes o nível atual, o triplo de antes, e dá 5 pontos livres, em vez de 3. Com uma rotina comum, a pessoa chega ao nível 3 na primeira semana, ao 5 em três semanas, ao 10 em três meses e perto do 20 em um ano.
 - O nível é recalculado para quem já jogava, e por isso desce, e o refúgio pode voltar ao anterior. Atividades, pontos já distribuídos, moedas e compras ficam. Quem já distribuiu mais pontos do que o nível novo dá só recebe outros depois de passar dessa conta.
@@ -223,7 +246,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
 - **Quem vence** ganha 50 moedas e, na primeira vez, um troféu que fica no refúgio. O boss não rende XP.
-- **Um por mês,** igual para todas as classes: A Grande Preguiça em janeiro, a Hidra das Notificações em fevereiro, o Dragão dos Boletos em março e o Devorador de Horas em abril. Em maio, a lista recomeça, até haver outros. O autor pediu os três últimos em 25/12/2026, por voz, como exemplos, e depois quis que virassem lutas de verdade.
+- **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
 - No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
 
 O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 10, ela soma uns 7% aos atributos.
@@ -239,10 +262,10 @@ Cada boss luta do seu jeito. Os números são em relação a um monstro comum do
 
 | Boss | Vida | Ataque | Velocidade | Golpe pesado | Quando sai | Força, em golpes comuns |
 |---|---:|---:|---:|---|---|---:|
-| A Grande Preguiça | 340% | 68% | 80% | Soneca Pesada: boceja, salta e cai de barriga | A cada 4 golpes | 1,8 |
-| A Hidra das Notificações | 340% | 48% | 110% | Enxurrada de Avisos: os avisos disparam e as três cabeças mordem em sequência | A cada 4 golpes | 1,8 |
-| O Dragão dos Boletos | 330% | 70% | 72% | Juros em Chamas: sopra fogo e boletos, mais caro a cada vez | A cada 2 golpes | 1,3, e mais 0,4 a cada vez |
-| O Devorador de Horas | 420% | 53% | 80% | Hora Extra: o sino toca, um dia inteiro passa no céu e o pêndulo sai pela boca | A cada 4 golpes | 1,8 |
+| O Urso Ancestral | 340% | 68% | 80% | Queda do Gigante: urra, salta e cai de barriga | A cada 4 golpes | 1,8 |
+| A Hidra Negra | 340% | 48% | 110% | Três Presas: as gemas acendem e as três cabeças mordem em sequência | A cada 4 golpes | 1,8 |
+| O Dragão das Cinzas | 330% | 70% | 72% | Sopro de Cinzas: sopra fogo, mais forte a cada vez | A cada 2 golpes | 1,3, e mais 0,4 a cada vez |
+| O Ceifador | 420% | 53% | 80% | Última Badalada: o sino toca, um dia inteiro passa no céu, e a foice dá a volta como um ponteiro e desce | A cada 4 golpes | 1,8 |
 
 - O especial da arma sai duas vezes: no terceiro ataque e quando o boss chega a 35% da vida.
 - Enquanto o boss não chega, a tela dele diz em uma frase como ele luta, para a pessoa se preparar.
@@ -362,7 +385,7 @@ Escopo sugerido pelo Claude:
 - [x] Questionário curto que já sugere as atividades da pessoa
 - [ ] Registro manual em um toque, com 5 ou 6 tipos de atividade, cada um ligado a um atributo
 - [ ] Experiência, níveis e limite anti-trapaça
-- [ ] Idle simples: um cenário, o personagem e 3 ou 4 monstros temáticos
+- [ ] Idle simples: um cenário, o personagem e 3 ou 4 monstros
 - [x] Boss semanal simples, comparando os atributos e mostrando a luta
 - [ ] Tudo salvo no próprio celular, sem servidor e sem login
 

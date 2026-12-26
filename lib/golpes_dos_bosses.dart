@@ -27,10 +27,10 @@ class GolpesDoBoss extends Coreografia {
     if (g.especial) {
       _pesados++;
       await switch (_boss) {
-        Boss.preguica => _soneca(g),
-        Boss.hidra => _avisos(g),
-        Boss.dragao => _juros(g),
-        Boss.relogio => _horaExtra(g),
+        Boss.preguica => _queda(g),
+        Boss.hidra => _presas(g),
+        Boss.dragao => _sopro(g),
+        Boss.relogio => _badalada(g),
       };
     } else {
       await _comum(g);
@@ -94,24 +94,36 @@ class GolpesDoBoss extends Coreografia {
     }
   }
 
-  /// Boceja, salta e cai de barriga em cima do herói.
-  Future<void> _soneca(Golpe g) async {
+  /// Ergue-se com um urro, salta e cai de barriga em cima do herói.
+  Future<void> _queda(Golpe g) async {
     final casa = heroi.position.x, de = monstro.position.x;
     final ate = casa + 96;
     monstro.pose(PoseDoBoss.prepara);
     som(Efeito.rugido, .5, .5);
-    _anunciar(0xa4b8ec);
-    for (var i = 0; i < 4; i++) {
-      arena.numero(
-        'z',
-        de - 40 - i * 7,
-        chao - 128 - i * 5,
-        0xefeaf6,
-        tamanho: 13 + i * 3,
-        fixo: true,
-      );
-      await espera(.2);
-    }
+    _anunciar(0x93bd58);
+    await espera(.3);
+    som(Efeito.rugido, .9, .6);
+    arena.tremer(.4, 1.8);
+    // As folhas e a terra que cresceram nele se soltam.
+    fx.add(
+      Emissor(
+        .45,
+        .02,
+        (_) => fx.particula(
+          Particula(
+            de + entre(-20, 70),
+            chao - entre(70, 140),
+            vx: entre(-30, 30),
+            vy: entre(-40, 0),
+            peso: 160,
+            dura: entre(.4, .8),
+            tamanho: 2,
+            cores: const [0x93bd58, 0x5a8c3c, 0x356033],
+          ),
+        ),
+      ),
+    );
+    await espera(.5);
     monstro.pose(PoseDoBoss.agacha);
     await espera(.16);
     monstro.pose(PoseDoBoss.salta);
@@ -155,26 +167,19 @@ class GolpesDoBoss extends Coreografia {
     await espera(.6);
   }
 
-  static const _selo = [0x7a1420, 0xc0202c, 0xff6a5c, 0xffe0d8];
+  static const _gema = 0xff4438;
 
-  /// Os avisos disparam, e as três cabeças mordem, uma atrás da outra.
-  Future<void> _avisos(Golpe g) async {
+  /// As gemas acendem, os sinos tocam, e as três cabeças mordem, uma atrás da
+  /// outra.
+  Future<void> _presas(Golpe g) async {
     final casa = heroi.position.x, de = monstro.position.x;
     monstro.pose(PoseDoBoss.prepara);
     _anunciar(0xff8a7c);
-    const cabecas = [(-62, -112), (40, -192), (-14, -166)];
-    const avisos = ['1', '8', '27', '54', '99', '99+'];
-    for (final (i, aviso) in avisos.indexed) {
-      final (x, y) = cabecas[i % 3];
+    const gemas = [(-54, -106), (52, -186), (-6, -160)];
+    for (var i = 0; i < 6; i++) {
+      final (x, y) = gemas[i % 3];
       som(Efeito.sino, .3, 1.6 + i * .14);
-      fx.add(Onda(de + x, chao + y, _selo[2], raio: 14, largura: 3, dura: .3));
-      arena.numero(
-        aviso,
-        de + x + entre(-8, 8),
-        chao + y,
-        _selo[2],
-        tamanho: 15 + i * 2,
-      );
+      fx.add(Onda(de + x, chao + y, _gema, raio: 16, largura: 3, dura: .3));
       await espera(.13);
     }
     monstro.pose(PoseDoBoss.ruge);
@@ -195,15 +200,15 @@ class GolpesDoBoss extends Coreografia {
     await _voltar(.32);
   }
 
-  /// Cada baforada custa mais caro que a anterior.
-  Future<void> _juros(Golpe g) async {
+  /// Cada baforada é mais forte que a anterior.
+  Future<void> _sopro(Golpe g) async {
     final casa = heroi.position.x;
     monstro.pose(PoseDoBoss.prepara);
     _anunciar(0xffae3c);
     if (_pesados > 1) {
       final aumento = _boss.forcaDoPesado(_pesados) / _boss.pesado - 1;
       arena.numero(
-        'Com juros: +${(aumento * 100).round()}%',
+        'Mais forte: +${(aumento * 100).round()}%',
         arena.vista.center.dx,
         _acima + 20,
         0xfff2a8,
@@ -254,8 +259,9 @@ class GolpesDoBoss extends Coreografia {
     await _voltar(.4);
   }
 
-  /// O sino toca, as horas voam, e o pêndulo sai pela boca.
-  Future<void> _horaExtra(Golpe g) async {
+  /// O sino toca, o céu gira, e a foice, que deu a volta como um ponteiro, desce
+  /// de uma vez.
+  Future<void> _badalada(Golpe g) async {
     final casa = heroi.position.x, de = monstro.position.x;
     const badaladas = 6;
     monstro.pose(PoseDoBoss.prepara);
@@ -264,14 +270,7 @@ class GolpesDoBoss extends Coreografia {
     for (var i = 0; i < badaladas; i++) {
       som(Efeito.sino, .6, .75);
       fx.add(
-        Onda(de + 6, chao - 182, 0xffdf83, raio: 34, largura: 3, dura: .4),
-      );
-      arena.numero(
-        i.isEven ? 'Tic' : 'Tac',
-        de + (i.isEven ? -66 : 62),
-        chao - 118 - i * 5,
-        0xf6e9c6,
-        tamanho: 16,
+        Onda(de + 4, chao - 158, 0xffdf83, raio: 52, largura: 3, dura: .4),
       );
       await espera(.24);
     }
@@ -281,6 +280,7 @@ class GolpesDoBoss extends Coreografia {
     final ate = casa + 130;
     monstro.pose(PoseDoBoss.lanca);
     som(Efeito.vento, 1, .6);
+    som(Efeito.corteForte, .8, .7);
     await anima(.09, (k) => monstro.position.x = de + (ate - de) * k);
     som(Efeito.estrondo, .8, 1.1);
     som(Efeito.sino, .8, .5);

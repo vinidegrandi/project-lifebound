@@ -369,7 +369,7 @@ void main() {
     });
   });
 
-  test('o golpe pesado do Dragão cresce a cada vez, como os juros', () {
+  test('o golpe pesado do Dragão cresce a cada vez', () {
     double media(Boss boss, int vez) {
       final danos = <int>[];
       for (var i = 0; i < 400; i++) {
@@ -390,12 +390,12 @@ void main() {
       for (final vez in [1, 2]) {
         expect(
           media(boss, vez) / comum,
-          closeTo(boss.pesado + boss.juros * (vez - 1), .05),
+          closeTo(boss.pesado + boss.aumento * (vez - 1), .05),
           reason: '${boss.name}, golpe pesado $vez',
         );
       }
     }
-    expect(Boss.values.where((b) => b.juros > 0), [Boss.dragao]);
+    expect(Boss.values.where((b) => b.aumento > 0), [Boss.dragao]);
   });
 
   test('a semana da pessoa decide a luta, em toda classe', () {

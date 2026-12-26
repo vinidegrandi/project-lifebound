@@ -307,7 +307,7 @@ void main() {
       ..escolher(Bencao.ultima)
       ..vida = 5;
     const porta = PortaDeMonstro(
-      Monstro.brutamontes,
+      Monstro.ogro,
       Porte.raro,
       forca: 200,
       premio: 7,
@@ -327,7 +327,7 @@ void main() {
   test('a luta do registro continua sempre vencida', () {
     final f = heroi(Classe.arqueiro);
     for (var n = 0; n < 300; n++) {
-      final luta = Luta.simular(f, Monstro.brutamontes, sorte: Random(n));
+      final luta = Luta.simular(f, Monstro.ogro, sorte: Random(n));
       expect(luta.venceu, isTrue);
       expect(luta.vidaNoComeco, luta.vidaHeroi);
     }
