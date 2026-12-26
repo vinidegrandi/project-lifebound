@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'carregamento.dart';
 import 'jogo.dart';
 import 'orientacao.dart';
 import 'progresso.dart';
@@ -22,6 +23,7 @@ Future<void> _abrir() async {
         : null;
     salvo = teste ?? await Salvo.carregar();
   } on ProgressoDanificado {
+    encerrarCarregamento();
     return runApp(
       _Aplicativo(
         tela: Recuperacao(
@@ -59,7 +61,7 @@ class _Aplicativo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Lifebound',
+    title: 'Strivebound',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       brightness: Brightness.dark,

@@ -114,78 +114,6 @@ def anda(p, ang, dist):
 
 
 # ------------------------------------------------------------------- monstro
-def bruto(quadril=(46, 60), tronco=0, perna_f=(-14, 4), perna_t=(16, 2),
-          braco_f=(-25, -60), braco_t=(30, 10), clava=-150, raiva=0, gira=0, some=0):
-    """Brutamontes, virado para a esquerda. Ângulos: negativo = para a frente dele."""
-    t = Tela(128, 92, 16, 12)
-    q = quadril
-    peito = anda(q, 180 + tronco, 17)
-    ombro_f = (peito[0] + 6, peito[1] - 3)
-    ombro_t = (peito[0] - 9, peito[1] - 3)
-    cab = (peito[0] - 6 + tronco * -.05, peito[1] - 11)
-
-    def perna(o, p, rampa, calca):
-        j = anda(o, p[0], 9)
-        pe = anda(j, p[1], 9)
-        t.membro(j, pe, 3.6, 3.0, rampa)
-        t.membro((pe[0] + 1, pe[1] + 1), (pe[0] - 4, pe[1] + 1.5), 2.6, 2.0, rampa)
-        t.membro(o, j, 5.4, 4.6, calca)
-
-    def braco(o, p, rampa):
-        c = anda(o, p[0], 11)
-        m = anda(c, p[1], 11)
-        t.membro(o, c, 5.6, 5.4, rampa)
-        t.elipse(((o[0] + c[0]) / 2, (o[1] + c[1]) / 2), 5.8, 6.4, rampa)
-        t.membro(c, m, 5.0, 3.6, rampa)
-        t.membro(anda(c, p[1], 7), anda(c, p[1], 9), 4.2, 4.0, COURO)
-        t.elipse(m, 3.6, 3.6, rampa)
-        return m
-
-    # Braço de trás
-    braco(ombro_t, braco_t, PELE_ESCURA)
-    perna((q[0] - 4, q[1]), perna_f, PELE_ESCURA, CALCA)
-    perna((q[0] + 5, q[1]), perna_t, PELE, CALCA)
-    # Tronco em V: cintura fina, peito enorme
-    t.membro(q, anda(q, 180 + tronco, 10), 7.6, 9.5, PELE)
-    t.elipse(peito, 15, 10.5, PELE)
-    # Peitorais e abdômen
-    t.elipse((peito[0] - 6, peito[1] + 1), 6.6, 5.2, PELE)
-    t.elipse((peito[0] + 5, peito[1] + 1), 6.2, 5.2, PELE)
-    for i in range(3):
-        y = q[1] - 9 + i * 3
-        for x in (-4, -3, -2, 1, 2, 3):
-            t.ponto(q[0] - 1 + x + (3 - i) * tronco * -.03, y, PELE[1])
-    # Cinto de campeão
-    t.membro((q[0] - 7, q[1] - 1), (q[0] + 7, q[1] - 1), 2.2, 2.2, COURO)
-    t.elipse((q[0] - 1, q[1] - 1), 3.4, 2.8, OURO)
-    # Trapézio e cabeça pequena
-    t.membro((peito[0] - 9, peito[1] - 6), (peito[0] + 7, peito[1] - 6), 4, 4.4, PELE)
-    t.elipse(cab, 5.6, 6, PELE)
-    t.membro((cab[0] - 3, cab[1] + 3.4), (cab[0] + 1, cab[1] + 3.6), 2.9, 2.6, PELE)
-    # Faixa de academia, chifres, olhos e presas
-    t.membro((cab[0] - 5, cab[1] - 2.6), (cab[0] + 5, cab[1] - 2.6), 1.1, 1.1, CAPA)
-    t.membro((cab[0] + 3, cab[1] - 4), (cab[0] + 6, cab[1] - 9), 1.8, .5, OSSO)
-    t.membro((cab[0] - 3, cab[1] - 4), (cab[0] - 6, cab[1] - 9), 1.8, .5, OSSO)
-    olho = cor("ff5a3c") if raiva else cor("ffd34d")
-    for x in (-4, -3, 0):
-        t.ponto(cab[0] + x, cab[1], olho)
-    t.ponto(cab[0] - 2, cab[1], CONTORNO)
-    for x in (-5, -4, -3, -2, -1, 0):
-        t.ponto(cab[0] + x, cab[1] + 4, CONTORNO)
-    for x in (-5, 0):
-        t.ponto(cab[0] + x, cab[1] + 3, OSSO[3])
-        t.ponto(cab[0] + x, cab[1] + 4, OSSO[2])
-    # Braço da frente com o halter-clava
-    c = anda(ombro_f, braco_f[0], 11)
-    m = anda(c, braco_f[1], 11)
-    t.membro(anda(m, clava + 180, 6), anda(m, clava, 17), 1.4, 1.4, FERRO)
-    for d, r in ((13, 6.5), (17, 5)):
-        p = anda(m, clava, d)
-        t.membro(anda(p, clava + 90, r), anda(p, clava - 90, r), 2, 2, FERRO)
-    braco(ombro_f, braco_f, PELE)
-    return tomba(t.fecha(), (q[0] + 20, 60), gira, some)
-
-
 def tomba(img, centro, gira=0, some=0, chao=91):
     """Gira o monstro que cai e, com `some`, desfaz o corpo em pontinhos."""
     if gira:
@@ -198,40 +126,6 @@ def tomba(img, centro, gira=0, some=0, chao=91):
         a[np.tile(bayer, (img.height // 4, img.width // 4)) < some * 16] = 0
         img = Image.fromarray(a)
     return img
-
-
-def quadros_bruto():
-    q = []
-    for i in range(4):  # 0-3 parado
-        s = math.sin(i / 4 * math.tau)
-        q.append(bruto(quadril=(46, 58 + .5 * s), tronco=2 + s, braco_f=(38 + 2 * s, 118),
-                       braco_t=(-28 - 2 * s, -70), clava=158 + 3 * s))
-    for i in range(6):  # 4-9 andando
-        f = i / 6 * math.tau
-        a = math.sin(f)
-        q.append(bruto(quadril=(46, 58 - abs(math.cos(f))), tronco=6,
-                       perna_f=(24 * a - 4, 24 * a + 8 + 14 * max(0, -math.cos(f))),
-                       perna_t=(-24 * a - 4, -24 * a + 8 + 14 * max(0, math.cos(f))),
-                       braco_f=(36 + 6 * a, 118), braco_t=(-20 + 16 * a, -60), clava=158))
-    # 10-15 ataque: marreta de cima para baixo
-    q.append(bruto(quadril=(49, 58), tronco=-6, braco_f=(60, 130), braco_t=(-40, -90), clava=150, raiva=1))
-    q.append(bruto(quadril=(50, 57.5), tronco=-10, braco_f=(140, 170), braco_t=(-60, -100), clava=150, raiva=1))
-    q.append(bruto(quadril=(43, 59), tronco=18, perna_f=(-40, 0), perna_t=(26, 30),
-                   braco_f=(-80, -85), braco_t=(10, -20), clava=-88, raiva=1))
-    q.append(bruto(quadril=(42, 59.5), tronco=26, perna_f=(-44, 0), perna_t=(30, 34),
-                   braco_f=(-50, -50), braco_t=(30, 10), clava=-60, raiva=1))
-    q.append(bruto(quadril=(43, 59), tronco=20, perna_f=(-38, 0), perna_t=(26, 28),
-                   braco_f=(-40, -50), braco_t=(20, -10), clava=-66, raiva=1))
-    q.append(bruto(quadril=(45, 58.5), tronco=8, perna_f=(-22, 0), perna_t=(20, 14),
-                   braco_f=(10, -40), braco_t=(-10, -50), clava=-110))
-    # 16-17 leva golpe
-    q.append(bruto(quadril=(50, 58.5), tronco=-16, braco_f=(50, 10), braco_t=(-70, -40), clava=-170))
-    q.append(bruto(quadril=(48, 58), tronco=-8, braco_f=(40, -10), braco_t=(-50, -60), clava=-160))
-    # 18-22 cai e some
-    for g, s, y in ((14, 0, 0), (44, 0, 0), (80, 0, 0), (82, .45, 0), (82, .8, 0)):
-        q.append(bruto(quadril=(46, 58 + y), tronco=-14, braco_f=(60, 30), braco_t=(-70, -40),
-                       clava=170, gira=g, some=s))
-    return q
 
 
 def folha(quadros, nome):
@@ -551,6 +445,16 @@ def roda_de_fogo(a, rng, luz=None):
     return a
 
 
+def roda_de_pedras():
+    """Só a roda de pedras, sem o cenário: 60x32, com a base da chama em (30, 16)."""
+    preto, branco = (roda_de_fogo(np.full((H, W, 3), c, np.uint8), np.random.default_rng(7)) for c in (0, 255))
+    cheio = (preto == branco).all(axis=2)
+    luz_quente(preto, cheio)
+    img = np.dstack([preto, cheio * np.uint8(255)])
+    fx, fy = FOGO
+    return img[fy - 16:fy + 16, fx - 30:fx + 30]
+
+
 # Quanto a luz do fogo aparece em cada momento.
 FORCA_DO_FOGO = {AMANHECER: .6, DIA: .25, ENTARDECER: .8, NOITE: 1}
 
@@ -782,23 +686,31 @@ def icone():
 
 if __name__ == "__main__":
     IMAGENS.mkdir(parents=True, exist_ok=True)
-    folha(quadros_bruto(), "brutamontes.png")
     salva_momentos(cenario, "cenario.png")
     # Cobre a lua cheia quando um golpe especial põe outra lua no céu.
     Image.fromarray(cenario(NOITE, com_lua=False)[167:239, 178:250]).save(IMAGENS / "ceu_sem_lua.png")
     tocha()
     folha(fogueira(), "fogueira.png")
     salva_momentos(ruinas, "refugio_ruinas.png")
+    import arte_abertura
     import arte_bosses
     import arte_botoes
+    import arte_logo
     import arte_masmorra
     import arte_monstros
     import arte_refugios
     import arte_rotina
+    import arte_sala
+    import arte_trofeus
+    arte_abertura.gerar()
     arte_bosses.gerar()
     arte_botoes.gerar()
+    arte_logo.gerar()
     arte_masmorra.gerar()
     arte_monstros.gerar()
     arte_rotina.gerar()
     arte_refugios.gerar()
+    arte_sala.gerar()
+    arte_trofeus.gerar()
     icone()
+    Image.fromarray(roda_de_pedras()).save(WEB / "lenha.png")

@@ -193,7 +193,7 @@ void main() {
     final f = heroi(Classe.guerreiro);
     Luta luta(Vantagens v) => Luta.daExpedicao(
       f,
-      Monstro.brutamontes,
+      Monstro.ogro,
       forca: 100,
       vida: f.vida,
       vidaMaxima: f.vida,
@@ -213,7 +213,7 @@ void main() {
         ..vida = e.vidaMaxima
         ..fim = null;
       final p = PortaDeMonstro(
-        Monstro.brutamontes,
+        Monstro.ogro,
         porte,
         forca: 100,
         premio: 0,
@@ -447,7 +447,7 @@ void main() {
       ..escolher(Bencao.ultima)
       ..vida = 5;
     const porta = PortaDeMonstro(
-      Monstro.brutamontes,
+      Monstro.ogro,
       Porte.raro,
       forca: 200,
       premio: 7,
@@ -467,7 +467,7 @@ void main() {
   test('a luta do registro continua sempre vencida', () {
     final f = heroi(Classe.arqueiro);
     for (var n = 0; n < 300; n++) {
-      final luta = Luta.simular(f, Monstro.brutamontes, sorte: Random(n));
+      final luta = Luta.simular(f, Monstro.ogro, sorte: Random(n));
       expect(luta.venceu, isTrue);
       expect(luta.vidaNoComeco, luta.vidaHeroi);
     }

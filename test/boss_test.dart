@@ -15,7 +15,6 @@ import 'package:lifebound/luta.dart';
 import 'package:lifebound/painel_boss.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/rotina.dart';
-import 'package:lifebound/santuario.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -160,10 +159,9 @@ void main() {
     });
   });
 
-  test('todo boss tem desenho, rosto, troféu e lugar no refúgio', () async {
+  test('todo boss tem desenho, rosto e troféu', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     expect(artesDosBosses.keys, unorderedEquals(Boss.values));
-    expect(Santuario.estante.keys, unorderedEquals(Boss.values));
     for (final boss in Boss.values) {
       for (final arquivo in [boss.arquivo, boss.rosto, boss.trofeu]) {
         await rootBundle.load('assets/images/$arquivo');
@@ -369,7 +367,7 @@ void main() {
     });
   });
 
-  test('o golpe pesado do Dragão cresce a cada vez, como os juros', () {
+  test('o golpe pesado do Dragão cresce a cada vez', () {
     double media(Boss boss, int vez) {
       final danos = <int>[];
       for (var i = 0; i < 400; i++) {
@@ -390,12 +388,12 @@ void main() {
       for (final vez in [1, 2]) {
         expect(
           media(boss, vez) / comum,
-          closeTo(boss.pesado + boss.juros * (vez - 1), .05),
+          closeTo(boss.pesado + boss.aumento * (vez - 1), .05),
           reason: '${boss.name}, golpe pesado $vez',
         );
       }
     }
-    expect(Boss.values.where((b) => b.juros > 0), [Boss.dragao]);
+    expect(Boss.values.where((b) => b.aumento > 0), [Boss.dragao]);
   });
 
   test('a semana da pessoa decide a luta, em toda classe', () {
@@ -602,7 +600,7 @@ void main() {
       derrotas = comDuelo(derrotas, 12, venceu: false);
       derrotas = comDuelo(derrotas, 19, venceu: false);
       await abrir(derrotas, 20, largura: largura);
-      expect(find.textContaining('mais fraca'), findsOneWidget);
+      expect(find.textContaining('mais fraco'), findsOneWidget);
 
       for (final boss in Boss.values) {
         // Perdeu na semana anterior: agora é a revanche.

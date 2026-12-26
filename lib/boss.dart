@@ -12,20 +12,20 @@ import 'rotina.dart';
 
 /// Cada mês tem o seu, igual para todas as classes.
 ///
-/// O `name` de cada valor é gravado no aparelho: não renomeie.
+/// O `name` de cada valor é gravado no aparelho: não renomeie, mesmo que o boss
+/// mude. Os daqui são dos bosses de antes.
 enum Boss {
   preguica(
-    'A Grande Preguiça',
-    golpe: 'Soneca Pesada',
+    'O Urso Ancestral',
+    golpe: 'Queda do Gigante',
     dica: 'Bate devagar, mas cai com todo o peso.',
     vida: 340,
     ataque: 68,
     velocidade: 80,
-    feminino: true,
   ),
   hidra(
-    'A Hidra das Notificações',
-    golpe: 'Enxurrada de Avisos',
+    'A Hidra Negra',
+    golpe: 'Três Presas',
     dica: 'Morde fraco, mas não para nunca.',
     vida: 340,
     ataque: 48,
@@ -33,19 +33,19 @@ enum Boss {
     feminino: true,
   ),
   dragao(
-    'O Dragão dos Boletos',
-    golpe: 'Juros em Chamas',
+    'O Dragão das Cinzas',
+    golpe: 'Sopro de Cinzas',
     dica: 'O fogo dele fica mais forte a cada vez.',
     vida: 330,
     ataque: 70,
     velocidade: 72,
     golpesAtePesado: 2,
     pesado: 1.3,
-    juros: .4,
+    aumento: .4,
   ),
   relogio(
-    'O Devorador de Horas',
-    golpe: 'Hora Extra',
+    'O Ceifador',
+    golpe: 'Última Badalada',
     dica: 'Tem muita vida e cansa você aos poucos.',
     vida: 420,
     ataque: 53,
@@ -61,7 +61,7 @@ enum Boss {
     required this.velocidade,
     this.golpesAtePesado = 4,
     this.pesado = 1.8,
-    this.juros = 0,
+    this.aumento = 0,
     this.feminino = false,
   });
 
@@ -80,18 +80,18 @@ enum Boss {
 
   /// Quanto o primeiro golpe pesado tira, em golpes comuns do boss, e quanto
   /// cada um dos seguintes tira a mais.
-  final double pesado, juros;
+  final double pesado, aumento;
   final bool feminino;
 
   /// A do golpe pesado número [vez] da luta, a partir de 1.
-  double forcaDoPesado(int vez) => pesado + juros * (vez - 1);
+  double forcaDoPesado(int vez) => pesado + aumento * (vez - 1);
 
   /// Moedas de cada vitória.
   static const premio = 50;
 
   String get arquivo => 'boss_$name.png';
   String get rosto => 'boss_${name}_rosto.png';
-  String get trofeu => 'boss_${name}_trofeu.png';
+  String get trofeu => 'trofeu_$name.png';
 
   /// O do mês. Enquanto houver menos de doze, eles se repetem.
   static Boss doMes(DateTime dia) => values[(dia.month - 1) % values.length];

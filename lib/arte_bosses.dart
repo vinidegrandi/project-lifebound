@@ -70,9 +70,9 @@ class ArteDoBoss {
 
 const artesDosBosses = {
   Boss.preguica: ArteDoBoss(
-    altura: 112,
-    frente: 32,
-    alcance: 128,
+    altura: 136,
+    frente: 40,
+    alcance: 112,
     voz: Efeito.rugido,
     tom: .55,
     vista: 234,
@@ -133,8 +133,8 @@ const artesDosBosses = {
   ),
   Boss.relogio: ArteDoBoss(
     altura: 192,
-    frente: 16,
-    alcance: 118,
+    frente: 24,
+    alcance: 124,
     voz: Efeito.sino,
     tom: .5,
     larguraDoGelo: 52,

@@ -696,18 +696,18 @@ class Arena extends Cena {
 
   /// Som que cada monstro faz ao chegar e ao cair, e em que velocidade.
   static const _vozes = {
-    Monstro.brutamontes: (Efeito.rugido, .9),
-    Monstro.papelada: (Efeito.papel, .8),
-    Monstro.tijolos: (Efeito.rugido, .7),
-    Monstro.bota: (Efeito.pancada, .7),
-    Monstro.porta: (Efeito.madeira, .6),
-    Monstro.louca: (Efeito.corteForte, 1.3),
-    Monstro.bola: (Efeito.rugido, 1.3),
-    Monstro.grimorio: (Efeito.papel, .6),
-    Monstro.lesma: (Efeito.gosma, .8),
-    Monstro.sofa: (Efeito.madeira, .8),
-    Monstro.hamburguer: (Efeito.mastigar, .8),
-    Monstro.insonia: (Efeito.fantasma, 1.2),
+    Monstro.ogro: (Efeito.rugido, .9),
+    Monstro.gargula: (Efeito.rugido, 1.15),
+    Monstro.golem: (Efeito.rugido, .7),
+    Monstro.andarilho: (Efeito.fantasma, .6),
+    Monstro.mimico: (Efeito.madeira, .6),
+    Monstro.bruxa: (Efeito.gosma, 1.2),
+    Monstro.campeao: (Efeito.pancada, .7),
+    Monstro.necromante: (Efeito.fantasma, .8),
+    Monstro.serpente: (Efeito.vento, 1.5),
+    Monstro.lobo: (Efeito.rugido, 1.4),
+    Monstro.carnical: (Efeito.mastigar, .8),
+    Monstro.alma: (Efeito.fantasma, 1.2),
     Monstro.carcereiro: (Efeito.rugido, .6),
   };
 }

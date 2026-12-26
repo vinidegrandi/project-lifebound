@@ -289,9 +289,9 @@ void main() {
     final f = ficha(5, rotinas.values.first, Classe.guerreiro);
     double sobra(Monstro m) => lutar(f, [m]).sobra;
     // O que rende mais XP é mais duro.
-    expect(sobra(Monstro.hamburguer), greaterThan(sobra(Monstro.lesma)));
-    expect(sobra(Monstro.lesma), greaterThan(sobra(Monstro.brutamontes)));
-    expect(sobra(Monstro.brutamontes), greaterThan(sobra(Monstro.grimorio)));
+    expect(sobra(Monstro.carnical), greaterThan(sobra(Monstro.serpente)));
+    expect(sobra(Monstro.serpente), greaterThan(sobra(Monstro.ogro)));
+    expect(sobra(Monstro.ogro), greaterThan(sobra(Monstro.necromante)));
   });
 
   test('a destreza faz o herói atacar mais vezes que o monstro', () {
@@ -303,7 +303,7 @@ void main() {
       }, nivel: 5);
       var (heroi, monstro) = (0, 0);
       for (var i = 0; i < 1000; i++) {
-        final golpes = Luta.simular(f, Monstro.porta, sorte: Random(i)).golpes;
+        final golpes = Luta.simular(f, Monstro.mimico, sorte: Random(i)).golpes;
         final ultimo = golpes.lastIndexWhere((g) => !g.doHeroi);
         for (final (n, g) in golpes.indexed.take(ultimo + 1)) {
           g.doHeroi ? heroi++ : monstro++;

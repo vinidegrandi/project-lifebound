@@ -103,13 +103,12 @@ class _VaoState extends State<_Vao> {
     ),
     // O rosto e o peito do monstro, que olha para a esquerda.
     PortaDeMonstro(:final monstro) => Rect.fromLTWH(
-      32,
+      // O focinho do lobo fica bem à frente do corpo.
+      monstro == Monstro.lobo ? 8 : 32,
       max(0, 90 - monstro.altura) +
           switch (monstro) {
-            // Os olhos destes ficam bem abaixo do alto do desenho.
-            Monstro.bota => 24,
-            Monstro.lesma => 18,
-            Monstro.insonia => 10,
+            // As velas da coroa sobem bem acima do rosto.
+            Monstro.necromante => 8,
             _ => 0,
           },
       56,
