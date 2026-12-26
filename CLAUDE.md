@@ -1,4 +1,4 @@
-# Lifebound (nome provisório)
+# Strivebound
 
 RPG idle de celular em pixel art medieval. O que a pessoa faz na vida real (academia, leitura, trabalho) fortalece um avatar, que luta sozinho contra monstros temáticos e enfrenta um boss por semana.
 
@@ -10,6 +10,7 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 
 ## Como trabalhar neste projeto
 
+- O jogo se chama Strivebound desde 26/12/2026. O nome antigo, Lifebound, continua no repositório, no endereço da página, no pacote do Dart e na chave do progresso salvo (`lifebound.v1`). Não troque esses: outra chave perderia o progresso de quem já joga, e outro endereço quebraria o ícone na tela de início.
 - Converse em português do Brasil.
 - Tecnologia: Flutter + Flame.
 - Primeira versão enxuta: siga a lista de "Primeira versão" do design e não adiante o que está em "Fica para depois".

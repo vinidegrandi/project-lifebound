@@ -1,4 +1,4 @@
-# Lifebound (nome provisório): design do jogo
+# Strivebound: design do jogo
 
 Resumo da conversa por voz de 23/12/2026. As ideias são iniciais: nas palavras do autor, nada está 100% decidido.
 O que veio do autor e o que foi sugestão do Claude está separado, para ficar fácil mudar.
@@ -397,7 +397,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 | Tema | Situação |
 |---|---|
-| Nome | Lifebound, provisório |
+| Nome | Strivebound, "ligado ao esforço", escolhido em 26/12/2026 no lugar de Lifebound, que já é um app de hábitos na App Store e na Google Play e uma marca nos EUA |
 | Tecnologia | Flutter + Flame, escolhida por voz em 23/12/2026 |
 | Visual | O pixel art atual, com golpes animados. Decidido em 24/12/2026, depois de comparar com outros dez estilos e com o neon |
 | Custo | Ferramentas e assets gratuitos ou open source; uso do Claude dentro do limite mensal |
@@ -407,7 +407,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
-- Nome definitivo. Lifebound é provisório; falta checar se já existe app ou marca com esse nome.
+- Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.

@@ -59,7 +59,7 @@ class _Aplicativo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Lifebound',
+    title: 'Strivebound',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       brightness: Brightness.dark,

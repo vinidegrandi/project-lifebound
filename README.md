@@ -1,4 +1,4 @@
-# Lifebound (nome provisório)
+# Strivebound
 
 RPG idle em pixel art medieval: o que você faz na vida real fortalece o herói, que luta sozinho.
 
