@@ -347,9 +347,9 @@ class Tarefa {
   Monstro get monstro => atividade != Atividade.trabalho
       ? atividade.monstro
       : switch (atributo) {
-          Atributo.forca => Monstro.tijolos,
-          Atributo.estamina => Monstro.bota,
-          _ => Monstro.papelada,
+          Atributo.forca => Monstro.golem,
+          Atributo.estamina => Monstro.andarilho,
+          _ => Monstro.gargula,
         };
 
   /// Com dias que variam, quantos dias seguidos dá para registrar antes de um

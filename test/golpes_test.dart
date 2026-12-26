@@ -32,7 +32,7 @@ void main() {
             nivel: 3,
             equipamento: Equipamento.inicial(arma.classe).com(arma),
           ),
-          Monstro.brutamontes,
+          Monstro.ogro,
           sorte: Random(i),
         ).golpes;
         final n = golpes.indexWhere((g) => g.especial);
@@ -118,9 +118,7 @@ void main() {
           arena.mount();
           final luta = Luta.amostra(avatar.equipamento);
           var fim = false;
-          unawaited(
-            arena.lutar(luta, Monstro.brutamontes).then((_) => fim = true),
-          );
+          unawaited(arena.lutar(luta, Monstro.ogro).then((_) => fim = true));
           var quadros = 0;
           while (!fim && quadros < 60 * 20) {
             await Future<void>.delayed(Duration.zero);

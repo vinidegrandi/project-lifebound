@@ -547,11 +547,7 @@ void main() {
     for (final arma in Arma.values) {
       final efeitos = <Golpe>[];
       for (var i = 0; i < 200; i++) {
-        final luta = Luta.simular(
-          com(arma),
-          Monstro.brutamontes,
-          sorte: Random(i),
-        );
+        final luta = Luta.simular(com(arma), Monstro.ogro, sorte: Random(i));
         efeitos.addAll(luta.golpes.where((g) => g.condicao != null));
       }
       // O raio só aumenta a chance de crítico.
