@@ -19,7 +19,15 @@ class Santuario extends Cena {
     required this.refugio,
     required this.avatar,
     this.trofeus = const {},
-  }) : super(centroX: 160, chaoY: 452, folga: 46, larguraMinima: 234);
+  }) : super(
+         centroX: 160,
+         chaoY: 452,
+         folga: folgaDoChao,
+         larguraMinima: larguraVista,
+       );
+
+  static const folgaDoChao = 46.0;
+  static const larguraVista = 234.0;
 
   final Refugio refugio;
   final Avatar avatar;
@@ -38,9 +46,14 @@ class Santuario extends Cena {
 
   static final _fogo = Vector2(104, 456);
 
-  void soltarBrasa() => world.add(
+  /// [altura]: até quantos pixels acima da lenha ela pode nascer.
+  void soltarBrasa({double altura = 0}) => world.add(
     _Brasa(
-      _fogo + Vector2(sorte.nextDouble() * 16 - 8, -18),
+      _fogo +
+          Vector2(
+            sorte.nextDouble() * 16 - 8,
+            -18 - sorte.nextDouble() * altura,
+          ),
       sorte.nextDouble() * pi * 2,
     ),
   );

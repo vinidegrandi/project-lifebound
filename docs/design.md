@@ -23,6 +23,15 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 5. **Assistir às lutas.** O personagem enfrenta monstros ligados ao que foi registrado.
 6. **Enfrentar o boss da semana.** O resultado depende de como foi a semana.
 
+### Logo e tela inicial
+
+Pedido do autor em 26/12/2026: uma logo para o jogo e uma tela inicial, com "PRESS TO START ou algo assim", no lugar da tela escrita "Carregando...". O desenho e os detalhes são proposta do Claude:
+
+- **Logo:** letras de ferro, frias em cima e em brasa embaixo, como se saíssem da forja. O "I" de STRIVE é uma espada que atravessa BOUND, e o pano vermelho amarrado no punho é o "bound", o que prende a pessoa ao próprio esforço.
+- **Carregando:** só a logo e a fogueira acesa no escuro. Quando o jogo fica pronto, o cenário aparece em volta delas.
+- **Tela inicial:** o refúgio da pessoa, na hora do dia, com o herói na fogueira, a logo no céu e "Toque para começar" piscando. Qualquer lugar da tela serve. A câmera desce e os botões do refúgio entram.
+- Ela aparece sempre que o jogo abre do zero, e não ao voltar de outro app. O toque também libera a música no iPhone.
+
 ### Santuário (hub)
 
 Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o clima do Firelink Shrine de Dark Souls 1. A arte é própria.
