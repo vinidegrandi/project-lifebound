@@ -521,10 +521,15 @@ class _FormularioState extends State<Formulario> {
         style: _texto,
       ),
     ] else ...[
-      Text(
-        'Cada atividade só abre nos dias marcados.\nDia perdido não volta.',
-        style: _texto,
-      ),
+      Text(switch (_rotina.tarefas.map((t) => t.agenda.vezes != null)) {
+        final variam when !variam.contains(true) =>
+          'Cada atividade só abre nos dias marcados.\nDia perdido não volta.',
+        final variam when !variam.contains(false) =>
+          'Cada atividade vale uma vez por dia, até completar a semana.',
+        _ =>
+          'Com dias fixos, a atividade só abre neles, e dia perdido não '
+              'volta. As outras valem uma vez por dia, até completar a semana.',
+      }, style: _texto),
     ],
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

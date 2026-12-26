@@ -5,8 +5,26 @@ import 'package:material_ui/material_ui.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'cena.dart';
+import 'expedicao.dart';
 import 'miniatura.dart';
+import 'rotina.dart';
 import 'visual.dart';
+
+/// O que ainda dá para registrar hoje, conforme a semana de cada atividade.
+String recadoDoDia(List<Semana> semanas, {bool masmorra = false}) {
+  final abertas = [
+    for (final s in semanas)
+      if (s.situacao == Situacao.aberta) s.tarefa.nome,
+  ];
+  final fim = masmorra ? 'A masmorra espera seu herói.' : 'Seu herói descansa.';
+  return switch (abertas) {
+    [] when semanas.any((s) => s.situacao == Situacao.feita) =>
+      'Tudo feito por hoje. $fim',
+    [] => 'Hoje é folga. $fim',
+    [final nome] => 'O que você fez hoje? Falta uma luta: $nome.',
+    _ => 'O que você fez hoje? Há ${abertas.length} lutas esperando.',
+  };
+}
 
 /// Os botões do refúgio: lutar em destaque, a lojinha e o que é do herói.
 class PainelSantuario extends StatelessWidget {
@@ -15,7 +33,10 @@ class PainelSantuario extends StatelessWidget {
     required this.avatar,
     required this.pontosLivres,
     required this.recado,
+    required this.temLuta,
+    required this.expedicao,
     required this.aoLutar,
+    required this.aoAbrirExpedicao,
     required this.aoAbrirLoja,
     required this.aoAbrirAtributos,
     required this.aoAbrirHeroi,
@@ -29,7 +50,12 @@ class PainelSantuario extends StatelessWidget {
 
   /// Frase no alto do painel.
   final String recado;
+
+  /// Se ainda falta registrar alguma atividade hoje.
+  final bool temLuta;
+  final AgendaDaExpedicao expedicao;
   final VoidCallback aoLutar;
+  final VoidCallback aoAbrirExpedicao;
   final VoidCallback aoAbrirLoja;
   final VoidCallback aoAbrirAtributos;
   final VoidCallback aoAbrirHeroi;
@@ -56,11 +82,32 @@ class PainelSantuario extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 6),
-      Botao(
-        rotulo: 'Lutar',
-        desenho: Desenhos.espadas,
-        principal: true,
-        aoTocar: aoLutar,
+      Row(
+        spacing: 12,
+        children: [
+          // O ouro fica no que a pessoa ainda tem para fazer hoje.
+          Expanded(
+            child: Botao(
+              rotulo: 'Lutar',
+              desenho: Desenhos.espadas,
+              principal: temLuta || !expedicao.podeEntrar,
+              aoTocar: aoLutar,
+            ),
+          ),
+          Expanded(
+            child: Botao(
+              rotulo: 'Expedição',
+              desenho: Desenhos.chama,
+              principal: !temLuta && expedicao.podeEntrar,
+              // Na versão de teste elas não acabam.
+              selo: expedicao.podeEntrar && !expedicao.progresso.teste
+                  ? expedicao.tochas
+                  : 0,
+              descricaoDoSelo: expedicao.tochas == 1 ? 'tocha' : 'tochas',
+              aoTocar: aoAbrirExpedicao,
+            ),
+          ),
+        ],
       ),
       const SizedBox(height: 14),
       Row(

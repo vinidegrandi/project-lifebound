@@ -128,9 +128,11 @@ class Lutador extends PositionComponent {
     _pinturaDoBrilho = _tingida(cor);
   }
 
-  void mostrarVida(int maxima) {
-    vida = _vidaMaxima = maxima;
-    _vidaNaBarra = maxima.toDouble();
+  /// Com [atual], a barra já começa com o que falta.
+  void mostrarVida(int maxima, [int? atual]) {
+    _vidaMaxima = maxima;
+    vida = atual ?? maxima;
+    _vidaNaBarra = vida.toDouble();
   }
 
   void esconderVida() => _vidaMaxima = 0;

@@ -80,6 +80,10 @@ Salvo comDuelo(
   )),
 );
 
+/// Uma conta rápida de quanto um herói vale na luta, para escolher compras.
+double poder(Ficha f) =>
+    f.dano * f.vida * f.velocidade * (100 + f.critico).toDouble();
+
 void main() {
   group('o boss vem na folga de cada pessoa', () {
     test('o fim de semana, para quem trabalha de segunda a sexta', () {
@@ -185,6 +189,16 @@ void main() {
       expect(agenda.proxima!.inicio, DateTime(2027, 1, 16));
       expect(AgendaDoBoss(depois, dia(7)).feito, isNull);
     }
+  });
+
+  test('uma luta com data no futuro não fecha as visitas de antes', () {
+    final s = comDuelo(Salvo(rotina: rotina()), 19, venceu: true);
+    // A data do celular foi adiantada duas semanas e voltou.
+    expect(abertura(s), '.....BB .....BB');
+    // Voltar um dia dentro da mesma visita não dá outra tentativa.
+    expect(AgendaDoBoss(s, dia(19)).aberta, isNull);
+    final domingo = comDuelo(Salvo(rotina: rotina()), 6, venceu: false);
+    expect(AgendaDoBoss(domingo, dia(5)).aberta, isNull);
   });
 
   test('cada mês tem o seu boss, e quem perde tem a revanche', () {
@@ -439,10 +453,10 @@ void main() {
           for (final vaga in Vaga.values) {
             for (final item in itensDaLoja(classe, vaga)) {
               if (p.tem(item) || item.preco > p.moedas) continue;
-              final novo = veste.com(item);
               final ganho =
-                  (100 + novo.arma.dano) * (100 + novo.vida) -
-                  (100 + veste.arma.dano) * (100 + veste.vida);
+                  poder(Ficha.de(p, s.avatar!.vestindo(veste.com(item)))) /
+                      poder(Ficha.de(p, s.avatar!.vestindo(veste))) -
+                  1;
               final nota = ganho / item.preco;
               if (nota > (melhor?.$1 ?? 0)) melhor = (nota, item);
             }
@@ -627,5 +641,35 @@ void main() {
     expect(find.text('7 dias'), findsOneWidget);
     await abrir(Salvo(rotina: rotina(trabalho: const Agenda({}, vezes: 5))), 1);
     expect(find.text('até dom'), findsOneWidget);
+  });
+
+  test('na versão de teste, o boss escolhido espera sempre, no nível dela', () {
+    final s = Salvo(
+      rotina: rotina(),
+      progresso: const Progresso([]).paraTeste.comNivel(12),
+      bossDeTeste: Boss.hidra,
+    );
+    for (var d = 0; d < 7; d++) {
+      final agenda = AgendaDoBoss(s, dia(d));
+      final visita = agenda.aberta!;
+      final forca = forcaDoBoss(s, visita);
+      expect(
+        (agenda.boss, FichaDoBoss(agenda.boss, forca).nivel),
+        (Boss.hidra, 12),
+      );
+      final depois = AgendaDoBoss(
+        s.com(
+          progresso: s.progresso.comDuelo((
+            boss: Boss.hidra,
+            quando: dia(d),
+            forca: forca,
+            venceu: false,
+            sobra: 10,
+          )),
+        ),
+        dia(d),
+      );
+      expect((depois.aberta != null, depois.feito), (true, null));
+    }
   });
 }

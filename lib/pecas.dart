@@ -100,6 +100,26 @@ class Cabecalho extends StatelessWidget {
   );
 }
 
+/// Liga e desliga a luta em dobro. Fica ao lado do recado, durante a luta.
+class BotaoDaPressa extends StatelessWidget {
+  const BotaoDaPressa({super.key, required this.ligada, required this.aoTocar});
+
+  final bool ligada;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => Ladrilho(
+    rotulo: 'Duas vezes mais rápido',
+    marcado: ligada,
+    aoTocar: aoTocar,
+    child: SizedBox(
+      width: 52,
+      height: Cabecalho.altura,
+      child: Center(child: Text('2x', style: Letras.nome.copyWith(height: 1))),
+    ),
+  );
+}
+
 /// Tecla quadrada só com um ícone.
 class BotaoDeIcone extends StatelessWidget {
   const BotaoDeIcone({
@@ -108,6 +128,7 @@ class BotaoDeIcone extends StatelessWidget {
     required this.desenho,
     required this.aoTocar,
     this.velocidade = 1,
+    this.repete = false,
   });
 
   static const lado = 44.0;
@@ -119,11 +140,15 @@ class BotaoDeIcone extends StatelessWidget {
   /// Mais agudo ao pôr, mais grave ao tirar.
   final double velocidade;
 
+  /// Ver [Apertavel.repete].
+  final bool repete;
+
   @override
   Widget build(BuildContext context) => Apertavel(
     rotulo: rotulo,
     aoTocar: aoTocar,
     velocidade: velocidade,
+    repete: repete,
     construir: (apertado) => SizedBox.square(
       dimension: lado,
       child: Tecla(
@@ -566,23 +591,35 @@ class Janela extends StatelessWidget {
   );
 }
 
+/// Quantas letras o campo tem e quantas cabem. O do Flutter é lido em inglês.
+Widget contador(
+  BuildContext context, {
+  required int currentLength,
+  required int? maxLength,
+  required bool isFocused,
+}) => Text(
+  '$currentLength/$maxLength',
+  semanticsLabel: switch (maxLength! - currentLength) {
+    0 => 'Não cabem mais letras',
+    1 => 'Cabe mais 1 letra',
+    final restam => 'Cabem mais $restam letras',
+  },
+  style: Letras.texto,
+);
+
 /// Aparência de todo campo em que a pessoa escreve.
-/// Com [conta], mostra quantas letras ainda cabem.
-InputDecoration campoDeTexto({required String dica, bool conta = false}) =>
-    InputDecoration(
-      hintText: dica,
-      hintStyle: Letras.nome.copyWith(color: Cores.apagado),
-      counterText: conta ? null : '',
-      counterStyle: Letras.texto,
-      filled: true,
-      fillColor: Cores.noite,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      enabledBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: Cores.apagado, width: umPixel),
-      ),
-      focusedBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.zero,
-        borderSide: BorderSide(color: Cores.bronze, width: umPixel),
-      ),
-    );
+InputDecoration campoDeTexto({required String dica}) => InputDecoration(
+  hintText: dica,
+  hintStyle: Letras.nome.copyWith(color: Cores.apagado),
+  filled: true,
+  fillColor: Cores.noite,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+  enabledBorder: const OutlineInputBorder(
+    borderRadius: BorderRadius.zero,
+    borderSide: BorderSide(color: Cores.apagado, width: umPixel),
+  ),
+  focusedBorder: const OutlineInputBorder(
+    borderRadius: BorderRadius.zero,
+    borderSide: BorderSide(color: Cores.bronze, width: umPixel),
+  ),
+);

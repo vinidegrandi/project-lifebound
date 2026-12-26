@@ -174,19 +174,30 @@ class AgendaDoBoss {
   /// Sobram pelo menos dois dias de semana entre uma visita e outra.
   static const maisLonga = 5;
 
-  List<Duelo> get _duelos => salvo.progresso.duelos;
+  /// Sem os que têm data depois de hoje: a data do celular foi adiantada e
+  /// voltou, e eles não podem fechar as visitas que ainda vêm.
+  late final List<Duelo> _duelos = [
+    for (final d in salvo.progresso.duelos)
+      if (diasAte(d.quando, hoje) >= 0) d,
+  ];
 
   /// Se o boss está esperando o herói agora.
-  Visita? get aberta => switch (_visitaEm(hoje)) {
-    final visita? when _duelosEm(visita).isEmpty => visita,
-    _ => null,
-  };
+  ///
+  /// Na versão de teste, ele espera sempre, e dá para enfrentar de novo.
+  Visita? get aberta => salvo.teste
+      ? Visita(hoje, hoje)
+      : switch (_visitaEm(hoje)) {
+          final visita? when _duelosEm(visita).isEmpty => visita,
+          _ => null,
+        };
 
   /// A luta desta visita, se já aconteceu.
-  Duelo? get feito => switch (_visitaEm(hoje)) {
-    final visita? => _duelosEm(visita).lastOrNull,
-    _ => null,
-  };
+  Duelo? get feito => salvo.teste
+      ? null
+      : switch (_visitaEm(hoje)) {
+          final visita? => _duelosEm(visita).lastOrNull,
+          _ => null,
+        };
 
   /// A primeira visita depois da de hoje. Nula só se a rotina não existir.
   Visita? get proxima {
@@ -200,10 +211,11 @@ class AgendaDoBoss {
   /// O que está aqui, o que acabou de ser enfrentado ou o próximo. Quem perdeu
   /// tem a revanche, mesmo que o mês já tenha virado.
   Boss get boss {
+    if (salvo.teste) return salvo.bossDeTeste ?? Boss.doMes(hoje);
     final visita = _visitaEm(hoje) ?? proxima;
     if (visita == null) return Boss.doMes(hoje);
     if (_duelosEm(visita).lastOrNull case final feito?) return feito.boss;
-    final ultimo = _duelos.lastOrNull;
+    final ultimo = salvo.progresso.duelos.lastOrNull;
     return ultimo == null || ultimo.venceu
         ? Boss.doMes(visita.inicio)
         : ultimo.boss;
@@ -228,8 +240,11 @@ class AgendaDoBoss {
     );
   }
 
-  Iterable<Duelo> _duelosEm(Visita v) =>
-      _duelos.where((d) => diasAte(v.inicio, d.quando) >= 0);
+  /// Conta também um de amanhã: voltar a data no meio da visita não dá outra
+  /// tentativa.
+  Iterable<Duelo> _duelosEm(Visita v) => salvo.progresso.duelos.where(
+    (d) => diasAte(v.inicio, d.quando) >= 0 && diasAte(d.quando, v.fim) >= 0,
+  );
 
   Visita? _visitaEm(DateTime dia) {
     final rotina = salvo.rotinaEm(dia);
@@ -347,7 +362,10 @@ int xpDaSemana(Rotina rotina) => rotina.tarefas.fold(
 /// vitória traz outro com 1,4 semana a mais. Quem perde encontra o mesmo, e a
 /// partir da terceira derrota seguida ele volta mais fraco. Assim, o que a
 /// pessoa faz na semana decide a luta em qualquer nível.
+///
+/// Na versão de teste, ele acompanha o nível escolhido.
 int forcaDoBoss(Salvo salvo, Visita visita) {
+  if (salvo.teste) return salvo.progresso.xpTotal;
   final rotina = salvo.rotinaEm(visita.inicio)!;
   final semana = xpDaSemana(rotina);
   final duelos = salvo.progresso.duelos;

@@ -6,11 +6,14 @@ import 'package:lifebound/arte_itens.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
+import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/momento.dart';
+import 'package:lifebound/orientacao.dart';
 import 'package:lifebound/painel_ajustes.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/painel_heroi.dart';
@@ -554,11 +557,77 @@ void main() {
       expect(efeitos.isNotEmpty, aparece, reason: arma.name);
       expect(efeitos.every((g) => g.condicao == arma.condicao), isTrue);
     }
-    // 25% a mais de dano, e 16% a mais de vida.
+    // 25% a mais de dano, e 18% a mais de vida.
     expect(com(Arma.espada).dano, 25);
     expect(com(Arma.montante).dano, 31);
     expect(com(Arma.espada).vida, 210);
-    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 244);
+    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 248);
+  });
+
+  test('cada lugar do corpo fortalece sempre o mesmo atributo', () {
+    for (final classe in Classe.values) {
+      Ficha com(Equipamento e) =>
+          Ficha(const {}, nivel: 10, classe: classe, equipamento: e);
+      final inicial = Equipamento.inicial(classe);
+      final antes = com(inicial);
+      for (final vaga in Vaga.values) {
+        if (vaga == Vaga.arma) continue;
+        var ultimo = 0;
+        for (final item in itensDaLoja(classe, vaga).cast<Peca>()) {
+          final atributo = switch (vaga) {
+            // A força não muda nada no feiticeiro.
+            Vaga.cabeca when classe.usaMagia => Atributo.inteligencia,
+            Vaga.cabeca => Atributo.forca,
+            Vaga.pernas => Atributo.inteligencia,
+            Vaga.pes => Atributo.destreza,
+            _ => Atributo.estamina,
+          };
+          expect(item.atributo, atributo, reason: item.nome);
+          expect(item.valor, item.inicial ? 0 : greaterThan(ultimo));
+          ultimo = item.valor;
+          if (item.inicial) continue;
+          // E muda na luta só o que é dele.
+          final f = com(inicial.com(item));
+          final muda = {
+            if (f.dano > antes.dano) 'dano',
+            if (f.critico > antes.critico) 'crítico',
+            if (f.velocidade > antes.velocidade) 'velocidade',
+            if (f.vida > antes.vida) 'vida',
+          };
+          expect(muda, switch (atributo) {
+            Atributo.forca => {'dano'},
+            // Na primeira peça do feiticeiro, o crítico pode ficar só no
+            // arredondamento.
+            Atributo.inteligencia when classe.usaMagia => {
+              'dano',
+              if (f.critico > antes.critico) 'crítico',
+            },
+            Atributo.inteligencia => {'crítico'},
+            Atributo.destreza => {'velocidade'},
+            Atributo.estamina => {'vida'},
+          }, reason: item.nome);
+        }
+      }
+    }
+  });
+
+  test('o rogue ganha pela quantidade de golpes, e não pela força deles', () {
+    Ficha com(Classe classe, [Atributo? a]) => Ficha(
+      {for (final x in Atributo.values) x: x == a ? 65 : 25},
+      nivel: 8,
+      classe: classe,
+      equipamento: Equipamento.inicial(classe),
+    );
+    int porMinuto(Ficha f) => f.dano * f.velocidade;
+    final antes = porMinuto(com(Classe.rogue));
+    final forca = porMinuto(com(Classe.rogue, Atributo.forca)) - antes;
+    final destreza = porMinuto(com(Classe.rogue, Atributo.destreza)) - antes;
+    expect(destreza, greaterThan(2 * forca));
+    for (final outra in Classe.values) {
+      if (outra == Classe.rogue) continue;
+      expect(com(outra).velocidade, lessThan(com(Classe.rogue).velocidade));
+      expect(com(outra).dano, greaterThan(com(Classe.rogue).dano));
+    }
   });
 
   test('os esportes de agilidade passam a dar destreza', () {
@@ -759,7 +828,10 @@ void main() {
                   recado:
                       'O que você fez hoje? Registre e veja seu herói lutar. '
                       'Novo refúgio no nível 13.',
+                  temLuta: true,
+                  expedicao: AgendaDaExpedicao(comTreinos(pontos), dia(0)),
                   aoLutar: () => toques.add('lutar'),
+                  aoAbrirExpedicao: () => toques.add('expedição'),
                   aoAbrirLoja: () => toques.add('loja'),
                   aoAbrirAtributos: () => toques.add('atributos'),
                   aoAbrirHeroi: () => toques.add('herói'),
@@ -780,6 +852,7 @@ void main() {
       await abrir(largura);
       for (final rotulo in [
         'Lutar',
+        pontos == 0 ? 'Expedição' : 'Expedição, 3 tochas',
         'Loja',
         pontos == 0 ? 'Atributos' : 'Atributos, 3 para distribuir',
         'Meu herói',
@@ -788,27 +861,52 @@ void main() {
         await tester.tap(find.bySemanticsLabel(rotulo));
         await tester.pump();
       }
-      expect(toques, ['lutar', 'loja', 'atributos', 'herói', 'rotina']);
+      expect(toques, [
+        'lutar',
+        'expedição',
+        'loja',
+        'atributos',
+        'herói',
+        'rotina',
+      ]);
     }
   });
 
-  testWidgets('os ajustes pulam o dia e só apagam se houver o que apagar', (
+  testWidgets('os ajustes trocam de versão, e os atalhos são só da de teste', (
     tester,
   ) async {
-    var pulos = 0;
-    var apagou = false;
-    Future<void> abrir({required bool temRegistros}) => tester.pumpWidget(
+    final toques = <Object>[];
+    Future<void> abrir({
+      required bool teste,
+      bool temRegistros = false,
+      int diasPulados = 0,
+      int nivel = 7,
+    }) => tester.pumpWidget(
       MaterialApp(
         theme: _comALetraDoJogo,
         home: Material(
           child: Center(
             child: SizedBox(
               width: 280,
-              height: PainelAjustes.altura - 20,
+              height:
+                  PainelAjustes.altura(
+                    2000,
+                    teste: teste,
+                    diasPulados: diasPulados,
+                  ) -
+                  20,
               child: PainelAjustes(
+                teste: teste,
+                aoTrocarDeVersao: toques.add,
+                nivel: nivel,
+                aoMudarDeNivel: toques.add,
+                boss: Boss.hidra,
+                aoEscolherBoss: toques.add,
                 agora: DateTime(2026, 12, 30),
-                aoPularDia: () => pulos++,
-                aoRecomecar: temRegistros ? () => apagou = true : null,
+                aoPularDia: () => toques.add('pular'),
+                diasPulados: diasPulados,
+                aoVoltarParaHoje: () => toques.add('voltar'),
+                aoRecomecar: temRegistros ? () => toques.add('apagar') : null,
                 aoVoltar: () {},
               ),
             ),
@@ -816,16 +914,300 @@ void main() {
         ),
       ),
     );
+    Future<void> tocar(String rotulo) async {
+      final botao = find.bySemanticsLabel(rotulo).last;
+      await tester.ensureVisible(botao);
+      await tester.pump();
+      await tester.tap(botao);
+    }
 
-    await abrir(temRegistros: false);
+    await abrir(teste: false);
+    for (final so in ['Nível', 'Boss', 'Pular um dia', 'Recomeçar']) {
+      expect(find.text(so), findsNothing);
+    }
+    await tocar('Versão de teste');
+
+    await abrir(teste: true);
     expect(find.textContaining('quarta, 30/12'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Pular'));
-    await tester.tap(find.bySemanticsLabel('Apagar'));
-    expect((pulos, apagou), (1, false));
+    await tocar('Versão final');
+    await tocar('Subir um nível');
+    await tocar('Descer um nível');
+    await tocar(Boss.dragao.nome);
+    await tocar('Pular');
+    await tocar('Apagar');
+    expect(toques, [true, false, 8, 6, Boss.dragao, 'pular']);
+    expect(find.text('Voltar para hoje'), findsNothing);
 
-    await abrir(temRegistros: true);
-    await tester.tap(find.bySemanticsLabel('Apagar'));
-    expect(apagou, isTrue);
+    toques.clear();
+    await abrir(teste: true, nivel: 1);
+    await tocar('Descer um nível');
+    await abrir(teste: true, nivel: Progresso.nivelMaximoDeTeste);
+    await tocar('Subir um nível');
+    for (final (dias, texto) in [(1, '1 dia à'), (120, '120 dias à')]) {
+      await abrir(teste: true, temRegistros: true, diasPulados: dias);
+      expect(find.textContaining(texto), findsOneWidget);
+    }
+    await tocar('Voltar');
+    await tocar('Apagar');
+    expect(toques, ['voltar', 'apagar']);
+  });
+
+  test('na versão de teste, nada falta e o nível é à escolha', () {
+    final p = comTreinos(10).paraTeste;
+    expect(p.nivel, comTreinos(10).nivel);
+    for (final n in [30, 1, 8, Progresso.nivelMaximoDeTeste]) {
+      expect((p.comNivel(n).nivel, p.comNivel(n).xp), (n, 0));
+      expect(p.comNivel(n).comNivel(2).nivel, 2);
+    }
+    // Continua subindo com os registros.
+    var sobe = p.comNivel(2);
+    for (final r in comTreinos(8).registros) {
+      sobe = sobe.comRegistro(
+        Tarefa(atividade: r.atividade, agenda: const Agenda(todosOsDias)),
+        r.quando,
+      );
+    }
+    expect(sobe.nivel, 3);
+    for (final c in Classe.values) {
+      for (final v in Vaga.values) {
+        expect(itensDaLoja(c, v).every(p.tem), isTrue);
+      }
+    }
+    final forte = p.comPontos({Atributo.forca: 500});
+    expect(forte.distribuidos[Atributo.forca], 500);
+    final fraco = forte.comPontos({Atributo.forca: -400});
+    expect(fraco.distribuidos[Atributo.forca], 100);
+    expect(fraco.pontosLivres, p.pontosLivres);
+  });
+
+  test('a versão de teste fica salva à parte, sem mexer na final', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final jogo = Salvo(progresso: comTreinos(5), nome: 'Ana');
+    await jogo.salvar();
+    expect(await Salvo.carregarTeste(), isNull);
+    expect(await Salvo.estavaEmTeste(), isFalse);
+
+    await Salvo.lembrarDoTeste(true);
+    await jogo
+        .com(
+          progresso: jogo.progresso.paraTeste.comNivel(20),
+          nome: 'Teste',
+          bossDeTeste: Boss.dragao,
+        )
+        .salvar();
+    expect(await Salvo.estavaEmTeste(), isTrue);
+    final teste = (await Salvo.carregarTeste())!;
+    expect((teste.teste, teste.progresso.nivel), (true, 20));
+    expect((teste.nome, teste.bossDeTeste), ('Teste', Boss.dragao));
+
+    final volta = await Salvo.carregar();
+    expect((volta.teste, volta.nome), (false, 'Ana'));
+    expect(volta.progresso.nivel, jogo.progresso.nivel);
+    expect(volta.progresso.moedas, jogo.progresso.moedas);
+
+    // Estragada, ela recomeça da cópia, sem perguntar nada.
+    await SharedPreferencesAsync().setString('lifebound.v1.teste', '{');
+    expect(await Salvo.carregarTeste(), isNull);
+  });
+
+  test('o refúgio diz o que falta registrar hoje', () {
+    final treino = tarefa(Atividade.academia, agenda: const Agenda({1}));
+    final leitura = tarefa(Atividade.leitura, agenda: const Agenda({1, 2}));
+    String em(int d, [Progresso p = const Progresso([])]) => recadoDoDia([
+      for (final t in [treino, leitura]) Semana(t, p.registros, dia(0), dia(d)),
+    ]);
+    expect(em(0), contains('2 lutas'));
+    final umaFeita = const Progresso([]).comRegistro(treino, dia(0));
+    expect(em(0, umaFeita), contains('uma luta: ${leitura.nome}'));
+    expect(
+      em(0, umaFeita.comRegistro(leitura, dia(0))),
+      contains('Tudo feito'),
+    );
+    expect(em(2), contains('folga'));
+    expect(
+      recadoDoDia([Semana(treino, const [], dia(0), dia(2))], masmorra: true),
+      'Hoje é folga. A masmorra espera seu herói.',
+    );
+  });
+
+  group('quando os dados salvos se estragam', () {
+    const chave = 'lifebound.v1';
+    late SharedPreferencesAsync guardado;
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      guardado = SharedPreferencesAsync();
+    });
+
+    test('o jogo volta para a cópia da última vez que abriu', () async {
+      await Salvo(nome: 'Aldo', progresso: comTreinos(3)).salvar();
+      expect((await Salvo.carregar()).recuperado, isFalse);
+      await guardado.setString(chave, '{"registros": [');
+      final salvo = await Salvo.carregar();
+      expect((salvo.nome, salvo.recuperado), ('Aldo', true));
+      expect(salvo.progresso.registros, hasLength(3));
+      expect(salvo.com(som: false).recuperado, isFalse);
+      // Da próxima vez, ele abre sem aviso, e o que estragou continua à parte.
+      expect((await Salvo.carregar()).recuperado, isFalse);
+      expect(await guardado.getString('$chave.danificado'), '{"registros": [');
+
+      // O navegador lê como vazio o que nem texto é mais.
+      await guardado.remove(chave);
+      expect((await Salvo.carregar()).nome, 'Aldo');
+    });
+
+    test('sem cópia, avisa em vez de começar do zero', () async {
+      await guardado.setString(chave, '[]');
+      await expectLater(Salvo.carregar(), throwsA(isA<ProgressoDanificado>()));
+      expect(await guardado.getString(chave), '[]');
+    });
+  });
+
+  testWidgets('com o celular virado, o jogo continua em pé', (tester) async {
+    final angulo = ValueNotifier(0);
+    late MediaQueryData visto;
+    final chave = GlobalKey();
+    Future<void> abrir(Size tela, FakeViewPadding margem) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = tela
+        ..padding = margem
+        ..viewPadding = margem;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (_, filho) => SempreEmPe(angulo: angulo, child: filho!),
+          home: Builder(
+            builder: (context) {
+              visto = MediaQuery.of(context);
+              return Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(key: chave, width: 10, height: 10),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    addTearDown(tester.view.reset);
+    Offset alto() => tester.getCenter(find.byKey(chave));
+
+    await abrir(const Size(390, 844), const FakeViewPadding(top: 47));
+    expect(alto(), offsetMoreOrLessEquals(const Offset(195, 5)));
+
+    // O recorte fica do lado para onde foi o alto do celular.
+    angulo.value = 90;
+    await abrir(const Size(844, 390), const FakeViewPadding(left: 47));
+    expect(alto(), offsetMoreOrLessEquals(const Offset(5, 195)));
+    expect(visto.size, const Size(390, 844));
+    expect(visto.padding, const EdgeInsets.only(top: 47));
+
+    angulo.value = 270;
+    await abrir(const Size(844, 390), const FakeViewPadding(right: 47));
+    expect(alto(), offsetMoreOrLessEquals(const Offset(839, 195)));
+    expect(visto.padding, const EdgeInsets.only(top: 47));
+
+    // Em um tablet deitado cabe a coluna em pé: nada gira.
+    await abrir(const Size(1180, 820), FakeViewPadding.zero);
+    expect(alto(), offsetMoreOrLessEquals(const Offset(590, 5)));
+  });
+
+  test('o dia do jogo vira às 4h, e não à meia-noite', () {
+    final t = tarefa(Atividade.academia, agenda: const Agenda({2}));
+    Situacao as(int d, int hora, int minuto) => Semana(
+      t,
+      const [],
+      dia(0),
+      tempoDoJogo(DateTime(2026, 12, 21 + d, hora, minuto)),
+    ).situacao;
+    // O treino de terça, dia 22.
+    expect(as(1, 3, 59), Situacao.folga);
+    expect(as(1, 4, 0), Situacao.aberta);
+    expect(as(1, 23, 59), Situacao.aberta);
+    expect(as(2, 0, 30), Situacao.aberta);
+    expect(as(2, 3, 59), Situacao.aberta);
+    expect(as(2, 4, 0), Situacao.folga);
+    // Na virada do ano e com dias pulados.
+    expect(tempoDoJogo(DateTime(2027, 1, 1, 2)), DateTime(2026, 12, 31, 22));
+    expect(
+      tempoDoJogo(DateTime(2026, 12, 31, 12), pulados: 2),
+      DateTime(2027, 1, 2, 8),
+    );
+  });
+
+  test('voltar para hoje desfaz os dias pulados sem tirar nada', () {
+    final rotina = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.aposentado,
+      habitos: const {Atividade.leitura},
+    );
+    final t = rotina.tarefas.single;
+    // Quinta-feira. Registrou de segunda a quarta e pulou dez dias, com um
+    // registro em cada um e dois bosses.
+    final relogio = dia(3);
+    var p = const Progresso([]);
+    for (var d = 0; d < 14; d++) {
+      if (d != 3) p = p.comRegistro(t, dia(d));
+    }
+    for (final d in [5, 12]) {
+      p = p.comDuelo((
+        boss: Boss.relogio,
+        quando: dia(d),
+        forca: 500 + d,
+        venceu: true,
+        sobra: 0,
+      ));
+    }
+    final antes = Salvo(progresso: p, diasPulados: 10, rotina: rotina);
+    final s = antes.semDiasPulados(relogio);
+    expect(s.diasPulados, 0);
+    expect(s.progresso.registros, hasLength(13));
+    expect(
+      (s.progresso.nivel, s.progresso.xp, s.progresso.moedas),
+      (p.nivel, p.xp, p.moedas),
+    );
+    expect(s.progresso.trofeus, p.trofeus);
+    expect(s.progresso.duelos.last.forca, 512);
+    // Os dias de verdade ficam, e hoje e os próximos abrem.
+    final registros = s.progresso.registros;
+    Semana em(int d) => Semana(t, registros, rotina.desde, dia(d));
+    expect(em(3).casas, [
+      Casa.feita,
+      Casa.feita,
+      Casa.feita,
+      Casa.marcada,
+      Casa.marcada,
+      Casa.marcada,
+      Casa.marcada,
+    ]);
+    expect(em(3).situacao, Situacao.aberta);
+    // E o boss volta a abrir já na folga desta semana.
+    expect(AgendaDoBoss(antes.com(diasPulados: 0), dia(5)).aberta, isNull);
+    expect(AgendaDoBoss(s, dia(5)).aberta, isNotNull);
+  });
+
+  test('voltar para hoje também traz a rotina de volta', () {
+    Rotina de(int d) => Rotina(
+      desde: dia(d),
+      ocupacao: Ocupacao.aposentado,
+      habitos: const {Atividade.leitura},
+    );
+    // Hoje é quinta. As respostas foram dadas num dia pulado.
+    final nova = Salvo(diasPulados: 20, rotina: de(20));
+    expect(nova.semDiasPulados(dia(3)).rotina!.desde, tempoDoJogo(dia(3)));
+    // Uma troca que já valia continua, e uma que esperava ainda espera.
+    Troca troca(int inicio) => (rotina: de(0), inicio: dia(inicio));
+    final valia = Salvo(diasPulados: 10, rotina: de(0), troca: troca(7));
+    expect(valia.semDiasPulados(dia(3)).troca!.inicio, DateTime(2026, 12, 24));
+    final espera = Salvo(diasPulados: 10, rotina: de(0), troca: troca(14));
+    expect(espera.semDiasPulados(dia(3)).troca!.inicio, DateTime(2026, 12, 28));
+    // Antes da virada, à 1h de quinta, hoje ainda é quarta.
+    expect(
+      valia.semDiasPulados(DateTime(2026, 12, 24, 1)).troca!.inicio,
+      DateTime(2026, 12, 23),
+    );
   });
 
   testWidgets('só gasta os pontos depois de confirmar', (tester) async {
@@ -855,12 +1237,90 @@ void main() {
     }
     await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
     await tester.pump();
-    // 16 de base e 9 de inteligência, com 30% a mais do feiticeiro.
-    expect(find.textContaining('Magia 33'), findsOneWidget);
+    // 16 de base e 5 de inteligência, mais 3 pelos 4 pontos, com 30% a mais.
+    expect(find.textContaining('Magia 31'), findsOneWidget);
     expect(find.text('1 ponto livre'), findsOneWidget);
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));
     expect(confirmado![Atributo.inteligencia], 4);
+  });
+
+  testWidgets('na versão de teste, os pontos vão de 10 em 10 e voltam', (
+    tester,
+  ) async {
+    Map<Atributo, int>? confirmado;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 390,
+            height: PainelAtributos.altura,
+            child: PainelAtributos(
+              progresso: comTreinos(4).paraTeste
+                  .comPontos({Atributo.forca: 14}),
+              avatar: const Avatar(),
+              aoConfirmar: (p) => confirmado = p,
+              aoVoltar: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    // Só há 14 para tirar, e o quarto toque não faz nada.
+    for (final rotulo in [
+      'Pôr ponto em Destreza',
+      for (var i = 0; i < 4; i++) 'Tirar ponto de Força',
+    ]) {
+      await tester.tap(find.bySemanticsLabel(rotulo));
+      await tester.pump();
+    }
+    await tester.tap(find.bySemanticsLabel('Confirmar'));
+    expect(confirmado![Atributo.destreza], 10);
+    expect(confirmado![Atributo.forca], -14);
+  });
+
+  testWidgets('segurar o botão põe vários pontos, até acabarem', (
+    tester,
+  ) async {
+    Map<Atributo, int>? confirmado;
+    final progresso = comTreinos(40);
+    final livres = progresso.pontosLivres;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 390,
+            height: PainelAtributos.altura,
+            child: PainelAtributos(
+              progresso: progresso,
+              avatar: const Avatar(),
+              aoConfirmar: (p) => confirmado = p,
+              aoVoltar: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final por = find.bySemanticsLabel('Pôr ponto em Força');
+    Future<void> segurar(int repeticoes) async {
+      final dedo = await tester.startGesture(tester.getCenter(por));
+      await tester.pump(const Duration(milliseconds: 510));
+      for (var i = 0; i < repeticoes; i++) {
+        await tester.pump(const Duration(milliseconds: 90));
+      }
+      await dedo.up();
+      await tester.pump();
+    }
+
+    await segurar(4);
+    expect(find.text('${livres - 5} pontos livres'), findsOneWidget);
+    // Soltou: não anda mais.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('${livres - 5} pontos livres'), findsOneWidget);
+    await segurar(livres + 5);
+    expect(find.text('0 pontos livres'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Confirmar'));
+    expect(confirmado![Atributo.forca], livres);
   });
 
   testWidgets('o formulário só avança com resposta e monta a rotina', (

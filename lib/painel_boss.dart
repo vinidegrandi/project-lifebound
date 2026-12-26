@@ -27,11 +27,14 @@ class BotaoDoBoss extends StatelessWidget {
   final AgendaDoBoss agenda;
   final VoidCallback aoTocar;
 
-  /// Em telas de densidade 3, cada pixel do rosto ocupa quatro.
-  static const _rosto = Size(56 * 4 / 3, 60 * 4 / 3);
+  /// Em telas de densidade 3, cada pixel do rosto ocupa quatro. Em telas
+  /// estreitas ele é menor, para não cobrir os troféus.
+  static Size _rostoEm(double largura) =>
+      const Size(56, 60) * (largura < 360 ? 1 : 4 / 3);
 
   @override
   Widget build(BuildContext context) {
+    final rosto = _rostoEm(MediaQuery.sizeOf(context).width);
     final aberto = agenda.aberta != null;
     final proxima = agenda.proxima;
     final faltam = proxima == null ? 0 : diasAte(agenda.hoje, proxima.inicio);
@@ -54,7 +57,7 @@ class BotaoDoBoss extends StatelessWidget {
           decoration: ShapeDecoration(shape: const BordaPixel(), color: borda),
           padding: const EdgeInsets.all(umPixel),
           child: Container(
-            width: _rosto.width,
+            width: rosto.width,
             clipBehavior: Clip.hardEdge,
             decoration: ShapeDecoration(
               shape: const BordaPixel(),
@@ -65,8 +68,8 @@ class BotaoDoBoss extends StatelessWidget {
               children: [
                 Image.asset(
                   'assets/images/${agenda.boss.rosto}',
-                  width: _rosto.width,
-                  height: _rosto.height,
+                  width: rosto.width,
+                  height: rosto.height,
                   fit: BoxFit.fill,
                   filterQuality: FilterQuality.none,
                   // Longe, ele ainda está na sombra.
@@ -152,7 +155,9 @@ class PainelBoss extends StatelessWidget {
       const SizedBox(height: 10),
       Text(
         aberta != null
-            ? '${_ate(aberta)} É uma tentativa só.'
+            ? agenda.salvo.teste
+                  ? 'Na versão de teste, dá para enfrentar quantas vezes quiser.'
+                  : '${_ate(aberta)} É uma tentativa só.'
             : proxima == null
             ? ''
             : proxima.certa
@@ -248,7 +253,9 @@ class PainelBoss extends StatelessWidget {
                   ],
                 ),
               Text(
-                d.venceu
+                agenda.salvo.teste
+                    ? 'Na versão de teste, ele já está esperando de novo.'
+                    : d.venceu
                     ? 'O próximo chega$volta, mais forte.'
                     : derrotas < 3
                     ? '$ela volta$volta, com a mesma força.'

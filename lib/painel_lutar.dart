@@ -16,8 +16,10 @@ class PainelLutar extends StatelessWidget {
     required this.semanas,
     required this.agora,
     required this.lutando,
+    required this.rapido,
     required this.mensagem,
     this.vencida,
+    required this.aoMudarPressa,
     required this.aoEscolher,
     required this.aoVoltar,
   });
@@ -29,11 +31,15 @@ class PainelLutar extends StatelessWidget {
   final DateTime agora;
   final bool lutando;
 
+  /// Se a luta passa em dobro.
+  final bool rapido;
+
   /// O que está acontecendo na arena.
   final String? mensagem;
 
   /// A atividade da luta que acabou de ser vencida, para mostrar o que rendeu.
   final Tarefa? vencida;
+  final VoidCallback aoMudarPressa;
   final ValueChanged<Tarefa> aoEscolher;
   final VoidCallback aoVoltar;
 
@@ -48,7 +54,12 @@ class PainelLutar extends StatelessWidget {
           final t? => Ganhos.da(t),
           null => null,
         },
-        aoVoltar: lutando ? null : aoVoltar,
+        // Durante a luta não dá para voltar, e o lugar da seta é do recado.
+        temVolta: !lutando,
+        aoVoltar: aoVoltar,
+        lado: lutando
+            ? BotaoDaPressa(ligada: rapido, aoTocar: aoMudarPressa)
+            : null,
       ),
       const SizedBox(height: 10),
       ExcludeSemantics(

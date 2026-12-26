@@ -55,6 +55,9 @@ abstract class Cena extends FlameGame {
   /// Velocidade da cena. Menos que 1 é câmera lenta.
   double ritmo = 1;
 
+  /// Quantas vezes mais rápido tudo acontece, quando a pessoa pede.
+  double pressa = 1;
+
   /// Quanto a câmera chega perto de [focoX], sem tirar o chão do lugar.
   double zoom = 1;
   double focoX = 0;
@@ -118,7 +121,7 @@ abstract class Cena extends FlameGame {
   @override
   void update(double dt) {
     // Depois de voltar do segundo plano, não pula a animação inteira.
-    dt = min(dt, .05);
+    dt = min(dt, .05) * pressa;
     final real = dt;
     if (pausa > 0) {
       pausa -= dt;
@@ -152,12 +155,15 @@ abstract class Cena extends FlameGame {
 /// Acompanha o relógio do celular, também com o jogo aberto. Em volta, continua
 /// espelhada, para as telas em que cabe mais do que ela.
 class Fundo extends PositionComponent {
-  Fundo(this._folha, {this.ceuSemLua});
+  Fundo(this._folha, {this.ceuSemLua, this.comCeu = true});
 
   /// Segundos que um momento leva para dar lugar ao outro.
   static const _transicao = 3.0;
 
   final Image _folha;
+
+  /// Sem céu, há um quadro só: a masmorra é igual a qualquer hora.
+  final bool comCeu;
 
   /// O pedaço do céu da noite onde fica a lua, sem ela, e onde ele começa.
   final (Image, Offset)? ceuSemLua;
@@ -218,13 +224,13 @@ class Fundo extends PositionComponent {
   }
 
   void _quadro(Canvas canvas, Momento m, double opacidade) {
-    final largura = _folha.width / Momento.values.length;
+    final largura = _folha.width / (comCeu ? Momento.values.length : 1);
     final altura = _folha.height.toDouble();
     final inteiro = Rect.fromLTWH(0, 0, largura, altura);
     final tinta = _tinta(opacidade);
     void pinta() => canvas.drawImageRect(
       _folha,
-      inteiro.translate(largura * m.index, 0),
+      inteiro.translate(comCeu ? largura * m.index : 0, 0),
       inteiro,
       tinta,
     );

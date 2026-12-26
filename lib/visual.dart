@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 
@@ -330,12 +331,16 @@ class Apertavel extends StatefulWidget {
     this.som = Efeito.toque,
     this.volume = .5,
     this.velocidade = 1,
+    this.repete = false,
   });
 
   /// O que o leitor de tela diz.
   final String rotulo;
   final VoidCallback? aoTocar;
   final Widget Function(bool apertado) construir;
+
+  /// Se segurar o dedo repete o toque até soltar.
+  final bool repete;
 
   /// Se está escolhido. Nulo em botões comuns.
   final bool? marcado;
@@ -353,6 +358,38 @@ class Apertavel extends StatefulWidget {
 class _ApertavelState extends State<Apertavel> {
   bool _apertado = false;
   bool _emFoco = false;
+  Timer? _repeticao;
+
+  @override
+  void didUpdateWidget(Apertavel antes) {
+    super.didUpdateWidget(antes);
+    if (widget.aoTocar == null) _soltar();
+  }
+
+  @override
+  void dispose() {
+    _soltar();
+    super.dispose();
+  }
+
+  void _segurar() {
+    setState(() => _apertado = true);
+    _tocar();
+    _repeticao = Timer.periodic(
+      const Duration(milliseconds: 90),
+      (_) => _tocar(),
+    );
+  }
+
+  void _pararDeSegurar() {
+    _soltar();
+    setState(() => _apertado = false);
+  }
+
+  void _soltar() {
+    _repeticao?.cancel();
+    _repeticao = null;
+  }
 
   void _tocar() {
     Som.jogo.tocar(
@@ -396,6 +433,9 @@ class _ApertavelState extends State<Apertavel> {
           onTapDown: (_) => setState(() => _apertado = true),
           onTapUp: (_) => setState(() => _apertado = false),
           onTapCancel: () => setState(() => _apertado = false),
+          onLongPressStart: ativo && widget.repete ? (_) => _segurar() : null,
+          onLongPressUp: widget.repete ? _pararDeSegurar : null,
+          onLongPressCancel: widget.repete ? _soltar : null,
           child: DecoratedBox(
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
@@ -512,9 +552,9 @@ class Botao extends StatelessWidget {
     this.desenho,
     this.principal = false,
     this.perigoso = false,
-  }) : figura = null,
-       selo = 0,
-       descricaoDoSelo = '';
+    this.selo = 0,
+    this.descricaoDoSelo = '',
+  }) : figura = null;
 
   /// Mais baixo, para uma lista de opções: a [figura] fica à esquerda, e os
   /// nomes, alinhados.
@@ -969,6 +1009,90 @@ abstract final class Desenhos {
     '..#.#..', '.#...#.', '#.....#',
   ];
   static const diaVazio = ['###'];
+  static const olho = [
+    '...#####...',
+    '.##.....##.',
+    '#...###...#',
+    '#..#####..#',
+    '#...###...#',
+    '.##.....##.',
+    '...#####...',
+  ];
+  static const escudo = [
+    '####.####',
+    '#########',
+    '####.####',
+    '###...###',
+    '####.####',
+    '####.####',
+    '.###.###.',
+    '..#####..',
+    '....#....',
+  ];
+  static const chama = [
+    '....#....',
+    '....##...',
+    '...###.#.',
+    '.#.#####.',
+    '.#######.',
+    '####.####',
+    '###...###',
+    '.##...##.',
+    '..##.##..',
+  ];
+  static const punhal = [
+    '.......##',
+    '......###',
+    '.....###.',
+    '....###..',
+    '#..###...',
+    '####.....',
+    '.##......',
+    '#.##.....',
+  ];
+  static const ampulheta = [
+    '#########',
+    '.#.....#.',
+    '.#.###.#.',
+    '..#.#.#..',
+    '...#.#...',
+    '..#.#.#..',
+    '.#.###.#.',
+    '.#######.',
+    '#########',
+  ];
+  static const sopro = [
+    '....###..',
+    '...#...#.',
+    '.......#.',
+    '#######..',
+    '.........',
+    '########.',
+    '........#',
+    '.....#..#',
+    '......##.',
+  ];
+  static const bolsa = [
+    '..##.##..',
+    '...###...',
+    '....#....',
+    '..#####..',
+    '.###.###.',
+    '###...###',
+    '####.####',
+    '#########',
+    '.#######.',
+  ];
+  static const estrela = [
+    '....#....',
+    '....#....',
+    '...###...',
+    '#########',
+    '..#####..',
+    '..#####..',
+    '.###.###.',
+    '.#.....#.',
+  ];
   static const gema = ['..#..', '.###.', '#####', '.###.', '..#..'];
 }
 
@@ -1036,7 +1160,7 @@ class Moedas extends StatelessWidget {
       Icone(Desenhos.moeda, cor: cor ?? Cores.ouro),
       Text(
         '$quantas',
-        semanticsLabel: '$quantas moedas',
+        semanticsLabel: quantas == 1 ? '1 moeda' : '$quantas moedas',
         style: Letras.texto.copyWith(
           fontSize: tamanho,
           height: 1,

@@ -7,6 +7,7 @@ import 'atividades.dart';
 import 'avatar.dart';
 import 'boss.dart';
 import 'equipamento.dart';
+import 'expedicao.dart';
 import 'rotina.dart';
 
 /// O `name` de cada valor é gravado no aparelho: não renomeie.
@@ -43,10 +44,13 @@ class Progresso {
     this.distribuidos = const {},
     this.compras = const [],
     this.duelos = const [],
+    this.jornadas = const [],
+    this.xpDeTeste,
   });
 
   static const valorInicial = 5;
   static const pontosPorNivel = 5;
+  static const nivelMaximoDeTeste = 99;
 
   final List<Registro> registros;
 
@@ -57,20 +61,48 @@ class Progresso {
   /// As lutas contra o boss, da primeira à última.
   final List<Duelo> duelos;
 
+  /// As expedições, da primeira à última. Só a última pode estar pela metade.
+  final List<Jornada> jornadas;
+
+  /// Só existe na versão de teste: o XP somado aos registros para chegar ao
+  /// nível que a pessoa escolheu. Pode ser negativo, para descer.
+  final int? xpDeTeste;
+
+  /// Na versão de teste, tudo da loja é da pessoa, e os pontos e as tochas não
+  /// acabam.
+  bool get teste => xpDeTeste != null;
+
   /// O que muda. O resto continua igual.
   Progresso _com({
     List<Registro>? registros,
     Map<Atributo, int>? distribuidos,
     List<Compra>? compras,
     List<Duelo>? duelos,
+    List<Jornada>? jornadas,
+    int? xpDeTeste,
   }) => Progresso(
     registros ?? this.registros,
     distribuidos: distribuidos ?? this.distribuidos,
     compras: compras ?? this.compras,
     duelos: duelos ?? this.duelos,
+    jornadas: jornadas ?? this.jornadas,
+    xpDeTeste: xpDeTeste ?? this.xpDeTeste,
   );
 
-  int get _xpTotal => registros.fold(0, (soma, r) => soma + r.atividade.xp);
+  int get xpTotal =>
+      registros.fold(xpDeTeste ?? 0, (soma, r) => soma + r.atividade.xp);
+
+  /// Uma cópia para a versão de teste.
+  Progresso get paraTeste => _com(xpDeTeste: xpDeTeste ?? 0);
+
+  /// Só na versão de teste: põe a pessoa no começo do [nivel].
+  Progresso comNivel(int nivel) {
+    var xp = 0;
+    for (var n = 1; n < nivel; n++) {
+      xp += xpDoNivel(n);
+    }
+    return _com(xpDeTeste: xp - (xpTotal - (xpDeTeste ?? 0)));
+  }
 
   /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
   /// de 550, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
@@ -87,10 +119,10 @@ class Progresso {
     return (nivel, xp);
   }
 
-  int get nivel => nivelComXp(_xpTotal).$1;
+  int get nivel => nivelComXp(xpTotal).$1;
 
   /// XP já ganho dentro do nível atual.
-  int get xp => nivelComXp(_xpTotal).$2;
+  int get xp => nivelComXp(xpTotal).$2;
 
   /// Cada registro fortalece um pouco o atributo da atividade.
   int valor(Atributo a) => registros.fold(
@@ -99,22 +131,26 @@ class Progresso {
   );
 
   /// Pontos ganhos ao subir de nível que ainda não foram aplicados.
-  int get pontosLivres => max(
-    0,
-    pontosPorNivel * (nivel - 1) -
-        distribuidos.values.fold(0, (soma, n) => soma + n),
-  );
+  int get pontosLivres => teste
+      ? 9999
+      : max(
+          0,
+          pontosPorNivel * (nivel - 1) -
+              distribuidos.values.fold(0, (soma, n) => soma + n),
+        );
 
-  /// Moedas de todos os registros, também os de antes de a loja existir, e dos
-  /// bosses vencidos, menos o que já foi gasto.
+  /// Moedas de todos os registros, também os de antes de a loja existir, dos
+  /// bosses vencidos e das expedições, menos o que já foi gasto.
   int get moedas => max(
     0,
     registros.fold(0, (soma, r) => soma + r.atividade.moedas) +
-        duelos.where((d) => d.venceu).length * Boss.premio -
+        duelos.where((d) => d.venceu).length * Boss.premio +
+        jornadas.fold<int>(0, (soma, j) => soma + j.moedasLevadas) -
         compras.fold(0, (soma, c) => soma + c.preco),
   );
 
-  bool tem(Item item) => item.inicial || compras.any((c) => c.item == item.id);
+  bool tem(Item item) =>
+      teste || item.inicial || compras.any((c) => c.item == item.id);
 
   /// Compra o [item], ou não muda nada se já for da pessoa ou faltar moeda.
   Progresso comCompra(Item item) => tem(item) || item.preco > moedas
@@ -129,7 +165,53 @@ class Progresso {
 
   Progresso comDuelo(Duelo d) => _com(duelos: [...duelos, d]);
 
-  /// Aplica [pontos], ou não muda nada se passarem dos pontos livres.
+  /// Guarda como a expedição está: uma nova ou mais um passo da última.
+  Progresso comJornada(Jornada j) => _com(
+    jornadas: [
+      for (final antiga in jornadas)
+        if (antiga.quando != j.quando) antiga,
+      j,
+    ],
+  );
+
+  /// A que ficou pela metade em outro dia termina com a volta para casa.
+  Progresso semJornadaAntiga(DateTime agora) => _com(
+    jornadas: [
+      for (final j in jornadas)
+        j.fim == null &&
+                !identical(AgendaDaExpedicao(this, agora).emAndamento, j)
+            ? j.terminada(Fim.voltou)
+            : j,
+    ],
+  );
+
+  /// Troca a data de cada registro, de cada duelo e de cada expedição. O
+  /// que eles renderam não muda.
+  Progresso comDatas(DateTime Function(DateTime) data) => _com(
+    registros: [
+      for (final r in registros)
+        (
+          atividade: r.atividade,
+          quando: data(r.quando),
+          tarefa: r.tarefa,
+          atributo: r.atributo,
+        ),
+    ],
+    duelos: [
+      for (final d in duelos)
+        (
+          boss: d.boss,
+          quando: data(d.quando),
+          forca: d.forca,
+          venceu: d.venceu,
+          sobra: d.sobra,
+        ),
+    ],
+    jornadas: [for (final j in jornadas) j.em(data(j.quando))],
+  );
+
+  /// Aplica [pontos], ou não muda nada se passarem dos pontos livres. Só na
+  /// versão de teste eles podem ser negativos, para tirar o que já foi posto.
   Progresso comPontos(Map<Atributo, int> pontos) {
     final total = pontos.values.fold(0, (soma, n) => soma + n);
     if (total > pontosLivres) return this;
@@ -157,6 +239,11 @@ class Progresso {
 /// Respostas novas do formulário, que só valem a partir do [inicio].
 typedef Troca = ({Rotina rotina, DateTime inicio});
 
+/// Nem o que foi salvo nem a cópia dele abrem.
+class ProgressoDanificado implements Exception {
+  const ProgressoDanificado();
+}
+
 /// O que fica salvo no aparelho.
 class Salvo {
   const Salvo({
@@ -166,11 +253,17 @@ class Salvo {
     this.rotina,
     this.troca,
     this.som = true,
+    this.rapido = false,
     this.avatar,
+    this.recuperado = false,
+    this.bossDeTeste,
   });
 
   final Progresso progresso;
   final bool som;
+
+  /// Se as lutas das atividades e a expedição passam duas vezes mais rápido.
+  final bool rapido;
 
   /// Dias adiantados pelo botão de teste do protótipo.
   final int diasPulados;
@@ -188,7 +281,22 @@ class Salvo {
   /// Mudança mais recente nas respostas, mesmo depois de já estar valendo.
   final Troca? troca;
 
+  /// Se o progresso não abriu e este é a cópia da última vez que ele abriu. Só
+  /// serve para avisar a pessoa e não é gravado.
+  final bool recuperado;
+
+  /// Só na versão de teste: o boss que espera o herói. Nulo é o de sempre.
+  final Boss? bossDeTeste;
+
+  /// A versão de teste é outro jogo, salvo à parte: nada do que se faz nela mexe
+  /// no de verdade.
+  bool get teste => progresso.teste;
+
+  static const _chaveDoTeste = '$_chave.teste';
+  static const _emTeste = '$_chave.emTeste';
   static const _chave = 'lifebound.v1';
+  static const _copia = '$_chave.copia';
+  static const _danificado = '$_chave.danificado';
 
   /// A [troca] vem numa função porque nulo também é uma resposta: a apaga.
   Salvo com({
@@ -198,7 +306,9 @@ class Salvo {
     Rotina? rotina,
     Troca? Function()? troca,
     bool? som,
+    bool? rapido,
     Avatar? avatar,
+    Boss? bossDeTeste,
   }) => Salvo(
     progresso: progresso ?? this.progresso,
     diasPulados: diasPulados ?? this.diasPulados,
@@ -206,7 +316,9 @@ class Salvo {
     rotina: rotina ?? this.rotina,
     troca: troca == null ? this.troca : troca(),
     som: som ?? this.som,
+    rapido: rapido ?? this.rapido,
     avatar: avatar ?? this.avatar,
+    bossDeTeste: bossDeTeste ?? this.bossDeTeste,
   );
 
   Rotina? rotinaEm(DateTime agora) => switch (troca) {
@@ -238,13 +350,105 @@ class Salvo {
     );
   }
 
+  /// Desfaz os dias pulados pelo botão de teste e volta ao dia do [relogio].
+  ///
+  /// Ninguém perde o que ganhou, mas nada pode ficar com data no futuro: os
+  /// registros fechariam os dias que ainda vêm, e um duelo, as visitas do boss.
+  /// Eles vão para antes da semana passada, longe de qualquer boss de agora.
+  Salvo semDiasPulados(DateTime relogio) {
+    final agora = tempoDoJogo(relogio);
+    final hoje = DateTime(agora.year, agora.month, agora.day);
+    final amanha = DateTime(hoje.year, hoje.month, hoje.day + 1);
+    final antes = DateTime(
+      hoje.year,
+      hoje.month,
+      hoje.day - hoje.weekday - 7,
+      12,
+    );
+    DateTime data(DateTime d) => d.isBefore(amanha) ? d : antes;
+    Rotina? desdeHoje(Rotina? r) =>
+        r == null || r.desde.isBefore(amanha) ? r : r.comecandoEm(agora);
+    final adiantado = tempoDoJogo(relogio, pulados: diasPulados);
+    final segunda = proximaSegunda(hoje);
+    return com(
+      diasPulados: 0,
+      rotina: desdeHoje(rotina),
+      troca: () => switch (troca) {
+        (rotina: final nova, :final inicio) => (
+          rotina: desdeHoje(nova)!,
+          // A que já valia continua valendo, e a que esperava a segunda-feira
+          // espera a primeira que vier.
+          inicio: !adiantado.isBefore(inicio)
+              ? (inicio.isAfter(hoje) ? hoje : inicio)
+              : (inicio.isAfter(segunda) ? segunda : inicio),
+        ),
+        null => null,
+      },
+      progresso: progresso.comDatas(data),
+    );
+  }
+
+  /// Se a pessoa deixou o jogo na versão de teste.
+  static Future<bool> estavaEmTeste() async {
+    try {
+      return await SharedPreferencesAsync().getBool(_emTeste) ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  static Future<void> lembrarDoTeste(bool teste) =>
+      SharedPreferencesAsync().setBool(_emTeste, teste);
+
+  /// O jogo da versão de teste. Nulo se ele ainda não existe ou não abre: aí ele
+  /// recomeça como uma cópia do de verdade.
+  static Future<Salvo?> carregarTeste() async {
+    try {
+      final texto = await SharedPreferencesAsync().getString(_chaveDoTeste);
+      if (texto == null) return null;
+      final salvo = _ler(texto);
+      return salvo.com(progresso: salvo.progresso.paraTeste);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Abre o que foi salvo ou, se ele estiver danificado, a cópia da última vez
+  /// que ele abriu. Lança [ProgressoDanificado] se nenhum dos dois servir.
   static Future<Salvo> carregar() async {
-    final texto = await SharedPreferencesAsync().getString(_chave);
+    final guardado = SharedPreferencesAsync();
+    String? texto;
+    try {
+      texto = await guardado.getString(_chave);
+      if (texto != null) {
+        final salvo = _ler(texto);
+        await guardado.setString(_copia, texto);
+        return salvo;
+      }
+    } on Object {
+      // O que não abriu fica à parte, para não se perder ao salvar por cima.
+      if (texto != null) await guardado.setString(_danificado, texto);
+    }
+    try {
+      final copia = await guardado.getString(_copia);
+      if (copia != null) {
+        final salvo = _ler(copia, recuperado: true);
+        await guardado.setString(_chave, copia);
+        return salvo;
+      }
+    } on Object {
+      throw const ProgressoDanificado();
+    }
+    // Sem nada salvo e sem cópia, é a primeira vez que o jogo abre.
     if (texto == null) return const Salvo();
+    throw const ProgressoDanificado();
+  }
+
+  static Salvo _ler(String texto, {bool recuperado = false}) {
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar', 'compras' e
-    // 'duelos' não existem no que as primeiras versões salvaram, nem 'tarefa' e
-    // 'atributo' nos registros delas.
+    // 'pontos', 'nome', 'som', 'rapido', 'rotina', 'troca', 'avatar',
+    // 'compras', 'duelos' e 'expedicoes' não existem no que as primeiras versões
+    // salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
@@ -280,7 +484,14 @@ class Salvo {
                 sobra: d['sobra'] as int,
               ),
         ],
+        jornadas: [
+          for (final j in json['expedicoes'] as List? ?? const [])
+            Jornada.deJson(j as Map<String, dynamic>),
+        ],
+        xpDeTeste: json['xpDeTeste'] as int?,
       ),
+      bossDeTeste: bosses[json['bossDeTeste']],
+      recuperado: recuperado,
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
       rotina: switch (json['rotina']) {
@@ -296,6 +507,7 @@ class Salvo {
         _ => null,
       },
       som: json['som'] as bool? ?? true,
+      rapido: json['rapido'] as bool? ?? false,
       avatar: switch (json['avatar']) {
         final Map<String, dynamic> avatar => Avatar.deJson(avatar),
         _ => null,
@@ -304,7 +516,7 @@ class Salvo {
   }
 
   Future<void> salvar() => SharedPreferencesAsync().setString(
-    _chave,
+    teste ? _chaveDoTeste : _chave,
     jsonEncode({
       'registros': [
         for (final r in progresso.registros)
@@ -332,6 +544,7 @@ class Salvo {
             'sobra': d.sobra,
           },
       ],
+      'expedicoes': [for (final j in progresso.jornadas) j.paraJson()],
       'diasPulados': diasPulados,
       'nome': nome,
       'rotina': rotina?.paraJson(),
@@ -341,7 +554,12 @@ class Salvo {
           'inicio': inicio.toIso8601String(),
         },
       'som': som,
+      'rapido': rapido,
       'avatar': avatar?.paraJson(),
+      if (teste) ...{
+        'xpDeTeste': progresso.xpDeTeste,
+        'bossDeTeste': bossDeTeste?.name,
+      },
     }),
   );
 }

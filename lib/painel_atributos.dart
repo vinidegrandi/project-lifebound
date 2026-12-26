@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'avatar.dart';
@@ -32,6 +34,15 @@ class PainelAtributos extends StatefulWidget {
 class _PainelAtributosState extends State<PainelAtributos> {
   final _rascunho = {for (final a in Atributo.values) a: 0};
 
+  /// Na versão de teste também dá para tirar os pontos já confirmados.
+  int _daParaTirar(Atributo a) =>
+      _rascunho[a]! +
+      (widget.progresso.teste ? widget.progresso.distribuidos[a] ?? 0 : 0);
+
+  /// Quantos pontos cada toque move. No teste, para um nível alto não levar
+  /// centenas de toques.
+  int get _passo => widget.progresso.teste ? 10 : 1;
+
   int get _gastos => _rascunho.values.fold(0, (soma, n) => soma + n);
 
   void _mudar(Atributo a, int quanto) =>
@@ -50,7 +61,11 @@ class _PainelAtributosState extends State<PainelAtributos> {
           lado: restam == 0 && _gastos == 0
               ? null
               : Text(
-                  restam == 1 ? '1 ponto livre' : '$restam pontos livres',
+                  widget.progresso.teste
+                      ? 'Infinitos'
+                      : restam == 1
+                      ? '1 ponto livre'
+                      : '$restam pontos livres',
                   style: Letras.texto.copyWith(
                     color: restam > 0 ? Cores.ouroClaro : null,
                   ),
@@ -79,9 +94,11 @@ class _PainelAtributosState extends State<PainelAtributos> {
                         letraDoNome: letraDoNome,
                         letraDoEfeito: letraDoEfeito,
                         ficha: ficha,
-                        mudou: _rascunho[a]! > 0,
-                        aoTirar: _rascunho[a]! > 0 ? () => _mudar(a, -1) : null,
-                        aoPor: restam > 0 ? () => _mudar(a, 1) : null,
+                        mudou: _rascunho[a] != 0,
+                        aoTirar: _daParaTirar(a) > 0
+                            ? () => _mudar(a, -min(_passo, _daParaTirar(a)))
+                            : null,
+                        aoPor: restam > 0 ? () => _mudar(a, _passo) : null,
                       ),
                     ),
                   ],
@@ -106,7 +123,9 @@ class _PainelAtributosState extends State<PainelAtributos> {
               ? 'Suba de nível para ganhar pontos'
               : 'Confirmar',
           principal: true,
-          aoTocar: _gastos > 0 ? () => widget.aoConfirmar(_rascunho) : null,
+          aoTocar: _rascunho.values.any((n) => n != 0)
+              ? () => widget.aoConfirmar(_rascunho)
+              : null,
         ),
         const SizedBox(height: 16),
       ],
@@ -251,6 +270,7 @@ class _Linha extends StatelessWidget {
           rotulo: 'Tirar ponto de $nome',
           desenho: Desenhos.menos,
           velocidade: .9,
+          repete: true,
           aoTocar: aoTirar,
         ),
         SizedBox(
@@ -284,6 +304,7 @@ class _Linha extends StatelessWidget {
           rotulo: 'Pôr ponto em $nome',
           desenho: Desenhos.mais,
           velocidade: 1.2,
+          repete: true,
           aoTocar: aoPor,
         ),
       ],

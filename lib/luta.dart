@@ -44,6 +44,37 @@ class Golpe {
   final int cura;
 }
 
+/// O que o herói tem a mais numa luta da expedição. Tudo em porcento.
+class Vantagens {
+  const Vantagens({
+    this.dano = 0,
+    this.velocidade = 0,
+    this.critico = 0,
+    this.escudo = 0,
+    this.furia = 0,
+    this.especial = 0,
+    this.emboscada = false,
+    this.ultimaForca = false,
+  });
+
+  final int dano;
+  final int velocidade;
+  final int critico;
+
+  /// O que falta em cada golpe do monstro.
+  final int escudo;
+
+  /// Dano a mais com menos da metade da vida.
+  final int furia;
+  final int especial;
+
+  /// O primeiro golpe é sempre crítico.
+  final bool emboscada;
+
+  /// Se o herói fosse cair, ele encerra a luta, como nas do registro.
+  final bool ultimaForca;
+}
+
 /// O resultado da luta sai pronto daqui; a arena só reproduz os golpes.
 class Luta {
   const Luta._(
@@ -51,17 +82,34 @@ class Luta {
     this.vidaMonstro,
     this.golpes, {
     this.velocidade = 100,
-  });
+    int? vidaNoComeco,
+  }) : vidaNoComeco = vidaNoComeco ?? vidaHeroi;
 
+  /// A vida cheia.
   final int vidaHeroi;
+
+  /// Na expedição, o herói já pode entrar ferido.
+  final int vidaNoComeco;
   final int vidaMonstro;
   final List<Golpe> golpes;
 
   /// Ataques do herói a cada 100 do monstro.
   final int velocidade;
 
-  /// Só o boss pode derrotar o herói.
+  /// Só o boss e os monstros da expedição podem derrotar o herói.
   bool get venceu => golpes.last.doHeroi;
+
+  /// A vida do herói quando a luta acaba.
+  int get vidaNoFim {
+    var vida = vidaNoComeco;
+    for (final g in golpes) {
+      vida = g.doHeroi ? vida + g.cura : g.vidaRestante;
+    }
+    return vida;
+  }
+
+  /// O herói só venceu pela última força.
+  bool get virou => golpes.any((g) => g.virada);
 
   /// O que sobrou da vida do inimigo, em porcento.
   int get sobra {
@@ -129,22 +177,56 @@ class Luta {
         boss: boss.boss,
       );
 
+  /// Uma luta da expedição, contra um [monstro] com [forca] porcento da força
+  /// comum. O herói entra com a [vida] que tem, e aqui também pode perder.
+  factory Luta.daExpedicao(
+    Ficha ficha,
+    Monstro monstro, {
+    required int forca,
+    required int vida,
+    required int vidaMaxima,
+    Vantagens vantagens = const Vantagens(),
+    Random? sorte,
+  }) {
+    final rival = FichaDoMonstro(monstro, ficha.nivel);
+    return Luta._sorteada(
+      ficha,
+      (
+        vida: rival.vida * forca ~/ 100,
+        dano: rival.dano * forca ~/ 100,
+        velocidade: rival.velocidade,
+      ),
+      sorte ?? Random(),
+      vida: vida,
+      vidaMaxima: vidaMaxima,
+      vantagens: vantagens,
+      temVirada: vantagens.ultimaForca,
+    );
+  }
+
   factory Luta._sorteada(
     Ficha ficha,
     ({int vida, int dano, int velocidade}) rival,
     Random rng, {
     Boss? boss,
+    int? vida,
+    int? vidaMaxima,
+    Vantagens vantagens = const Vantagens(),
+    bool? temVirada,
   }) {
     final noBoss = boss != null;
+    final podeVirar = temVirada ?? !noBoss;
+    final cheia = vidaMaxima ?? ficha.vida;
     final arma = ficha.equipamento?.arma;
     final condicao = arma?.condicao;
-    final poder = ficha.dano;
+    final comum = ficha.dano * (100 + vantagens.dano) ~/ 100;
     // Os golpes de uma luta não saem todos iguais.
     int varia(int dano) =>
         max(1, (dano * (.85 + .3 * rng.nextDouble())).round());
-    var heroi = ficha.vida;
+    var heroi = vida ?? cheia;
     var inimigo = rival.vida;
-    final velocidade = ficha.velocidade * 100 ~/ rival.velocidade;
+    final velocidade =
+        ficha.velocidade * (100 + vantagens.velocidade) ~/ rival.velocidade;
     // Cada ataque do herói gasta 100 de fôlego, e cada vez do monstro devolve a
     // velocidade. O começo é sorteado para que qualquer ponto de destreza valha,
     // mesmo numa luta curta, mas o primeiro golpe é sempre do herói.
@@ -160,7 +242,16 @@ class Luta {
     var virada = false;
     var turnosCongelado = 0;
     final golpes = <Golpe>[];
-    final luta = Luta._(ficha.vida, rival.vida, golpes, velocidade: velocidade);
+    final luta = Luta._(
+      cheia,
+      rival.vida,
+      golpes,
+      velocidade: velocidade,
+      vidaNoComeco: heroi,
+    );
+    // A cada ataque. Quem ataca mais vezes não congela mais vezes, e o boss é
+    // grande demais para o gelo comum.
+    final frio = (noBoss ? 5 : 15) * 100 ~/ max(100, velocidade);
     // Sobra sempre um terço da vida do monstro para o especial.
     int guarda() => arma == null || marcado || noBoss
         ? 0
@@ -172,6 +263,9 @@ class Luta {
 
     while (true) {
       rodada++;
+      final poder = heroi * 2 < cheia
+          ? comum * (100 + vantagens.furia) ~/ 100
+          : comum;
       final especial =
           arma != null &&
           switch (especiais) {
@@ -184,11 +278,13 @@ class Luta {
           };
       final critico =
           virada ||
-          rng.nextInt(100) < ficha.critico ||
+          (rodada == 1 && vantagens.emboscada) ||
+          rng.nextInt(100) < ficha.critico + vantagens.critico ||
           (especial && condicao == Condicao.raio);
       final base = varia(poder) * (critico ? 2 : 1);
       var dano = especial
-          ? (base * forcaDoEspecial(arma)).round()
+          ? (base * forcaDoEspecial(arma) * (100 + vantagens.especial) / 100)
+                .round()
           : min(base, inimigo - guarda());
       if (virada) dano = max(dano, inimigo);
       if (especial) {
@@ -214,18 +310,21 @@ class Luta {
       if (inimigo == 0) return luta;
 
       final int extra = switch (condicao) {
-        Condicao.veneno => poder * doses() ~/ 20,
-        Condicao.fogo => poder * (marcado ? 30 : 15) ~/ 100,
+        Condicao.veneno => poder * doses() * arma!.raridade.veneno ~/ 100,
+        Condicao.fogo =>
+          poder * arma!.raridade.queima * (marcado ? 2 : 1) ~/ 100,
         Condicao.dreno => poder ~/ (especial ? 2 : 6),
         Condicao.sangramento =>
-          marcado || rng.nextInt(100) < 35 ? poder * 2 ~/ 5 : 0,
+          marcado || rng.nextInt(100) < 35
+              ? poder * arma!.raridade.ferida ~/ 100
+              : 0,
         _ => 0,
       };
       if (extra > 0 || (virada && condicao == Condicao.veneno)) {
         final tirado = virada ? inimigo : min(extra, inimigo - guarda());
         inimigo -= tirado;
         final cura = condicao == Condicao.dreno
-            ? min(ficha.vida - heroi, tirado)
+            ? min(cheia - heroi, tirado)
             : 0;
         heroi += cura;
         golpes.add(
@@ -241,7 +340,7 @@ class Luta {
       } else if (condicao == Condicao.gelo) {
         if (especial) {
           turnosCongelado = 1;
-        } else if (turnosCongelado == 0 && rng.nextInt(100) < 15) {
+        } else if (turnosCongelado == 0 && rng.nextInt(100) < frio) {
           turnosCongelado = 1;
         }
         if (turnosCongelado > 0) {
@@ -270,12 +369,12 @@ class Luta {
               ? (rival.dano *
                         boss.forcaDoPesado(golpesDele ~/ boss.golpesAtePesado))
                     .round()
-              : rival.dano,
+              : rival.dano * (100 - vantagens.escudo) ~/ 100,
         );
         // Por um fio, o herói junta as últimas forças e encerra a luta. Contra
-        // o boss, não: ali ele cai.
-        virada = !noBoss && contra >= heroi;
-        heroi = max(noBoss ? 0 : 1, heroi - contra);
+        // o boss e na expedição, não: ali ele cai.
+        virada = podeVirar && contra >= heroi;
+        heroi = max(podeVirar ? 1 : 0, heroi - contra);
         golpes.add(
           Golpe(
             doHeroi: false,

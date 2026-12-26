@@ -416,9 +416,22 @@ class _Vitrine extends StatelessWidget {
 String _poder(Item item) => switch (item) {
   Arma(inicial: true) => 'Arma inicial',
   Arma(:final dano) => '+$dano% dano',
-  Peca(inicial: true) => 'Roupa inicial',
-  Peca(:final vida) => '+$vida% vida',
+  Peca(inicial: true) => 'Roupa inicial, sem bônus',
+  Peca(:final valor, :final atributo) =>
+    '+$valor% ${atributo == Atributo.estamina ? 'vida' : atributo.nome}',
   _ => '',
+};
+
+/// O atributo que a peça sempre fortalece, e o que ele faz na luta.
+(String, String) _paraQue(Peca peca) => switch (peca.atributo) {
+  Atributo.forca => ('Força', 'aumenta o dano'),
+  Atributo.destreza => ('Destreza', 'ataca mais vezes'),
+  Atributo.inteligencia when peca.classe.usaMagia => (
+    'Inteligência',
+    'mais magia e críticos',
+  ),
+  Atributo.inteligencia => ('Inteligência', 'mais golpes críticos'),
+  Atributo.estamina => ('Vida', 'aguenta mais golpes'),
 };
 
 /// O item que está sendo provado: nome, raridade, poder e o que ele faz.
@@ -429,8 +442,14 @@ class _Descricao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final condicao = switch (item) {
-      Arma(:final condicao?) => condicao,
+    // O que o item faz, com a cor dele.
+    final (String, Color, String)? efeito = switch (item) {
+      Arma(:final condicao?) => (
+        condicao.nome,
+        Color(0xFF000000 | rampaDaCondicao(condicao)[2]),
+        condicao.descricao,
+      ),
+      final Peca p => (_paraQue(p).$1, Cores.de(p.atributo), _paraQue(p).$2),
       _ => null,
     };
     return Column(
@@ -449,17 +468,15 @@ class _Descricao extends StatelessWidget {
           ),
           style: Letras.texto,
         ),
-        if (condicao != null)
+        if (efeito case (final nome, final cor, final oQueFaz))
           Text.rich(
             TextSpan(
               children: [
                 TextSpan(
-                  text: condicao.nome,
-                  style: TextStyle(
-                    color: Color(0xFF000000 | rampaDaCondicao(condicao)[2]),
-                  ),
+                  text: nome,
+                  style: TextStyle(color: cor),
                 ),
-                TextSpan(text: ': ${condicao.descricao}'),
+                TextSpan(text: ': $oQueFaz'),
               ],
             ),
             style: Letras.texto,

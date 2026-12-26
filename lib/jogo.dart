@@ -11,6 +11,7 @@ import 'boss.dart';
 import 'cena.dart';
 import 'formulario.dart';
 import 'equipamento.dart';
+import 'expedicao.dart';
 import 'ficha.dart';
 import 'luta.dart';
 import 'painel_ajustes.dart';
@@ -26,6 +27,8 @@ import 'refugios.dart';
 import 'rotina.dart';
 import 'santuario.dart';
 import 'som.dart';
+import 'tela_expedicao.dart';
+import 'versao.dart';
 import 'visual.dart';
 
 enum _Lugar {
@@ -37,6 +40,7 @@ enum _Lugar {
   loja,
   lutar,
   boss,
+  expedicao,
 }
 
 /// Entre a beirada do painel e o conteúdo.
@@ -45,19 +49,23 @@ const _respiro = 12.0;
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
 class Jogo extends StatefulWidget {
-  const Jogo({super.key, required this.salvo});
+  const Jogo({super.key, required this.salvo, this.daOutraVersao});
 
   final Salvo salvo;
+
+  /// O jogo da versão que não está aberta, a final ou a de teste. Nulo para
+  /// buscar o que está salvo, na hora de trocar.
+  final Salvo? daOutraVersao;
 
   @override
   State<Jogo> createState() => _JogoState();
 }
 
 class _JogoState extends State<Jogo> with WidgetsBindingObserver {
-  late Salvo _salvo = widget.salvo;
+  late Salvo _salvo = _semExpedicaoAntiga(widget.salvo);
 
   /// O que a barra mostra. Só alcança o salvo quando o monstro cai.
-  late Progresso _visivel = widget.salvo.progresso;
+  late Progresso _visivel = _salvo.progresso;
   late _Lugar _lugar = _salvo.rotina == null
       ? _Lugar.formulario
       : _salvo.avatar == null
@@ -67,6 +75,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ? Arena(alturaPainel: PainelSantuario.altura, avatar: _avatar)
       : _refugio(PainelSantuario.altura);
   int _passoDoFormulario = 0;
+  late Salvo? _daOutraVersao = widget.daOutraVersao;
 
   /// A ordem da lista de lutas, que não muda enquanto ela está aberta, e a
   /// rotina de onde ela saiu.
@@ -96,18 +105,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   /// Até a pessoa criar o próprio herói, vale o cavaleiro padrão.
   Avatar get _avatar => _salvo.avatar ?? const Avatar();
 
-  DateTime get _agora {
-    final hoje = DateTime.now();
-    // Soma no calendário, e não em horas, por causa do horário de verão.
-    return DateTime(
-      hoje.year,
-      hoje.month,
-      hoje.day + _salvo.diasPulados,
-      hoje.hour,
-      hoje.minute,
-      hoje.second,
-    );
-  }
+  /// O dia do jogo, que vira às 4h. Todas as regras usam este, e só o cenário
+  /// segue o relógio do celular.
+  DateTime get _agora =>
+      tempoDoJogo(DateTime.now(), pulados: _salvo.diasPulados);
 
   Rotina get _rotina => _salvo.rotinaEm(_agora)!;
 
@@ -128,6 +129,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (_lugar == _Lugar.santuario && _salvo.nome == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _nomear());
     }
+    if (widget.salvo.recuperado) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _avisarDaCopia());
+    }
   }
 
   @override
@@ -139,13 +143,63 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   /// Ao reabrir no dia seguinte, o botão precisa ser liberado.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) setState(() {});
+    if (state != AppLifecycleState.resumed) return;
+    setState(() {});
+    if (_lugar != _Lugar.expedicao) _encerrarExpedicaoAntiga();
+  }
+
+  /// A expedição que ficou pela metade em outro dia já acabou: o herói voltou
+  /// para casa com o que tinha achado.
+  static Salvo _semExpedicaoAntiga(Salvo s) => s.com(
+    progresso: s.progresso.semJornadaAntiga(
+      tempoDoJogo(DateTime.now(), pulados: s.diasPulados),
+    ),
+  );
+
+  void _encerrarExpedicaoAntiga() {
+    if (!_salvo.progresso.jornadas.any((j) => j.fim == null)) return;
+    final novo = _semExpedicaoAntiga(_salvo);
+    _visivel = novo.progresso;
+    _guardar(novo);
+  }
+
+  AgendaDaExpedicao get _agendaDaExpedicao =>
+      AgendaDaExpedicao(_salvo.progresso, _agora);
+
+  void _irAExpedicao() {
+    _encerrarExpedicaoAntiga();
+    Som.jogo.trilha(Trilha.luta);
+    _abrir(_Lugar.expedicao);
+  }
+
+  void _andarNaExpedicao(Jornada j) {
+    _visivel = _salvo.progresso.comJornada(j);
+    _guardar(_salvo.com(progresso: _visivel));
   }
 
   void _guardar(Salvo novo) {
     setState(() => _salvo = novo);
     unawaited(novo.salvar());
   }
+
+  Future<void> _avisarDaCopia() => showDialog<void>(
+    context: context,
+    builder: (context) => Janela(
+      titulo: 'Seu progresso foi recuperado',
+      conteudo: Text(
+        'Os dados salvos estavam danificados. Voltei para a cópia da última vez '
+        'em que o jogo abriu. Confira se falta algum registro de hoje.',
+        style: Letras.texto,
+      ),
+      botoes: [
+        Botao(
+          rotulo: 'Entendi',
+          principal: true,
+          aoTocar: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _nomear() async {
     final nome = await showDialog<String>(
@@ -241,6 +295,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _agora,
     ate: _trocaMarcada?.inicio,
   );
+
+  List<Semana> get _semanasDeHoje => [
+    for (final t in _rotina.tarefas) _semana(t),
+  ];
 
   void _irLutar() {
     Som.jogo.trilha(Trilha.luta);
@@ -360,11 +418,70 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _guardar(_salvo.com(som: !_salvo.som));
   }
 
+  void _alternarPressa() => _guardar(_salvo.com(rapido: !_salvo.rapido));
+
   void _distribuir(Map<Atributo, int> pontos) {
     _visivel = _salvo.progresso.comPontos(pontos);
     _lugar = _Lugar.santuario;
     _guardar(_salvo.com(progresso: _visivel));
     Som.jogo.tocar(Efeito.confirmar);
+  }
+
+  /// Passa da versão final para a de teste, ou volta. Cada uma tem o seu jogo.
+  Future<void> _trocarDeVersao(bool teste) async {
+    final atual = _salvo;
+    if (teste == atual.teste) return;
+    var outro = _daOutraVersao;
+    try {
+      outro ??= teste ? await Salvo.carregarTeste() : await Salvo.carregar();
+    } on Object {
+      // O de verdade não abriu: ao reabrir, o jogo pergunta o que fazer.
+    }
+    if (teste) outro ??= atual.com(progresso: atual.progresso.paraTeste);
+    if (!mounted || !identical(_salvo, atual)) return;
+    unawaited(Salvo.lembrarDoTeste(teste).catchError((_) {}));
+    if (outro == null) return _avisarQueNaoAbriu();
+    if (!teste && outro.diasPulados > 0) {
+      outro = outro.semDiasPulados(DateTime.now());
+    }
+    _daOutraVersao = atual;
+    final novo = _semExpedicaoAntiga(
+      outro.com(som: atual.som, rapido: atual.rapido),
+    );
+    _visivel = novo.progresso;
+    _guardar(novo);
+    setState(() {
+      _cena = _refugio(_cena.alturaPainel);
+      _passoDoFormulario = 0;
+      if (novo.rotina == null) _lugar = _Lugar.formulario;
+    });
+  }
+
+  Future<void> _avisarQueNaoAbriu() => showDialog<void>(
+    context: context,
+    builder: (context) => Janela(
+      titulo: 'O jogo final não abriu',
+      conteudo: Text(
+        'Os dados salvos dele estão danificados. Feche o jogo e abra de novo '
+        'para ver o que dá para recuperar.',
+        style: Letras.texto,
+      ),
+      botoes: [
+        Botao(
+          rotulo: 'Entendi',
+          principal: true,
+          aoTocar: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
+
+  void _mudarDeNivel(int nivel) {
+    final antes = Refugio.doNivel(_salvo.progresso.nivel);
+    _visivel = _salvo.progresso.comNivel(nivel);
+    _guardar(_salvo.com(progresso: _visivel));
+    if (Refugio.doNivel(nivel) == antes) return;
+    setState(() => _cena = _refugio(_cena.alturaPainel));
   }
 
   Future<void> _recomecar() async {
@@ -374,7 +491,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         titulo: 'Recomeçar do zero?',
         conteudo: Text(
           'Os registros, os pontos, as moedas, as compras, a rotina, a aparência '
-          'e o nome do herói serão apagados deste aparelho.',
+          'e o nome do herói da versão de teste serão apagados. O jogo final '
+          'continua como está.',
           style: Letras.texto,
         ),
         botoes: [
@@ -391,8 +509,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ),
     );
     if (sim != true || !mounted) return;
-    _visivel = const Progresso([]);
-    _guardar(Salvo(som: _salvo.som));
+    _visivel = const Progresso([]).paraTeste;
+    _guardar(
+      Salvo(progresso: _visivel, som: _salvo.som, rapido: _salvo.rapido),
+    );
     setState(() {
       _cena = _refugio(_cena.alturaPainel);
       _passoDoFormulario = 0;
@@ -414,6 +534,21 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   );
 
   Widget _tela(BuildContext context, double alturaDaTela) {
+    if (_lugar == _Lugar.expedicao) {
+      return TelaExpedicao(
+        avatar: _avatar,
+        ficha: Ficha.de(_salvo.progresso, _avatar),
+        agenda: _agendaDaExpedicao,
+        agora: () => _agora,
+        som: _salvo.som,
+        aoTocarSom: _alternarSom,
+        rapido: _salvo.rapido,
+        aoMudarPressa: _alternarPressa,
+        aoMudar: _andarNaExpedicao,
+        aoLutar: _irLutar,
+        aoVoltar: _voltar,
+      );
+    }
     final margem = MediaQuery.paddingOf(context);
     final altura =
         margem.bottom +
@@ -421,13 +556,18 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.formulario => _alturaDoFormulario(alturaDaTela, margem),
           _Lugar.heroi => PainelHeroi.altura(alturaDaTela, margem),
           _Lugar.santuario => PainelSantuario.altura,
-          _Lugar.ajustes => PainelAjustes.altura,
+          _Lugar.ajustes => PainelAjustes.altura(
+            alturaDaTela,
+            teste: _salvo.teste,
+            diasPulados: _salvo.diasPulados,
+          ),
           _Lugar.atributos => PainelAtributos.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
           _Lugar.boss when _agendaDoBoss.aberta == null && _duelo == null =>
             PainelBoss.alturaDaEspera,
           _Lugar.boss => PainelBoss.altura,
+          _Lugar.expedicao => 0.0,
         };
     // Durante a luta a lista não serve para nada: em telas baixas, ela desce e
     // deixa à mostra só a mensagem.
@@ -439,6 +579,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         ? min(altura, max(margem.bottom + 96, alturaDaTela - margem.top - 400))
         : altura;
     _cena
+      // A luta contra o boss passa sempre no tempo dela.
+      ..pressa = _salvo.rapido && _lutando && _lugar == _Lugar.lutar ? 2 : 1
       ..alturaPainel = _mostrandoGolpe ? alturaDaTela * .3 : visivel
       ..alturaBarra = margem.top + _Barra.altura;
 
@@ -469,7 +611,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                   aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
                   som: _salvo.som,
                   aoTocarSom: _alternarSom,
-                  aoTocarAjustes: _lugar == _Lugar.santuario
+                  // Hoje só há atalhos de teste nos ajustes.
+                  aoTocarAjustes: versaoDeTeste && _lugar == _Lugar.santuario
                       ? () => _abrir(_Lugar.ajustes)
                       : null,
                 ),
@@ -540,19 +683,42 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     ),
                     _Lugar.santuario => PainelSantuario(
                       avatar: _avatar,
-                      pontosLivres: _salvo.progresso.pontosLivres,
+                      // Na versão de teste eles não acabam.
+                      pontosLivres: _salvo.teste
+                          ? 0
+                          : _salvo.progresso.pontosLivres,
                       recado: _recado,
+                      temLuta: _semanasDeHoje.any(
+                        (s) => s.situacao == Situacao.aberta,
+                      ),
+                      expedicao: _agendaDaExpedicao,
                       aoLutar: _irLutar,
+                      aoAbrirExpedicao: _irAExpedicao,
                       aoAbrirLoja: _abrirLoja,
                       aoAbrirAtributos: () => _abrir(_Lugar.atributos),
                       aoAbrirHeroi: _abrirHeroi,
                       aoAbrirRotina: _abrirRotina,
                     ),
                     _Lugar.ajustes => PainelAjustes(
+                      teste: _salvo.teste,
+                      aoTrocarDeVersao: _trocarDeVersao,
+                      nivel: _salvo.progresso.nivel,
+                      aoMudarDeNivel: _mudarDeNivel,
+                      boss: _agendaDoBoss.boss,
+                      aoEscolherBoss: (b) =>
+                          _guardar(_salvo.com(bossDeTeste: b)),
                       agora: _agora,
-                      aoPularDia: () => _guardar(
-                        _salvo.com(diasPulados: _salvo.diasPulados + 1),
-                      ),
+                      aoPularDia: () {
+                        _guardar(
+                          _salvo.com(diasPulados: _salvo.diasPulados + 1),
+                        );
+                        _encerrarExpedicaoAntiga();
+                      },
+                      diasPulados: _salvo.diasPulados,
+                      aoVoltarParaHoje: () {
+                        _guardar(_salvo.semDiasPulados(DateTime.now()));
+                        _encerrarExpedicaoAntiga();
+                      },
                       aoRecomecar: _salvo.progresso.registros.isEmpty
                           ? null
                           : _recomecar,
@@ -577,12 +743,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       semanas: [for (final t in _tarefas) _semana(t)],
                       agora: _agora,
                       lutando: _lutando,
+                      rapido: _salvo.rapido,
+                      aoMudarPressa: _alternarPressa,
                       mensagem: _mensagem,
                       vencida: _vencida,
                       aoEscolher: _registrar,
                       aoVoltar: _voltar,
                     ),
                     _Lugar.boss => _painelDoBoss(),
+                    _Lugar.expedicao => const SizedBox.shrink(),
                   },
                 ),
               ),
@@ -617,10 +786,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       return '${agenda.boss.nome} acordou! Toque '
           '${agenda.boss.feminino ? 'nela' : 'nele'} para lutar $fim.';
     }
+    final hoje = recadoDoDia(
+      _semanasDeHoje,
+      masmorra: _agendaDaExpedicao.podeEntrar,
+    );
     if (_trocaMarcada != null) {
-      return 'O que você fez hoje? Sua rotina nova começa na segunda-feira.';
+      return '$hoje Sua rotina nova começa na segunda-feira.';
     }
-    return 'O que você fez hoje? Registre e veja seu herói lutar.'
+    return '$hoje'
         '${proximo == null ? '' : ' Novo refúgio no nível ${proximo.nivel}.'}';
   }
 }
@@ -793,7 +966,8 @@ class _DialogoDoNomeState extends State<_DialogoDoNome> {
       onSubmitted: (_) => _salvar(),
       cursorColor: Cores.bronze,
       style: Letras.nome,
-      decoration: campoDeTexto(dica: 'Nome do herói', conta: true),
+      decoration: campoDeTexto(dica: 'Nome do herói'),
+      buildCounter: contador,
     ),
     botoes: [
       Botao(rotulo: 'Agora não', aoTocar: () => Navigator.pop(context)),

@@ -11,6 +11,7 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 
 - **Gênero:** tracker de progresso + RPG idle. Ninguém joga ativamente, só registra e assiste.
 - **Plataforma:** celular, com publicação na App Store e no Google Play como objetivo final.
+- **Só na vertical:** "jamais no horizontal" (decisão do autor em 25/12/2026). Se a pessoa vira o celular, o jogo não vira junto. No navegador do iPhone, que não deixa travar a tela, o jogo gira de volta. Em um tablet ou computador, ele fica em uma coluna em pé, no meio da tela.
 - **Visual:** pixel art medieval, na linha de Dark Souls, mas talvez não tão sombrio.
 
 ## Como funciona
@@ -33,14 +34,16 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
 - O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali. Em telas baixas, a lista desce durante a luta para o golpe caber (sugestão do Claude).
 - Música e efeitos sonoros fazem parte do jogo. Há um botão para desligar o som.
+- Um botão "2x", durante a luta, faz ela passar em dobro, e a escolha fica salva. Ele também vale na expedição, mas não no boss (pedido do autor em 26/12/2026).
 - Os outros botões entram aos poucos.
 
 Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. O arranjo é proposta do Claude:
 
-- "Lutar" continua o maior, em ouro e na largura toda.
+- "Lutar" e "Expedição" ficam lado a lado, no alto. O ouro vai para o que ainda falta fazer no dia: primeiro as lutas e, com tudo registrado, a expedição.
 - A loja é uma barraca com toldo listrado, e o vendedor joga uma moeda para o alto. O desenho inteiro é o botão, com o nome no balcão. Se o celular pede menos movimento, ela fica parada.
 - Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
-- A engrenagem no alto abre os "Ajustes", com o que se usa pouco: recomeçar e o botão de teste. As próximas configurações entram ali.
+- A engrenagem no alto abre os "Ajustes". Hoje eles só têm a troca entre a versão final e a de teste, e por isso ela não vai aparecer no jogo das lojas. As próximas configurações entram ali.
+- A frase do refúgio diz quantas lutas ainda esperam hoje, ou que está tudo feito.
 
 ### Interface
 
@@ -83,8 +86,8 @@ Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mai
 | Classe | Força | Destreza | Inteligência | Estamina |
 |---|---:|---:|---:|---:|
 | Guerreiro | +20% | −20% | −20% | +20% |
-| Rogue | −10% | +60% | | −30% |
-| Feiticeiro | | | +30% | −20% |
+| Rogue | −20% | +80% | | −30% |
+| Feiticeiro | | −10% | +30% | −20% |
 | Bárbaro | +50% | −25% | | |
 | Arqueiro | | +40% | +20% | −30% |
 | Samurai | +10% | +10% | +40% | −20% |
@@ -94,13 +97,15 @@ As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e 
 | Classe | Vida | Dano | Velocidade | Crítico |
 |---|---:|---:|---:|---:|
 | Guerreiro | 180 | 18 | 104% | 16% |
-| Rogue | 105 | 14 | 209% | 20% |
-| Feiticeiro | 120 | 20 (magia) | 130% | 26% |
+| Rogue | 105 | 12 | 235% | 20% |
+| Feiticeiro | 120 | 20 (magia) | 117% | 26% |
 | Bárbaro | 150 | 23 | 98% | 20% |
 | Arqueiro | 105 | 15 | 183% | 24% |
 | Samurai | 120 | 17 | 143% | 28% |
 
 - O dano vem do atributo da classe: a força no guerreiro, no rogue, no bárbaro, no arqueiro e no samurai, e a inteligência no feiticeiro. No feiticeiro, a força não muda a magia.
+- **O rogue ganha pela quantidade de golpes,** e não pela força deles (pedido do autor em 26/12/2026). Por isso, nele cada ponto de destreza vale 20% a mais, e cada ponto de força vale metade. Assim, a destreza rende o dobro da força.
+- No feiticeiro, cada ponto de inteligência vale três quartos, porque ela já dá dano e crítico ao mesmo tempo. Sem isso, ele era a melhor classe, com folga, para quem trabalha com a cabeça ou estuda.
 - O bônus é em porcento, e não em pontos fixos, porque uma semana comum já rende uns 30 pontos: um "+3" sumiria logo.
 - Ele não muda os pontos da pessoa, e nada disso é salvo. O que mais deve acontecer ao trocar de classe ainda está em aberto.
 - "Meu herói" mostra a vida, o dano, a velocidade e o crítico de cada classe, em barras, com os pontos que a pessoa já tem.
@@ -152,12 +157,12 @@ Pedido do autor em 24/12/2026: os bichos não podem ser "incrivelmente fáceis d
 - **O herói sempre vence a luta de um registro.** Quem fez a atividade já ganhou aquela batalha na vida real (decisão do autor em 24/12/2026). A força do monstro aparece em quanto a luta é apertada: quanto dura, quanta vida sobra. Perder só é possível no boss.
 - Se o monstro deixa o herói por um fio, ele dá a "Última força!", um golpe que encerra a luta. Com uma rotina comum isso quase não acontece. Com os pontos mal distribuídos, acontece bastante.
 - **Base do nível:** nível × nível + 4. É perto do que cada atributo teria se os pontos fossem repartidos por igual. O herói e os monstros crescem com ela.
-- **Valor de cada atributo na luta:** duas vezes a base, mais os pontos da pessoa, tudo com a porcentagem da classe. Assim, ninguém fica sem chance por ter pouco de um atributo, e cada ponto vale sempre o mesmo.
+- **Valor de cada atributo na luta:** duas vezes a base, mais os pontos da pessoa, tudo com a porcentagem da classe e a das roupas. Assim, ninguém fica sem chance por ter pouco de um atributo, e cada ponto vale sempre o mesmo.
 
 | Na luta | Conta |
 |---|---|
 | Dano | O valor da força ou, no feiticeiro, da inteligência, mais a porcentagem da arma |
-| Vida | 10 vezes o valor da estamina, mais a porcentagem das roupas |
+| Vida | 10 vezes o valor da estamina |
 | Velocidade | O valor da destreza dividido por 2,3 bases |
 | Crítico | 20% do valor da inteligência dividido por 3 bases, até 90% |
 
@@ -181,6 +186,32 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, 
 - **Níveis:** subir custa 150 XP vezes o nível atual, o triplo de antes, e dá 5 pontos livres, em vez de 3. Com uma rotina comum, a pessoa chega ao nível 3 na primeira semana, ao 5 em três semanas, ao 10 em três meses e perto do 20 em um ano.
 - O nível é recalculado para quem já jogava, e por isso desce, e o refúgio pode voltar ao anterior. Atividades, pontos já distribuídos, moedas e compras ficam. Quem já distribuiu mais pontos do que o nível novo dá só recebe outros depois de passar dessa conta.
 - `test/balanco_test.dart` simula milhares de lutas, com várias rotinas, classes e níveis. Rode ao mexer em qualquer número daqui.
+
+### Expedição do dia
+
+O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividade e assistir a uma luta que a gente sabe que sempre ganha". Aprovou o modelo e pediu para incluir no jogo em 26/12/2026: "Eu adorei, inclui isso no jogo". As regras e os números são sugestão do Claude.
+
+- **A masmorra tem cinco salas.** Em cada uma, a pessoa escolhe uma de três portas, vendo antes o que há atrás e o risco. A vida não volta entre as lutas, e aqui o herói pode cair.
+- **O que há nas portas:** monstros comuns e raros (os raros, violeta, pagam mais), fogueira, baú, altar e mercador. Na última, três guardiões, em vermelho. Depois de uma sala sem luta, a seguinte só tem monstros: senão, o melhor caminho seria sempre fugir das lutas.
+- **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 12.
+- **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
+- **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
+- **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
+- **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
+- **Fechar o jogo no meio** não perde nada nem sorteia de novo: a expedição continua da mesma sala até o dia virar. Depois disso, o herói volta para casa com o que achou.
+
+| Sala | Monstro comum | Monstro raro |
+|---|---|---|
+| 1 | força 60%, 1 moeda | força 81%, 2 moedas |
+| 2 | 71%, 1 | 94%, 3 |
+| 3 | 83%, 2 | 108%, 3 |
+| 4 | 95%, 2 | 121%, 4 |
+| 5 | guardião: 128%, 9 moedas | |
+
+A força é em relação ao monstro comum do nível do herói, na profundidade 1. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
+
+- No primeiro mês, quem escolhe com atenção vence perto de 70% das vezes. Depois, a profundidade leva todo mundo para perto da metade.
+- Uma expedição rende em média 10 moedas, como um registro. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 230 moedas por semana, e quem cumpre tudo, de umas 170 para umas 325. Com os prêmios do modelo, que eram o triplo, a expedição valeria mais que a vida real.
 
 ### Boss semanal
 
@@ -218,7 +249,7 @@ Cada boss luta do seu jeito. Os números são em relação a um monstro comum do
 - O veneno para de crescer em oito doses, e não existe "Última força!".
 - Uma luta tem uns dez ataques do herói e dura de 25 a 50 segundos.
 
-Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 76% a 93%. Entre os bosses, a diferença é de menos de 10 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
+Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 80% a 90%. Entre os bosses, a diferença é de menos de 10 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
 
 Milestones e eventos ficam para depois.
 
@@ -226,7 +257,7 @@ Milestones e eventos ficam para depois.
 
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
-- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50.
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam umas 10 por tocha gasta.
 - **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
@@ -234,22 +265,28 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - No feiticeiro, a calça é a saia do manto, para aparecer.
 - O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri e a Foice Rubra cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24/12/2026).
 
-| Nível | Dano da arma | Vida por peça (torso em dobro) | Preço da arma | Preço do torso |
-|---|---:|---:|---:|---:|
-| Comum | +5% | +1% | 60 | 40 |
-| Incomum | +15% | +2% | 150 | 100 |
-| Raro | +25% | +3% | 350 | 220 |
-| Épico | +40% | +5% | 700 | 450 |
-| Lendário | +60% | +8% | 1400 | 900 |
+**Cada lugar do corpo tem sempre o mesmo atributo** (pedido do autor em 26/12/2026): o elmo dá força, o peitoral dá vida, a calça dá inteligência e as botas dão destreza. Os números são sugestão do Claude.
 
-O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
+| Nível | Dano da arma | Elmo: força | Peitoral: vida | Calça: inteligência | Botas: destreza | Preço da arma | Preço do peitoral |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Comum | +5% | +2% | +3% | +8% | +2% | 60 | 40 |
+| Incomum | +15% | +4% | +5% | +12% | +3% | 150 | 100 |
+| Raro | +25% | +6% | +8% | +16% | +5% | 350 | 220 |
+| Épico | +40% | +8% | +12% | +22% | +7% | 700 | 450 |
+| Lendário | +60% | +12% | +18% | +30% | +9% | 1400 | 900 |
+
+- A calça tem números maiores porque a inteligência só dá golpe crítico. Na luta, cada peça ajuda perto do que custa.
+- **No feiticeiro, o chapéu dá inteligência,** e não força, que não muda a magia (sugestão do Claude, falta o autor confirmar). Como a inteligência dele é dano e crítico, o chapéu e a saia dão menos: 2, 3, 4, 6 e 8%.
+- A loja mostra o atributo de cada peça e o que ele faz na luta.
+
+O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. No rogue, o veneno é o normal, porque a adaga inicial já é envenenada: ele não tira dano nem encarece, e as armas com outra condição têm um terço de dano a mais, para compensar o veneno que perdem. O Punhal de Ferro e o Florete também são envenenados, senão deixariam o herói mais fraco (corrigido em 25/12/2026). Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
 
 | Condição | O que faz na luta | No golpe especial, sempre |
 |---|---|---|
-| Veneno | Dano extra depois de cada golpe, maior a cada um | Envenena com 2 a 6 doses, conforme a raridade, e o monstro cai pelo veneno |
-| Sangramento | 35% de chance de tirar dois quintos do dano a mais | Passa a sangrar em toda rodada |
-| Fogo | Todo golpe queima, com 15% do dano a mais | O fogo dobra até o fim da luta |
-| Gelo | 15% de chance de o monstro perder a vez | Congela por uma vez |
+| Veneno | Dano extra depois de cada golpe, maior a cada um. Cada dose tira de 5 a 9% do golpe, conforme a raridade | Envenena com 2 a 6 doses, conforme a raridade, e o monstro cai pelo veneno |
+| Sangramento | 35% de chance de tirar de 40 a 70% do dano a mais, conforme a raridade | Passa a sangrar em toda rodada |
+| Fogo | Todo golpe queima, com 15 a 30% do dano a mais, conforme a raridade | O fogo dobra até o fim da luta |
+| Gelo | 15% de chance de o monstro perder a vez. No boss, 5%. Quem ataca mais rápido tem menos chance por golpe | Congela por uma vez |
 | Raio | 15% a mais de chance de crítico | É crítico |
 | Dreno | Tira um sexto do dano a mais e cura o herói com isso | Drena metade do dano |
 
@@ -262,7 +299,13 @@ O equipamento também é em porcento, para uma arma boa continuar boa em qualque
 | Arqueiro | Bosque, Caçador, Patrulheiro, Deserto, Élfico, Falcão |
 | Samurai | Laca, Ronin, Monge, Raposa, Oni, Xogum |
 
-O autor quer pensar depois nos atributos de cada peça. Por enquanto a roupa só soma vida.
+Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é melhor que qualquer uma do nível abaixo. Antes, o gelo raro vencia armas épicas, e a Cerejeira Eterna empatava com a Muramasa. `test/balanco_test.dart` confere isso.
+
+**Existe um "meta"?** O autor pediu para descobrir. Foram comparadas, contra os quatro bosses, as seis classes em três níveis e cinco rotinas, com 35 jeitos de dividir os pontos livres. A medida é o quanto o boss pode ser mais forte e ainda perder metade das lutas.
+
+- **Classe:** na média das rotinas, a diferença entre a melhor e a pior é de 5% sem equipamento e de 14% com tudo lendário, com o bárbaro e o feiticeiro na frente. O que pesa é a rotina: quem trabalha com a cabeça ou estuda rende mais de feiticeiro, e quem faz trabalho braçal, de bárbaro.
+- **Pontos livres:** pôr tudo em destreza é a melhor escolha, ou quase, em toda classe, mas só uns 5% acima de dividir entre os que a classe usa (no rogue, uns 10%). A pior é inteligência em quem não é feiticeiro.
+- **Moedas:** a arma rende bem mais que a roupa pelo mesmo preço, então vale comprar a arma primeiro.
 
 ### Golpes e golpes especiais
 
@@ -327,14 +370,27 @@ Escopo sugerido pelo Claude:
 
 Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores provisórios, escolhidos pelo Claude:
 
-- Os limites por dia valem pelo dia do calendário.
+- O dia do jogo vira às 4h, e não à meia-noite, para quem treina à noite e registra tarde não perder o dia (sugestão do Claude, 25/12/2026). Só o cenário segue o relógio do celular.
 - Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
 - Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
 - Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
-- Pontos confirmados não voltam.
-- Um botão de teste, nos ajustes, pula para o dia seguinte. Com ele também dá para chegar logo ao boss. Deve sair antes de o jogo ir para outras pessoas.
+- Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez.
+- Na versão de teste, um botão dos ajustes pula para o dia seguinte. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
+- **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub deixa alternar entre as duas.
+- **A troca fica nos ajustes** (pedido do autor em 26/12/2026). Na versão de teste, o nível é à escolha, de 1 a 99, todas as classes e tudo da loja estão liberados, e os pontos de atributo e as tochas não acabam. Os pontos vão de 10 em 10 e também podem ser tirados.
+- Sugestões do Claude: a versão de teste é uma cópia salva à parte, que não mexe no jogo final, e nela dá para escolher o boss, que espera sempre, no nível do herói.
+- Cada vez que o jogo abre bem, ele guarda uma cópia do progresso. Se os dados se estragarem, volta para ela e avisa. Se nem a cópia abrir, pergunta antes de começar de novo.
 
-**Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
+A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
+
+**Fica para depois:** integrações, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
+
+**Ideias do autor em 25/12/2026, ainda sem data:**
+
+- Uma torre ou dungeon no estilo boss rush, para o fim do jogo: um boss por andar, cada vez mais difícil.
+- Um ranking geral e, talvez, PvP. O autor não tem certeza do PvP. Os dois precisam de servidor e login, que a primeira versão não tem.
+- A loja deve crescer sempre, com mais armas.
+- O dia a dia precisa de algo além de registrar e assistir a uma luta que sempre se vence. Virou a "Expedição do dia".
 
 ## Decisões
 
@@ -351,11 +407,11 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 ## Em aberto
 
 - Nome definitivo. Lifebound é provisório; falta checar se já existe app ou marca com esse nome.
-- Orientação da tela. O autor disse "landscape vertical"; entendemos como celular em pé (retrato), mas falta confirmar.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
-- Preços e poder da loja: são a primeira proposta. Que atributos cada roupa deve ter? Vestir o conjunto inteiro deve dar um bônus?
+- Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
+- As tochas, a profundidade e os prêmios da expedição: são sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
-- Backup: com tudo só no celular, perder o aparelho apaga o progresso. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
+- Backup: com tudo só no celular, perder o aparelho apaga o progresso, mesmo com a cópia. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
 - Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.
