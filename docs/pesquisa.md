@@ -139,7 +139,6 @@ Ordem sugerida para as integrações:
 ## Ainda não pesquisado
 
 - Teste dos concorrentes nas lojas: Idle Habits RPG, Levla e Habicat
-- Marca registrada e apps com o nome Lifebound
 - Música e efeitos sonoros gratuitos
 - Classificação etária e regras brasileiras para menores
 - Desempenho da luta em um celular real
