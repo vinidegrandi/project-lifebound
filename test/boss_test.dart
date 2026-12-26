@@ -602,7 +602,7 @@ void main() {
       derrotas = comDuelo(derrotas, 12, venceu: false);
       derrotas = comDuelo(derrotas, 19, venceu: false);
       await abrir(derrotas, 20, largura: largura);
-      expect(find.textContaining('mais fraca'), findsOneWidget);
+      expect(find.textContaining('mais fraco'), findsOneWidget);
 
       for (final boss in Boss.values) {
         // Perdeu na semana anterior: agora é a revanche.
