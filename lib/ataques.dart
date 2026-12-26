@@ -2,7 +2,8 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'arena.dart';
-import 'arte_itens.dart' show brilhoDaArma, rampaDaCondicao;
+import 'arte_bosses.dart';
+import 'arte_itens.dart' show Tintas, brilhoDaArma, rampaDaCondicao;
 import 'avatar_arte.dart';
 import 'efeitos.dart';
 import 'equipamento.dart';
@@ -501,7 +502,8 @@ class Ataques extends Coreografia {
   /// O monstro avança, bate no herói e volta.
   Future<void> doMonstro(Golpe g) async {
     if (monstro.congelado) monstro.congelado = false;
-    const braco = 48.0;
+    if (g.especial) return _trancada(g);
+    final braco = arena.tipo.grande ? 66.0 : 48.0;
     final casa = heroi.position.x;
     monstro.irPara(casa + braco, (mx - casa - braco) / 200, Pose.correndo);
     while (monstro.andando) {
@@ -510,10 +512,65 @@ class Ataques extends Coreografia {
     monstro.pose(Pose.atacando);
     som(Efeito.golpe, .6, .7);
     await espera(.22);
-    await ferirHeroi(g.dano, g.vidaRestante, casa);
+    if (g.dano > 0) {
+      await ferirHeroi(g.dano, g.vidaRestante, casa);
+    } else {
+      // A bênção que apara o primeiro golpe.
+      arena.numero('Não feriu', casa, chao - 48, 0xa4b8ec);
+      fx
+        ..add(Onda(casa + 8, chao - 30, 0xa4b8ec, raio: 24, largura: 4))
+        ..faiscas(casa + 8, chao - 30, 10, const [
+          0x24407c,
+          0x5c7fd6,
+          0xa4b8ec,
+          0xffffff,
+        ]);
+      som(Efeito.pancada, .5, 1.5);
+      await espera(.24);
+    }
     monstro.irPara(arena.casaDoMonstro, .26, Pose.parado);
     await espera(.3);
     heroi.position.x = casa;
+  }
+
+  /// O golpe pesado do Carcereiro: a chave desce com todo o peso dele.
+  Future<void> _trancada(Golpe g) async {
+    final casa = heroi.position.x, de = monstro.position.x, ate = casa + 66;
+    monstro
+      // Passa na frente do herói.
+      ..priority = 7
+      ..pose(PoseDoBoss.prepara)
+      ..treme = 1;
+    som(arena.voz.$1, .7, arena.voz.$2);
+    arena
+      ..escurecer(.45)
+      ..numero(
+        'Trancada!',
+        arena.vista.center.dx,
+        chao - 140,
+        0xf2ab5c,
+        tamanho: 24,
+        fixo: true,
+      );
+    await espera(.55);
+    monstro.treme = 0;
+    som(Efeito.vento, .9, .6);
+    await anima(.14, (k) => monstro.position.x = de + (ate - de) * k);
+    monstro.pose(PoseDoBoss.lanca);
+    await espera(.08);
+    som(Efeito.estrondo, .8);
+    fx
+      ..add(Rachadura(casa + 4, chao, Tintas.pedra, quantas: 7, alcance: 28))
+      ..pedras(casa + 6, 9);
+    arena.clarao(.15);
+    await ferirHeroi(g.dano, g.vidaRestante, casa, forca: 1.7);
+    arena.escurecer(0);
+    await espera(.2);
+    monstro.irPara(arena.casaDoMonstro, .35, Pose.parado);
+    await espera(.38);
+    monstro.priority = 5;
+    // Quem caiu fica onde está.
+    if (g.vidaRestante > 0) heroi.position.x = casa;
   }
 
   /// Veneno, fogo, gelo e os outros, logo depois do golpe.

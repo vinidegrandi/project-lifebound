@@ -73,7 +73,8 @@ Expedicao jogar(
       e.escolher(e.ofertas[sorte.nextInt(3)]);
     }
     e.avancar();
-    expect(e.portas.length, 3);
+    // O chefe é a única porta da sala dele.
+    expect(e.portas.length, e.noChefe ? 1 : 3);
     // Ninguém chega ao guardião sem lutar.
     if (aberta is! PortaDeMonstro) {
       expect(e.portas, everyElement(isA<PortaDeMonstro>()));
@@ -96,15 +97,15 @@ void main() {
   test('escolher bem importa, e a profundidade acompanha quem joga', () {
     double vitorias(List<Expedicao> l) =>
         l.where((e) => e.venceu).length / l.length;
-    int aoAcaso(Expedicao e, Random r) => r.nextInt(3);
+    int aoAcaso(Expedicao e, Random r) => r.nextInt(e.portas.length);
     for (final classe in Classe.values) {
       final f = heroi(classe);
       final (bem, mal) = (
         vitorias([for (var n = 0; n < 40; n++) jogar(f, n, atento)]),
         vitorias([for (var n = 0; n < 40; n++) jogar(f, n, aoAcaso)]),
       );
-      expect(bem, greaterThan(.6), reason: classe.nome);
-      expect(mal, inInclusiveRange(.15, bem - .15), reason: classe.nome);
+      expect(bem, greaterThan(.45), reason: classe.nome);
+      expect(mal, inInclusiveRange(0, bem - .3), reason: classe.nome);
 
       // Dia após dia, ela desce até a pessoa vencer perto da metade.
       var p = const Progresso([]);
@@ -122,9 +123,10 @@ void main() {
         reason: '${classe.nome}, ${AgendaDaExpedicao(p, _hoje).profundidade}',
       );
       // Um registro rende de 5 a 12: a vida real continua sendo o principal.
+      // A masmorra dura mais que a luta dele, e por isso paga um pouco mais.
       final porDia =
           lista.fold(0, (soma, e) => soma + e.moedasLevadas) / lista.length;
-      expect(porDia, inInclusiveRange(6, 13), reason: classe.nome);
+      expect(porDia, inInclusiveRange(9, 15), reason: classe.nome);
     }
   });
 
@@ -136,6 +138,100 @@ void main() {
       expect(aosPedacos.jornada.paraJson(), direto.jornada.paraJson());
       expect(aosPedacos.bencaos, direto.bencaos);
     }
+  });
+
+  test('são dez salas, com o Carcereiro na quinta e a fogueira depois', () {
+    for (var n = 0; n < 60; n++) {
+      final e = Expedicao(heroi(Classe.arqueiro), quando: _hoje, semente: n);
+      final comum = <int>[];
+      while (true) {
+        final monstros = e.portas.whereType<PortaDeMonstro>();
+        if (e.noChefe) {
+          final p = e.portas.single as PortaDeMonstro;
+          expect((p.monstro, p.porte), (Monstro.carcereiro, Porte.chefe));
+        } else {
+          expect(monstros.map((p) => p.monstro.grande), everyElement(isFalse));
+          expect(monstros.length, greaterThan(0));
+        }
+        if (e.sala == Expedicao.salaDoChefe + 1) {
+          expect(e.portas.whereType<PortaDaFogueira>(), hasLength(1));
+        }
+        if (e.noFim) {
+          expect(monstros.map((p) => p.porte), List.filled(3, Porte.guardiao));
+          comum.add(monstros.first.forca);
+          break;
+        }
+        // Luta em todas, com a vida sempre cheia.
+        e
+          ..vida = e.vidaMaxima
+          ..lutar(
+            PortaDeMonstro(
+              monstros.first.monstro,
+              monstros.first.porte,
+              forca: 1,
+              premio: 1,
+              risco: monstros.first.risco,
+            ),
+          );
+        for (final p in monstros.where((p) => p.porte == Porte.comum).take(1)) {
+          comum.add(p.forca);
+        }
+        // Mesmo lutando em todas, há sempre três bênçãos para escolher.
+        expect(e.ofertas.toSet(), hasLength(3));
+        e
+          ..escolher(e.ofertas.first)
+          ..avancar();
+      }
+      expect(e.sala, 10);
+      // Os monstros são mais fortes a cada sala.
+      expect(comum, hasLength(9));
+      expect(comum, [...comum]..sort());
+    }
+  });
+
+  test('as bênçãos novas fazem o que dizem', () {
+    final f = heroi(Classe.guerreiro);
+    Luta luta(Vantagens v) => Luta.daExpedicao(
+      f,
+      Monstro.ogro,
+      forca: 100,
+      vida: f.vida,
+      vidaMaxima: f.vida,
+      vantagens: v,
+      sorte: Random(4),
+    );
+    final revides = [
+      for (final g in luta(const Vantagens(casca: true)).golpes)
+        if (!g.doHeroi) g.dano,
+    ];
+    expect(revides.first, 0);
+    expect(revides.skip(1), everyElement(greaterThan(0)));
+
+    final e = Expedicao(f, quando: _hoje, semente: 1);
+    int danos(Porte porte) {
+      e
+        ..vida = e.vidaMaxima
+        ..fim = null;
+      final p = PortaDeMonstro(
+        Monstro.ogro,
+        porte,
+        forca: 100,
+        premio: 0,
+        risco: const Risco(cair: 0, perda: 0),
+      );
+      return e.lutar(p).golpes.first.dano;
+    }
+
+    final (antes, raro) = (danos(Porte.comum), danos(Porte.raro));
+    e.escolher(Bencao.cacador);
+    expect(danos(Porte.comum), antes);
+    expect(danos(Porte.raro), greaterThan(raro));
+
+    e
+      ..escolher(Bencao.vigilia)
+      ..vida = 10
+      ..avancar();
+    expect(e.vida, 10 + e.vidaMaxima * 5 ~/ 100);
   });
 
   test('trocar de equipamento no caminho mantém a proporção da vida', () {
@@ -246,6 +342,50 @@ void main() {
         Jornada(quando: em(5), sala: Expedicao.salas, fim: Fim.voltou),
       );
       expect(funda(), 3);
+      // Ir para casa na porta do Carcereiro é só voltar.
+      p = p.comJornada(Jornada(quando: em(6), sala: 5, fim: Fim.voltou));
+      expect(funda(), 3);
+    });
+
+    test('as expedições de quando eram cinco salas ainda abrem', () {
+      Map<String, Object?> antiga(DateTime quando, Map<String, Object?> mais) =>
+          {
+            'quando': quando.toIso8601String(),
+            'profundidade': 1,
+            'moedas': 6,
+            ...mais,
+          };
+      Jornada ler(Map<String, Object?> j) =>
+          Jornada.deJson(jsonDecode(jsonEncode(j)));
+      // Desistir na porta do guardião, que era a da quinta sala, conta.
+      final velha = ler(antiga(em(0), {'sala': 5, 'fim': 'voltou'}));
+      var p = treinos(9).comJornada(velha);
+      expect(agenda(p, em(9)).profundidade, 2);
+      expect(Jornada.deJson(velha.paraJson()).salas, 5);
+
+      // As que ficaram pela metade seguem daqui na masmorra maior.
+      for (var sala = 1; sala <= 5; sala++) {
+        final meio = ler(
+          antiga(em(8, 13), {
+            'sala': sala,
+            'semente': 77,
+            'vida': 50,
+            'vidaMaxima': 100,
+            'bencaos': ['fio'],
+            'ofertas': <String>[],
+            'semLuta': false,
+            'salaFeita': false,
+          }),
+        );
+        p = treinos(9).comJornada(meio);
+        expect(agenda(p, em(8, 20)).emAndamento, isNotNull);
+        final e = Expedicao.continuar(heroi(Classe.rogue), meio);
+        expect((e.sala, e.moedas, e.noFim), (sala, 6, false));
+        expect(e.portas, hasLength(sala == 5 ? 1 : 3));
+        expect(e.jornada.salas, Expedicao.salas);
+        // Se o dia virar, o herói volta para casa com o que achou.
+        expect(p.semJornadaAntiga(em(9)).moedas, p.moedas + 6);
+      }
     });
 
     test('ficam salvas, e o progresso de antes delas ainda abre', () async {

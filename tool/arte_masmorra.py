@@ -65,7 +65,9 @@ def coluna(a, x):
         a[y, x - 9:x + 9] = PEDRA[0]
 
 
-def salao():
+def salao(funda=False):
+    """O salão das três portas. O de baixo, depois do chefe, é frio, e o fogo das
+    tochas dele é azul."""
     rng = np.random.default_rng(12)
     a = np.zeros((H, W, 3), np.uint8)
     tijolos(a, 0, CHAO, 11, 26, PEDRA[:2] + PEDRA[1:3], rng)
@@ -106,12 +108,16 @@ def salao():
     tapete = (yy > CHAO) & (np.abs(xx - 160 + .5) < larg)
     a[tapete] = (a[tapete] * [1.5, .62, .75]).clip(0, 255).astype(np.uint8)
     a[tapete & (np.abs(xx - 160 + .5) > larg - 3) & (np.abs(xx - 160 + .5) < larg - 1)] = cor("8a5836")
+    longe, perto, soma = (1.28, 1.1, .95), (1.3, 1.1, .85), [12, 6, 0]
+    if funda:
+        a = np.clip(a @ np.array([[.6, .05, .1], [.05, .95, .12], [.05, .16, .82]]), 0, 255).astype(np.uint8)
+        longe, perto, soma = (.97, 1.09, 1.16), (.98, 1.12, 1.18), [0, 4, 8]
     # Luz das tochas
     for x in TOCHAS:
-        for raio, forca, tinta in ((74, .5, (1.28, 1.1, .95)), (40, .75, (1.3, 1.1, .85))):
+        for raio, forca, tinta in ((74, .5, longe), (40, .75, perto)):
             d = np.hypot(xx - x, (yy - 280) * 1.05)
             m = (d < raio) & ~vaos & (TRAMA < (raio - d) / raio * forca * 1.6)
-            a[m] = np.clip(a[m] * tinta + [12, 6, 0], 0, 255).astype(np.uint8)
+            a[m] = np.clip(a[m] * tinta + soma, 0, 255).astype(np.uint8)
     return Image.fromarray(a)
 
 
@@ -188,6 +194,7 @@ def lenha():
 
 def gerar():
     salao().save(IMAGENS / "masmorra.png")
+    salao(funda=True).save(IMAGENS / "masmorra_funda.png")
     for nome, img in (("bau", bau(False)), ("bau_aberto", bau(True)), ("altar", altar()), ("lenha", lenha()), ("mercador", mercador())):
         img.save(IMAGENS / f"sala_{nome}.png")
 

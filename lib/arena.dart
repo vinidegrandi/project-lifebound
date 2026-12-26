@@ -32,6 +32,7 @@ class Arena extends Cena {
     this.boss,
     this.bossEsperando = true,
     this.masmorra = false,
+    this._funda = false,
   }) : super(
          centroX: 160,
          chaoY: 353,
@@ -49,6 +50,10 @@ class Arena extends Cena {
 
   /// O salão das três portas, da expedição.
   final bool masmorra;
+
+  /// Depois do chefe, o salão é frio, e o fogo das tochas, azul.
+  bool _funda;
+  final _tochas = <SpriteAnimationComponent>[];
 
   Avatar _avatar;
   Avatar get avatar => _avatar;
@@ -68,9 +73,12 @@ class Arena extends Cena {
       : 202;
 
   /// Do meio do corpo do monstro até onde os golpes acertam.
-  double get frente => arteDoBoss?.frente ?? 0;
+  double get frente => arteDoBoss?.frente ?? (tipo.grande ? 12 : 0);
   double get alturaDoMonstro => arteDoBoss?.altura ?? tipo.altura;
-  double get larguraDoGelo => arteDoBoss?.larguraDoGelo ?? 24;
+  double get larguraDoGelo =>
+      arteDoBoss?.larguraDoGelo ?? (tipo.grande ? 36 : 24);
+
+  (Efeito, double) get voz => _vozes[tipo]!;
 
   late Lutador heroi;
 
@@ -80,7 +88,7 @@ class Arena extends Cena {
 
   late final fx = Efeitos(chaoY);
   late final _veu = Veu();
-  late final Fundo _fundo;
+  late Fundo _fundo;
   late Image _folhaDoMonstro;
   late Image _folhaDoHeroi;
   Image get folhaDoHeroi => _folhaDoHeroi;
@@ -99,7 +107,7 @@ class Arena extends Cena {
     await super.onLoad();
     await world.add(
       _fundo = masmorra
-          ? Fundo(await images.load('masmorra.png'), comCeu: false)
+          ? await _salao()
           : Fundo(
               await images.load('cenario.png'),
               ceuSemLua: (
@@ -120,14 +128,14 @@ class Arena extends Cena {
           textureSize: Vector2(20, 40),
         ),
       );
-      await world.add(
-        SpriteAnimationComponent(
-          animation: chama,
-          position: Vector2(x, masmorra ? 270 : 296),
-          anchor: Anchor.topCenter,
-          paint: Cena.pixelado,
-        ),
+      final tocha = SpriteAnimationComponent(
+        animation: chama,
+        position: Vector2(x, masmorra ? 270 : 296),
+        anchor: Anchor.topCenter,
+        paint: _fogo,
       );
+      _tochas.add(tocha);
+      await world.add(tocha);
     }
     await world.addAll([
       _veu,
@@ -149,6 +157,35 @@ class Arena extends Cena {
         onde: Vector2(casaDoMonstro, chaoY),
       )..comBarra = false;
       await world.add(monstro);
+    }
+  }
+
+  Future<Fundo> _salao() async => Fundo(
+    await images.load(_funda ? 'masmorra_funda.png' : 'masmorra.png'),
+    comCeu: false,
+  );
+
+  Paint get _fogo => !_funda
+      ? Cena.pixelado
+      : (Paint()
+          ..filterQuality = FilterQuality.none
+          // Troca o vermelho pelo azul.
+          ..colorFilter = const ColorFilter.matrix([
+            .1, .1, .9, 0, 0, //
+            .1, .8, .2, 0, 0,
+            .9, .2, .1, 0, 0,
+            0, 0, 0, 1, 0,
+          ]));
+
+  /// Troca o salão, com a tela escura.
+  Future<void> _descer(bool funda) async {
+    if (funda == _funda) return;
+    _funda = funda;
+    final novo = await _salao();
+    _fundo.removeFromParent();
+    await world.add(_fundo = novo);
+    for (final t in _tochas) {
+      t.paint = _fogo;
     }
   }
 
@@ -312,10 +349,14 @@ class Arena extends Cena {
     _folhaDoMonstro = cores == null ? folha : await _pintada(folha, cores);
     monstro = Lutador(
       folha: _folhaDoMonstro,
-      quadro: Vector2(128, 92),
-      pe: const Offset(62, 91),
+      quadro: tipo.grande ? Vector2(192, 132) : Vector2(128, 92),
+      pe: tipo.grande ? const Offset(98, 128) : const Offset(62, 91),
       alturaBarra: tipo.altura,
+      larguraDaSombra: tipo.grande ? 66 : 40,
       poses: const {
+        // Só o chefe da masmorra usa: segura a arma no alto e a solta.
+        PoseDoBoss.prepara: (de: 11, ate: 11, tempo: 1, repete: false),
+        PoseDoBoss.lanca: (de: 12, ate: 15, tempo: .13, repete: false),
         Pose.parado: (de: 0, ate: 3, tempo: .22, repete: true),
         Pose.correndo: (de: 4, ate: 9, tempo: .11, repete: true),
         Pose.atacando: (de: 10, ate: 15, tempo: .1, repete: false),
@@ -326,7 +367,7 @@ class Arena extends Cena {
     );
     await world.add(monstro);
     final golpes = _aprenderGolpes(heroi, _avatar);
-    final (voz, tom) = _vozes[tipo]!;
+    final (voz, tom) = this.voz;
 
     monstro.irPara(casaDoMonstro, 1.3, Pose.correndo);
     await espera(.5);
@@ -426,7 +467,12 @@ class Arena extends Cena {
   PositionComponent? _lenha;
 
   /// O herói entra na [porta], tudo escurece e ele chega à sala seguinte.
-  Future<void> passarPelaPorta(int porta, {String? peca}) async {
+  /// Com [funda], ela já é uma das de baixo.
+  Future<void> passarPelaPorta(
+    int porta, {
+    String? peca,
+    bool funda = false,
+  }) async {
     await loaded;
     _lutando = true;
     _lutas++;
@@ -442,6 +488,7 @@ class Arena extends Cena {
     await espera(.22);
     heroi.visivel = false;
     await espera(.35);
+    await _descer(funda);
     await trocarPeca(peca);
     heroi
       ..deCostas = false
@@ -661,6 +708,7 @@ class Arena extends Cena {
     Monstro.lobo: (Efeito.rugido, 1.4),
     Monstro.carnical: (Efeito.mastigar, .8),
     Monstro.alma: (Efeito.fantasma, 1.2),
+    Monstro.carcereiro: (Efeito.rugido, .6),
   };
 }
 

@@ -10,9 +10,9 @@ import 'pecas.dart';
 import 'visual.dart';
 
 /// Os raros são violeta e os guardiões, vermelhos: o mesmo desenho do monstro,
-/// com outra luz.
+/// com outra luz. O chefe tem o seu próprio desenho.
 List<double>? coresDoPorte(Porte porte) => switch (porte) {
-  Porte.comum => null,
+  Porte.comum || Porte.chefe => null,
   Porte.raro => _luz(.72, .95, .72, 1.75),
   Porte.guardiao => _luz(.74, 1.85, .5, .52),
 };
@@ -33,8 +33,11 @@ List<double> _luz(double quanto, double r, double g, double b) {
   ];
 }
 
-Color corDoPorte(Porte porte) =>
-    porte == Porte.raro ? const Color(0xFFB79BFF) : const Color(0xFFFF5F5F);
+Color corDoPorte(Porte porte) => switch (porte) {
+  Porte.raro => const Color(0xFFB79BFF),
+  Porte.chefe => Cores.bronze,
+  _ => const Color(0xFFFF5F5F),
+};
 
 List<String> desenhoDaBencao(Bencao b) => switch (b) {
   Bencao.fio => Desenhos.espada,
@@ -47,16 +50,22 @@ List<String> desenhoDaBencao(Bencao b) => switch (b) {
   Bencao.mestre => Desenhos.estrela,
   Bencao.folego => Desenhos.sopro,
   Bencao.ultima => Desenhos.ampulheta,
+  Bencao.casca => Desenhos.elmo,
+  Bencao.cacador => Desenhos.alvo,
+  Bencao.vigilia => Desenhos.lua,
   Bencao.brasa => Desenhos.chama,
   Bencao.bolsa => Desenhos.bolsa,
 };
 
 /// Cada bênção tem a cor do que ela melhora.
 Color corDaBencao(Bencao b) => switch (b) {
-  Bencao.fio || Bencao.furia || Bencao.mestre => Cores.bronze,
+  Bencao.fio || Bencao.furia || Bencao.mestre || Bencao.cacador => Cores.bronze,
   Bencao.passo || Bencao.emboscada => Cores.destreza,
-  Bencao.olho || Bencao.pedra => Cores.inteligencia,
-  Bencao.urso || Bencao.folego || Bencao.ultima => Cores.estamina,
+  Bencao.olho || Bencao.pedra || Bencao.casca => Cores.inteligencia,
+  Bencao.urso ||
+  Bencao.folego ||
+  Bencao.ultima ||
+  Bencao.vigilia => Cores.estamina,
   Bencao.brasa || Bencao.bolsa => Cores.ouroClaro,
 };
 
@@ -86,6 +95,12 @@ class _VaoState extends State<_Vao> {
 
   /// O pedaço da imagem que aparece, em pixels da arte.
   Rect get _recorte => switch (widget.porta) {
+    PortaDeMonstro(monstro: Monstro.carcereiro) => const Rect.fromLTWH(
+      50,
+      31,
+      92,
+      42,
+    ),
     // O rosto e o peito do monstro, que olha para a esquerda.
     PortaDeMonstro(:final monstro) => Rect.fromLTWH(
       // O focinho do lobo fica bem à frente do corpo.
@@ -144,12 +159,13 @@ class _PintorDoVao extends CustomPainter {
     const p = umPixel;
     final linhas = size.height ~/ p;
     final meio = (size.width / 2 / p).floor();
-    final largo = min(meio - 1, 25);
+    // A porta do chefe é a única da sala, e larga.
+    final largo = min(meio - 1, recorte.width > 56 ? 46 : 25);
     Path arco(int raio, int topo) {
       final forma = Path();
       for (var y = topo; y < linhas; y++) {
         // Um arco achatado, para sobrar altura para a figura.
-        final alto = raio * .62;
+        final alto = min(raio * .62, 16);
         final falta = alto - (y - topo) - .5;
         final m = falta <= 0
             ? raio
@@ -221,7 +237,11 @@ class PainelDasPortas extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Cabecalho.recado(
-          e.noFim ? 'Três guardiões. Vença um.' : 'Por qual porta você vai?',
+          e.noFim
+              ? 'Três guardiões. Vença um.'
+              : e.noChefe
+              ? 'Só há um caminho.'
+              : 'Por qual porta você vai?',
           forte: true,
           temVolta: false,
           aoVoltar: null,
@@ -230,7 +250,7 @@ class PainelDasPortas extends StatelessWidget {
           // Nenhuma palavra pode quebrar no meio.
           textos: [for (final p in e.portas) ..._nome(p).split(' ')],
           estilo: Letras.texto.copyWith(height: 1, color: Cores.osso),
-          colunas: 3,
+          colunas: e.portas.length,
           ocupado: 5 * umPixel,
           construir: (letra) => Row(
             spacing: 2 * umPixel,
@@ -405,10 +425,11 @@ class _Detalhe extends StatelessWidget {
                 Text(switch ((p.porte, p.monstro.feminino)) {
                   (Porte.raro, true) => 'Rara',
                   (Porte.raro, false) => 'Raro',
+                  (Porte.chefe, _) => 'Chefe da quinta sala',
                   (_, true) => 'Guardiã',
                   _ => 'Guardião',
                 }, style: Letras.texto.copyWith(color: corDoPorte(p.porte))),
-              Text(_jeito(p), style: Letras.texto),
+              if (p.porte != Porte.chefe) Text(_jeito(p), style: Letras.texto),
               Moedas(p.premio),
             ],
           ),
@@ -419,6 +440,11 @@ class _Detalhe extends StatelessWidget {
                       'da vida${p.risco.grau == 2 ? ', e dá para cair' : ''}.',
             style: Letras.texto,
           ),
+          if (p.monstro.pesado case final golpe?)
+            Text(
+              'A cada ${golpe.cada} golpes, um é muito mais forte.',
+              style: Letras.texto,
+            ),
         ],
       ),
     };
@@ -729,7 +755,8 @@ class FileiraDeBencaos extends StatelessWidget {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 10,
+        // Mesmo com muitas, elas cabem em uma tela estreita.
+        spacing: expedicao.bencaos.length > 7 ? 6 : 10,
         children: [
           for (final b in expedicao.bencaos)
             Icone(
