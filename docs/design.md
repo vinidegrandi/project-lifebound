@@ -377,7 +377,8 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez.
 - Na versão de teste, um botão dos ajustes pula para o dia seguinte. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
 - **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub deixa alternar entre as duas.
-- **A troca fica nos ajustes** (pedido do autor em 26/12/2026). Na versão de teste, o nível é à escolha, de 1 a 99, todas as classes e tudo da loja estão liberados, e os pontos de atributo e as tochas não acabam. Os pontos vão de 10 em 10 e também podem ser tirados.
+- **A troca fica nos ajustes** (pedido do autor em 26/12/2026). Na versão de teste, o nível é à escolha, de 1 a 99, todas as classes e tudo da loja estão liberados, e as tochas não acabam.
+- **Os pontos da versão de teste são os de quem chegou àquele nível de verdade** (pedido do autor em 26/12/2026): "Senão eu vou testar uma coisa que não existe". São os pontos livres de cada nível, que ali podem ser tirados e postos de novo, mais os que as atividades renderiam até ele, com a rotina da pessoa. Descer de nível tira o que passar da conta.
 - Sugestões do Claude: a versão de teste é uma cópia salva à parte, que não mexe no jogo final, e nela dá para escolher o boss, que espera sempre, no nível do herói.
 - Cada vez que o jogo abre bem, ele guarda uma cópia do progresso. Se os dados se estragarem, volta para ela e avisa. Se nem a cópia abrir, pergunta antes de começar de novo.
 

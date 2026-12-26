@@ -41,7 +41,8 @@ class _PainelAtributosState extends State<PainelAtributos> {
 
   /// Quantos pontos cada toque move. No teste, para um nível alto não levar
   /// centenas de toques.
-  int get _passo => widget.progresso.teste ? 10 : 1;
+  int get _passo =>
+      widget.progresso.teste && widget.progresso.nivel > 20 ? 5 : 1;
 
   int get _gastos => _rascunho.values.fold(0, (soma, n) => soma + n);
 
@@ -51,6 +52,7 @@ class _PainelAtributosState extends State<PainelAtributos> {
   @override
   Widget build(BuildContext context) {
     final restam = widget.progresso.pontosLivres - _gastos;
+    final mudou = _rascunho.values.any((n) => n != 0);
     final antes = Ficha.de(widget.progresso, widget.avatar);
     final ficha = Ficha.de(widget.progresso, widget.avatar, mais: _rascunho);
     return Column(
@@ -58,14 +60,10 @@ class _PainelAtributosState extends State<PainelAtributos> {
         Cabecalho(
           lugar: 'Atributos',
           aoVoltar: widget.aoVoltar,
-          lado: restam == 0 && _gastos == 0
+          lado: restam == 0 && !mudou
               ? null
               : Text(
-                  widget.progresso.teste
-                      ? 'Infinitos'
-                      : restam == 1
-                      ? '1 ponto livre'
-                      : '$restam pontos livres',
+                  restam == 1 ? '1 ponto livre' : '$restam pontos livres',
                   style: Letras.texto.copyWith(
                     color: restam > 0 ? Cores.ouroClaro : null,
                   ),
@@ -98,7 +96,9 @@ class _PainelAtributosState extends State<PainelAtributos> {
                         aoTirar: _daParaTirar(a) > 0
                             ? () => _mudar(a, -min(_passo, _daParaTirar(a)))
                             : null,
-                        aoPor: restam > 0 ? () => _mudar(a, _passo) : null,
+                        aoPor: restam > 0
+                            ? () => _mudar(a, min(_passo, restam))
+                            : null,
                       ),
                     ),
                   ],
@@ -119,13 +119,11 @@ class _PainelAtributosState extends State<PainelAtributos> {
         const SizedBox(height: 8),
         Botao(
           // Sem pontos, o próprio botão diz como ganhar mais.
-          rotulo: restam == 0 && _gastos == 0
+          rotulo: restam == 0 && !mudou
               ? 'Suba de nível para ganhar pontos'
               : 'Confirmar',
           principal: true,
-          aoTocar: _rascunho.values.any((n) => n != 0)
-              ? () => widget.aoConfirmar(_rascunho)
-              : null,
+          aoTocar: mudou ? () => widget.aoConfirmar(_rascunho) : null,
         ),
         const SizedBox(height: 16),
       ],
