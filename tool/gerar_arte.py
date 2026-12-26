@@ -807,6 +807,8 @@ if __name__ == "__main__":
     import arte_monstros
     import arte_refugios
     import arte_rotina
+    import arte_sala
+    import arte_trofeus
     arte_abertura.gerar()
     arte_bosses.gerar()
     arte_botoes.gerar()
@@ -815,5 +817,7 @@ if __name__ == "__main__":
     arte_monstros.gerar()
     arte_rotina.gerar()
     arte_refugios.gerar()
+    arte_sala.gerar()
+    arte_trofeus.gerar()
     icone()
     Image.fromarray(roda_de_pedras()).save(WEB / "lenha.png")

@@ -231,7 +231,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - Quem respondeu o formulário há menos de três dias espera a próxima folga.
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
-- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu que fica no refúgio. O boss não rende XP.
+- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. O boss não rende XP.
 - **Um por mês,** igual para todas as classes: A Grande Preguiça em janeiro, a Hidra das Notificações em fevereiro, o Dragão dos Boletos em março e o Devorador de Horas em abril. Em maio, a lista recomeça, até haver outros. O autor pediu os três últimos em 25/12/2026, por voz, como exemplos, e depois quis que virassem lutas de verdade.
 - No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
 
@@ -261,6 +261,15 @@ Cada boss luta do seu jeito. Os números são em relação a um monstro comum do
 Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 80% a 90%. Entre os bosses, a diferença é de menos de 10 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
 
 Milestones e eventos ficam para depois.
+
+### Sala de troféus
+
+Pedido do autor em 26/12/2026: os troféus saem do refúgio, onde não ficavam bonitos, e ganham uma página própria. Também pediu troféus mais genéricos, no lugar dos que lembravam cada boss, e avisou: "Genérico não quer dizer feio". O resto é sugestão do Claude.
+
+- A sala se abre pelo botão com a taça, no alto do refúgio, à esquerda, do outro lado do boss.
+- É um armário de madeira com um nicho por boss. O troféu ganho fica com o nicho aceso, e o que falta aparece só na sombra.
+- Tocar em um nicho mostra de qual boss ele é, o dia da primeira vitória e quantas já foram. Se falta, mostra em que meses o boss aparece. O escolhido tem moldura de bronze, e um brilho passa por ele de tempos em tempos.
+- São quatro: taça de ouro, cálice de prata, coroa de louros e estrela alada. Nenhum tem algo do boss, então eles continuam servindo se os bosses mudarem.
 
 ### Moedas, loja e arsenal
 

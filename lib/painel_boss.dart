@@ -28,7 +28,7 @@ class BotaoDoBoss extends StatelessWidget {
   final VoidCallback aoTocar;
 
   /// Em telas de densidade 3, cada pixel do rosto ocupa quatro. Em telas
-  /// estreitas ele é menor, para não cobrir os troféus.
+  /// estreitas ele é menor, para não cobrir o cenário.
   static Size _rostoEm(double largura) =>
       const Size(56, 60) * (largura < 360 ? 1 : 4 / 3);
 
@@ -231,7 +231,7 @@ class PainelBoss extends StatelessWidget {
               Text(
                 d.venceu
                     ? '${d.boss.nome} caiu!'
-                          '${primeira ? ' O troféu já está no seu refúgio.' : ''}'
+                          '${primeira ? ' O troféu já está na sua sala.' : ''}'
                     : '${d.boss.nome} ficou com ${d.sobra}% da vida. '
                           'Você não perdeu nada do que ganhou.',
                 textAlign: TextAlign.center,

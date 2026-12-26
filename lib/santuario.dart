@@ -4,7 +4,6 @@ import 'package:flame/components.dart';
 
 import 'avatar.dart';
 import 'avatar_arte.dart';
-import 'boss.dart';
 import 'cena.dart';
 import 'equipamento.dart';
 import 'fogueira.dart';
@@ -18,23 +17,10 @@ class Santuario extends Cena {
     required super.alturaPainel,
     required this.refugio,
     required this.avatar,
-    this.trofeus = const {},
   }) : super(centroX: 160, chaoY: 452, folga: 46, larguraMinima: 234);
 
   final Refugio refugio;
   final Avatar avatar;
-
-  /// Os bosses já vencidos.
-  final Set<Boss> trofeus;
-
-  /// Onde fica o troféu de cada um, dos dois lados da fogueira e do herói. Os
-  /// do fundo vêm primeiro.
-  static final estante = {
-    Boss.relogio: Vector2(60, 428),
-    Boss.dragao: Vector2(212, 440),
-    Boss.hidra: Vector2(252, 468),
-    Boss.preguica: Vector2(66, 470),
-  };
 
   final _fogueira = Fogueira(Vector2(104, 456));
 
@@ -44,13 +30,6 @@ class Santuario extends Cena {
     await world.addAll([
       Fundo(await images.load(refugio.arquivo)),
       _fogueira,
-      for (final MapEntry(key: b, value: onde) in estante.entries)
-        if (trofeus.contains(b))
-          SpriteComponent(
-            sprite: Sprite(await images.load(b.trofeu)),
-            position: onde - Vector2(22, 47),
-            paint: Cena.pixelado,
-          ),
       _HeroiDescansando(await folhaDoDescanso(avatar), Vector2(164, chaoY)),
     ]);
   }
