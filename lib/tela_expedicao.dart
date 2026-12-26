@@ -26,6 +26,8 @@ class TelaExpedicao extends StatefulWidget {
     required this.agora,
     required this.som,
     required this.aoTocarSom,
+    required this.rapido,
+    required this.aoMudarPressa,
     required this.aoMudar,
     required this.aoLutar,
     required this.aoVoltar,
@@ -41,6 +43,10 @@ class TelaExpedicao extends StatefulWidget {
   final bool som;
   final VoidCallback aoTocarSom;
 
+  /// Se as cenas passam em dobro.
+  final bool rapido;
+  final VoidCallback aoMudarPressa;
+
   /// Para salvar a cada passo.
   final ValueChanged<Jornada> aoMudar;
   final VoidCallback aoLutar;
@@ -51,7 +57,7 @@ class TelaExpedicao extends StatefulWidget {
 }
 
 class _TelaExpedicaoState extends State<TelaExpedicao> {
-  late final Arena _arena = _novaArena();
+  late Arena _arena = _novaArena();
 
   /// Antes de entrar, só empresta a vida para a barra.
   late Expedicao _e = switch (widget.agenda.emAndamento) {
@@ -68,7 +74,6 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
   Evento? _evento;
   String _titulo = '';
   String _texto = '';
-  static bool _rapido = false;
 
   Arena _novaArena() =>
       Arena(
@@ -261,6 +266,15 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
     _mostrar(_Passo.fim);
   }
 
+  /// Com outra tocha guardada, dá para descer de novo sem passar pelo refúgio.
+  void _deNovo() {
+    if (_passo != _Passo.fim) return;
+    _arena = _novaArena();
+    _e = _nova();
+    _passo = _Passo.entrada;
+    _comecar();
+  }
+
   /// As regras aparecem até a pessoa terminar a primeira expedição.
   bool get _primeiraVez =>
       !widget.agenda.progresso.jornadas.any((j) => j.fim != null);
@@ -284,7 +298,7 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
       final margem = MediaQuery.paddingOf(context);
       final altura = margem.bottom + _altura(espaco.maxHeight);
       _arena
-        ..pressa = _rapido && _passo == _Passo.cena ? 2 : 1
+        ..pressa = widget.rapido && _passo == _Passo.cena ? 2 : 1
         ..alturaPainel = min(altura, espaco.maxHeight * .7)
         ..alturaBarra = margem.top + BarraDaExpedicao.altura;
       return Stack(
@@ -356,17 +370,9 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
       _titulo,
       temVolta: false,
       aoVoltar: null,
-      lado: Ladrilho(
-        rotulo: 'Duas vezes mais rápido',
-        marcado: _rapido,
-        aoTocar: () => setState(() => _rapido = !_rapido),
-        child: SizedBox(
-          width: 52,
-          height: 44,
-          child: Center(
-            child: Text('2x', style: Letras.nome.copyWith(height: 1)),
-          ),
-        ),
+      lado: BotaoDaPressa(
+        ligada: widget.rapido,
+        aoTocar: widget.aoMudarPressa,
       ),
     ),
     _Passo.bencaos => PainelDeOpcoes(
@@ -479,14 +485,6 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
                   '${jornada.moedas == 1 ? 'moeda achada' : 'moedas achadas'}. '
                   'A masmorra só espera até o fim do dia.',
       ),
-      _ when agenda.fechada => (
-        'Fechada até amanhã',
-        'Seu herói já foi à masmorra hoje.${switch (n) {
-          0 => '',
-          1 => ' A tocha que sobrou fica para depois.',
-          _ => ' As $n tochas que sobraram ficam para depois.',
-        }}',
-      ),
       _ when n == 0 => (
         'Falta uma tocha',
         'Cada atividade que você registra dá uma tocha. Sem ela, está escuro '
@@ -574,12 +572,6 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
             desenho: Desenhos.chama,
             principal: true,
             aoTocar: _comecar,
-          )
-        else if (agenda.fechada)
-          Botao(
-            rotulo: 'Voltar ao refúgio',
-            principal: true,
-            aoTocar: widget.aoVoltar,
           )
         else
           Botao(
@@ -675,11 +667,31 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
             ),
           ),
         ),
-        Botao(
-          rotulo: 'Voltar ao refúgio',
-          principal: true,
-          aoTocar: widget.aoVoltar,
-        ),
+        if (widget.agenda.tochas case final n when n > 0)
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Botao(rotulo: 'Refúgio', aoTocar: widget.aoVoltar),
+              ),
+              Expanded(
+                child: Botao(
+                  rotulo: 'De novo',
+                  desenho: Desenhos.chama,
+                  principal: true,
+                  selo: n,
+                  descricaoDoSelo: _tochas(n),
+                  aoTocar: _deNovo,
+                ),
+              ),
+            ],
+          )
+        else
+          Botao(
+            rotulo: 'Voltar ao refúgio',
+            principal: true,
+            aoTocar: widget.aoVoltar,
+          ),
         const SizedBox(height: 14),
       ],
     );

@@ -413,6 +413,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _guardar(_salvo.com(som: !_salvo.som));
   }
 
+  void _alternarPressa() => _guardar(_salvo.com(rapido: !_salvo.rapido));
+
   void _distribuir(Map<Atributo, int> pontos) {
     _visivel = _salvo.progresso.comPontos(pontos);
     _lugar = _Lugar.santuario;
@@ -475,6 +477,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         agora: () => _agora,
         som: _salvo.som,
         aoTocarSom: _alternarSom,
+        rapido: _salvo.rapido,
+        aoMudarPressa: _alternarPressa,
         aoMudar: _andarNaExpedicao,
         aoLutar: _irLutar,
         aoVoltar: _voltar,
@@ -506,6 +510,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         ? min(altura, max(margem.bottom + 96, alturaDaTela - margem.top - 400))
         : altura;
     _cena
+      // A luta contra o boss passa sempre no tempo dela.
+      ..pressa = _salvo.rapido && _lutando && _lugar == _Lugar.lutar ? 2 : 1
       ..alturaPainel = _mostrandoGolpe ? alturaDaTela * .3 : visivel
       ..alturaBarra = margem.top + _Barra.altura;
 
@@ -658,6 +664,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       semanas: [for (final t in _tarefas) _semana(t)],
                       agora: _agora,
                       lutando: _lutando,
+                      rapido: _salvo.rapido,
+                      aoMudarPressa: _alternarPressa,
                       mensagem: _mensagem,
                       vencida: _vencida,
                       aoEscolher: _registrar,

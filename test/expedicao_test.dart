@@ -170,11 +170,20 @@ void main() {
       expect(agenda(p.comRegistro(treino, em(9)), em(9)).tochas, 3);
     });
 
-    test('é uma expedição por dia, qualquer que seja o fim', () {
+    test('dá para gastar todas no mesmo dia, e só elas limitam', () {
       for (final f in Fim.values) {
-        final p = treinos(3).comJornada(fim(f, em(2)));
-        expect(agenda(p, em(2)).podeEntrar, isFalse);
-        expect(agenda(p, em(3)).podeEntrar, isTrue);
+        var p = treinos(3);
+        for (var n = 0; n < 3; n++) {
+          expect(agenda(p, em(2, 13 + n)).tochas, 3 - n);
+          expect(agenda(p, em(2, 13 + n)).podeEntrar, isTrue);
+          p = p.comJornada(fim(f, em(2, 13 + n)));
+        }
+        expect(p.jornadas, hasLength(3));
+        expect(agenda(p, em(2, 20)).podeEntrar, isFalse);
+        expect(agenda(p, em(3)).podeEntrar, isFalse);
+        // Outro registro acende mais uma.
+        p = p.comRegistro(treino, em(3, 8));
+        expect(agenda(p, em(3)).tochas, 1);
       }
     });
 

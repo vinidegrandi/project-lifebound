@@ -224,12 +224,16 @@ class Salvo {
     this.rotina,
     this.troca,
     this.som = true,
+    this.rapido = false,
     this.avatar,
     this.recuperado = false,
   });
 
   final Progresso progresso;
   final bool som;
+
+  /// Se as lutas das atividades e a expedição passam duas vezes mais rápido.
+  final bool rapido;
 
   /// Dias adiantados pelo botão de teste do protótipo.
   final int diasPulados;
@@ -263,6 +267,7 @@ class Salvo {
     Rotina? rotina,
     Troca? Function()? troca,
     bool? som,
+    bool? rapido,
     Avatar? avatar,
   }) => Salvo(
     progresso: progresso ?? this.progresso,
@@ -271,6 +276,7 @@ class Salvo {
     rotina: rotina ?? this.rotina,
     troca: troca == null ? this.troca : troca(),
     som: som ?? this.som,
+    rapido: rapido ?? this.rapido,
     avatar: avatar ?? this.avatar,
   );
 
@@ -374,9 +380,9 @@ class Salvo {
 
   static Salvo _ler(String texto, {bool recuperado = false}) {
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar', 'compras',
-    // 'duelos' e 'expedicoes' não existem no que as primeiras versões salvaram,
-    // nem 'tarefa' e 'atributo' nos registros delas.
+    // 'pontos', 'nome', 'som', 'rapido', 'rotina', 'troca', 'avatar',
+    // 'compras', 'duelos' e 'expedicoes' não existem no que as primeiras versões
+    // salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
@@ -433,6 +439,7 @@ class Salvo {
         _ => null,
       },
       som: json['som'] as bool? ?? true,
+      rapido: json['rapido'] as bool? ?? false,
       avatar: switch (json['avatar']) {
         final Map<String, dynamic> avatar => Avatar.deJson(avatar),
         _ => null,
@@ -479,6 +486,7 @@ class Salvo {
           'inicio': inicio.toIso8601String(),
         },
       'som': som,
+      'rapido': rapido,
       'avatar': avatar?.paraJson(),
     }),
   );

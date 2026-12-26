@@ -193,7 +193,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 - **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 12.
 - **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
-- **É uma expedição por dia,** qualquer que seja o fim.
+- **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
 - **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
 - **Fechar o jogo no meio** não perde nada nem sorteia de novo: a expedição continua da mesma sala até o dia virar. Depois disso, o herói volta para casa com o que achou.
 
@@ -208,7 +208,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 A força é em relação ao monstro comum do nível do herói, na profundidade 1. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
 
 - No primeiro mês, quem escolhe com atenção vence perto de 70% das vezes. Depois, a profundidade leva todo mundo para perto da metade.
-- Uma expedição rende em média 10 moedas, como um registro. Quem cumpre 70% da rotina passa de umas 120 para umas 195 moedas por semana. Com os prêmios do modelo, que eram o triplo, a expedição valeria mais que a vida real.
+- Uma expedição rende em média 10 moedas, como um registro. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 230 moedas por semana, e quem cumpre tudo, de umas 170 para umas 325. Com os prêmios do modelo, que eram o triplo, a expedição valeria mais que a vida real.
 
 ### Boss semanal
 
@@ -254,7 +254,7 @@ Milestones e eventos ficam para depois.
 
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
-- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam até umas 70.
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam umas 10 por tocha gasta.
 - **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.

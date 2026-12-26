@@ -100,6 +100,30 @@ class Cabecalho extends StatelessWidget {
   );
 }
 
+/// Liga e desliga a luta em dobro. Fica ao lado do recado, durante a luta.
+class BotaoDaPressa extends StatelessWidget {
+  const BotaoDaPressa({
+    super.key,
+    required this.ligada,
+    required this.aoTocar,
+  });
+
+  final bool ligada;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => Ladrilho(
+    rotulo: 'Duas vezes mais rápido',
+    marcado: ligada,
+    aoTocar: aoTocar,
+    child: SizedBox(
+      width: 52,
+      height: Cabecalho.altura,
+      child: Center(child: Text('2x', style: Letras.nome.copyWith(height: 1))),
+    ),
+  );
+}
+
 /// Tecla quadrada só com um ícone.
 class BotaoDeIcone extends StatelessWidget {
   const BotaoDeIcone({

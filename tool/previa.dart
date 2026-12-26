@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// O jogo de verdade, para mostrar antes de publicar: já passou do formulário,
 /// tem todas as armas e roupas, várias lutas abertas todos os dias, três tochas
-/// para a expedição e o boss esperando hoje. Recomeça sempre do mesmo ponto, então abrir de novo dá outra
-/// tentativa. No alto, dá para trocar de boss.
+/// para a expedição e o boss esperando hoje. Recomeça sempre do mesmo ponto,
+/// então abrir de novo dá outra tentativa. No alto, dá para trocar de boss.
 ///
 ///     flutter build web --release -t tool/previa.dart --dart-define=teste=true
 ///

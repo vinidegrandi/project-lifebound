@@ -231,8 +231,8 @@ class Jornada {
 
 /// Quando dá para entrar na masmorra.
 ///
-/// Cada atividade registrada dá uma tocha, e cada entrada gasta uma. É uma
-/// expedição por dia: depois dela, a masmorra fecha até o dia seguinte.
+/// Cada atividade registrada dá uma tocha, e cada entrada gasta uma. Só elas
+/// limitam as expedições: dá para gastar todas no mesmo dia.
 class AgendaDaExpedicao {
   AgendaDaExpedicao(this.progresso, this.agora);
 
@@ -260,8 +260,8 @@ class AgendaDaExpedicao {
 
   /// Vencer deixa a masmorra um degrau mais funda, com monstros mais fortes, e
   /// cair a deixa um degrau mais rasa. Desistir na porta do guardião conta como
-  /// vencer: senão, bastaria nunca lutar com ele para tudo continuar fácil. Assim ela acompanha o equipamento, a
-  /// classe e o jeito de cada pessoa.
+  /// vencer: senão, bastaria nunca lutar com ele para tudo continuar fácil.
+  /// Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa.
   late final int profundidade = progresso.jornadas.fold(
     1,
     (n, j) => switch (j.fim) {
@@ -278,12 +278,7 @@ class AgendaDaExpedicao {
     _ => null,
   };
 
-  /// A expedição de hoje já acabou.
-  late final bool fechada = progresso.jornadas.any(
-    (j) => j.fim != null && _mesmoDia(j.quando, agora),
-  );
-
-  bool get podeEntrar => emAndamento != null || (!fechada && tochas > 0);
+  bool get podeEntrar => emAndamento != null || tochas > 0;
 }
 
 class Expedicao {
