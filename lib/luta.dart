@@ -249,6 +249,9 @@ class Luta {
       velocidade: velocidade,
       vidaNoComeco: heroi,
     );
+    // A cada ataque. Quem ataca mais vezes não congela mais vezes, e o boss é
+    // grande demais para o gelo comum.
+    final frio = (noBoss ? 5 : 15) * 100 ~/ max(100, velocidade);
     // Sobra sempre um terço da vida do monstro para o especial.
     int guarda() => arma == null || marcado || noBoss
         ? 0
@@ -307,11 +310,14 @@ class Luta {
       if (inimigo == 0) return luta;
 
       final int extra = switch (condicao) {
-        Condicao.veneno => poder * doses() ~/ 20,
-        Condicao.fogo => poder * (marcado ? 30 : 15) ~/ 100,
+        Condicao.veneno => poder * doses() * arma!.raridade.veneno ~/ 100,
+        Condicao.fogo =>
+          poder * arma!.raridade.queima * (marcado ? 2 : 1) ~/ 100,
         Condicao.dreno => poder ~/ (especial ? 2 : 6),
         Condicao.sangramento =>
-          marcado || rng.nextInt(100) < 35 ? poder * 2 ~/ 5 : 0,
+          marcado || rng.nextInt(100) < 35
+              ? poder * arma!.raridade.ferida ~/ 100
+              : 0,
         _ => 0,
       };
       if (extra > 0 || (virada && condicao == Condicao.veneno)) {
@@ -334,7 +340,7 @@ class Luta {
       } else if (condicao == Condicao.gelo) {
         if (especial) {
           turnosCongelado = 1;
-        } else if (turnosCongelado == 0 && rng.nextInt(100) < 15) {
+        } else if (turnosCongelado == 0 && rng.nextInt(100) < frio) {
           turnosCongelado = 1;
         }
         if (turnosCongelado > 0) {

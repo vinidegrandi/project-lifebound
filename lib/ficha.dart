@@ -39,13 +39,20 @@ class Ficha {
   final Classe? classe;
   final Equipamento? equipamento;
 
-  /// O dobro da base mais os pontos, tudo com o bônus da classe. Assim cada
-  /// ponto vale sempre o mesmo, e quem tem pouco de um atributo não fica sem
-  /// chance.
-  double _valor(Atributo a) =>
-      (2 * baseDoNivel(nivel) + (pontos[a] ?? Progresso.valorInicial)) *
-      (100 + (classe?.bonus[a] ?? 0)) /
-      100;
+  /// O dobro da base mais os pontos, tudo com o bônus da classe e o das roupas.
+  /// Assim cada ponto vale sempre o mesmo, e quem tem pouco de um atributo não
+  /// fica sem chance.
+  double _valor(Atributo a) {
+    final ganhos =
+        (pontos[a] ?? Progresso.valorInicial) - Progresso.valorInicial;
+    return (2 * baseDoNivel(nivel) +
+            Progresso.valorInicial +
+            ganhos * (classe?.peso[a] ?? 100) / 100) *
+        (100 + (classe?.bonus[a] ?? 0)) /
+        100 *
+        (100 + (equipamento?.bonus(a) ?? 0)) /
+        100;
+  }
 
   /// De cada golpe comum.
   int get dano =>
@@ -54,9 +61,7 @@ class Ficha {
               100)
           .round();
 
-  int get vida =>
-      (10 * _valor(Atributo.estamina) * (100 + (equipamento?.vida ?? 0)) / 100)
-          .round();
+  int get vida => (10 * _valor(Atributo.estamina)).round();
 
   /// O que o raio soma à chance de golpe crítico.
   static const criticoDoRaio = 15;

@@ -5,27 +5,84 @@
 library;
 
 import 'avatar.dart';
+import 'progresso.dart';
 
 /// O nível de poder. Decide o preço e o quanto a peça fortalece.
 ///
 /// Valores provisórios: a pessoa ganha perto de 150 moedas por semana.
 enum Raridade {
-  comum('Comum', dano: 5, vida: 1, precoDaArma: 60, precoDaRoupa: 40),
-  incomum('Incomum', dano: 15, vida: 2, precoDaArma: 150, precoDaRoupa: 100),
-  raro('Raro', dano: 25, vida: 3, precoDaArma: 350, precoDaRoupa: 220),
-  epico('Épico', dano: 40, vida: 5, precoDaArma: 700, precoDaRoupa: 450),
-  lendario('Lendário', dano: 60, vida: 8, precoDaArma: 1400, precoDaRoupa: 900);
+  comum(
+    'Comum',
+    dano: 5,
+    veneno: 5,
+    queima: 15,
+    ferida: 40,
+    roupa: (golpe: 2, vida: 3, critico: 8, velocidade: 2, magia: 2),
+    precoDaArma: 60,
+    precoDaRoupa: 40,
+  ),
+  incomum(
+    'Incomum',
+    dano: 15,
+    veneno: 5,
+    queima: 15,
+    ferida: 40,
+    roupa: (golpe: 4, vida: 5, critico: 12, velocidade: 3, magia: 3),
+    precoDaArma: 150,
+    precoDaRoupa: 100,
+  ),
+  raro(
+    'Raro',
+    dano: 25,
+    veneno: 7,
+    queima: 18,
+    ferida: 50,
+    roupa: (golpe: 6, vida: 8, critico: 16, velocidade: 5, magia: 4),
+    precoDaArma: 350,
+    precoDaRoupa: 220,
+  ),
+  epico(
+    'Épico',
+    dano: 40,
+    veneno: 8,
+    queima: 25,
+    ferida: 60,
+    roupa: (golpe: 8, vida: 12, critico: 22, velocidade: 7, magia: 6),
+    precoDaArma: 700,
+    precoDaRoupa: 450,
+  ),
+  lendario(
+    'Lendário',
+    dano: 60,
+    veneno: 9,
+    queima: 30,
+    ferida: 70,
+    roupa: (golpe: 12, vida: 18, critico: 30, velocidade: 9, magia: 8),
+    precoDaArma: 1400,
+    precoDaRoupa: 900,
+  );
 
   const Raridade(
     this.nome, {
     required this.dano,
-    required this.vida,
+    required this.veneno,
+    required this.queima,
+    required this.ferida,
+    required this.roupa,
     required this.precoDaArma,
     required this.precoDaRoupa,
   });
 
   final String nome;
-  final int dano, vida, precoDaArma, precoDaRoupa;
+  final int dano, precoDaArma, precoDaRoupa;
+
+  /// O que cada dose de veneno, o fogo e o sangramento tiram a mais, em
+  /// porcento do golpe.
+  final int veneno, queima, ferida;
+
+  /// O que cada peça de roupa soma ao atributo dela, em porcento. A magia é a
+  /// das duas peças de inteligência do feiticeiro.
+  final ({int golpe, int vida, int critico, int velocidade, int magia}) roupa;
 }
 
 /// O que uma arma especial faz na luta. As regras estão em luta.dart.
@@ -365,8 +422,15 @@ enum Arma implements Item {
       condicao != null &&
       !(classe == Classe.rogue && condicao == Condicao.veneno);
 
-  /// Aumenta o dano, em porcento. A arma com condição bate um pouco menos.
-  int get dano => inicial ? 0 : raridade.dano - (_condicaoAMais ? 5 : 0);
+  /// Aumenta o dano, em porcento. A arma com condição bate um pouco menos. No
+  /// rogue, ela bate mais: precisa compensar o veneno da adaga inicial.
+  int get dano => inicial
+      ? 0
+      : !_condicaoAMais
+      ? raridade.dano
+      : classe == Classe.rogue
+      ? (raridade.dano * 4 / 3).round()
+      : raridade.dano - 5;
 
   /// A condição encarece a arma em um quinto.
   @override
@@ -765,9 +829,28 @@ class Peca implements Item {
   @override
   bool get inicial => conjunto.inicial;
 
-  /// Aumenta a vida do herói, em porcento. O torso protege o dobro.
-  int get vida =>
-      inicial ? 0 : conjunto.raridade.vida * (vaga == Vaga.torso ? 2 : 1);
+  /// Cada lugar do corpo fortalece sempre o mesmo atributo. No feiticeiro, que
+  /// não usa a força, o chapéu dá inteligência, que é a magia dele.
+  Atributo get atributo => switch (vaga) {
+    Vaga.cabeca => classe.atributoDoDano,
+    Vaga.pernas => Atributo.inteligencia,
+    Vaga.pes => Atributo.destreza,
+    _ => Atributo.estamina,
+  };
+
+  /// Quanto aumenta o [atributo], em porcento.
+  int get valor => inicial
+      ? 0
+      : switch (vaga) {
+          // No feiticeiro a inteligência é dano e crítico ao mesmo tempo: cada
+          // porcento vale mais, e a peça dá menos.
+          Vaga.cabeca ||
+          Vaga.pernas when classe.usaMagia => raridade.roupa.magia,
+          Vaga.cabeca => raridade.roupa.golpe,
+          Vaga.pernas => raridade.roupa.critico,
+          Vaga.pes => raridade.roupa.velocidade,
+          _ => raridade.roupa.vida,
+        };
 
   @override
   int get preco =>
@@ -835,10 +918,10 @@ class Equipamento {
     pes: item is Peca && item.vaga == Vaga.pes ? item.conjunto : pes,
   );
 
-  /// Quanto as roupas aumentam a vida, em porcento.
-  int get vida => [
+  /// Quanto as roupas aumentam o atributo [a], em porcento.
+  int bonus(Atributo a) => [
     for (final vaga in Vaga.values)
-      if (em(vaga) case final Peca p) p.vida,
+      if (em(vaga) case final Peca p when p.atributo == a) p.valor,
   ].fold(0, (soma, n) => soma + n);
 
   @override

@@ -92,14 +92,20 @@ enum Classe {
   ),
   rogue(
     'Rogue',
-    'Roupa de tecido, capuz e adaga envenenada. Golpes curtos e rápidos.',
-    bonus: {Atributo.destreza: 60, Atributo.forca: -10, Atributo.estamina: -30},
+    'Roupa de tecido, capuz e adaga envenenada. Golpes fracos, mas muitos.',
+    bonus: {Atributo.destreza: 80, Atributo.forca: -20, Atributo.estamina: -30},
+    peso: {Atributo.destreza: 120, Atributo.forca: 50},
   ),
   feiticeiro(
     'Feiticeiro',
     'Manto, chapéu pontudo e cajado. Lança magia de longe.',
     atributoDoDano: Atributo.inteligencia,
-    bonus: {Atributo.inteligencia: 30, Atributo.estamina: -20},
+    bonus: {
+      Atributo.inteligencia: 30,
+      Atributo.destreza: -10,
+      Atributo.estamina: -20,
+    },
+    peso: {Atributo.inteligencia: 75},
   ),
   barbaro(
     'Bárbaro',
@@ -130,6 +136,7 @@ enum Classe {
     this.nome,
     this.descricao, {
     required this.bonus,
+    this.peso = const {},
     this.atributoDoDano = Atributo.forca,
   });
   final String nome;
@@ -142,6 +149,10 @@ enum Classe {
   /// Quanto a classe muda o que cada atributo dá, em porcento. É assim, e não em
   /// pontos, para não perder a importância quando os atributos crescem.
   final Map<Atributo, int> bonus;
+
+  /// Quanto vale cada ponto da pessoa, em porcento, onde não for 100. O rogue
+  /// ganha a luta pela quantidade de golpes, e não pela força deles.
+  final Map<Atributo, int> peso;
 }
 
 class Avatar {

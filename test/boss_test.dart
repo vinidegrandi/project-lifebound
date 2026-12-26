@@ -80,6 +80,10 @@ Salvo comDuelo(
   )),
 );
 
+/// Uma conta rápida de quanto um herói vale na luta, para escolher compras.
+double poder(Ficha f) =>
+    f.dano * f.vida * f.velocidade * (100 + f.critico).toDouble();
+
 void main() {
   group('o boss vem na folga de cada pessoa', () {
     test('o fim de semana, para quem trabalha de segunda a sexta', () {
@@ -449,10 +453,10 @@ void main() {
           for (final vaga in Vaga.values) {
             for (final item in itensDaLoja(classe, vaga)) {
               if (p.tem(item) || item.preco > p.moedas) continue;
-              final novo = veste.com(item);
               final ganho =
-                  (100 + novo.arma.dano) * (100 + novo.vida) -
-                  (100 + veste.arma.dano) * (100 + veste.vida);
+                  poder(Ficha.de(p, s.avatar!.vestindo(veste.com(item)))) /
+                      poder(Ficha.de(p, s.avatar!.vestindo(veste))) -
+                  1;
               final nota = ganho / item.preco;
               if (nota > (melhor?.$1 ?? 0)) melhor = (nota, item);
             }

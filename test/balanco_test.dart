@@ -181,6 +181,47 @@ void main() {
     expect(sobras.reduce(max) - sobras.reduce(min), lessThan(.12));
   });
 
+  test('a arma de um nível é melhor que todas as do nível abaixo', () {
+    for (final classe in Classe.values) {
+      final f = ficha(10, rotinas['escritório e treino misto']!, classe);
+      // A força do boss que a arma vence metade das vezes.
+      int alcance(Arma arma) {
+        final armado = Ficha(
+          f.pontos,
+          nivel: 10,
+          classe: classe,
+          equipamento: Equipamento.inicial(classe).com(arma),
+        );
+        var (facil, dificil) = (0, 60000);
+        while (dificil - facil > 60) {
+          final meio = (facil + dificil) ~/ 2;
+          var n = 0;
+          for (var i = 0; i < 600; i++) {
+            final boss = FichaDoBoss(Boss.values[i % 4], meio);
+            if (Luta.contraBoss(armado, boss, sorte: Random(i)).venceu) n++;
+          }
+          n > 300 ? facil = meio : dificil = meio;
+        }
+        return facil;
+      }
+
+      var melhorDeBaixo = 0;
+      for (final raridade in Raridade.values) {
+        final deste = [
+          for (final arma in Arma.values)
+            if (arma.classe == classe &&
+                arma.raridade == raridade &&
+                !arma.inicial)
+              alcance(arma),
+        ];
+        if (deste.isEmpty) continue;
+        final motivo = '${classe.name}, ${raridade.name}';
+        expect(deste.reduce(min), greaterThan(melhorDeBaixo), reason: motivo);
+        melhorDeBaixo = deste.reduce(max);
+      }
+    }
+  });
+
   test('nenhuma arma da loja é pior que a inicial, nem contra o boss', () {
     const igual = {
       Atributo.forca: .25,

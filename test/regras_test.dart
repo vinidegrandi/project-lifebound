@@ -557,11 +557,77 @@ void main() {
       expect(efeitos.isNotEmpty, aparece, reason: arma.name);
       expect(efeitos.every((g) => g.condicao == arma.condicao), isTrue);
     }
-    // 25% a mais de dano, e 16% a mais de vida.
+    // 25% a mais de dano, e 18% a mais de vida.
     expect(com(Arma.espada).dano, 25);
     expect(com(Arma.montante).dano, 31);
     expect(com(Arma.espada).vida, 210);
-    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 244);
+    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 248);
+  });
+
+  test('cada lugar do corpo fortalece sempre o mesmo atributo', () {
+    for (final classe in Classe.values) {
+      Ficha com(Equipamento e) =>
+          Ficha(const {}, nivel: 10, classe: classe, equipamento: e);
+      final inicial = Equipamento.inicial(classe);
+      final antes = com(inicial);
+      for (final vaga in Vaga.values) {
+        if (vaga == Vaga.arma) continue;
+        var ultimo = 0;
+        for (final item in itensDaLoja(classe, vaga).cast<Peca>()) {
+          final atributo = switch (vaga) {
+            // A força não muda nada no feiticeiro.
+            Vaga.cabeca when classe.usaMagia => Atributo.inteligencia,
+            Vaga.cabeca => Atributo.forca,
+            Vaga.pernas => Atributo.inteligencia,
+            Vaga.pes => Atributo.destreza,
+            _ => Atributo.estamina,
+          };
+          expect(item.atributo, atributo, reason: item.nome);
+          expect(item.valor, item.inicial ? 0 : greaterThan(ultimo));
+          ultimo = item.valor;
+          if (item.inicial) continue;
+          // E muda na luta só o que é dele.
+          final f = com(inicial.com(item));
+          final muda = {
+            if (f.dano > antes.dano) 'dano',
+            if (f.critico > antes.critico) 'crítico',
+            if (f.velocidade > antes.velocidade) 'velocidade',
+            if (f.vida > antes.vida) 'vida',
+          };
+          expect(muda, switch (atributo) {
+            Atributo.forca => {'dano'},
+            // Na primeira peça do feiticeiro, o crítico pode ficar só no
+            // arredondamento.
+            Atributo.inteligencia when classe.usaMagia => {
+              'dano',
+              if (f.critico > antes.critico) 'crítico',
+            },
+            Atributo.inteligencia => {'crítico'},
+            Atributo.destreza => {'velocidade'},
+            Atributo.estamina => {'vida'},
+          }, reason: item.nome);
+        }
+      }
+    }
+  });
+
+  test('o rogue ganha pela quantidade de golpes, e não pela força deles', () {
+    Ficha com(Classe classe, [Atributo? a]) => Ficha(
+      {for (final x in Atributo.values) x: x == a ? 65 : 25},
+      nivel: 8,
+      classe: classe,
+      equipamento: Equipamento.inicial(classe),
+    );
+    int porMinuto(Ficha f) => f.dano * f.velocidade;
+    final antes = porMinuto(com(Classe.rogue));
+    final forca = porMinuto(com(Classe.rogue, Atributo.forca)) - antes;
+    final destreza = porMinuto(com(Classe.rogue, Atributo.destreza)) - antes;
+    expect(destreza, greaterThan(2 * forca));
+    for (final outra in Classe.values) {
+      if (outra == Classe.rogue) continue;
+      expect(com(outra).velocidade, lessThan(com(Classe.rogue).velocidade));
+      expect(com(outra).dano, greaterThan(com(Classe.rogue).dano));
+    }
   });
 
   test('os esportes de agilidade passam a dar destreza', () {
@@ -1171,8 +1237,8 @@ void main() {
     }
     await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
     await tester.pump();
-    // 16 de base e 9 de inteligência, com 30% a mais do feiticeiro.
-    expect(find.textContaining('Magia 33'), findsOneWidget);
+    // 16 de base e 5 de inteligência, mais 3 pelos 4 pontos, com 30% a mais.
+    expect(find.textContaining('Magia 31'), findsOneWidget);
     expect(find.text('1 ponto livre'), findsOneWidget);
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));
