@@ -1,13 +1,12 @@
-import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
 
 import 'avatar.dart';
 import 'avatar_arte.dart';
-import 'boss.dart';
 import 'cena.dart';
 import 'equipamento.dart';
+import 'fogueira.dart';
 import 'folha.dart';
 import 'refugios.dart';
 import 'som.dart';
@@ -18,58 +17,20 @@ class Santuario extends Cena {
     required super.alturaPainel,
     required this.refugio,
     required this.avatar,
-    this.trofeus = const {},
   }) : super(centroX: 160, chaoY: 452, folga: 46, larguraMinima: 234);
 
   final Refugio refugio;
   final Avatar avatar;
 
-  /// Os bosses já vencidos.
-  final Set<Boss> trofeus;
-
-  /// Onde fica o troféu de cada um, dos dois lados da fogueira e do herói. Os
-  /// do fundo vêm primeiro.
-  static final estante = {
-    Boss.relogio: Vector2(60, 428),
-    Boss.dragao: Vector2(212, 440),
-    Boss.hidra: Vector2(252, 468),
-    Boss.preguica: Vector2(66, 470),
-  };
-
-  static final _fogo = Vector2(104, 456);
-
-  void soltarBrasa() => world.add(
-    _Brasa(
-      _fogo + Vector2(sorte.nextDouble() * 16 - 8, -18),
-      sorte.nextDouble() * pi * 2,
-    ),
-  );
+  final _fogueira = Fogueira(Vector2(104, 456));
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
     await world.addAll([
       Fundo(await images.load(refugio.arquivo)),
-      _Clarao(_fogo + Vector2(0, -14)),
-      SpriteAnimationComponent.fromFrameData(
-        await images.load('fogueira.png'),
-        SpriteAnimationData.sequenced(
-          amount: 6,
-          stepTime: .11,
-          textureSize: Vector2(40, 56),
-        ),
-        position: _fogo - Vector2(20, 50),
-        paint: Cena.pixelado,
-      ),
-      for (final MapEntry(key: b, value: onde) in estante.entries)
-        if (trofeus.contains(b))
-          SpriteComponent(
-            sprite: Sprite(await images.load(b.trofeu)),
-            position: onde - Vector2(22, 47),
-            paint: Cena.pixelado,
-          ),
+      _fogueira,
       _HeroiDescansando(await folhaDoDescanso(avatar), Vector2(164, chaoY)),
-      TimerComponent(period: .28, repeat: true, onTick: soltarBrasa),
     ]);
   }
 }
@@ -145,7 +106,7 @@ class _HeroiDescansando extends SpriteAnimationComponent
     }
     if (_atual == Descanso.aticarFogo) {
       for (var i = 0; i < 4; i++) {
-        game.soltarBrasa();
+        game._fogueira.soltarBrasa();
       }
     }
   }
@@ -165,55 +126,4 @@ class _HeroiDescansando extends SpriteAnimationComponent
       _fazer(_atual == Descanso.descansar ? _sortear() : Descanso.descansar);
     }
   }
-}
-
-/// Luz da fogueira, tremulando em degraus.
-class _Clarao extends PositionComponent {
-  _Clarao(Vector2 onde) : super(position: onde);
-
-  double _tempo = 0;
-
-  @override
-  void update(double dt) => _tempo += dt;
-
-  @override
-  void render(Canvas canvas) {
-    final pulso = (sin(_tempo * 7) + sin(_tempo * 11.3)).roundToDouble();
-    for (final raio in const [22.0, 38.0, 58.0]) {
-      canvas.drawCircle(
-        Offset.zero,
-        raio + pulso,
-        Paint()
-          ..color = const Color(0x0CFF9A3C)
-          ..blendMode = BlendMode.plus
-          ..isAntiAlias = false,
-      );
-    }
-  }
-}
-
-class _Brasa extends PositionComponent {
-  _Brasa(Vector2 onde, this._fase) : super(position: onde);
-
-  final double _fase;
-  double _idade = 0;
-
-  @override
-  void update(double dt) {
-    _idade += dt;
-    position += Vector2(sin(_fase + _idade * 3) * 9, -26) * dt;
-    if (_idade > 2.4) removeFromParent();
-  }
-
-  @override
-  void render(Canvas canvas) => canvas.drawRect(
-    const Rect.fromLTWH(0, 0, 1, 1),
-    Paint()
-      ..isAntiAlias = false
-      ..color = _idade < .8
-          ? const Color(0xFFFFDF83)
-          : _idade < 1.7
-          ? const Color(0xFFF58A3C)
-          : const Color(0xFFAD2C36),
-  );
 }

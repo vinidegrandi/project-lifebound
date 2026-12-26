@@ -8,6 +8,7 @@ import 'arena.dart';
 import 'atividades.dart';
 import 'avatar.dart';
 import 'boss.dart';
+import 'carregamento.dart';
 import 'cena.dart';
 import 'formulario.dart';
 import 'equipamento.dart';
@@ -28,6 +29,8 @@ import 'rotina.dart';
 import 'santuario.dart';
 import 'som.dart';
 import 'tela_expedicao.dart';
+import 'tela_inicial.dart';
+import 'tela_trofeus.dart';
 import 'versao.dart';
 import 'visual.dart';
 
@@ -41,6 +44,7 @@ enum _Lugar {
   lutar,
   boss,
   expedicao,
+  trofeus,
 }
 
 /// Entre a beirada do painel e o conteúdo.
@@ -71,9 +75,12 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       : _salvo.avatar == null
       ? _Lugar.heroi
       : _Lugar.santuario;
-  late Cena _cena = _lugar == _Lugar.heroi
-      ? Arena(alturaPainel: PainelSantuario.altura, avatar: _avatar)
-      : _refugio(PainelSantuario.altura);
+
+  /// A tela inicial está na frente, com um cenário só dela. O refúgio carrega
+  /// atrás e espera parado, para já estar pronto no toque.
+  bool _naAbertura = true;
+  final _abertura = Abertura();
+  late Cena _cena = _refugio(TelaInicial.alturaDoConvite);
   int _passoDoFormulario = 0;
   late Salvo? _daOutraVersao = widget.daOutraVersao;
 
@@ -99,7 +106,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     alturaPainel: alturaPainel,
     refugio: Refugio.doNivel(_salvo.progresso.nivel),
     avatar: _avatar,
-    trofeus: _salvo.progresso.trofeus,
   );
 
   /// Até a pessoa criar o próprio herói, vale o cavaleiro padrão.
@@ -126,12 +132,40 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ..ligar(_salvo.som)
       ..preparar()
       ..trilha(Trilha.refugio);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _mostrarAbertura());
+    final refugio = _cena;
+    refugio.loaded.then((_) {
+      if (_naAbertura) refugio.pauseEngine();
+    });
+  }
+
+  /// O carregamento só sai da frente com a logo e o cenário já desenhados.
+  Future<void> _mostrarAbertura() async {
+    await Future.wait([precacheImage(Logo.imagem, context), _abertura.loaded])
+        .timeout(const Duration(seconds: 5), onTimeout: () => const []);
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) => encerrarCarregamento())
+      ..scheduleFrame();
+  }
+
+  void _comecar() {
+    if (!_naAbertura) return;
+    if (!_abertura.calma) {
+      for (var i = 0; i < 24; i++) {
+        _abertura.fogueira.soltarBrasa(altura: 44);
+      }
+    }
+    _cena.resumeEngine();
+    setState(() {
+      _naAbertura = false;
+      if (_lugar == _Lugar.heroi) {
+        _cena = Arena(alturaPainel: _cena.alturaPainel, avatar: _avatar);
+      }
+    });
     if (_lugar == _Lugar.santuario && _salvo.nome == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _nomear());
+      unawaited(_nomear());
     }
-    if (widget.salvo.recuperado) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _avisarDaCopia());
-    }
+    if (widget.salvo.recuperado) unawaited(_avisarDaCopia());
   }
 
   @override
@@ -530,7 +564,31 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, espaco) => _tela(context, espaco.maxHeight),
+    builder: (context, espaco) => Stack(
+      fit: StackFit.expand,
+      children: [
+        // Atrás da tela inicial, nada se toca nem é lido.
+        ExcludeFocus(
+          excluding: _naAbertura,
+          child: ExcludeSemantics(
+            excluding: _naAbertura,
+            child: _tela(context, espaco.maxHeight),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: !_naAbertura,
+            child: AnimatedSwitcher(
+              duration: Duration.zero,
+              reverseDuration: duracao(context, 380),
+              child: _naAbertura
+                  ? TelaInicial(cena: _abertura, aoComecar: _comecar)
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _tela(BuildContext context, double alturaDaTela) {
@@ -548,6 +606,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         aoLutar: _irLutar,
         aoVoltar: _voltar,
       );
+    }
+    if (_lugar == _Lugar.trofeus) {
+      return TelaTrofeus(progresso: _salvo.progresso, aoVoltar: _voltar);
     }
     final margem = MediaQuery.paddingOf(context);
     final altura =
@@ -567,11 +628,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.boss when _agendaDoBoss.aberta == null && _duelo == null =>
             PainelBoss.alturaDaEspera,
           _Lugar.boss => PainelBoss.altura,
-          _Lugar.expedicao => 0.0,
+          _Lugar.expedicao || _Lugar.trofeus => 0.0,
         };
     // Durante a luta a lista não serve para nada: em telas baixas, ela desce e
     // deixa à mostra só a mensagem.
-    final visivel = _mostrandoGolpe
+    final visivel = _mostrandoGolpe || _naAbertura
         ? 0.0
         : _lutando && _lugar == _Lugar.boss
         ? margem.bottom + PainelBoss.alturaNaLuta
@@ -581,7 +642,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _cena
       // A luta contra o boss passa sempre no tempo dela.
       ..pressa = _salvo.rapido && _lutando && _lugar == _Lugar.lutar ? 2 : 1
-      ..alturaPainel = _mostrandoGolpe ? alturaDaTela * .3 : visivel
+      ..alturaPainel = _naAbertura
+          ? margem.bottom + TelaInicial.alturaDoConvite
+          : _mostrandoGolpe
+          ? alturaDaTela * .3
+          : visivel
       ..alturaBarra = margem.top + _Barra.altura;
 
     return Stack(
@@ -601,36 +666,42 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           top: 0,
           left: 0,
           right: 0,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_lugar != _Lugar.formulario && _lugar != _Lugar.heroi)
-                _Barra(
-                  nome: _salvo.nome,
-                  progresso: _visivel,
-                  aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
-                  som: _salvo.som,
-                  aoTocarSom: _alternarSom,
-                  // Hoje só há atalhos de teste nos ajustes.
-                  aoTocarAjustes: versaoDeTeste && _lugar == _Lugar.santuario
-                      ? () => _abrir(_Lugar.ajustes)
-                      : null,
-                ),
-              if (_lugar == _Lugar.santuario && _salvo.rotina != null)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 12, 14, 0),
-                    child: BotaoDoBoss(
-                      agenda: _agendaDoBoss,
-                      aoTocar: _irAoBoss,
+          child: AnimatedSlide(
+            offset: Offset(0, _naAbertura ? -1 : 0),
+            duration: duracao(context, 320),
+            curve: Curves.easeOutCubic,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_lugar != _Lugar.formulario && _lugar != _Lugar.heroi)
+                  _Barra(
+                    nome: _salvo.nome,
+                    progresso: _visivel,
+                    aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
+                    som: _salvo.som,
+                    aoTocarSom: _alternarSom,
+                    // Hoje só há atalhos de teste nos ajustes.
+                    aoTocarAjustes: versaoDeTeste && _lugar == _Lugar.santuario
+                        ? () => _abrir(_Lugar.ajustes)
+                        : null,
+                  ),
+                if (_lugar == _Lugar.santuario && _salvo.rotina != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        BotaoDosTrofeus(aoTocar: () => _abrir(_Lugar.trofeus)),
+                        BotaoDoBoss(agenda: _agendaDoBoss, aoTocar: _irAoBoss),
+                      ],
                     ),
                   ),
-                ),
-              // Encostado na barra, para não cobrir o herói que comemora.
-              if (_subiuDeNivel)
-                _SubiuDeNivel(nivel: _visivel.nivel, refugio: _refugioNovo),
-            ],
+                // Encostado na barra, para não cobrir o herói que comemora.
+                if (_subiuDeNivel)
+                  _SubiuDeNivel(nivel: _visivel.nivel, refugio: _refugioNovo),
+              ],
+            ),
           ),
         ),
         if (_mostrandoGolpe)
@@ -748,7 +819,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoVoltar: _voltar,
                     ),
                     _Lugar.boss => _painelDoBoss(),
-                    _Lugar.expedicao => const SizedBox.shrink(),
+                    _Lugar.expedicao ||
+                    _Lugar.trofeus => const SizedBox.shrink(),
                   },
                 ),
               ),

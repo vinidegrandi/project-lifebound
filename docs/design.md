@@ -23,6 +23,15 @@ Um jogo de celular que mostra o progresso da sua vida acontecendo em tempo real.
 5. **Assistir às lutas.** O personagem enfrenta monstros medievais. Cada atividade tem o seu, com uma pista dela no desenho.
 6. **Enfrentar o boss da semana.** O resultado depende de como foi a semana.
 
+### Logo e tela inicial
+
+Pedido do autor em 26/12/2026: uma logo para o jogo e uma tela inicial, com "PRESS TO START ou algo assim", no lugar da tela escrita "Carregando...". O desenho e os detalhes são proposta do Claude:
+
+- **Logo:** letras de ferro, frias em cima e em brasa embaixo, como se saíssem da forja. O "I" de STRIVE é uma espada que atravessa BOUND, e o pano vermelho amarrado no punho é o "bound", o que prende a pessoa ao próprio esforço.
+- **Carregando:** só a logo e a fogueira acesa no escuro. Quando o jogo fica pronto, o cenário aparece em volta delas.
+- **Tela inicial:** um cenário só dela. O autor não quis o refúgio no fundo e pediu algo "introdutório", talvez parecido com o Firelink Shrine, "só que vazio". É um santuário na beira de um penhasco, sem ninguém: a fogueira acesa, duas estátuas de cavaleiros e, no fim da estrada, o castelo contra o sol nascendo. É sempre a mesma hora. "Toque para começar" pisca embaixo, qualquer lugar da tela serve, e o refúgio entra depois do toque. Havia também a espada da logo fincada ao lado da fogueira, que o autor pediu para tirar.
+- Ela aparece sempre que o jogo abre do zero, e não ao voltar de outro app. O toque também libera a música no iPhone.
+
 ### Santuário (hub)
 
 Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o clima do Firelink Shrine de Dark Souls 1. A arte é própria.
@@ -245,7 +254,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - Quem respondeu o formulário há menos de três dias espera a próxima folga.
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
-- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu que fica no refúgio. O boss não rende XP.
+- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. O boss não rende XP.
 - **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
 - No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
 
@@ -275,6 +284,15 @@ Cada boss luta do seu jeito. Os números são em relação a um monstro comum do
 Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 80% a 90%. Entre os bosses, a diferença é de menos de 10 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
 
 Milestones e eventos ficam para depois.
+
+### Sala de troféus
+
+Pedido do autor em 26/12/2026: os troféus saem do refúgio, onde não ficavam bonitos, e ganham uma página própria. Também pediu troféus mais genéricos, no lugar dos que lembravam cada boss, e avisou: "Genérico não quer dizer feio". O resto é sugestão do Claude.
+
+- A sala se abre pelo botão com a taça, no alto do refúgio, à esquerda, do outro lado do boss.
+- É um armário de madeira com um nicho por boss. O troféu ganho fica com o nicho aceso, e o que falta aparece só na sombra.
+- Tocar em um nicho mostra de qual boss ele é, o dia da primeira vitória e quantas já foram. Se falta, mostra em que meses o boss aparece. O escolhido tem moldura de bronze, e um brilho passa por ele de tempos em tempos.
+- São quatro: taça de ouro, cálice de prata, coroa de louros e estrela alada. Nenhum tem algo do boss, então eles continuam servindo se os bosses mudarem.
 
 ### Moedas, loja e arsenal
 

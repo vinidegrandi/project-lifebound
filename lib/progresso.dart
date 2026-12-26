@@ -200,7 +200,7 @@ class Progresso {
       ? this
       : _com(compras: [...compras, (item: item.id, preco: item.preco)]);
 
-  /// Os bosses já vencidos, cada um com o seu troféu no refúgio.
+  /// Os bosses já vencidos, cada um com o seu troféu na sala.
   Set<Boss> get trofeus => {
     for (final d in duelos)
       if (d.venceu) d.boss,
