@@ -551,6 +551,16 @@ def roda_de_fogo(a, rng, luz=None):
     return a
 
 
+def roda_de_pedras():
+    """Só a roda de pedras, sem o cenário: 60x32, com a base da chama em (30, 16)."""
+    preto, branco = (roda_de_fogo(np.full((H, W, 3), c, np.uint8), np.random.default_rng(7)) for c in (0, 255))
+    cheio = (preto == branco).all(axis=2)
+    luz_quente(preto, cheio)
+    img = np.dstack([preto, cheio * np.uint8(255)])
+    fx, fy = FOGO
+    return img[fy - 16:fy + 16, fx - 30:fx + 30]
+
+
 # Quanto a luz do fogo aparece em cada momento.
 FORCA_DO_FOGO = {AMANHECER: .6, DIA: .25, ENTARDECER: .8, NOITE: 1}
 
@@ -789,16 +799,21 @@ if __name__ == "__main__":
     tocha()
     folha(fogueira(), "fogueira.png")
     salva_momentos(ruinas, "refugio_ruinas.png")
+    import arte_abertura
     import arte_bosses
     import arte_botoes
+    import arte_logo
     import arte_masmorra
     import arte_monstros
     import arte_refugios
     import arte_rotina
+    arte_abertura.gerar()
     arte_bosses.gerar()
     arte_botoes.gerar()
+    arte_logo.gerar()
     arte_masmorra.gerar()
     arte_monstros.gerar()
     arte_rotina.gerar()
     arte_refugios.gerar()
     icone()
+    Image.fromarray(roda_de_pedras()).save(WEB / "lenha.png")

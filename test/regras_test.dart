@@ -12,6 +12,7 @@ import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
+import 'package:lifebound/main.dart';
 import 'package:lifebound/momento.dart';
 import 'package:lifebound/orientacao.dart';
 import 'package:lifebound/painel_ajustes.dart';
@@ -23,6 +24,7 @@ import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
 import 'package:lifebound/rotina.dart';
 import 'package:lifebound/tela.dart';
+import 'package:lifebound/tela_inicial.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -1468,5 +1470,72 @@ void main() {
     expect(tarefas[0].agenda.dias, {1, 2, 3, 4});
     expect(tarefas[1].atributo, Atributo.inteligencia);
     expect(tarefas[2].agenda.vezes, 3);
+  });
+
+  testWidgets('a tela inicial cabe em qualquer celular e começa com um toque', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    var toques = 0;
+    final cena = Abertura();
+    for (final (tamanho, densidade) in [
+      (const Size(320, 480), 2.0),
+      (const Size(390, 844), 3.0),
+      (const Size(480, 720), 1.0),
+    ]) {
+      tester.view
+        ..devicePixelRatio = densidade
+        ..physicalSize = tamanho * densidade;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _comALetraDoJogo,
+          home: Material(
+            child: TelaInicial(cena: cena, aoComecar: () => toques++),
+          ),
+        ),
+      );
+      final logo = tester.getRect(find.byType(Logo));
+      final convite = tester.getRect(find.text('Toque para começar'));
+      final tela = Offset.zero & tamanho;
+      expect(tela.contains(logo.topLeft), isTrue);
+      expect(tela.contains(logo.bottomRight), isTrue);
+      expect(tela.contains(convite.bottomRight), isTrue);
+      expect(logo.bottom, lessThan(convite.top));
+      // Um pixel da arte ocupa pixels inteiros do celular.
+      expect(logo.width * densidade % Logo.largura, closeTo(0, .001));
+      toques = 0;
+      await tester.tapAt(tela.bottomCenter - const Offset(0, 4));
+      await tester.tapAt(const Offset(4, 4));
+      expect(toques, 2);
+    }
+  });
+
+  testWidgets('atrás da tela inicial, nada se toca antes do começo', (
+    tester,
+  ) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    await tester.pumpWidget(
+      LifeboundApp(
+        salvo: Salvo(
+          nome: 'Herói',
+          avatar: const Avatar(),
+          rotina: Rotina(
+            desde: DateTime(2026, 12, 21),
+            ocupacao: Ocupacao.trabalho,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TelaInicial), findsOneWidget);
+    expect(find.bySemanticsLabel('Lutar'), findsNothing);
+    await tester.tapAt(const Offset(400, 300));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(TelaInicial), findsNothing);
+    expect(find.bySemanticsLabel('Lutar'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }

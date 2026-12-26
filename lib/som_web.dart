@@ -20,6 +20,9 @@ class _SomWeb implements Som {
   Trilha? _trilha;
   bool _ligado = true;
 
+  /// O navegador está liberando o som, depois de um toque.
+  Future<void>? _acordando;
+
   @override
   void preparar() {
     final acordar = ((web.Event _) => _ajustar()).toJS;
@@ -40,7 +43,7 @@ class _SomWeb implements Som {
   void _ajustar() {
     final deveTocar = _ligado && web.document.visibilityState == 'visible';
     if (deveTocar && _contexto.state != 'running') {
-      _contexto.resume().toDart.ignore();
+      _acordando = _contexto.resume().toDart..ignore();
     } else if (!deveTocar && _contexto.state == 'running') {
       _contexto.suspend().toDart.ignore();
     }
@@ -64,8 +67,21 @@ class _SomWeb implements Som {
 
   @override
   void tocar(Efeito efeito, {double volume = 1, double velocidade = 1}) {
+    if (_contexto.state == 'running') {
+      return _soltar(efeito, volume, velocidade);
+    }
+    // O toque que libera o som também faz o seu, se não demorar. Fora disso, com
+    // o contexto parado, os sons se acumulariam e sairiam todos juntos.
+    final pedido = DateTime.now();
+    _acordando?.then((_) {
+      if (DateTime.now().difference(pedido).inMilliseconds < 400) {
+        _soltar(efeito, volume, velocidade);
+      }
+    }).ignore();
+  }
+
+  void _soltar(Efeito efeito, double volume, double velocidade) {
     final som = _prontos[efeito.arquivo];
-    // Com o contexto parado, os sons se acumulariam e sairiam todos juntos.
     if (som == null || !_ligado || _contexto.state != 'running') return;
     final ganho = _contexto.createGain()..gain.value = volume;
     ganho.connect(_saida);

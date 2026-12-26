@@ -106,11 +106,17 @@ abstract class Cena extends FlameGame {
     if (isLoaded) _enquadrar();
   }
 
+  /// Pontos da tela em um pixel da arte, para caberem [pixels] em [largura].
+  /// Dá sempre pixels físicos inteiros, para todos terem o mesmo tamanho.
+  static double escala(double largura, double pixels, double densidade) =>
+      max(1, (largura * densidade / pixels).floor()) / densidade;
+
   void _enquadrar() {
-    // Zoom em pixels físicos inteiros, para todo pixel da arte ter o mesmo tamanho.
-    final densidade = PlatformDispatcher.instance.views.first.devicePixelRatio;
-    final escala = max(1, (size.x * densidade / larguraMinima).floor());
-    _pontosPorPixel = escala / densidade;
+    _pontosPorPixel = escala(
+      size.x,
+      larguraMinima,
+      PlatformDispatcher.instance.views.first.devicePixelRatio,
+    );
     camera.viewfinder.zoom = _pontosPorPixel;
     _zoom = 1;
     _foco = focoX = centroX;
