@@ -99,7 +99,10 @@ class PainelSantuario extends StatelessWidget {
               rotulo: 'Expedição',
               desenho: Desenhos.chama,
               principal: !temLuta && expedicao.podeEntrar,
-              selo: expedicao.podeEntrar ? expedicao.tochas : 0,
+              // Na versão de teste elas não acabam.
+              selo: expedicao.podeEntrar && !expedicao.progresso.teste
+                  ? expedicao.tochas
+                  : 0,
               descricaoDoSelo: expedicao.tochas == 1 ? 'tocha' : 'tochas',
               aoTocar: aoAbrirExpedicao,
             ),

@@ -638,4 +638,34 @@ void main() {
     await abrir(Salvo(rotina: rotina(trabalho: const Agenda({}, vezes: 5))), 1);
     expect(find.text('até dom'), findsOneWidget);
   });
+
+  test('na versão de teste, o boss escolhido espera sempre, no nível dela', () {
+    final s = Salvo(
+      rotina: rotina(),
+      progresso: const Progresso([]).paraTeste.comNivel(12),
+      bossDeTeste: Boss.hidra,
+    );
+    for (var d = 0; d < 7; d++) {
+      final agenda = AgendaDoBoss(s, dia(d));
+      final visita = agenda.aberta!;
+      final forca = forcaDoBoss(s, visita);
+      expect(
+        (agenda.boss, FichaDoBoss(agenda.boss, forca).nivel),
+        (Boss.hidra, 12),
+      );
+      final depois = AgendaDoBoss(
+        s.com(
+          progresso: s.progresso.comDuelo((
+            boss: Boss.hidra,
+            quando: dia(d),
+            forca: forca,
+            venceu: false,
+            sobra: 10,
+          )),
+        ),
+        dia(d),
+      );
+      expect((depois.aberta != null, depois.feito), (true, null));
+    }
+  });
 }

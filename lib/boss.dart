@@ -182,16 +182,22 @@ class AgendaDoBoss {
   ];
 
   /// Se o boss está esperando o herói agora.
-  Visita? get aberta => switch (_visitaEm(hoje)) {
-    final visita? when _duelosEm(visita).isEmpty => visita,
-    _ => null,
-  };
+  ///
+  /// Na versão de teste, ele espera sempre, e dá para enfrentar de novo.
+  Visita? get aberta => salvo.teste
+      ? Visita(hoje, hoje)
+      : switch (_visitaEm(hoje)) {
+          final visita? when _duelosEm(visita).isEmpty => visita,
+          _ => null,
+        };
 
   /// A luta desta visita, se já aconteceu.
-  Duelo? get feito => switch (_visitaEm(hoje)) {
-    final visita? => _duelosEm(visita).lastOrNull,
-    _ => null,
-  };
+  Duelo? get feito => salvo.teste
+      ? null
+      : switch (_visitaEm(hoje)) {
+          final visita? => _duelosEm(visita).lastOrNull,
+          _ => null,
+        };
 
   /// A primeira visita depois da de hoje. Nula só se a rotina não existir.
   Visita? get proxima {
@@ -205,6 +211,7 @@ class AgendaDoBoss {
   /// O que está aqui, o que acabou de ser enfrentado ou o próximo. Quem perdeu
   /// tem a revanche, mesmo que o mês já tenha virado.
   Boss get boss {
+    if (salvo.teste) return salvo.bossDeTeste ?? Boss.doMes(hoje);
     final visita = _visitaEm(hoje) ?? proxima;
     if (visita == null) return Boss.doMes(hoje);
     if (_duelosEm(visita).lastOrNull case final feito?) return feito.boss;
@@ -355,7 +362,10 @@ int xpDaSemana(Rotina rotina) => rotina.tarefas.fold(
 /// vitória traz outro com 1,4 semana a mais. Quem perde encontra o mesmo, e a
 /// partir da terceira derrota seguida ele volta mais fraco. Assim, o que a
 /// pessoa faz na semana decide a luta em qualquer nível.
+///
+/// Na versão de teste, ele acompanha o nível escolhido.
 int forcaDoBoss(Salvo salvo, Visita visita) {
+  if (salvo.teste) return salvo.progresso.xpTotal;
   final rotina = salvo.rotinaEm(visita.inicio)!;
   final semana = xpDaSemana(rotina);
   final duelos = salvo.progresso.duelos;

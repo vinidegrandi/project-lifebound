@@ -246,6 +246,7 @@ class AgendaDaExpedicao {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   late final int tochas = () {
+    if (progresso.teste) return maximoDeTochas;
     final fatos = [
       for (final r in progresso.registros) (r.quando, 1),
       for (final j in progresso.jornadas) (j.quando, -1),

@@ -187,6 +187,15 @@ void main() {
       }
     });
 
+    test('na versão de teste, elas não acabam', () {
+      var p = const Progresso([]).paraTeste;
+      for (var n = 0; n < 9; n++) {
+        expect(agenda(p, em(0, 8 + n)).tochas, 3);
+        p = p.comJornada(fim(Fim.caiu, em(0, 8 + n)));
+      }
+      expect(agenda(p, em(0, 20)).podeEntrar, isTrue);
+    });
+
     test('a que ficou pela metade continua hoje e acaba amanhã', () {
       final e = Expedicao(heroi(Classe.rogue), quando: em(0, 13), semente: 5)
         ..moedas = 7;

@@ -17,7 +17,10 @@ Future<void> main() async {
 Future<void> _abrir() async {
   Salvo salvo;
   try {
-    salvo = await Salvo.carregar();
+    final teste = versaoDeTeste && await Salvo.estavaEmTeste()
+        ? await Salvo.carregarTeste()
+        : null;
+    salvo = teste ?? await Salvo.carregar();
   } on ProgressoDanificado {
     return runApp(
       _Aplicativo(
@@ -29,19 +32,24 @@ Future<void> _abrir() async {
     );
   }
   // Quem pulou dias na versão de teste não teria como voltar na final.
-  if (!versaoDeTeste && salvo.diasPulados > 0) {
+  if (!salvo.teste && salvo.diasPulados > 0) {
     salvo = salvo.semDiasPulados(DateTime.now());
   }
   runApp(LifeboundApp(salvo: salvo));
 }
 
 class LifeboundApp extends StatelessWidget {
-  const LifeboundApp({super.key, required this.salvo});
+  const LifeboundApp({super.key, required this.salvo, this.daOutraVersao});
 
   final Salvo salvo;
 
+  /// Ver [Jogo.daOutraVersao].
+  final Salvo? daOutraVersao;
+
   @override
-  Widget build(BuildContext context) => _Aplicativo(tela: Jogo(salvo: salvo));
+  Widget build(BuildContext context) => _Aplicativo(
+    tela: Jogo(salvo: salvo, daOutraVersao: daOutraVersao),
+  );
 }
 
 class _Aplicativo extends StatelessWidget {

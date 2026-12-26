@@ -49,9 +49,13 @@ const _respiro = 12.0;
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
 class Jogo extends StatefulWidget {
-  const Jogo({super.key, required this.salvo});
+  const Jogo({super.key, required this.salvo, this.daOutraVersao});
 
   final Salvo salvo;
+
+  /// O jogo da versão que não está aberta, a final ou a de teste. Nulo para
+  /// buscar o que está salvo, na hora de trocar.
+  final Salvo? daOutraVersao;
 
   @override
   State<Jogo> createState() => _JogoState();
@@ -71,6 +75,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ? Arena(alturaPainel: PainelSantuario.altura, avatar: _avatar)
       : _refugio(PainelSantuario.altura);
   int _passoDoFormulario = 0;
+  late Salvo? _daOutraVersao = widget.daOutraVersao;
 
   /// A ordem da lista de lutas, que não muda enquanto ela está aberta, e a
   /// rotina de onde ela saiu.
@@ -422,6 +427,63 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     Som.jogo.tocar(Efeito.confirmar);
   }
 
+  /// Passa da versão final para a de teste, ou volta. Cada uma tem o seu jogo.
+  Future<void> _trocarDeVersao(bool teste) async {
+    final atual = _salvo;
+    if (teste == atual.teste) return;
+    var outro = _daOutraVersao;
+    try {
+      outro ??= teste ? await Salvo.carregarTeste() : await Salvo.carregar();
+    } on Object {
+      // O de verdade não abriu: ao reabrir, o jogo pergunta o que fazer.
+    }
+    if (teste) outro ??= atual.com(progresso: atual.progresso.paraTeste);
+    if (!mounted || !identical(_salvo, atual)) return;
+    unawaited(Salvo.lembrarDoTeste(teste).catchError((_) {}));
+    if (outro == null) return _avisarQueNaoAbriu();
+    if (!teste && outro.diasPulados > 0) {
+      outro = outro.semDiasPulados(DateTime.now());
+    }
+    _daOutraVersao = atual;
+    final novo = _semExpedicaoAntiga(
+      outro.com(som: atual.som, rapido: atual.rapido),
+    );
+    _visivel = novo.progresso;
+    _guardar(novo);
+    setState(() {
+      _cena = _refugio(_cena.alturaPainel);
+      _passoDoFormulario = 0;
+      if (novo.rotina == null) _lugar = _Lugar.formulario;
+    });
+  }
+
+  Future<void> _avisarQueNaoAbriu() => showDialog<void>(
+    context: context,
+    builder: (context) => Janela(
+      titulo: 'O jogo final não abriu',
+      conteudo: Text(
+        'Os dados salvos dele estão danificados. Feche o jogo e abra de novo '
+        'para ver o que dá para recuperar.',
+        style: Letras.texto,
+      ),
+      botoes: [
+        Botao(
+          rotulo: 'Entendi',
+          principal: true,
+          aoTocar: () => Navigator.pop(context),
+        ),
+      ],
+    ),
+  );
+
+  void _mudarDeNivel(int nivel) {
+    final antes = Refugio.doNivel(_salvo.progresso.nivel);
+    _visivel = _salvo.progresso.comNivel(nivel);
+    _guardar(_salvo.com(progresso: _visivel));
+    if (Refugio.doNivel(nivel) == antes) return;
+    setState(() => _cena = _refugio(_cena.alturaPainel));
+  }
+
   Future<void> _recomecar() async {
     final sim = await showDialog<bool>(
       context: context,
@@ -429,7 +491,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
         titulo: 'Recomeçar do zero?',
         conteudo: Text(
           'Os registros, os pontos, as moedas, as compras, a rotina, a aparência '
-          'e o nome do herói serão apagados deste aparelho.',
+          'e o nome do herói da versão de teste serão apagados. O jogo final '
+          'continua como está.',
           style: Letras.texto,
         ),
         botoes: [
@@ -446,8 +509,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ),
     );
     if (sim != true || !mounted) return;
-    _visivel = const Progresso([]);
-    _guardar(Salvo(som: _salvo.som));
+    _visivel = const Progresso([]).paraTeste;
+    _guardar(
+      Salvo(progresso: _visivel, som: _salvo.som, rapido: _salvo.rapido),
+    );
     setState(() {
       _cena = _refugio(_cena.alturaPainel);
       _passoDoFormulario = 0;
@@ -491,7 +556,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.formulario => _alturaDoFormulario(alturaDaTela, margem),
           _Lugar.heroi => PainelHeroi.altura(alturaDaTela, margem),
           _Lugar.santuario => PainelSantuario.altura,
-          _Lugar.ajustes => PainelAjustes.altura(_salvo.diasPulados),
+          _Lugar.ajustes => PainelAjustes.altura(
+            alturaDaTela,
+            teste: _salvo.teste,
+            diasPulados: _salvo.diasPulados,
+          ),
           _Lugar.atributos => PainelAtributos.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
@@ -614,7 +683,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     ),
                     _Lugar.santuario => PainelSantuario(
                       avatar: _avatar,
-                      pontosLivres: _salvo.progresso.pontosLivres,
+                      // Na versão de teste eles não acabam.
+                      pontosLivres: _salvo.teste
+                          ? 0
+                          : _salvo.progresso.pontosLivres,
                       recado: _recado,
                       temLuta: _semanasDeHoje.any(
                         (s) => s.situacao == Situacao.aberta,
@@ -628,6 +700,13 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoAbrirRotina: _abrirRotina,
                     ),
                     _Lugar.ajustes => PainelAjustes(
+                      teste: _salvo.teste,
+                      aoTrocarDeVersao: _trocarDeVersao,
+                      nivel: _salvo.progresso.nivel,
+                      aoMudarDeNivel: _mudarDeNivel,
+                      boss: _agendaDoBoss.boss,
+                      aoEscolherBoss: (b) =>
+                          _guardar(_salvo.com(bossDeTeste: b)),
                       agora: _agora,
                       aoPularDia: () {
                         _guardar(

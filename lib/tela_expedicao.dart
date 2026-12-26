@@ -341,13 +341,18 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
             bottom: 0,
             height: altura,
             child: Moldura(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, margem.bottom),
+              padding: EdgeInsets.fromLTRB(0, 12, 0, margem.bottom),
+              // A margem fica dentro do corte, que não alcança o número no canto
+              // de um botão.
               child: ClipRect(
                 child: OverflowBox(
                   alignment: Alignment.topCenter,
                   minHeight: 0,
                   maxHeight: altura - margem.bottom - 12 - Moldura.beirada,
-                  child: _painel(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _painel(),
+                  ),
                 ),
               ),
             ),
@@ -370,10 +375,7 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
       _titulo,
       temVolta: false,
       aoVoltar: null,
-      lado: BotaoDaPressa(
-        ligada: widget.rapido,
-        aoTocar: widget.aoMudarPressa,
-      ),
+      lado: BotaoDaPressa(ligada: widget.rapido, aoTocar: widget.aoMudarPressa),
     ),
     _Passo.bencaos => PainelDeOpcoes(
       titulo: 'Escolha uma bênção',
@@ -484,6 +486,11 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
             : 'Seu herói está na sala ${jornada.sala}, com ${jornada.moedas} '
                   '${jornada.moedas == 1 ? 'moeda achada' : 'moedas achadas'}. '
                   'A masmorra só espera até o fim do dia.',
+      ),
+      _ when agenda.progresso.teste => (
+        'Tochas infinitas',
+        'Na versão de teste, entrar não gasta nenhuma. A masmorra está na '
+            'profundidade ${_e.profundidade}.',
       ),
       _ when n == 0 => (
         'Falta uma tocha',
@@ -679,7 +686,7 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
                   rotulo: 'De novo',
                   desenho: Desenhos.chama,
                   principal: true,
-                  selo: n,
+                  selo: widget.agenda.progresso.teste ? 0 : n,
                   descricaoDoSelo: _tochas(n),
                   aoTocar: _deNovo,
                 ),

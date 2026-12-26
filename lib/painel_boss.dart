@@ -155,7 +155,9 @@ class PainelBoss extends StatelessWidget {
       const SizedBox(height: 10),
       Text(
         aberta != null
-            ? '${_ate(aberta)} É uma tentativa só.'
+            ? agenda.salvo.teste
+                  ? 'Na versão de teste, dá para enfrentar quantas vezes quiser.'
+                  : '${_ate(aberta)} É uma tentativa só.'
             : proxima == null
             ? ''
             : proxima.certa
@@ -251,7 +253,9 @@ class PainelBoss extends StatelessWidget {
                   ],
                 ),
               Text(
-                d.venceu
+                agenda.salvo.teste
+                    ? 'Na versão de teste, ele já está esperando de novo.'
+                    : d.venceu
                     ? 'O próximo chega$volta, mais forte.'
                     : derrotas < 3
                     ? '$ela volta$volta, com a mesma força.'

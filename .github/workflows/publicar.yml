@@ -25,7 +25,7 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test
-      # teste=true: a página ainda é a versão de teste, com os atalhos dos
+      # teste=true: a página deixa alternar para a versão de teste, com os atalhos dos
       # ajustes. Tire quando o jogo for para outras pessoas.
       - run: flutter build web --release --dart-define=teste=true --no-web-resources-cdn --no-wasm-dry-run --base-href "/${{ github.event.repository.name }}/"
       - if: github.ref == 'refs/heads/main'

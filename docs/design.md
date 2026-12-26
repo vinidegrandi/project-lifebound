@@ -34,6 +34,7 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
 - O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali. Em telas baixas, a lista desce durante a luta para o golpe caber (sugestão do Claude).
 - Música e efeitos sonoros fazem parte do jogo. Há um botão para desligar o som.
+- Um botão "2x", durante a luta, faz ela passar em dobro, e a escolha fica salva. Ele também vale na expedição, mas não no boss (pedido do autor em 26/12/2026).
 - Os outros botões entram aos poucos.
 
 Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. O arranjo é proposta do Claude:
@@ -41,7 +42,7 @@ Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado
 - "Lutar" e "Expedição" ficam lado a lado, no alto. O ouro vai para o que ainda falta fazer no dia: primeiro as lutas e, com tudo registrado, a expedição.
 - A loja é uma barraca com toldo listrado, e o vendedor joga uma moeda para o alto. O desenho inteiro é o botão, com o nome no balcão. Se o celular pede menos movimento, ela fica parada.
 - Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
-- A engrenagem no alto abre os "Ajustes". Hoje eles só têm os atalhos da versão de teste, e por isso ela não aparece na versão final. As próximas configurações entram ali.
+- A engrenagem no alto abre os "Ajustes". Hoje eles só têm a troca entre a versão final e a de teste, e por isso ela não vai aparecer no jogo das lojas. As próximas configurações entram ali.
 - A frase do refúgio diz quantas lutas ainda esperam hoje, ou que está tudo feito.
 
 ### Interface
@@ -360,8 +361,10 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
 - Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez.
-- Um botão de teste, nos ajustes, pula para o dia seguinte. Com ele também dá para chegar logo ao boss. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
-- **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub ainda é a de teste.
+- Na versão de teste, um botão dos ajustes pula para o dia seguinte. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
+- **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub deixa alternar entre as duas.
+- **A troca fica nos ajustes** (pedido do autor em 26/12/2026). Na versão de teste, o nível é à escolha, de 1 a 99, todas as classes e tudo da loja estão liberados, e os pontos de atributo e as tochas não acabam. Os pontos vão de 10 em 10 e também podem ser tirados.
+- Sugestões do Claude: a versão de teste é uma cópia salva à parte, que não mexe no jogo final, e nela dá para escolher o boss, que espera sempre, no nível do herói.
 - Cada vez que o jogo abre bem, ele guarda uma cópia do progresso. Se os dados se estragarem, volta para ela e avisa. Se nem a cópia abrir, pergunta antes de começar de novo.
 
 A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.

@@ -102,11 +102,7 @@ class Cabecalho extends StatelessWidget {
 
 /// Liga e desliga a luta em dobro. Fica ao lado do recado, durante a luta.
 class BotaoDaPressa extends StatelessWidget {
-  const BotaoDaPressa({
-    super.key,
-    required this.ligada,
-    required this.aoTocar,
-  });
+  const BotaoDaPressa({super.key, required this.ligada, required this.aoTocar});
 
   final bool ligada;
   final VoidCallback aoTocar;
