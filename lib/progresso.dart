@@ -7,6 +7,7 @@ import 'atividades.dart';
 import 'avatar.dart';
 import 'boss.dart';
 import 'equipamento.dart';
+import 'expedicao.dart';
 import 'rotina.dart';
 
 /// O `name` de cada valor é gravado no aparelho: não renomeie.
@@ -43,6 +44,7 @@ class Progresso {
     this.distribuidos = const {},
     this.compras = const [],
     this.duelos = const [],
+    this.jornadas = const [],
   });
 
   static const valorInicial = 5;
@@ -57,17 +59,22 @@ class Progresso {
   /// As lutas contra o boss, da primeira à última.
   final List<Duelo> duelos;
 
+  /// As expedições, da primeira à última. Só a última pode estar pela metade.
+  final List<Jornada> jornadas;
+
   /// O que muda. O resto continua igual.
   Progresso _com({
     List<Registro>? registros,
     Map<Atributo, int>? distribuidos,
     List<Compra>? compras,
     List<Duelo>? duelos,
+    List<Jornada>? jornadas,
   }) => Progresso(
     registros ?? this.registros,
     distribuidos: distribuidos ?? this.distribuidos,
     compras: compras ?? this.compras,
     duelos: duelos ?? this.duelos,
+    jornadas: jornadas ?? this.jornadas,
   );
 
   int get _xpTotal => registros.fold(0, (soma, r) => soma + r.atividade.xp);
@@ -105,12 +112,13 @@ class Progresso {
         distribuidos.values.fold(0, (soma, n) => soma + n),
   );
 
-  /// Moedas de todos os registros, também os de antes de a loja existir, e dos
-  /// bosses vencidos, menos o que já foi gasto.
+  /// Moedas de todos os registros, também os de antes de a loja existir, dos
+  /// bosses vencidos e das expedições, menos o que já foi gasto.
   int get moedas => max(
     0,
     registros.fold(0, (soma, r) => soma + r.atividade.moedas) +
-        duelos.where((d) => d.venceu).length * Boss.premio -
+        duelos.where((d) => d.venceu).length * Boss.premio +
+        jornadas.fold<int>(0, (soma, j) => soma + j.moedasLevadas) -
         compras.fold(0, (soma, c) => soma + c.preco),
   );
 
@@ -129,7 +137,28 @@ class Progresso {
 
   Progresso comDuelo(Duelo d) => _com(duelos: [...duelos, d]);
 
-  /// Troca a data de cada registro e de cada duelo. O que eles renderam não muda.
+  /// Guarda como a expedição está: uma nova ou mais um passo da última.
+  Progresso comJornada(Jornada j) => _com(
+    jornadas: [
+      for (final antiga in jornadas)
+        if (antiga.quando != j.quando) antiga,
+      j,
+    ],
+  );
+
+  /// A que ficou pela metade em outro dia termina com a volta para casa.
+  Progresso semJornadaAntiga(DateTime agora) => _com(
+    jornadas: [
+      for (final j in jornadas)
+        j.fim == null &&
+                !identical(AgendaDaExpedicao(this, agora).emAndamento, j)
+            ? j.terminada(Fim.voltou)
+            : j,
+    ],
+  );
+
+  /// Troca a data de cada registro, de cada duelo e de cada expedição. O
+  /// que eles renderam não muda.
   Progresso comDatas(DateTime Function(DateTime) data) => _com(
     registros: [
       for (final r in registros)
@@ -150,6 +179,7 @@ class Progresso {
           sobra: d.sobra,
         ),
     ],
+    jornadas: [for (final j in jornadas) j.em(data(j.quando))],
   );
 
   /// Aplica [pontos], ou não muda nada se passarem dos pontos livres.
@@ -344,9 +374,9 @@ class Salvo {
 
   static Salvo _ler(String texto, {bool recuperado = false}) {
     final json = jsonDecode(texto) as Map<String, dynamic>;
-    // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar', 'compras' e
-    // 'duelos' não existem no que as primeiras versões salvaram, nem 'tarefa' e
-    // 'atributo' nos registros delas.
+    // 'pontos', 'nome', 'som', 'rotina', 'troca', 'avatar', 'compras',
+    // 'duelos' e 'expedicoes' não existem no que as primeiras versões salvaram,
+    // nem 'tarefa' e 'atributo' nos registros delas.
     // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
@@ -381,6 +411,10 @@ class Salvo {
                 venceu: d['venceu'] as bool,
                 sobra: d['sobra'] as int,
               ),
+        ],
+        jornadas: [
+          for (final j in json['expedicoes'] as List? ?? const [])
+            Jornada.deJson(j as Map<String, dynamic>),
         ],
       ),
       recuperado: recuperado,
@@ -435,6 +469,7 @@ class Salvo {
             'sobra': d.sobra,
           },
       ],
+      'expedicoes': [for (final j in progresso.jornadas) j.paraJson()],
       'diasPulados': diasPulados,
       'nome': nome,
       'rotina': rotina?.paraJson(),

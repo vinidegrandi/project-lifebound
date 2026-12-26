@@ -791,11 +791,13 @@ if __name__ == "__main__":
     salva_momentos(ruinas, "refugio_ruinas.png")
     import arte_bosses
     import arte_botoes
+    import arte_masmorra
     import arte_monstros
     import arte_refugios
     import arte_rotina
     arte_bosses.gerar()
     arte_botoes.gerar()
+    arte_masmorra.gerar()
     arte_monstros.gerar()
     arte_rotina.gerar()
     arte_refugios.gerar()

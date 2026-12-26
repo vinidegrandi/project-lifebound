@@ -31,6 +31,7 @@ class Arena extends Cena {
     required this._avatar,
     this.boss,
     this.bossEsperando = true,
+    this.masmorra = false,
   }) : super(
          centroX: 160,
          chaoY: 353,
@@ -45,6 +46,9 @@ class Arena extends Cena {
   final Boss? boss;
   final bool bossEsperando;
   late final arteDoBoss = artesDosBosses[boss];
+
+  /// O salão das três portas, da expedição.
+  final bool masmorra;
 
   Avatar _avatar;
   Avatar get avatar => _avatar;
@@ -94,15 +98,20 @@ class Arena extends Cena {
   Future<void> onLoad() async {
     await super.onLoad();
     await world.add(
-      _fundo = Fundo(
-        await images.load('cenario.png'),
-        ceuSemLua: (
-          await images.load('ceu_sem_lua.png'),
-          const Offset(178, 167),
-        ),
-      ),
+      _fundo = masmorra
+          ? Fundo(await images.load('masmorra.png'), comCeu: false)
+          : Fundo(
+              await images.load('cenario.png'),
+              ceuSemLua: (
+                await images.load('ceu_sem_lua.png'),
+                const Offset(178, 167),
+              ),
+            ),
     );
-    for (final (x, atraso) in [(100.0, 0.0), (222.0, .27)]) {
+    for (final (x, atraso)
+        in masmorra
+            ? const [(131.0, 0.0), (189.0, .27)]
+            : const [(100.0, 0.0), (222.0, .27)]) {
       final chama = SpriteAnimation.fromFrameData(
         await images.load('tocha.png'),
         SpriteAnimationData.sequenced(
@@ -114,7 +123,7 @@ class Arena extends Cena {
       await world.add(
         SpriteAnimationComponent(
           animation: chama,
-          position: Vector2(x, 296),
+          position: Vector2(x, masmorra ? 270 : 296),
           anchor: Anchor.topCenter,
           paint: Cena.pixelado,
         ),
@@ -209,7 +218,11 @@ class Arena extends Cena {
         a.pronto.complete();
       }
     }
-    if (!_lutando && boss == null && isLoaded && tempo > _proximoTreino) {
+    if (!_lutando &&
+        boss == null &&
+        !masmorra &&
+        isLoaded &&
+        tempo > _proximoTreino) {
       _proximoTreino = tempo + 5 + sorte.nextDouble() * 4;
       unawaited(_treinar());
     }
@@ -287,14 +300,16 @@ class Arena extends Cena {
 
   // ---------------------------------------------------------------------- luta
 
-  /// Reproduz a luta e termina quando o monstro cai.
-  Future<void> lutar(Luta luta, Monstro tipo) async {
+  /// Reproduz a luta e termina quando o monstro cai ou, na expedição, o herói.
+  /// Com [cores], o monstro muda de cor, como os raros.
+  Future<void> lutar(Luta luta, Monstro tipo, {List<double>? cores}) async {
     await loaded;
     _lutando = true;
     _lutas++;
     this.tipo = tipo;
-    heroi.irPara(centroX - 6, .1, Pose.parado);
-    _folhaDoMonstro = (await loadSprite(tipo.arquivo)).image;
+    if (!masmorra) heroi.irPara(centroX - 6, .1, Pose.parado);
+    final folha = (await loadSprite(tipo.arquivo)).image;
+    _folhaDoMonstro = cores == null ? folha : await _pintada(folha, cores);
     monstro = Lutador(
       folha: _folhaDoMonstro,
       quadro: Vector2(128, 92),
@@ -320,10 +335,11 @@ class Arena extends Cena {
     Som.jogo.tocar(voz, velocidade: tom);
     await espera(.9);
     await golpes;
-    heroi.mostrarVida(luta.vidaHeroi);
+    heroi.mostrarVida(luta.vidaHeroi, luta.vidaNoComeco);
     monstro.mostrarVida(luta.vidaMonstro);
     await espera(.35);
     await _trocarGolpes(luta);
+    if (!luta.venceu) return _cair();
     heroi.esconderVida();
     Som.jogo.tocar(voz, volume: .8, velocidade: tom * .75);
     await _desfazer();
@@ -368,20 +384,156 @@ class Arena extends Cena {
       heroi.pose(Pose.vitoria);
       Som.jogo.tocar(Efeito.vitoria);
     } else {
-      // O herói se apoia na arma e cai de joelhos.
-      heroi
-        ..position.y = chaoY
-        ..pose(Gesto.derrota);
-      monstro
-        ..tinta = null
-        ..treme = 0;
-      escurecer(.45);
-      Som.jogo.tocar(Efeito.sino, volume: .6, velocidade: .6);
-      await espera(1.2);
-      heroi.esconderVida();
+      await _cair();
     }
     barra.removeFromParent();
     await espera(.6);
+  }
+
+  /// O herói se apoia na arma e cai de joelhos.
+  Future<void> _cair() async {
+    heroi
+      ..position.y = chaoY
+      ..pose(Gesto.derrota);
+    monstro
+      ..tinta = null
+      ..treme = 0;
+    escurecer(.45);
+    Som.jogo.tocar(Efeito.sino, volume: .6, velocidade: .6);
+    await espera(1.2);
+    heroi.esconderVida();
+  }
+
+  static Future<Image> _pintada(Image folha, List<double> cores) {
+    final gravador = PictureRecorder();
+    Canvas(gravador).drawImage(
+      folha,
+      Offset.zero,
+      Paint()..colorFilter = ColorFilter.matrix(cores),
+    );
+    return gravador.endRecording().toImage(folha.width, folha.height);
+  }
+
+  // ----------------------------------------------------------------- expedição
+
+  /// Onde fica cada uma das três portas da [masmorra].
+  static const portas = [102.0, 160.0, 218.0];
+  static const _lugarDaPeca = 206.0;
+
+  /// Avisa a tela a cada golpe que muda a vida do herói.
+  void Function(int vida)? aoMudarVida;
+  PositionComponent? _peca;
+  PositionComponent? _lenha;
+
+  /// O herói entra na [porta], tudo escurece e ele chega à sala seguinte.
+  Future<void> passarPelaPorta(int porta, {String? peca}) async {
+    await loaded;
+    _lutando = true;
+    _lutas++;
+    final longe = (portas[porta] - heroi.position.x).abs();
+    if (longe > 1) {
+      heroi.deCostas = portas[porta] < heroi.position.x;
+      final segundos = max(.15, longe / 95);
+      heroi.irPara(portas[porta], segundos, Pose.correndo);
+      await espera(segundos);
+    }
+    escurecer(1, 0x050409);
+    Som.jogo.tocar(Efeito.madeira, volume: .5, velocidade: .8);
+    await espera(.22);
+    heroi.visivel = false;
+    await espera(.35);
+    await trocarPeca(peca);
+    heroi
+      ..deCostas = false
+      ..position.x = vista.left - 24
+      ..visivel = true;
+    escurecer(0);
+    heroi.irPara(casaDoHeroi, .9, Pose.correndo);
+    await espera(1);
+  }
+
+  /// O que há no salão além do herói: o baú, o altar, a fogueira.
+  Future<void> trocarPeca(String? arquivo) async {
+    _peca?.removeFromParent();
+    _lenha?.removeFromParent();
+    _peca = _lenha = null;
+    if (arquivo == null) return;
+    final imagem = await images.load(arquivo);
+    final peca = _peca = arquivo == 'fogueira.png'
+        ? SpriteAnimationComponent.fromFrameData(
+            imagem,
+            SpriteAnimationData.sequenced(
+              amount: 6,
+              stepTime: .11,
+              textureSize: Vector2(40, 56),
+            ),
+            position: Vector2(_lugarDaPeca - 20, chaoY - 48),
+            paint: Cena.pixelado,
+          )
+        : SpriteComponent(
+            sprite: Sprite(imagem),
+            position: Vector2(_lugarDaPeca - 28, chaoY - imagem.height + 4),
+            paint: Cena.pixelado,
+          );
+    if (arquivo == 'fogueira.png') {
+      // As brasas e a lenha ficam atrás do fogo.
+      _lenha = SpriteComponent(
+        sprite: Sprite(await images.load('sala_lenha.png')),
+        position: Vector2(_lugarDaPeca - 28, chaoY - 44),
+        paint: Cena.pixelado,
+      )..priority = 3;
+      await world.add(_lenha!);
+    }
+    peca.priority = 4;
+    await world.add(peca);
+  }
+
+  /// A vida que o herói ganhou ou perdeu fora de uma luta.
+  Future<void> mudarVida(int quanto) async {
+    if (quanto == 0) return;
+    final x = heroi.position.x, y = chaoY - heroi.alturaBarra - 4;
+    if (quanto > 0) {
+      numero('+$quanto', x, y, 0x9be08a, tamanho: 20, fixo: true);
+      heroi.piscar(const Color(0xFF9BE08A), .25);
+      Som.jogo.tocar(Efeito.magia, volume: .5, velocidade: 1.3);
+      fx.bolhas(x, chaoY - 24, 14, const [
+        0x2f6350,
+        0x55967a,
+        0x9be08a,
+        0xe4ffd8,
+      ]);
+    } else {
+      numero('${-quanto}', x, y, 0xff8a6b, tamanho: 20, fixo: true);
+      heroi
+        ..piscar(const Color(0xFFFF8A6B), .2)
+        ..pose(Pose.ferido, depois: Pose.parado);
+      tremer(.25, 1.3);
+      Som.jogo.tocar(Efeito.pancada, volume: .8);
+      fx.sangue(x, chaoY - 30, 16);
+    }
+    await espera(.7);
+  }
+
+  /// Moedas que saltam do que está no salão ou do monstro que caiu.
+  Future<void> chuvaDeMoedas(int quantas) async {
+    Som.jogo.tocar(Efeito.confirmar, volume: .8, velocidade: 1.2);
+    for (var i = 0; i < min(quantas, 24) + 6; i++) {
+      fx.particula(
+        Particula(
+          _lugarDaPeca + entre(-8, 8),
+          chaoY - 18,
+          vx: entre(-50, 50),
+          vy: -entre(70, 150),
+          peso: 260,
+          freio: .6,
+          dura: entre(.9, 1.5),
+          tamanho: 3,
+          cores: const [0xfff4d0, 0xffdf83, 0xdca03f, 0xa8692a],
+          quica: true,
+        ),
+      );
+    }
+    await espera(.7);
   }
 
   Future<void> _trocarGolpes(Luta luta) async {
@@ -417,6 +569,7 @@ class Arena extends Cena {
         await ataques.doHeroi(g);
         ritmo = 1;
       }
+      if (!g.doHeroi || g.cura > 0) aoMudarVida?.call(heroi.vida);
       if (g.vidaRestante == 0) break;
       await espera(.2);
     }
@@ -483,6 +636,7 @@ class Arena extends Cena {
   }
 
   Future<void> _descansar() async {
+    if (masmorra) return;
     final luta = _lutas;
     await espera(1.6);
     if (luta != _lutas) return;

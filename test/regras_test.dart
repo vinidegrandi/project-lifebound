@@ -8,6 +8,7 @@ import 'package:lifebound/avatar.dart';
 import 'package:lifebound/avatar_arte.dart';
 import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/formulario.dart';
 import 'package:lifebound/luta.dart';
@@ -761,7 +762,10 @@ void main() {
                   recado:
                       'O que você fez hoje? Registre e veja seu herói lutar. '
                       'Novo refúgio no nível 13.',
+                  temLuta: true,
+                  expedicao: AgendaDaExpedicao(comTreinos(pontos), dia(0)),
                   aoLutar: () => toques.add('lutar'),
+                  aoAbrirExpedicao: () => toques.add('expedição'),
                   aoAbrirLoja: () => toques.add('loja'),
                   aoAbrirAtributos: () => toques.add('atributos'),
                   aoAbrirHeroi: () => toques.add('herói'),
@@ -782,6 +786,7 @@ void main() {
       await abrir(largura);
       for (final rotulo in [
         'Lutar',
+        pontos == 0 ? 'Expedição' : 'Expedição, 3 tochas',
         'Loja',
         pontos == 0 ? 'Atributos' : 'Atributos, 3 para distribuir',
         'Meu herói',
@@ -790,7 +795,14 @@ void main() {
         await tester.tap(find.bySemanticsLabel(rotulo));
         await tester.pump();
       }
-      expect(toques, ['lutar', 'loja', 'atributos', 'herói', 'rotina']);
+      expect(toques, [
+        'lutar',
+        'expedição',
+        'loja',
+        'atributos',
+        'herói',
+        'rotina',
+      ]);
     }
   });
 
@@ -856,6 +868,10 @@ void main() {
       contains('Tudo feito'),
     );
     expect(em(2), contains('folga'));
+    expect(
+      recadoDoDia([Semana(treino, const [], dia(0), dia(2))], masmorra: true),
+      'Hoje é folga. A masmorra espera seu herói.',
+    );
   });
 
   group('quando os dados salvos se estragam', () {

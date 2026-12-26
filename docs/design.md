@@ -38,7 +38,7 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 
 Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. O arranjo é proposta do Claude:
 
-- "Lutar" continua o maior, em ouro e na largura toda.
+- "Lutar" e "Expedição" ficam lado a lado, no alto. O ouro vai para o que ainda falta fazer no dia: primeiro as lutas e, com tudo registrado, a expedição.
 - A loja é uma barraca com toldo listrado, e o vendedor joga uma moeda para o alto. O desenho inteiro é o botão, com o nome no balcão. Se o celular pede menos movimento, ela fica parada.
 - Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
 - A engrenagem no alto abre os "Ajustes". Hoje eles só têm os atalhos da versão de teste, e por isso ela não aparece na versão final. As próximas configurações entram ali.
@@ -184,6 +184,32 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, 
 - O nível é recalculado para quem já jogava, e por isso desce, e o refúgio pode voltar ao anterior. Atividades, pontos já distribuídos, moedas e compras ficam. Quem já distribuiu mais pontos do que o nível novo dá só recebe outros depois de passar dessa conta.
 - `test/balanco_test.dart` simula milhares de lutas, com várias rotinas, classes e níveis. Rode ao mexer em qualquer número daqui.
 
+### Expedição do dia
+
+O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividade e assistir a uma luta que a gente sabe que sempre ganha". Aprovou o modelo e pediu para incluir no jogo em 26/12/2026: "Eu adorei, inclui isso no jogo". As regras e os números são sugestão do Claude.
+
+- **A masmorra tem cinco salas.** Em cada uma, a pessoa escolhe uma de três portas, vendo antes o que há atrás e o risco. A vida não volta entre as lutas, e aqui o herói pode cair.
+- **O que há nas portas:** monstros comuns e raros (os raros, violeta, pagam mais), fogueira, baú, altar e mercador. Na última, três guardiões, em vermelho. Depois de uma sala sem luta, a seguinte só tem monstros: senão, o melhor caminho seria sempre fugir das lutas.
+- **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 12.
+- **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
+- **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
+- **É uma expedição por dia,** qualquer que seja o fim.
+- **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
+- **Fechar o jogo no meio** não perde nada nem sorteia de novo: a expedição continua da mesma sala até o dia virar. Depois disso, o herói volta para casa com o que achou.
+
+| Sala | Monstro comum | Monstro raro |
+|---|---|---|
+| 1 | força 60%, 1 moeda | força 81%, 2 moedas |
+| 2 | 71%, 1 | 94%, 3 |
+| 3 | 83%, 2 | 108%, 3 |
+| 4 | 95%, 2 | 121%, 4 |
+| 5 | guardião: 128%, 9 moedas | |
+
+A força é em relação ao monstro comum do nível do herói, na profundidade 1. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
+
+- No primeiro mês, quem escolhe com atenção vence perto de 70% das vezes. Depois, a profundidade leva todo mundo para perto da metade.
+- Uma expedição rende em média 10 moedas, como um registro. Quem cumpre 70% da rotina passa de umas 120 para umas 195 moedas por semana. Com os prêmios do modelo, que eram o triplo, a expedição valeria mais que a vida real.
+
 ### Boss semanal
 
 Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pessoa, difícil, mas possível. É o único que pode derrotar o herói. O plano foi aprovado em 25/12/2026, menos a ideia de o boss perder vida conforme as atividades: ele começa sempre com a vida cheia, e "os atributos que a pessoa ganha durante a semana já deviam ser o suficiente". Os números e a regra do nível são sugestão do Claude.
@@ -228,7 +254,7 @@ Milestones e eventos ficam para depois.
 
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
-- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50.
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam até umas 70.
 - **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
@@ -338,6 +364,8 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub ainda é a de teste.
 - Cada vez que o jogo abre bem, ele guarda uma cópia do progresso. Se os dados se estragarem, volta para ela e avisa. Se nem a cópia abrir, pergunta antes de começar de novo.
 
+A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
+
 **Fica para depois:** integrações, atributos próprios de cada roupa, builds flexíveis, milestones e eventos. A loja estava aqui e foi adiantada a pedido do autor em 24/12/2026.
 
 **Ideias do autor em 25/12/2026, ainda sem data:**
@@ -345,7 +373,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Uma torre ou dungeon no estilo boss rush, para o fim do jogo: um boss por andar, cada vez mais difícil.
 - Um ranking geral e, talvez, PvP. O autor não tem certeza do PvP. Os dois precisam de servidor e login, que a primeira versão não tem.
 - A loja deve crescer sempre, com mais armas.
-- O dia a dia precisa de algo além de registrar e assistir a uma luta que sempre se vence.
+- O dia a dia precisa de algo além de registrar e assistir a uma luta que sempre se vence. Virou a "Expedição do dia".
 
 ## Decisões
 
@@ -366,6 +394,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Preços e poder da loja: são a primeira proposta. Que atributos cada roupa deve ter? Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
+- As tochas, a profundidade e os prêmios da expedição: são sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso, mesmo com a cópia. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
 - Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.

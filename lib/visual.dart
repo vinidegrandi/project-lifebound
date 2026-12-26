@@ -552,9 +552,9 @@ class Botao extends StatelessWidget {
     this.desenho,
     this.principal = false,
     this.perigoso = false,
-  }) : figura = null,
-       selo = 0,
-       descricaoDoSelo = '';
+    this.selo = 0,
+    this.descricaoDoSelo = '',
+  }) : figura = null;
 
   /// Mais baixo, para uma lista de opções: a [figura] fica à esquerda, e os
   /// nomes, alinhados.
@@ -1009,6 +1009,90 @@ abstract final class Desenhos {
     '..#.#..', '.#...#.', '#.....#',
   ];
   static const diaVazio = ['###'];
+  static const olho = [
+    '...#####...',
+    '.##.....##.',
+    '#...###...#',
+    '#..#####..#',
+    '#...###...#',
+    '.##.....##.',
+    '...#####...',
+  ];
+  static const escudo = [
+    '####.####',
+    '#########',
+    '####.####',
+    '###...###',
+    '####.####',
+    '####.####',
+    '.###.###.',
+    '..#####..',
+    '....#....',
+  ];
+  static const chama = [
+    '....#....',
+    '....##...',
+    '...###.#.',
+    '.#.#####.',
+    '.#######.',
+    '####.####',
+    '###...###',
+    '.##...##.',
+    '..##.##..',
+  ];
+  static const punhal = [
+    '.......##',
+    '......###',
+    '.....###.',
+    '....###..',
+    '#..###...',
+    '####.....',
+    '.##......',
+    '#.##.....',
+  ];
+  static const ampulheta = [
+    '#########',
+    '.#.....#.',
+    '.#.###.#.',
+    '..#.#.#..',
+    '...#.#...',
+    '..#.#.#..',
+    '.#.###.#.',
+    '.#######.',
+    '#########',
+  ];
+  static const sopro = [
+    '....###..',
+    '...#...#.',
+    '.......#.',
+    '#######..',
+    '.........',
+    '########.',
+    '........#',
+    '.....#..#',
+    '......##.',
+  ];
+  static const bolsa = [
+    '..##.##..',
+    '...###...',
+    '....#....',
+    '..#####..',
+    '.###.###.',
+    '###...###',
+    '####.####',
+    '#########',
+    '.#######.',
+  ];
+  static const estrela = [
+    '....#....',
+    '....#....',
+    '...###...',
+    '#########',
+    '..#####..',
+    '..#####..',
+    '.###.###.',
+    '.#.....#.',
+  ];
   static const gema = ['..#..', '.###.', '#####', '.###.', '..#..'];
 }
 
@@ -1076,7 +1160,7 @@ class Moedas extends StatelessWidget {
       Icone(Desenhos.moeda, cor: cor ?? Cores.ouro),
       Text(
         '$quantas',
-        semanticsLabel: '$quantas moedas',
+        semanticsLabel: quantas == 1 ? '1 moeda' : '$quantas moedas',
         style: Letras.texto.copyWith(
           fontSize: tamanho,
           height: 1,

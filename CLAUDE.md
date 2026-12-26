@@ -17,7 +17,7 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 - Antes de usar código ou arte de terceiros, confira a licença. A do código e a da arte costumam ser diferentes. Registre a origem e o crédito de cada asset.
 - As ideias ainda estão abertas. Quando uma decisão mudar, atualize `docs/design.md`.
 
-## Situação em 25/12/2026
+## Situação em 26/12/2026
 
 - Na primeira vez, o protótipo abre no formulário inicial (`lib/formulario.dart`), que monta a rotina da pessoa: o que ela pode registrar e em quais dias (`lib/rotina.dart`). Depois, abre no santuário (hub), com nome, nível e XP no alto. Os botões dele ficam em `lib/painel_santuario.dart`, e o que se usa pouco, em `lib/painel_ajustes.dart`. Dali se registram as atividades, que viram lutas, se distribuem os atributos e se abre a loja. Regras em `lib/progresso.dart`, `lib/atividades.dart`, `lib/refugios.dart`, `lib/ficha.dart` (o que os atributos, a classe, o equipamento e os monstros valem na luta) e `lib/luta.dart`, cenários em `lib/santuario.dart` e `lib/arena.dart` (base em `lib/cena.dart`, hora do dia em `lib/momento.dart`), telas em `lib/jogo.dart` e `lib/painel_*.dart`.
 - As cores, as letras, os botões e as molduras ficam em `lib/visual.dart`, e as peças que as telas repetem (cabeçalho, ladrilho, fileira, janela), em `lib/pecas.dart`. Monte telas novas com elas e siga as regras de "Interface", no design.
@@ -28,6 +28,7 @@ A pesquisa de repositórios parecidos, assets gratuitos e regras das lojas fica 
 - "Pular um dia", "Voltar para hoje" e "Recomeçar" só existem na versão de teste, ligada por `--dart-define=teste=true` (`lib/versao.dart`). A página publicada ainda é a de teste, pela linha de `.github/workflows/publicar.yml`.
 - O jogo é só vertical. `lib/orientacao.dart` gira o jogo de volta quando o navegador do celular vira a tela.
 - O boss da semana fica em `lib/boss.dart`: quando ele vem, a força dele e a agenda. A tela é `lib/painel_boss.dart`, a luta é `Luta.contraBoss`, e a cena, `Arena(boss: ...)`. Os golpes ficam em `lib/golpes_dos_bosses.dart`. A arte sai de `tool/arte_bosses.py`, com um `tool/boss_*.py` por boss, e a ordem dos quadros e as medidas de cada um ficam em `lib/arte_bosses.dart`. Para criar outro, acrescente um valor em `Boss`, o desenho, o golpe pesado e o lugar do troféu em `lib/santuario.dart`, e confira `test/boss_test.dart` e `test/golpes_test.dart`.
+- A expedição do dia tem as regras em `lib/expedicao.dart` (portas, bênçãos, tochas e profundidade), a tela em `lib/tela_expedicao.dart`, as peças dela em `lib/painel_expedicao.dart` e a arte em `tool/arte_masmorra.py`. Cada passo é salvo antes da cena, e todo sorteio sai da semente salva. Ao mexer nos números, rode `flutter test test/expedicao_test.dart`.
 - As armas e as roupas da loja ficam em `lib/equipamento.dart` (nome, preço e poder) e `lib/arte_itens.dart` (desenho e cores). Os nomes dos valores são gravados no aparelho: não renomeie. A loja é `lib/painel_loja.dart`.
 - O som usa a Web Audio do navegador (`lib/som_web.dart`). Fora da web o jogo fica mudo: a versão de loja vai precisar de outra implementação de `Som`.
 - Já existe progresso salvo no iPhone do Vini. Mudanças no formato salvo precisam continuar lendo o antigo.
