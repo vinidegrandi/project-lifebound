@@ -313,10 +313,10 @@ class _Aba extends StatelessWidget {
 /// O que muda para o herói nas armas e roupas de uma seção, por ser ou não da
 /// classe delas.
 String _jeito(Item item, {required bool daClasse}) => switch (item) {
-  Arma(:final tipo) when daClasse => 'Da sua classe: +${tipo.jeito}% dano',
+  Arma(:final tipo) when daClasse => 'Sua classe: +${tipo.jeito}%',
   Arma(tipo: TipoDeArma(:final semJeito)) when semJeito < 0 =>
-    'Fora da sua classe: ${comSinal(semJeito)}% dano',
-  Peca() when daClasse => 'Da sua classe: pedem menos',
+    'Outra classe: ${comSinal(semJeito)}%',
+  Peca() when daClasse => 'Sua classe: pede menos',
   _ => '',
 };
 
@@ -335,17 +335,31 @@ class _Titulo extends StatelessWidget {
     child: Row(
       spacing: 12,
       children: [
-        Semantics(header: true, child: Text(nome, style: Letras.nome)),
         Expanded(
+          flex: 3,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: Text(
-              nota,
-              style: Letras.texto.copyWith(color: daClasse ? Cores.bom : null),
+            alignment: Alignment.centerLeft,
+            child: Semantics(
+              header: true,
+              child: Text(nome, style: Letras.nome),
             ),
           ),
         ),
+        if (nota.isNotEmpty)
+          Expanded(
+            flex: 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                nota,
+                style: Letras.texto.copyWith(
+                  color: daClasse ? Cores.bom : null,
+                ),
+              ),
+            ),
+          ),
       ],
     ),
   );
