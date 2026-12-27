@@ -1013,12 +1013,40 @@ void main() {
       expect(efeitos.isNotEmpty, aparece, reason: arma.name);
       expect(efeitos.every((g) => g.condicao == arma.condicao), isTrue);
     }
-    // 25% a mais de dano, e 18% a mais de vida, mais um quinto disso porque a
+    // 25% a mais de dano, e 18% a mais de vida, mais um décimo disso porque a
     // couraça é pesada.
     expect(com(Arma.espada).dano, 25);
     expect(com(Arma.montante).dano, 31);
     expect(com(Arma.espada).vida, 210);
-    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 256);
+    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 252);
+  });
+
+  test('a roupa mais cara é sempre melhor que a do nível abaixo', () {
+    for (final arma in TipoDeArma.values) {
+      for (final vaga in Vaga.values) {
+        if (vaga == Vaga.arma) continue;
+        final todas = [
+          for (final c in Classe.values)
+            for (final p in itensDaLoja(c, vaga).cast<Peca>())
+              if (!p.inicial) p,
+        ];
+        for (final cara in todas) {
+          for (final barata in todas) {
+            if (cara.raridade.index != barata.raridade.index + 1) continue;
+            // Entre classes, o peso pode igualar duas peças, mas não inverter.
+            final daMesma = cara.conjunto.classe == barata.conjunto.classe;
+            if (cara.atributo != barata.atributo) continue;
+            expect(
+              cara.valorCom(arma),
+              daMesma
+                  ? greaterThan(barata.valorCom(arma))
+                  : greaterThanOrEqualTo(barata.valorCom(arma)),
+              reason: '${cara.nome} e ${barata.nome}, com ${arma.name}',
+            );
+          }
+        }
+      }
+    }
   });
 
   test('cada lugar do corpo fortalece sempre o mesmo atributo', () {
@@ -1029,7 +1057,6 @@ void main() {
       final antes = com(inicial);
       for (final vaga in Vaga.values) {
         if (vaga == Vaga.arma) continue;
-        var ultimo = 0;
         for (final item in itensDaLoja(classe, vaga).cast<Peca>()) {
           final atributo = switch (vaga) {
             // A força não muda a magia.
@@ -1042,9 +1069,7 @@ void main() {
           };
           expect(item.atributo, atributo, reason: item.nome);
           final valor = item.valorCom(inicial.arma.tipo);
-          // Uma peça que troca de peso pode empatar com a do nível abaixo.
-          expect(valor, item.inicial ? 0 : greaterThanOrEqualTo(ultimo));
-          ultimo = valor;
+          expect(valor, item.inicial ? 0 : greaterThan(0));
           if (item.inicial) continue;
           // E muda na luta só o que é dele.
           final f = com(inicial.com(item));

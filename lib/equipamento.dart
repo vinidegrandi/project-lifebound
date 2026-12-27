@@ -171,13 +171,14 @@ enum Peso {
   /// força, porque a estamina já dá a vida.
   static const atributo = Atributo.forca;
 
-  /// Quanto vale a peça da [vaga], em porcento.
+  /// Quanto vale a peça da [vaga], em porcento. Com uma diferença maior, uma
+  /// peça chegaria a valer o mesmo que a do nível abaixo.
   int valor(Vaga vaga) => switch ((this, vaga)) {
     (medio, _) => 100,
-    (pesado, Vaga.cabeca || Vaga.torso) => 120,
-    (pesado, _) => 80,
-    (leve, Vaga.cabeca || Vaga.torso) => 80,
-    (leve, _) => 120,
+    (pesado, Vaga.cabeca || Vaga.torso) => 110,
+    (pesado, _) => 90,
+    (leve, Vaga.cabeca || Vaga.torso) => 90,
+    (leve, _) => 110,
   };
 }
 
