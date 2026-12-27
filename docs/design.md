@@ -37,7 +37,7 @@ Pedido do autor em 26/12/2026: uma logo para o jogo e uma tela inicial, com "PRE
 Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o clima do Firelink Shrine de Dark Souls 1. A arte é própria.
 
 - O personagem fica no centro, com um cenário de fundo. A câmera é afastada e ele aparece sem o elmo, sentado, alternando pequenas atividades, que dependem da classe.
-- O cenário muda conforme a classe e o nível: ver "Refúgios de cada classe". Mais para frente, a pessoa escolhe o cenário nas configurações.
+- O cenário muda conforme a classe e o nível, e a pessoa alterna entre os que já abriu: ver "Refúgios de cada classe".
 - O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Nos refúgios fechados, isso aparece pelas janelas. Horários iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 16h e noite às 18h. O autor pediu o sol se pondo por volta das 18h; os outros são sugestão do Claude.
 - Uma barra no alto mostra o nome que a pessoa deu ao personagem e o nível.
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
@@ -58,7 +58,7 @@ Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado
 
 Pedido do autor em 24/12/2026: cada classe tem o seu refúgio, que continua evoluindo com o nível. O guerreiro fica com os que já existiam, o rogue começa em uma caverna, e o feiticeiro, em um lugar de estudo, cheio de livros. Em 26/12/2026, completou: a fogueira e o tronco aparecerem até no castelo "não faz o menor sentido". O assento, o fogo e o que há em volta precisam combinar com o cenário. Os refúgios do bárbaro, do arqueiro e do samurai, os outros níveis do rogue e do feiticeiro e todos os nomes são sugestão do Claude.
 
-| Classe | Nível 1 | Nível 4 | Nível 8 | Nível 13 |
+| Classe | Nível 1 | Nível 8 | Nível 16 | Nível 25 |
 |---|---|---|---|---|
 | Guerreiro | Santuário em Ruínas: coluna caída, fogueira | Clareira: tronco, fogueira | Taverna: banco, lareira | Salão do Castelo: cadeira do rei, lareira |
 | Rogue | Gruta do Mar: rocha, fogueira | Telhados da Cidade: caixote, braseiro | Cais dos Contrabandistas: barril, braseiro | Salão da Guilda: poltrona, lareira |
@@ -78,7 +78,12 @@ O que o herói faz sentado também depende da classe, porque ninguém afia um ca
 | Arqueiro | Põe penas em uma flecha, dá comida a um passarinho, limpa o arco, atiça o fogo |
 | Samurai | Medita, toma chá, toca flauta, limpa a lâmina com um pano |
 
-Trocar de classe troca o refúgio na hora, no mesmo nível.
+Níveis e escolha, pedido do autor em 27/12/2026: o primeiro refúgio, o mais básico, já vem aberto, e os outros precisam ser "bem espaçados". Antes eles se abriam nos níveis 4, 8 e 13. A pessoa pode alternar entre os que já desbloqueou. Os números e o arranjo são sugestão do Claude:
+
+- Com uma rotina comum, o nível 8 vem em uns dois meses, o 16, em uns oito meses, e o 25, em um ano e meio.
+- O botão "Cenário", no alto do refúgio, embaixo dos troféus, abre os quatro refúgios da classe. Tocar em um já aberto leva o herói para lá na hora. Os outros aparecem no escuro, com o nível em que se abrem.
+- Cada classe guarda a sua escolha. Quando um refúgio novo se abre, o herói vai para ele, e dá para voltar ao anterior.
+- Trocar de classe troca o refúgio na hora.
 
 ### Interface
 
@@ -484,6 +489,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
+- Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.
 - Os refúgios do bárbaro, do arqueiro e do samurai, os níveis seguintes do rogue e do feiticeiro e o que cada classe faz sentada: são sugestão do Claude, falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.

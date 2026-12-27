@@ -20,6 +20,7 @@ import 'package:lifebound/painel_ajustes.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/painel_heroi.dart';
 import 'package:lifebound/painel_loja.dart';
+import 'package:lifebound/painel_refugios.dart';
 import 'package:lifebound/painel_santuario.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
@@ -262,15 +263,16 @@ void main() {
   test('os refúgios se abrem com o nível', () {
     const guerreiro = Classe.guerreiro;
     expect(Refugio.doNivel(guerreiro, 1), Refugio.ruinas);
-    expect(Refugio.doNivel(guerreiro, 4), Refugio.clareira);
+    expect(Refugio.doNivel(guerreiro, 7), Refugio.ruinas);
+    expect(Refugio.doNivel(guerreiro, 8), Refugio.clareira);
     expect(Refugio.doNivel(guerreiro, 99), Refugio.castelo);
-    expect(Refugio.depoisDoNivel(guerreiro, 4), Refugio.taverna);
-    expect(Refugio.depoisDoNivel(guerreiro, 13), isNull);
+    expect(Refugio.depoisDoNivel(guerreiro, 8), Refugio.taverna);
+    expect(Refugio.depoisDoNivel(guerreiro, 25), isNull);
   });
 
   test('cada classe tem quatro refúgios, nos mesmos níveis e com arte', () {
     for (final c in Classe.values) {
-      expect([for (final r in Refugio.da(c)) r.nivel], [1, 4, 8, 13]);
+      expect([for (final r in Refugio.da(c)) r.nivel], [1, 8, 16, 25]);
     }
     expect(Refugio.doNivel(Classe.rogue, 1), Refugio.gruta);
     expect(Refugio.doNivel(Classe.feiticeiro, 1), Refugio.biblioteca);
@@ -280,6 +282,84 @@ void main() {
         File('assets/images/${r.fogo.chama.arquivo}').existsSync(),
         isTrue,
       );
+    }
+  });
+
+  test('a pessoa alterna entre os refúgios que já abriu', () async {
+    Salvo no(int nivel, [Salvo antes = const Salvo()]) =>
+        antes.comProgresso(antes.progresso.paraTeste.comNivel(nivel, null));
+    // Sem escolha, vale o mais novo. O que ainda não se abriu não muda nada.
+    var s = no(16);
+    expect(s.refugio, Refugio.taverna);
+    expect(s.comRefugio(Refugio.castelo).refugio, Refugio.taverna);
+
+    s = s.comRefugio(Refugio.ruinas);
+    expect(s.refugio, Refugio.ruinas);
+    expect(no(17, s).refugio, Refugio.ruinas);
+    expect(s.comRefugio(Refugio.clareira).refugios, {Refugio.clareira});
+    expect(s.comRefugio(Refugio.taverna).refugios, isEmpty);
+
+    // Um refúgio novo leva o herói para lá, e dá para voltar.
+    final subiu = no(25, s);
+    expect(subiu.refugio, Refugio.castelo);
+    expect(subiu.comRefugio(Refugio.ruinas).refugio, Refugio.ruinas);
+    // Na versão de teste dá para descer: o que se fechou deixa de valer.
+    expect(no(8, s.comRefugio(Refugio.clareira)).refugio, Refugio.clareira);
+    expect(no(1, s.comRefugio(Refugio.clareira)).refugio, Refugio.ruinas);
+
+    // Cada classe guarda a sua escolha.
+    final rogue = s.com(avatar: const Avatar(classe: Classe.rogue));
+    expect(rogue.refugio, Refugio.cais);
+    final dois = rogue.comRefugio(Refugio.gruta);
+    expect(dois.refugios, {Refugio.ruinas, Refugio.gruta});
+
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    await dois.salvar();
+    expect((await Salvo.carregarTeste())!.refugios, dois.refugios);
+  });
+
+  testWidgets('o painel dos refúgios só leva aos que já se abriram', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    for (final largura in [320.0, 390.0, 480.0]) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(largura, 667);
+      for (final classe in Classe.values) {
+        final [primeiro, segundo, terceiro, _] = Refugio.da(classe).toList();
+        final escolhas = <Refugio>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _comALetraDoJogo,
+            home: Material(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: largura - 40,
+                  height: PainelRefugios.altura - 20,
+                  child: PainelRefugios(
+                    classe: classe,
+                    nivel: 8,
+                    atual: segundo,
+                    aoEscolher: escolhas.add,
+                    aoVoltar: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.bySemanticsLabel(primeiro.nome));
+        await tester.tap(
+          find.bySemanticsLabel('${terceiro.nome}, abre no nível 16'),
+        );
+        await tester.pump();
+        expect(escolhas, [primeiro]);
+        expect(find.text('Nível 16'), findsOneWidget);
+        expect(find.text('Nível 25'), findsOneWidget);
+      }
     }
   });
 
@@ -858,7 +938,7 @@ void main() {
                   pontosLivres: pontos,
                   recado:
                       'O que você fez hoje? Registre e veja seu herói lutar. '
-                      'Novo refúgio no nível 13.',
+                      'Novo refúgio no nível 25.',
                   temLuta: true,
                   expedicao: AgendaDaExpedicao(comTreinos(pontos), dia(0)),
                   aoLutar: () => toques.add('lutar'),

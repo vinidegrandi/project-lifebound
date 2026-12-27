@@ -21,6 +21,7 @@ import 'painel_boss.dart';
 import 'painel_heroi.dart';
 import 'painel_loja.dart';
 import 'painel_lutar.dart';
+import 'painel_refugios.dart';
 import 'painel_santuario.dart';
 import 'pecas.dart';
 import 'progresso.dart';
@@ -45,6 +46,7 @@ enum _Lugar {
   boss,
   expedicao,
   trofeus,
+  refugios,
 }
 
 /// Entre a beirada do painel e o conteúdo.
@@ -104,7 +106,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   Santuario _refugio(double alturaPainel) => Santuario(
     alturaPainel: alturaPainel,
-    refugio: Refugio.doNivel(_avatar.classe, _salvo.progresso.nivel),
+    refugio: _salvo.refugio,
     avatar: _avatar,
   );
 
@@ -367,7 +369,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _mensagem = monstro.chegou(antes.nivel);
     _vencida = null;
     // Salva antes da luta: fechar o app no meio não perde o registro.
-    _guardar(_salvo.com(progresso: depois));
+    _guardar(_salvo.comProgresso(depois));
     await arena.lutar(luta, monstro);
     if (!mounted) return;
     final antigo = Refugio.doNivel(_avatar.classe, antes.nivel);
@@ -511,10 +513,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   );
 
   void _mudarDeNivel(int nivel) {
-    final antes = Refugio.doNivel(_avatar.classe, _salvo.progresso.nivel);
     _visivel = _salvo.progresso.comNivel(nivel, _salvo.rotinaEm(_agora));
-    _guardar(_salvo.com(progresso: _visivel));
-    if (Refugio.doNivel(_avatar.classe, nivel) == antes) return;
+    _irAoRefugio(_salvo.comProgresso(_visivel));
+  }
+
+  /// Guarda o [novo] e, se o herói descansa em outro lugar, troca o cenário.
+  void _irAoRefugio(Salvo novo) {
+    final antes = _salvo.refugio;
+    _guardar(novo);
+    if (novo.refugio == antes) return;
     setState(() => _cena = _refugio(_cena.alturaPainel));
   }
 
@@ -623,6 +630,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             diasPulados: _salvo.diasPulados,
           ),
           _Lugar.atributos => PainelAtributos.altura,
+          _Lugar.refugios => PainelRefugios.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
           _Lugar.boss when _agendaDoBoss.aberta == null && _duelo == null =>
@@ -692,7 +700,25 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        BotaoDosTrofeus(aoTocar: () => _abrir(_Lugar.trofeus)),
+                        Flex(
+                          // Em telas baixas, um embaixo do outro cobririam o
+                          // fogo.
+                          direction:
+                              alturaDaTela - altura - margem.top <
+                                  _Barra.altura + 260
+                              ? Axis.horizontal
+                              : Axis.vertical,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 8,
+                          children: [
+                            BotaoDosTrofeus(
+                              aoTocar: () => _abrir(_Lugar.trofeus),
+                            ),
+                            BotaoDosRefugios(
+                              aoTocar: () => _abrir(_Lugar.refugios),
+                            ),
+                          ],
+                        ),
                         BotaoDoBoss(agenda: _agendaDoBoss, aoTocar: _irAoBoss),
                       ],
                     ),
@@ -796,6 +822,13 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       progresso: _salvo.progresso,
                       avatar: _avatar,
                       aoConfirmar: _distribuir,
+                      aoVoltar: () => _abrir(_Lugar.santuario),
+                    ),
+                    _Lugar.refugios => PainelRefugios(
+                      classe: _avatar.classe,
+                      nivel: _salvo.progresso.nivel,
+                      atual: _salvo.refugio,
+                      aoEscolher: (r) => _irAoRefugio(_salvo.comRefugio(r)),
                       aoVoltar: () => _abrir(_Lugar.santuario),
                     ),
                     _Lugar.loja => PainelLoja(

@@ -60,16 +60,20 @@ enum Assento {
   almofadaDoXogum,
 }
 
-/// Cenários do hub. Cada classe tem os seus, e um novo se abre em certos níveis.
-/// A arte sai de tool/refugio_*.py, com um arquivo por classe.
+/// Cenários do hub. Cada classe tem os seus: um já vem aberto, e os outros se
+/// abrem bem longe um do outro, nos níveis 8, 16 e 25. Com uma rotina comum, são
+/// perto de dois meses, oito meses e um ano e meio.
+///
+/// A arte sai de tool/refugio_*.py, com um arquivo por classe. O `name` de cada
+/// valor é gravado no aparelho: não renomeie.
 enum Refugio {
   ruinas('Santuário em Ruínas', Classe.guerreiro, 1, Assento.coluna),
-  clareira('Clareira', Classe.guerreiro, 4, Assento.tronco),
-  taverna('Taverna', Classe.guerreiro, 8, Assento.banco, Fogo.lareira),
+  clareira('Clareira', Classe.guerreiro, 8, Assento.tronco),
+  taverna('Taverna', Classe.guerreiro, 16, Assento.banco, Fogo.lareira),
   castelo(
     'Salão do Castelo',
     Classe.guerreiro,
-    13,
+    25,
     Assento.cadeiraDoRei,
     Fogo.lareira,
   ),
@@ -78,18 +82,18 @@ enum Refugio {
   telhados(
     'Telhados da Cidade',
     Classe.rogue,
-    4,
+    8,
     Assento.caixote,
     Fogo.braseiro,
   ),
   cais(
     'Cais dos Contrabandistas',
     Classe.rogue,
-    8,
+    16,
     Assento.barril,
     Fogo.braseiro,
   ),
-  guilda('Salão da Guilda', Classe.rogue, 13, Assento.poltrona, Fogo.lareira),
+  guilda('Salão da Guilda', Classe.rogue, 25, Assento.poltrona, Fogo.lareira),
 
   biblioteca(
     'Biblioteca Antiga',
@@ -101,31 +105,31 @@ enum Refugio {
   laboratorio(
     'Laboratório de Alquimia',
     Classe.feiticeiro,
-    4,
+    8,
     Assento.banquinho,
   ),
   observatorio(
     'Observatório',
     Classe.feiticeiro,
-    8,
+    16,
     Assento.cadeiraDeBronze,
     Fogo.braseiroAzul,
   ),
   torre(
     'Torre Arcana',
     Classe.feiticeiro,
-    13,
+    25,
     Assento.cristal,
     Fogo.braseiroRoxo,
   ),
 
   neve('Acampamento na Neve', Classe.barbaro, 1, Assento.troncoComPele),
-  ossada('Ossada do Gigante', Classe.barbaro, 4, Assento.vertebra),
-  casaComunal('Casa do Clã', Classe.barbaro, 8, Assento.bancoComPele),
+  ossada('Ossada do Gigante', Classe.barbaro, 8, Assento.vertebra),
+  casaComunal('Casa do Clã', Classe.barbaro, 16, Assento.bancoComPele),
   tronoDoNorte(
     'Salão do Rei do Norte',
     Classe.barbaro,
-    13,
+    25,
     Assento.tronoDePeles,
     Fogo.braseiro,
   ),
@@ -134,32 +138,32 @@ enum Refugio {
   casaNaArvore(
     'Casa na Árvore',
     Classe.arqueiro,
-    4,
+    8,
     Assento.toco,
     Fogo.braseiro,
   ),
   cabana(
     'Cabana da Patrulha',
     Classe.arqueiro,
-    8,
+    16,
     Assento.cadeira,
     Fogo.lareira,
   ),
   cidadela(
     'Cidadela Élfica',
     Classe.arqueiro,
-    13,
+    25,
     Assento.marmore,
     Fogo.braseiro,
   ),
 
   montanha('Portal da Montanha', Classe.samurai, 1, Assento.dobravel),
-  bambuzal('Bambuzal', Classe.samurai, 4, Assento.rocha),
-  dojo('Dojô', Classe.samurai, 8, Assento.almofada),
+  bambuzal('Bambuzal', Classe.samurai, 8, Assento.rocha),
+  dojo('Dojô', Classe.samurai, 16, Assento.almofada),
   xogum(
     'Castelo do Xogum',
     Classe.samurai,
-    13,
+    25,
     Assento.almofadaDoXogum,
     Fogo.braseiro,
   );
