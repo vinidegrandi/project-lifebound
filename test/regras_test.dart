@@ -911,7 +911,7 @@ void main() {
         .comPontos({Atributo.forca: 1})
         .comRegistro(tarefa(Atividade.sono), dia(0));
     expect(p.tem(Arma.maca), isTrue);
-    expect(p.moedas, 15);
+    expect(p.moedas, 18);
   });
 
   test('armas e roupas fortalecem o herói na luta', () {

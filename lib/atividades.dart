@@ -81,16 +81,16 @@ enum Atividade {
   ),
   alimentacao(
     'Comer bem',
-    pontos: {Atributo.forca: 1},
-    xp: 20,
-    moedas: 5,
+    pontos: {Atributo.forca: 2},
+    xp: 30,
+    moedas: 8,
     monstro: Monstro.carnical,
   ),
   sono(
     'Dormir bem',
-    pontos: {Atributo.inteligencia: 1},
-    xp: 20,
-    moedas: 5,
+    pontos: {Atributo.inteligencia: 2},
+    xp: 30,
+    moedas: 8,
     monstro: Monstro.alma,
   ),
 

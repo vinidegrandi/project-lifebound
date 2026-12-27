@@ -191,8 +191,8 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Estudar, o primeiro do dia | 2 de inteligência | 35 | 9 | Necromante |
 | Estudar, do segundo em diante | 1 de inteligência | 17 | 4 | Necromante |
 | Ler um livro | 2 de inteligência | 30 | 8 | Serpente Anciã |
-| Comer bem | 1 de força | 20 | 5 | Carniçal |
-| Dormir bem | 1 de inteligência | 20 | 5 | Alma Penada |
+| Comer bem | 2 de força | 30 | 8 | Carniçal |
+| Dormir bem | 2 de inteligência | 30 | 8 | Alma Penada |
 
 O autor pediu academia, trabalho e leitura. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
@@ -201,6 +201,7 @@ A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. E
 **Estudo e hábitos rendem menos desde 27/12/2026.** O estudo dava 45 XP e 12 moedas, e o autor achou 50% a mais "muita coisa". Pior era a soma: três estudos no mesmo dia rendiam 135 XP. Agora rendem 69. Os números são sugestão do Claude, aceita pelo autor, e a metade é arredondada para baixo.
 
 - Os estudos já registrados continuam valendo 45 XP, 12 moedas e 2 pontos: o que foi ganho fica.
+- Os três hábitos rendem o mesmo (decisão do autor em 27/12/2026). Antes, comer e dormir bem davam 20 XP, 5 moedas e 1 ponto e, com um hábito só, ler seria sempre a melhor escolha. A mudança vale também para os registros antigos, que sobem.
 - Quem tinha mais de um hábito fica com todos até o fim da semana. Na segunda-feira, sobra o que a pessoa mais registrou, e antes disso ela pode escolher outro em "Minha rotina" (sugestão do Claude).
 
 #### Afazeres de quem não trabalha
@@ -530,7 +531,6 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
-- Com um hábito só, ler é sempre a melhor escolha: rende 30 XP, 8 moedas e 2 pontos, contra 20, 5 e 1 de comer ou dormir bem. Igualar os três?
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
