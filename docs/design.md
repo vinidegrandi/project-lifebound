@@ -210,10 +210,44 @@ Decisão do autor em 26/12/2026. Os monstros e os bosses eram coisas da vida rea
 | Serpente Anciã | O desenho de óculos no capelo e o livro que ela guarda |
 | Carniçal | O guardanapo, o cutelo e o pernil |
 | Alma Penada | O capuz que cai como uma touca, a lanterna de lua e as olheiras |
+| Minotauro | Carrega nos ombros um tronco com um bloco de pedra em cada ponta, agachado |
+| Arauto dos Ossos | A tocha de revezamento, as asas nos pés e as medalhas |
+| Cavaleiro Negro | A lança de torneio, a fita de uma torcida e as vitórias riscadas no escudo |
+| Ferreiro Maldito | O avental, as ferramentas no cinto e a bigorna que leva nas costas |
+| Barqueiro dos Mortos | O remo, o lampião e as moedas da passagem |
+| Olho Vigilante | Os olhos vermelhos de tanto olhar, a pena, a vela no fim e o carimbo |
+| Espantalho | As cartas pregadas no peito, o chapéu estendido e o corvo com mais uma carta |
+| Lodo Voraz | O prato, a colher e a bota que engoliu, e a escova espetada nele |
+| Coruja Sombria | A ampulheta no pescoço, a pena na orelha e o pergaminho na garra |
+| Grimório Faminto | O marcador de página que virou língua e as folhas soltas |
+| Javali Infernal | A maçã na boca, as ervas no pescoço e o espeto nas costas |
+| Mariposa Lunar | As fases da lua nas asas, os olhos quase fechados e o pó que dá sono |
 | O Urso Ancestral | Dormiu tanto que a floresta cresceu nas costas dele |
 | A Hidra Negra | As gemas vermelhas que não param de piscar e os sinos |
 | O Dragão das Cinzas | O ouro, as cobranças lacradas e a lista do que se deve |
 | O Ceifador | A ampulheta no peito, a auréola de mostrador e o pêndulo |
+
+#### Dois monstros por atividade, e às vezes um raro
+
+O autor aceitou, em 27/12/2026, as sugestões do relatório de testes, e uma delas era variar os monstros: em um ano, eram mais de 500 lutas contra os mesmos três. Os pares, os nomes e os números são sugestão do Claude.
+
+| Atividade | O primeiro | O segundo |
+|---|---|---|
+| Musculação, e musculação com cardio | Ogro da Montanha | Minotauro |
+| Cardio | Lobo Atroz | Arauto dos Ossos |
+| Esporte | Campeão Caído | Cavaleiro Negro |
+| Trabalho braçal | Golem da Muralha | Ferreiro Maldito |
+| Trabalho em pé | Morto Errante | Barqueiro dos Mortos |
+| Trabalho mental | Gárgula | Olho Vigilante |
+| Procurar emprego | Mímico | Espantalho |
+| Cuidar da casa | Bruxa do Pântano | Lodo Voraz |
+| Estudar | Necromante | Coruja Sombria |
+| Ler um livro | Serpente Anciã | Grimório Faminto |
+| Comer bem | Carniçal | Javali Infernal |
+| Dormir bem | Alma Penada | Mariposa Lunar |
+
+- Os dois se revezam fora de ordem, e o mesmo nunca vem três vezes seguidas. Todos aparecem também na expedição.
+- A partir da quarta luta de cada atividade, uma em dez é contra um raro, violeta. Ele tem 25% mais vida e 20% mais dano, e paga o dobro de moedas. A vitória continua garantida.
 
 ### Balanceamento
 
@@ -247,7 +281,20 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, 
 | Lobo Atroz | 140% | 95% | 80% |
 | Carniçal | 95% | 80% | 90% |
 | Alma Penada | 75% | 85% | 115% |
+| Minotauro | 125% | 115% | 75% |
+| Arauto dos Ossos | 80% | 95% | 135% |
+| Cavaleiro Negro | 125% | 100% | 85% |
+| Ferreiro Maldito | 115% | 120% | 75% |
+| Barqueiro dos Mortos | 110% | 100% | 90% |
+| Olho Vigilante | 95% | 100% | 105% |
+| Espantalho | 105% | 90% | 100% |
+| Lodo Voraz | 150% | 85% | 75% |
+| Coruja Sombria | 95% | 105% | 115% |
+| Grimório Faminto | 110% | 95% | 95% |
+| Javali Infernal | 110% | 85% | 80% |
+| Mariposa Lunar | 80% | 75% | 120% |
 
+- **Subida de nível:** tem uma animação própria (pedido do autor em 27/12/2026). O herói vai para o meio da cena, flutua com raios dourados girando atrás dele e cai comemorando. Embaixo, a vida e o dano sobem até o valor novo, e "Distribuir" leva direto aos pontos. O desenho é proposta do Claude.
 - **Níveis:** subir custa 150 XP vezes o nível atual, o triplo de antes, e dá 5 pontos livres, em vez de 3. Com uma rotina comum, a pessoa chega ao nível 3 na primeira semana, ao 5 em três semanas, ao 10 em três meses e perto do 20 em um ano.
 - O nível é recalculado para quem já jogava, e por isso desce, e o refúgio pode voltar ao anterior. Atividades, pontos já distribuídos, moedas e compras ficam. Quem já distribuiu mais pontos do que o nível novo dá só recebe outros depois de passar dessa conta.
 - `test/balanco_test.dart` simula milhares de lutas, com várias rotinas, classes e níveis. Rode ao mexer em qualquer número daqui.
@@ -265,6 +312,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
 - **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
 - **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
+- **O refúgio avisa** quando ela ficou pela metade: em que sala parou e que espera só até as 4h.
 - **Fechar o jogo no meio** não perde nada nem sorteia de novo: a expedição continua da mesma sala até o dia virar. Depois disso, o herói volta para casa com o que achou.
 
 | Sala | Monstro comum | Monstro raro |
@@ -294,6 +342,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Com dias que variam,** vem no dia seguinte ao último registro de trabalho e estudo da semana, de quinta em diante, ou no domingo, e fica até o domingo acabar.
 - Quem respondeu o formulário há menos de três dias espera a próxima folga.
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
+- **Pontos parados:** se ainda há pontos para distribuir, a tela do boss avisa antes da luta, e o botão em ouro passa a ser "Distribuir". Dá para enfrentar assim mesmo (sugestão do Claude, aceita pelo autor em 27/12/2026).
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
 - **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. O boss não rende XP.
 - **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
@@ -427,6 +476,7 @@ Se o celular pede menos movimento, a câmera não treme nem se aproxima, e os cl
 
 - Soft lock: limite de registros por período. Três academias no mesmo dia não contam.
 - O limite sai da rotina de cada pessoa: uma vez por dia, nos dias que ela marcou no formulário.
+- Registro feito não se desfaz, nem quando a pessoa tocou sem querer (decisão do autor em 27/12/2026).
 - Em aberto: nada impede de mentir no formulário ou de registrar o que não foi feito. O limite só reduz o ganho.
 
 ### Registro sem chatice

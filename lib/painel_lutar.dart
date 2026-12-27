@@ -22,7 +22,6 @@ class PainelLutar extends StatelessWidget {
     this.eraRaro = false,
     required this.aoMudarPressa,
     required this.aoEscolher,
-    required this.aoDesfazer,
     required this.aoVoltar,
   });
 
@@ -46,9 +45,6 @@ class PainelLutar extends StatelessWidget {
   final bool eraRaro;
   final VoidCallback aoMudarPressa;
   final ValueChanged<Tarefa> aoEscolher;
-
-  /// Para o que já foi feito hoje.
-  final ValueChanged<Tarefa> aoDesfazer;
   final VoidCallback aoVoltar;
 
   @override
@@ -95,13 +91,9 @@ class PainelLutar extends StatelessWidget {
             separatorBuilder: (_, _) => const Separador(),
             itemBuilder: (_, i) => _Linha(
               semana: semanas[i],
-              aoTocar: lutando
-                  ? null
-                  : switch (semanas[i].situacao) {
-                      Situacao.aberta => () => aoEscolher(semanas[i].tarefa),
-                      Situacao.feita => () => aoDesfazer(semanas[i].tarefa),
-                      _ => null,
-                    },
+              aoTocar: !lutando && semanas[i].situacao == Situacao.aberta
+                  ? () => aoEscolher(semanas[i].tarefa)
+                  : null,
             ),
           ),
         ),
@@ -155,12 +147,10 @@ class _Linha extends StatelessWidget {
     final aberta = situacao == Situacao.aberta;
     final conta = '${semana.feitas} de ${t.agenda.porSemana}';
     final volta = aberta ? null : semana.volta;
-    final desfaz = situacao == Situacao.feita;
     return Apertavel(
       rotulo:
           '${t.nome}, ${situacao.rotulo}, '
-          '${volta == null ? conta : '$conta, volta $volta'}'
-          '${desfaz ? '. Desfazer' : ''}',
+          '${volta == null ? conta : '$conta, volta $volta'}',
       som: Efeito.abrir,
       volume: 1,
       aoTocar: aoTocar,
@@ -218,25 +208,8 @@ class _Linha extends StatelessWidget {
                       ),
                       if (aberta)
                         Ganhos.da(t)
-                      else
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              volta == null ? '' : 'Volta $volta',
-                              style: Letras.texto,
-                            ),
-                            if (desfaz)
-                              Text(
-                                'Desfazer',
-                                style: Letras.texto.copyWith(
-                                  color: apertado ? Cores.osso : null,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor: Cores.apagado,
-                                ),
-                              ),
-                          ],
-                        ),
+                      else if (volta != null)
+                        Text('Volta $volta', style: Letras.texto),
                     ],
                   ),
                 ),

@@ -35,9 +35,6 @@ typedef Registro = ({
   bool raro,
 });
 
-/// O que já saiu de um registro e não deixa mais desfazer.
-enum Impedimento { boss, tocha, moedas, pontos }
-
 /// Guarda o preço pago, para uma mudança na tabela não mexer no saldo.
 typedef Compra = ({String item, int preco});
 
@@ -183,25 +180,21 @@ class Progresso {
   );
 
   /// Pontos ganhos ao subir de nível que ainda não foram aplicados.
-  int get pontosLivres => max(0, _saldoDePontos);
-
-  /// Fica negativo se o que já foi aplicado passa do que foi ganho.
-  int get _saldoDePontos =>
-      pontosPorNivel * (nivel - 1) -
-      distribuidos.values.fold(0, (soma, n) => soma + n);
+  int get pontosLivres => max(
+    0,
+    pontosPorNivel * (nivel - 1) -
+        distribuidos.values.fold(0, (soma, n) => soma + n),
+  );
 
   /// Moedas de todos os registros, também os de antes de a loja existir, dos
   /// bosses vencidos e das expedições, menos o que já foi gasto.
-  int get moedas => max(0, _saldoDeMoedas);
-
-  int get _saldoDeMoedas =>
-      registros.fold<int>(
-        0,
-        (soma, r) => soma + r.atividade.moedasDe(raro: r.raro),
-      ) +
-      duelos.where((d) => d.venceu).length * Boss.premio +
-      jornadas.fold<int>(0, (soma, j) => soma + j.moedasLevadas) -
-      compras.fold<int>(0, (soma, c) => soma + c.preco);
+  int get moedas => max(
+    0,
+    registros.fold(0, (soma, r) => soma + r.atividade.moedasDe(raro: r.raro)) +
+        duelos.where((d) => d.venceu).length * Boss.premio +
+        jornadas.fold<int>(0, (soma, j) => soma + j.moedasLevadas) -
+        compras.fold(0, (soma, c) => soma + c.preco),
+  );
 
   bool tem(Item item) =>
       teste || item.inicial || compras.any((c) => c.item == item.id);
@@ -290,37 +283,6 @@ class Progresso {
       ),
     ],
   );
-
-  /// O registro de [t] no dia [agora], se houver.
-  Registro? registroDe(Tarefa t, DateTime agora) => registros
-      .where((r) => r.tarefa == t.id && diasAte(r.quando, agora) == 0)
-      .lastOrNull;
-
-  /// Tira [r], com tudo o que ele rendeu.
-  Progresso semRegistro(Registro r) =>
-      _com(registros: [...registros]..remove(r));
-
-  /// Por que não dá para desfazer [r]. Nulo se dá.
-  ///
-  /// Só se desfaz o que ainda está inteiro. Senão, bastaria registrar, gastar e
-  /// desfazer.
-  Impedimento? impedimentoPara(Registro r) {
-    final sem = semRegistro(r);
-    // Quem já devia, porque as regras mudaram, não pode passar a dever mais.
-    bool falta(int antes, int depois) => depois < 0 && depois < antes;
-    // Na versão de teste, o boss volta sempre, e as tochas não acabam.
-    if (!teste) {
-      if (duelos.any((d) => !d.quando.isBefore(r.quando))) {
-        return Impedimento.boss;
-      }
-      if (AgendaDaExpedicao.semTocha(sem) > AgendaDaExpedicao.semTocha(this)) {
-        return Impedimento.tocha;
-      }
-    }
-    if (falta(_saldoDeMoedas, sem._saldoDeMoedas)) return Impedimento.moedas;
-    if (falta(_saldoDePontos, sem._saldoDePontos)) return Impedimento.pontos;
-    return null;
-  }
 }
 
 /// Respostas novas do formulário, que só valem a partir do [inicio].

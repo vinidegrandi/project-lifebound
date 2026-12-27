@@ -485,70 +485,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     });
   }
 
-  /// Tira o registro de hoje, para quem tocou na atividade errada.
-  Future<void> _desfazer(Tarefa tarefa) async {
-    final r = _salvo.progresso.registroDe(tarefa, _agora);
-    if (r == null) return _irLutar();
-    final impedimento = _salvo.progresso.impedimentoPara(r);
-    final sim = await showDialog<bool>(
-      context: context,
-      builder: (context) => Janela(
-        titulo: impedimento == null
-            ? 'Desfazer o registro?'
-            : 'Não dá mais para desfazer',
-        conteudo: impedimento == null
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 10,
-                children: [
-                  Text(
-                    '“${tarefa.nome}” volta a ficar aberta hoje. O herói devolve '
-                    'a tocha e o que ganhou nessa luta:',
-                    style: Letras.texto,
-                  ),
-                  Ganhos.da(tarefa, raro: r.raro),
-                ],
-              )
-            : Text(switch (impedimento) {
-                Impedimento.boss =>
-                  'O herói já enfrentou o boss com a força que ganhou aqui.',
-                Impedimento.tocha =>
-                  'A tocha dessa atividade já foi usada na expedição.',
-                Impedimento.moedas =>
-                  'As moedas dessa atividade já foram gastas na loja.',
-                Impedimento.pontos =>
-                  'Os pontos que vieram dela já foram distribuídos.',
-              }, style: Letras.texto),
-        botoes: impedimento == null
-            ? [
-                Botao(
-                  rotulo: 'Cancelar',
-                  aoTocar: () => Navigator.pop(context, false),
-                ),
-                Botao(
-                  rotulo: 'Desfazer',
-                  perigoso: true,
-                  aoTocar: () => Navigator.pop(context, true),
-                ),
-              ]
-            : [
-                Botao(
-                  rotulo: 'Entendi',
-                  principal: true,
-                  aoTocar: () => Navigator.pop(context, false),
-                ),
-              ],
-      ),
-    );
-    if (sim != true || !mounted || _lutando) return;
-    // O dia virou com a janela aberta.
-    if (_salvo.progresso.registroDe(tarefa, _agora) != r) return _irLutar();
-    _visivel = _salvo.progresso.semRegistro(r);
-    _guardar(_salvo.com(progresso: _visivel));
-    _irLutar();
-    setState(() => _mensagem = 'Registro desfeito.');
-  }
-
   AgendaDoBoss get _agendaDoBoss => AgendaDoBoss(_salvo, _agora);
 
   /// O boss com a força de agora ou, se ele não está aqui, da próxima visita.
@@ -1022,7 +958,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       vencida: _vencida,
                       eraRaro: _eraRaro,
                       aoEscolher: _registrar,
-                      aoDesfazer: _desfazer,
                       aoVoltar: _voltar,
                     ),
                     _Lugar.boss => _painelDoBoss(),

@@ -120,15 +120,16 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0}) {
 /// Tira os registros mais antigos até a leitura chegar a um monstro raro e
 /// qualquer luta de hoje dar o nível seguinte.
 Progresso _quaseSubindo(Progresso p, Rotina rotina) {
+  Progresso sem(Registro r) => Progresso([...p.registros]..remove(r));
   final leitura = rotina.tarefas.firstWhere(
     (t) => t.atividade == Atividade.leitura,
   );
   bool deLeitura(Registro r) => r.tarefa == leitura.id;
   while (!leitura.encontro(p.registros.where(deLeitura).length).raro) {
-    p = p.semRegistro(p.registros.firstWhere(deLeitura));
+    p = sem(p.registros.firstWhere(deLeitura));
   }
   while (p.comRegistro(leitura, DateTime.now()).nivel == p.nivel) {
-    p = p.semRegistro(p.registros.firstWhere((r) => !deLeitura(r)));
+    p = sem(p.registros.firstWhere((r) => !deLeitura(r)));
   }
   return p;
 }

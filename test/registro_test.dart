@@ -1,4 +1,4 @@
-/// O dia a dia do registro: que monstro vem, desfazer um engano e subir de nível.
+/// O dia a dia do registro: que monstro vem e a subida de nível.
 library;
 
 import 'dart:io';
@@ -7,12 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
-import 'package:lifebound/boss.dart';
-import 'package:lifebound/equipamento.dart';
-import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/luta.dart';
-import 'package:lifebound/painel_lutar.dart';
 import 'package:lifebound/painel_nivel.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
@@ -28,12 +24,9 @@ final treino = tarefa(Atividade.academia);
 
 DateTime em(int dia, [int hora = 12]) => DateTime(2027, 1, 4 + dia, hora);
 
-Progresso treinos(int n) => [
-  for (var d = 0; d < n; d++) d,
-].fold(const Progresso([]), (p, d) => p.comRegistro(treino, em(d, 8)));
-
-/// Por que não dá para desfazer o último registro.
-Impedimento? impedimento(Progresso p) => p.impedimentoPara(p.registros.last);
+Progresso treinos(int n) =>
+    [for (var d = 0; d < n; d++) d]
+        .fold(const Progresso([]), (p, d) => p.comRegistro(treino, em(d, 8)));
 
 void main() {
   setUpAll(() async {
@@ -107,73 +100,6 @@ void main() {
     });
   });
 
-  group('desfazer um registro', () {
-    test('devolve tudo, e o mesmo monstro volta', () {
-      final antes = treinos(4);
-      final depois = antes.comRegistro(treino, em(4), raro: true);
-      expect(impedimento(depois), isNull);
-      final r = depois.registroDe(treino, em(4, 23))!;
-      final volta = depois.semRegistro(r);
-      expect((volta.xp, volta.moedas), (antes.xp, antes.moedas));
-      expect(volta.valor(Atributo.forca), antes.valor(Atributo.forca));
-      expect(AgendaDaExpedicao(volta, em(4)).tochas, 3);
-      expect(depois.registroDe(treino, em(5)), isNull);
-      // Às 3h, ainda é o mesmo dia do jogo.
-      expect(depois.registroDe(treino, tempoDoJogo(em(5, 3))), r);
-    });
-
-    test('não vale depois do boss', () {
-      Progresso comBoss(int hora) => treinos(1).comDuelo((
-        boss: Boss.preguica,
-        quando: em(0, hora),
-        forca: 1000,
-        venceu: false,
-        sobra: 10,
-      ));
-      expect(impedimento(comBoss(20)), Impedimento.boss);
-      // O que veio depois do boss não o ajudou.
-      expect(impedimento(comBoss(7)), isNull);
-    });
-
-    test('não vale depois de gastar a tocha', () {
-      Progresso jornadas(Progresso p, int n) => [
-        for (var i = 0; i < n; i++) i,
-      ].fold(
-        p,
-        (p, i) => p.comJornada(
-          Jornada(quando: em(2, 13 + i), moedas: 9, fim: Fim.caiu),
-        ),
-      );
-      expect(impedimento(jornadas(treinos(3), 2)), isNull);
-      expect(impedimento(jornadas(treinos(3), 3)), Impedimento.tocha);
-      // Tirar uma tocha que passou do limite não faz falta.
-      final quarta = treinos(3).comRegistro(tarefa(Atividade.leitura), em(2, 9));
-      expect(impedimento(jornadas(quarta, 3)), isNull);
-    });
-
-    test('não vale depois de gastar as moedas', () {
-      final item = itensDaLoja(
-        Classe.guerreiro,
-        Vaga.arma,
-      ).firstWhere((i) => !i.inicial);
-      final p = treinos(item.preco ~/ 10).comCompra(item);
-      expect(p.moedas, item.preco % 10);
-      expect(impedimento(p), Impedimento.moedas);
-      expect(impedimento(p.comRegistro(treino, em(20))), isNull);
-    });
-
-    test('não vale depois de distribuir os pontos', () {
-      // O quarto treino leva ao nível 2.
-      expect((treinos(3).nivel, treinos(4).nivel), (1, 2));
-      expect(impedimento(treinos(4)), isNull);
-      final p = treinos(4).comPontos({
-        Atributo.forca: treinos(4).pontosLivres,
-      });
-      expect(impedimento(p), Impedimento.pontos);
-      expect(impedimento(p.comRegistro(treino, em(5))), isNull);
-    });
-  });
-
   test('o raro fica salvo, e o progresso de antes dele ainda abre', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -230,44 +156,6 @@ void main() {
       expect(toques, ['distribuir', 'continuar']);
       await abrir(0, null);
       expect(find.text('Distribuir'), findsNothing);
-    });
-
-    testWidgets('o que já foi feito se desfaz em $largura pontos', (
-      tester,
-    ) async {
-      Tarefa? desfeita;
-      final feito = treinos(1);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(fontFamily: 'Jersey'),
-          home: Material(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: SizedBox(
-                width: largura - 40,
-                height: 380,
-                child: PainelLutar(
-                  semanas: [
-                    for (final t in [treino, tarefa(Atividade.leitura)])
-                      Semana(t, feito.registros, em(0), em(0)),
-                  ],
-                  agora: em(0),
-                  lutando: false,
-                  rapido: false,
-                  mensagem: null,
-                  aoMudarPressa: () {},
-                  aoEscolher: (_) {},
-                  aoDesfazer: (t) => desfeita = t,
-                  aoVoltar: () {},
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Desfazer'));
-      expect(desfeita?.id, treino.id);
     });
   }
 }
