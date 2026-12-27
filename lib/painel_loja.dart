@@ -12,9 +12,10 @@ import 'pecas.dart';
 import 'progresso.dart';
 import 'visual.dart';
 
-/// Armas e roupas da classe do herói, numa vitrine. Tocar em um item o veste na
-/// arena, acima, sem comprar: a pessoa pode provar peças de várias abas juntas.
-/// O que ele faz e quanto custa aparecem uma vez só, embaixo da vitrine.
+/// Todas as armas e roupas, numa vitrine, com as da classe do herói primeiro.
+/// Tocar em um item o veste na arena, acima, sem comprar: a pessoa pode provar
+/// peças de várias abas juntas, mesmo sem ter o que elas pedem. O que o item
+/// faz, pede e custa aparece uma vez só, embaixo da vitrine.
 class PainelLoja extends StatefulWidget {
   const PainelLoja({
     super.key,
@@ -28,7 +29,7 @@ class PainelLoja extends StatefulWidget {
   });
 
   /// Em telas altas, a vitrine cabe inteira, e o resto fica para a arena.
-  static double altura(double tela) => min(462, max(372, tela * .6));
+  static double altura(double tela) => min(480, max(390, tela * .6));
 
   /// O herói com o que está usando de verdade.
   final Avatar avatar;
@@ -58,10 +59,20 @@ class _PainelLojaState extends State<PainelLoja> {
   int get _colunas => _vaga == Vaga.arma ? 4 : 3;
 
   ScrollController _rolar() {
-    final onde = itensDaLoja(widget.avatar.classe, _vaga).indexOf(_escolhido);
-    return ScrollController(
-      initialScrollOffset: max(0, onde ~/ _colunas) * _Vitrine.passo,
-    );
+    var altura = 0.0;
+    for (final secao in secoesDaLoja(widget.avatar.classe, _vaga)) {
+      final onde = secao.itens.indexOf(_escolhido);
+      if (onde >= 0) {
+        final fileira = onde ~/ _colunas;
+        // Na primeira fileira, o título da seção também aparece.
+        if (fileira > 0) altura += _Titulo.altura + fileira * _Vitrine.passo;
+        break;
+      }
+      altura +=
+          _Titulo.altura +
+          (secao.itens.length / _colunas).ceil() * _Vitrine.passo;
+    }
+    return ScrollController(initialScrollOffset: altura);
   }
 
   @override
@@ -94,8 +105,8 @@ class _PainelLojaState extends State<PainelLoja> {
 
   @override
   Widget build(BuildContext context) {
-    final itens = itensDaLoja(widget.avatar.classe, _vaga);
     final item = _escolhido;
+    final classe = widget.avatar.classe;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -139,29 +150,41 @@ class _PainelLojaState extends State<PainelLoja> {
               controller: _rolagem,
               padding: EdgeInsets.zero,
               children: [
-                for (var i = 0; i < itens.length; i += _colunas)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: _Vitrine.espaco),
-                    child: Row(
-                      spacing: _Vitrine.espaco,
-                      children: [
-                        for (final item in itens.skip(i).take(_colunas))
-                          Expanded(
-                            child: _Vitrine(
-                              item: item,
-                              avatar: widget.avatar,
-                              provando: item == _escolhido,
-                              usando:
-                                  item == widget.avatar.equipamento.em(_vaga),
-                              dela: widget.progresso.tem(item),
-                              cabeNoBolso:
-                                  item.preco <= widget.progresso.moedas,
-                              aoTocar: () => _provar(item),
-                            ),
-                          ),
-                      ],
-                    ),
+                for (final secao in secoesDaLoja(classe, _vaga)) ...[
+                  _Titulo(
+                    secao.titulo,
+                    _jeito(secao.itens.first, daClasse: secao.classe == classe),
+                    daClasse: secao.classe == classe,
                   ),
+                  for (var i = 0; i < secao.itens.length; i += _colunas)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: _Vitrine.espaco),
+                      child: Row(
+                        spacing: _Vitrine.espaco,
+                        children: [
+                          for (final item in secao.itens.skip(i).take(_colunas))
+                            Expanded(
+                              child: _Vitrine(
+                                item: item,
+                                poder: _poder(item, classe, _prova.arma),
+                                avatar: widget.avatar,
+                                provando: item == _escolhido,
+                                usando:
+                                    item == widget.avatar.equipamento.em(_vaga),
+                                dela: widget.progresso.tem(item),
+                                podeUsar: widget.progresso.podeUsar(
+                                  item,
+                                  classe,
+                                ),
+                                cabeNoBolso:
+                                    item.preco <= widget.progresso.moedas,
+                                aoTocar: () => _provar(item),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
               ],
             ),
           ),
@@ -169,11 +192,16 @@ class _PainelLojaState extends State<PainelLoja> {
         const SizedBox(height: 8),
         // Altura fixa: o botão não pula ao passar de um item a outro.
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 74),
+          constraints: const BoxConstraints(minHeight: 94),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Descricao(item),
+              _Descricao(
+                item,
+                classe: classe,
+                arma: _prova.arma,
+                progresso: widget.progresso,
+              ),
               if (_vaga == Vaga.cabeca && !widget.avatar.cobreCabeca)
                 Text(
                   'Você escolheu esconder esta peça na luta, mas ela vale '
@@ -209,6 +237,16 @@ class _PainelLojaState extends State<PainelLoja> {
     final falta = item.preco - widget.progresso.moedas;
     if (item == widget.avatar.equipamento.em(_vaga)) {
       return const Botao(rotulo: 'Em uso', aoTocar: null);
+    }
+    final semPontos = widget.progresso.faltaPara(item, widget.avatar.classe);
+    if (semPontos > 0) {
+      final (:atributo, valor: _) = item.requisitoPara(widget.avatar.classe);
+      return Botao(
+        rotulo:
+            '${semPontos == 1 ? 'Falta' : 'Faltam'} $semPontos '
+            'de ${atributo.nome}',
+        aoTocar: null,
+      );
     }
     if (widget.progresso.tem(item)) {
       return Botao(
@@ -272,14 +310,58 @@ class _Aba extends StatelessWidget {
   }
 }
 
-/// Um item na vitrine: o desenho, a raridade e o preço.
+/// O que muda para o herói nas armas e roupas de uma seção, por ser ou não da
+/// classe delas.
+String _jeito(Item item, {required bool daClasse}) => switch (item) {
+  Arma(:final tipo) when daClasse => 'Da sua classe: +${tipo.jeito}% dano',
+  Arma(tipo: TipoDeArma(:final semJeito)) when semJeito < 0 =>
+    'Fora da sua classe: ${comSinal(semJeito)}% dano',
+  Peca() when daClasse => 'Da sua classe: pedem menos',
+  _ => '',
+};
+
+/// O nome de uma seção da vitrine.
+class _Titulo extends StatelessWidget {
+  const _Titulo(this.nome, this.nota, {required this.daClasse});
+
+  static const altura = 30.0;
+
+  final String nome, nota;
+  final bool daClasse;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: altura,
+    child: Row(
+      spacing: 12,
+      children: [
+        Semantics(header: true, child: Text(nome, style: Letras.nome)),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              nota,
+              style: Letras.texto.copyWith(color: daClasse ? Cores.bom : null),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Um item na vitrine: o desenho, a raridade, o preço e, se faltam pontos para
+/// usá-lo, um cadeado.
 class _Vitrine extends StatelessWidget {
   const _Vitrine({
     required this.item,
+    required this.poder,
     required this.avatar,
     required this.provando,
     required this.usando,
     required this.dela,
+    required this.podeUsar,
     required this.cabeNoBolso,
     required this.aoTocar,
   });
@@ -292,8 +374,9 @@ class _Vitrine extends StatelessWidget {
   static const passo = _figura + _rodape + espaco;
 
   final Item item;
+  final String poder;
   final Avatar avatar;
-  final bool provando, usando, dela, cabeNoBolso;
+  final bool provando, usando, dela, podeUsar, cabeNoBolso;
   final VoidCallback aoTocar;
 
   Widget _desenho() {
@@ -352,7 +435,8 @@ class _Vitrine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Ladrilho(
     rotulo:
-        '${item.nome}, ${item.raridade.nome}, ${_poder(item)}, '
+        '${item.nome}, ${item.raridade.nome}, $poder, '
+        '${podeUsar || usando ? '' : '${_pede(item, avatar.classe)}, '}'
         '${usando
             ? 'Em uso'
             : dela
@@ -377,6 +461,12 @@ class _Vitrine extends StatelessWidget {
                   cor: Cores.daRaridade(item.raridade),
                 ),
               ),
+              if (!podeUsar && !usando)
+                const Positioned(
+                  right: 7,
+                  top: 7,
+                  child: Icone(Desenhos.cadeado, cor: Cores.texto),
+                ),
             ],
           ),
         ),
@@ -413,20 +503,28 @@ class _Vitrine extends StatelessWidget {
   );
 }
 
-String _poder(Item item) => switch (item) {
-  Arma(inicial: true) => 'Arma inicial',
-  Arma(:final dano) => '+$dano% dano',
-  Peca(inicial: true) => 'Roupa inicial, sem bônus',
-  Peca(:final valor, :final atributo) =>
-    '+$valor% ${atributo == Atributo.estamina ? 'vida' : atributo.nome}',
+/// Quanto o item soma para um herói da [classe], com a [arma] que está usando.
+String _poder(Item item, Classe classe, Arma arma) => switch (item) {
+  final Arma a => '${comSinal(a.danoPara(classe))}% dano',
+  Peca(inicial: true) => 'Sem bônus',
+  final Peca p =>
+    '+${p.valorCom(arma.tipo)}% '
+        '${p.atributo == Atributo.estamina ? 'vida' : p.atributo.nome}',
   _ => '',
 };
 
+/// Vazio, se o item não pede nada.
+String _pede(Item item, Classe classe) {
+  final (:atributo, :valor) = item.requisitoPara(classe);
+  return valor == 0 ? '' : 'pede $valor de ${atributo.nome}';
+}
+
 /// O atributo que a peça sempre fortalece, e o que ele faz na luta.
-(String, String) _paraQue(Peca peca) => switch (peca.atributo) {
+(String, String) _paraQue(Peca peca, Arma arma) => switch (peca.atributo) {
+  Atributo.forca when arma.tipo.magia => ('Força', 'não muda a magia'),
   Atributo.forca => ('Força', 'aumenta o dano'),
   Atributo.destreza => ('Destreza', 'ataca mais vezes'),
-  Atributo.inteligencia when peca.classe.usaMagia => (
+  Atributo.inteligencia when arma.tipo.magia => (
     'Inteligência',
     'mais magia e críticos',
   ),
@@ -434,11 +532,22 @@ String _poder(Item item) => switch (item) {
   Atributo.estamina => ('Vida', 'aguenta mais golpes'),
 };
 
-/// O item que está sendo provado: nome, raridade, poder e o que ele faz.
+/// O item que está sendo provado: nome, raridade, poder, o que ele faz e o que
+/// pede.
 class _Descricao extends StatelessWidget {
-  const _Descricao(this.item);
+  const _Descricao(
+    this.item, {
+    required this.classe,
+    required this.arma,
+    required this.progresso,
+  });
 
   final Item item;
+  final Classe classe;
+
+  /// A que está na mão do herói.
+  final Arma arma;
+  final Progresso progresso;
 
   @override
   Widget build(BuildContext context) {
@@ -449,9 +558,15 @@ class _Descricao extends StatelessWidget {
         Color(0xFF000000 | rampaDaCondicao(condicao)[2]),
         condicao.descricao,
       ),
-      final Peca p => (_paraQue(p).$1, Cores.de(p.atributo), _paraQue(p).$2),
+      final Peca p => (
+        _paraQue(p, arma).$1,
+        Cores.de(p.atributo),
+        _paraQue(p, arma).$2,
+      ),
       _ => null,
     };
+    final (:atributo, valor: pedido) = item.requisitoPara(classe);
+    final falta = progresso.faltaPara(item, classe);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -463,7 +578,9 @@ class _Descricao extends StatelessWidget {
                 text: item.raridade.nome,
                 style: TextStyle(color: Cores.daRaridade(item.raridade)),
               ),
-              TextSpan(text: '   ${_poder(item)}'),
+              TextSpan(text: '   ${_poder(item, classe, arma)}'),
+              if (item case Peca(:final conjunto))
+                TextSpan(text: '   ${conjunto.peso.nome}'),
             ],
           ),
           style: Letras.texto,
@@ -477,6 +594,32 @@ class _Descricao extends StatelessWidget {
                   style: TextStyle(color: cor),
                 ),
                 TextSpan(text: ': $oQueFaz'),
+              ],
+            ),
+            style: Letras.texto,
+          ),
+        if (pedido > 0)
+          Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(text: 'Pede '),
+                TextSpan(
+                  text: '$pedido de ${atributo.nome}',
+                  style: TextStyle(color: Cores.de(atributo)),
+                ),
+                if (falta > 0) ...[
+                  const TextSpan(text: ': você tem '),
+                  TextSpan(
+                    text: '${progresso.valor(atributo)}',
+                    style: const TextStyle(color: Cores.perigo),
+                  ),
+                  if (progresso.pontosLivres > 0)
+                    TextSpan(
+                      text: progresso.pontosLivres == 1
+                          ? ' e 1 ponto livre'
+                          : ' e ${progresso.pontosLivres} pontos livres',
+                    ),
+                ],
               ],
             ),
             style: Letras.texto,

@@ -846,8 +846,22 @@ enum Descanso {
   flauta,
 }
 
-/// Cada classe se ocupa do seu jeito. A primeira é a pausa entre as outras.
-List<Descanso> descansosDe(Classe classe) => switch (classe) {
+/// O que o herói faz sentado, com a arma que está usando. A primeira ocupação é
+/// a pausa entre as outras.
+///
+/// Cada classe se ocupa do seu jeito, e ninguém envenena um machado nem põe
+/// penas em flechas que não vai atirar.
+List<Descanso> descansosDe(Avatar v) => [
+  for (final d in _descansosDaClasse(v.classe))
+    if (switch ((d, v.equipamento.arma.tipo)) {
+      (Descanso.envenenar, final tipo) => tipo == TipoDeArma.adaga,
+      (Descanso.emplumarFlecha, final tipo) => tipo == TipoDeArma.arco,
+      _ => true,
+    })
+      d,
+];
+
+List<Descanso> _descansosDaClasse(Classe classe) => switch (classe) {
   Classe.guerreiro => const [
     Descanso.descansar,
     Descanso.descascarBatata,

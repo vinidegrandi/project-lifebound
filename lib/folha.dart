@@ -71,7 +71,7 @@ Future<Image> imagemDaArma(Arma arma) {
 
 /// Uma linha para cada ocupação da classe, na ordem de [descansosDe].
 Future<Image> folhaDoDescanso(Avatar v, Refugio onde) => imagemDe([
-  for (final d in descansosDe(v.classe))
+  for (final d in descansosDe(v))
     for (var i = 0; i < quadrosDoDescanso; i++) desenharDescanso(v, onde, d, i),
 ], colunas: quadrosDoDescanso);
 

@@ -350,7 +350,7 @@ class _FormularioState extends State<Formulario> {
         ),
       ],
       if (escolhido && e.atributo != null) ...[
-        _Ganho('Esse trabalho dá', Atividade.trabalho.pontosEm(e.atributo)),
+        _Ganho('Esse trabalho dá', Atividade.trabalho, e.atributo),
         _EditorDeAgenda(
           agenda: e.agenda,
           aoMudar: (a) => setState(() => e.agenda = a),
@@ -375,7 +375,7 @@ class _FormularioState extends State<Formulario> {
       ],
     ),
     if (_treino?.atividade case final atividade?) ...[
-      _Ganho('Cada treino dá', atividade.pontos),
+      _Ganho('Cada treino dá', atividade),
       _EditorDeAgenda(
         agenda: _agendaDoTreino,
         treino: true,
@@ -427,7 +427,7 @@ class _FormularioState extends State<Formulario> {
                   campo: e.campo,
                   aoMudar: () => setState(() {}),
                 ),
-              _Ganho('Cada vez dá', Atividade.esporte.pontosEm(e.atributo)),
+              _Ganho('Cada vez dá', Atividade.esporte, e.atributo),
               _EditorDeAgenda(
                 agenda: e.agenda,
                 treino: true,
@@ -608,28 +608,37 @@ class _Andamento extends StatelessWidget {
 
 /// Exemplo: 'Cada treino dá +2 força', com o atributo na cor dele.
 class _Ganho extends StatelessWidget {
-  const _Ganho(this.comeco, this.pontos);
+  const _Ganho(this.comeco, this.atividade, [this.atributo]);
 
   final String comeco;
-  final Map<Atributo, int> pontos;
+  final Atividade atividade;
+
+  /// Só quando depende da pessoa.
+  final Atributo? atributo;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-    TextSpan(
-      style: _texto,
-      children: [
-        TextSpan(text: comeco),
-        for (final (i, MapEntry(:key, :value)) in pontos.entries.indexed) ...[
-          TextSpan(text: i == 0 ? ' ' : ' e '),
+  Widget build(BuildContext context) {
+    final pontos = atividade.pontosEm(atributo);
+    final livres = atividade.livresEm(atributo);
+    return Text.rich(
+      TextSpan(
+        style: _texto,
+        children: [
+          TextSpan(text: comeco),
+          for (final (i, MapEntry(:key, :value)) in pontos.entries.indexed) ...[
+            TextSpan(text: i == 0 ? ' ' : ' e '),
+            TextSpan(
+              text: '+$value ${key.nome}',
+              style: TextStyle(color: Cores.de(key)),
+            ),
+          ],
           TextSpan(
-            text: '+$value ${key.nome}',
-            style: TextStyle(color: Cores.de(key)),
+            text: livres > 0 ? ' e +$livres para pôr onde quiser.' : '.',
           ),
         ],
-        const TextSpan(text: '.'),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Linha de marcar. Com [varias], mais de uma pode ficar marcada.

@@ -10,6 +10,7 @@ import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/painel_boss.dart';
@@ -81,7 +82,7 @@ Salvo comDuelo(
 
 /// Uma conta rápida de quanto um herói vale na luta, para escolher compras.
 double poder(Ficha f) =>
-    f.dano * f.vida * f.velocidade * (100 + f.critico).toDouble();
+    f.dano * f.vida * f.ritmo * (100 + f.critico).toDouble();
 
 void main() {
   group('o boss vem na folga de cada pessoa', () {
@@ -259,7 +260,7 @@ void main() {
 
     test('sobe com a vitória, fica na derrota e cai na terceira seguida', () {
       var s = comDuelo(Salvo(rotina: r), 5, venceu: true);
-      expect(forcaDoBoss(s, sabado(1)), 1000 + semana * 7 ~/ 5);
+      expect(forcaDoBoss(s, sabado(1)), 1000 + semana * 6 ~/ 5);
       s = comDuelo(s, 12, venceu: false);
       expect(forcaDoBoss(s, sabado(2)), 1000);
       s = comDuelo(s, 19, venceu: false);
@@ -340,7 +341,7 @@ void main() {
       var vitorias = 0;
       for (final c in Classe.values) {
         for (var i = 0; i < 200; i++) {
-          final boss = FichaDoBoss(Boss.values[i % Boss.values.length], 1900);
+          final boss = FichaDoBoss(Boss.values[i % Boss.values.length], 1350);
           final luta = Luta.contraBoss(heroi(c), boss, sorte: Random(i));
           final golpes = luta.golpes;
           final doBoss = golpes.where((g) => !g.doHeroi).toList();
@@ -423,7 +424,7 @@ void main() {
         avatar: Avatar(classe: classe),
       );
       final usados = [
-        classe.atributoDoDano,
+        Equipamento.inicial(classe).arma.tipo.atributoDoDano,
         Atributo.destreza,
         Atributo.estamina, //
       ];
@@ -434,6 +435,14 @@ void main() {
           if (semana.situacao == Situacao.aberta &&
               sorte.nextDouble() < parte) {
             s = s.com(progresso: s.progresso.comRegistro(t, dia(d)));
+            // Com a tocha, quase sempre vem uma expedição.
+            if (sorte.nextDouble() < .7) {
+              s = s.com(
+                progresso: s.progresso.comJornada(
+                  Jornada(quando: dia(d), moedas: 13, fim: Fim.voltou),
+                ),
+              );
+            }
           }
         }
         final visita = AgendaDoBoss(s, dia(d)).aberta;
@@ -450,7 +459,11 @@ void main() {
           (double, Item)? melhor;
           for (final vaga in Vaga.values) {
             for (final item in itensDaLoja(classe, vaga)) {
-              if (p.tem(item) || item.preco > p.moedas) continue;
+              if (p.tem(item) ||
+                  item.preco > p.moedas ||
+                  !p.podeUsar(item, classe)) {
+                continue;
+              }
               final ganho =
                   poder(Ficha.de(p, s.avatar!.vestindo(veste.com(item)))) /
                       poder(Ficha.de(p, s.avatar!.vestindo(veste))) -

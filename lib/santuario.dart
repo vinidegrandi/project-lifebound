@@ -79,7 +79,7 @@ class _HeroiDescansando extends SpriteAnimationComponent
   );
 
   final Image _folha;
-  late final _ocupacoes = descansosDe(game.avatar.classe);
+  late final _ocupacoes = descansosDe(game.avatar);
   Descanso _atual = Descanso.descansar;
   var _ultima = Descanso.descansar;
   int _voltas = 0;

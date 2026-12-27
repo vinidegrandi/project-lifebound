@@ -298,6 +298,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   });
 
   void _comprar(Item item) {
+    if (!_salvo.progresso.podeUsar(item, _avatar.classe)) return;
     final depois = _salvo.progresso.comCompra(item);
     if (!depois.tem(item)) return;
     _visivel = depois;
@@ -307,6 +308,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   }
 
   void _usar(Item item) {
+    if (!_salvo.progresso.podeUsar(item, _avatar.classe)) return;
     Som.jogo.tocar(Efeito.confirmar);
     _guardar(
       _salvo.com(avatar: _avatar.vestindo(_avatar.equipamento.com(item))),

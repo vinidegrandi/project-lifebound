@@ -201,22 +201,18 @@ class Rotina {
   );
 
   /// Quantos pontos de cada atributo cada XP traz, numa semana sem faltas.
-  Map<Atributo, double> get pontosPorXp {
-    final semana = tarefas;
-    final xp = semana.fold(
-      0,
-      (soma, t) => soma + t.atividade.xp * t.agenda.porSemana,
-    );
-    return {
-      if (xp > 0)
-        for (final a in Atributo.values)
-          a:
-              semana.fold(
-                0,
-                (soma, t) => soma + (t.pontos[a] ?? 0) * t.agenda.porSemana,
-              ) /
-              xp,
-    };
+  Map<Atributo, double> get pontosPorXp => {
+    for (final a in Atributo.values) a: _porXp((t) => t.pontos[a] ?? 0),
+  };
+
+  /// E quantos pontos livres.
+  double get livresPorXp => _porXp((t) => t.livres);
+
+  double _porXp(int Function(Tarefa) quanto) {
+    int semana(int Function(Tarefa) conta) =>
+        tarefas.fold(0, (soma, t) => soma + conta(t) * t.agenda.porSemana);
+    final xp = semana((t) => t.atividade.xp);
+    return xp == 0 ? 0 : semana(quanto) / xp;
   }
 
   List<Tarefa> get tarefas {
@@ -343,6 +339,7 @@ class Tarefa {
   final Atributo? atributo;
 
   Map<Atributo, int> get pontos => atividade.pontosEm(atributo);
+  int get livres => atividade.livresEm(atributo);
 
   Monstro get monstro => atividade != Atividade.trabalho
       ? atividade.monstro

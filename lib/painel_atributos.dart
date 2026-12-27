@@ -143,11 +143,10 @@ typedef _Efeito = ({String nome, int era, int vale, String unidade});
 
 /// O que o atributo faz pela classe do herói.
 List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
-  final classe = ficha.classe!;
   return [
-    if (a == classe.atributoDoDano)
+    if (a == ficha.atributoDoDano)
       (
-        nome: classe.usaMagia ? 'Magia' : 'Dano',
+        nome: ficha.usaMagia ? 'Magia' : 'Dano',
         era: antes.dano,
         vale: ficha.dano,
         unidade: '',
@@ -159,7 +158,7 @@ List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
           nome: 'Velocidade',
           era: antes.velocidade,
           vale: ficha.velocidade,
-          unidade: '%',
+          unidade: '',
         ),
       ],
       Atributo.inteligencia => [

@@ -104,6 +104,71 @@ void main() {
     }
   });
 
+  test('toda arma serve nas mãos de toda classe', () async {
+    for (final arma in Arma.values) {
+      // Uma classe para cada arma, sempre diferente da dela. As seis passam por
+      // todos os tipos.
+      final outras = [
+        for (final c in Classe.values)
+          if (c != arma.classe) c,
+      ];
+      final classe = outras[arma.index % outras.length];
+      // Com a roupa mais larga de cada uma.
+      for (final conjunto in Conjunto.values.where((c) => c.classe == classe)) {
+        final v =
+            Avatar(
+              classe: classe,
+              altura: Altura.alta,
+              largura: Largura.larga,
+            ).vestindo(
+              Equipamento(
+                arma: arma,
+                cabeca: conjunto,
+                torso: conjunto,
+                pernas: conjunto,
+                pes: conjunto,
+              ),
+            );
+        for (final g in arma.tipo.gestos) {
+          for (var i = 0; i < g.quadros; i += 2) {
+            final t = desenharGesto(v, g, i);
+            bool cheio(int x, int y) => t.px[(y * t.largura + x) * 4 + 3] > 0;
+            final corta = [
+              for (var x = 0; x < t.largura; x++) cheio(x, 0),
+              for (var y = 0; y < t.altura; y++) ...[
+                cheio(0, y),
+                cheio(t.largura - 1, y),
+              ],
+            ];
+            expect(
+              corta,
+              everyElement(isFalse),
+              reason:
+                  '${classe.name} ${arma.name} ${conjunto.name} ${g.name} $i',
+            );
+          }
+        }
+      }
+      final avatar = Avatar(classe: classe)
+          .vestindo(Equipamento.inicial(classe).com(arma));
+      final arena = Arena(alturaPainel: 420, avatar: avatar)
+        ..onGameResize(Vector2(390, 844));
+      // ignore: invalid_use_of_internal_member
+      await arena.load();
+      // ignore: invalid_use_of_internal_member
+      arena.mount();
+      var fim = false;
+      final luta = Luta.amostra(avatar.equipamento);
+      unawaited(arena.lutar(luta, Monstro.ogro).then((_) => fim = true));
+      for (var i = 0; !fim && i < 30 * 20; i++) {
+        await Future<void>.delayed(Duration.zero);
+        arena.update(1 / 30);
+      }
+      expect(fim, isTrue, reason: '${classe.name}, ${arma.name}');
+      expect(arena.heroi.position.y, arena.chaoY);
+    }
+  });
+
   for (final classe in Classe.values) {
     test(
       '${classe.name}: todo especial termina e devolve tudo ao lugar',

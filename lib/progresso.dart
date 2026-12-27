@@ -48,6 +48,7 @@ class Progresso {
     this.jornadas = const [],
     this.xpDeTeste,
     this.pontosDeTeste = const {},
+    this.livresDeTeste = 0,
   });
 
   static const valorInicial = 5;
@@ -74,6 +75,9 @@ class Progresso {
   /// rendido. Não é salvo, porque sai da rotina.
   final Map<Atributo, int> pontosDeTeste;
 
+  /// Os livres que as mesmas atividades teriam rendido.
+  final int livresDeTeste;
+
   /// Na versão de teste, tudo da loja é da pessoa, e as tochas não acabam. Os
   /// pontos são os que ela teria naquele nível.
   bool get teste => xpDeTeste != null;
@@ -87,6 +91,7 @@ class Progresso {
     List<Jornada>? jornadas,
     int? xpDeTeste,
     Map<Atributo, int>? pontosDeTeste,
+    int? livresDeTeste,
   }) => Progresso(
     registros ?? this.registros,
     distribuidos: distribuidos ?? this.distribuidos,
@@ -95,6 +100,7 @@ class Progresso {
     jornadas: jornadas ?? this.jornadas,
     xpDeTeste: xpDeTeste ?? this.xpDeTeste,
     pontosDeTeste: pontosDeTeste ?? this.pontosDeTeste,
+    livresDeTeste: livresDeTeste ?? this.livresDeTeste,
   );
 
   int get xpTotal =>
@@ -120,28 +126,28 @@ class Progresso {
   /// deram.
   Progresso comPontosDoNivel(Rotina? rotina) {
     final extra = xpDeTeste ?? 0;
-    final feitos = {for (final a in Atributo.values) a: _dosRegistros(a)};
-    final porXp = extra < 0
-        // Desce tirando um pouco de cada registro.
-        ? {
-            for (final a in Atributo.values)
-              a: feitos[a]! / (xpTotal - extra), //
-          }
-        : (rotina?.pontosPorXp ?? const <Atributo, double>{});
-    final limite = pontosPorNivel * (nivel - 1);
-    final aplicados = distribuidos.values.fold(0, (soma, n) => soma + n);
-    return _com(
+    // Para descer, tira um pouco de cada registro.
+    double porXp(int feitos, double? daRotina) =>
+        extra < 0 ? feitos / (xpTotal - extra) : daRotina ?? 0;
+    final daRotina = rotina?.pontosPorXp;
+    final novo = _com(
       pontosDeTeste: {
-        for (final MapEntry(:key, :value) in porXp.entries)
-          key: (extra * value).round(),
+        for (final a in Atributo.values)
+          a: (extra * porXp(_dosRegistros(a), daRotina?[a])).round(),
       },
-      distribuidos: aplicados <= limite
-          ? null
-          : {
+      livresDeTeste: (extra * porXp(_livresDosRegistros, rotina?.livresPorXp))
+          .round(),
+    );
+    final limite = max(0, novo._livresGanhos);
+    final aplicados = _aplicados;
+    return aplicados <= limite
+        ? novo
+        : novo._com(
+            distribuidos: {
               for (final MapEntry(:key, :value) in distribuidos.entries)
                 key: value * limite ~/ aplicados,
             },
-    );
+          );
   }
 
   /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
@@ -176,12 +182,28 @@ class Progresso {
     (soma, r) => soma + (r.atividade.pontosEm(r.atributo)[a] ?? 0),
   );
 
-  /// Pontos ganhos ao subir de nível que ainda não foram aplicados.
-  int get pontosLivres => max(
-    0,
-    pontosPorNivel * (nivel - 1) -
-        distribuidos.values.fold(0, (soma, n) => soma + n),
-  );
+  /// Os que as atividades deixam para a pessoa pôr onde quiser.
+  int get _livresDosRegistros =>
+      registros.fold(0, (soma, r) => soma + r.atividade.livresEm(r.atributo));
+
+  /// Todos os pontos livres até hoje, dos níveis e das atividades.
+  int get _livresGanhos =>
+      pontosPorNivel * (nivel - 1) + _livresDosRegistros + livresDeTeste;
+
+  int get _aplicados => distribuidos.values.fold(0, (soma, n) => soma + n);
+
+  /// Os que ainda não foram aplicados. Se a pessoa já aplicou mais do que tem
+  /// hoje, só volta a ter depois de passar dessa conta.
+  int get pontosLivres => max(0, _livresGanhos - _aplicados);
+
+  /// Se o herói da [classe] tem o que o [item] pede.
+  bool podeUsar(Item item, Classe classe) => faltaPara(item, classe) == 0;
+
+  /// Quantos pontos faltam no atributo que o [item] pede.
+  int faltaPara(Item item, Classe classe) {
+    final (:atributo, valor: pedido) = item.requisitoPara(classe);
+    return max(0, pedido - valor(atributo));
+  }
 
   /// Moedas de todos os registros, também os de antes de a loja existir, dos
   /// bosses vencidos e das expedições, menos o que já foi gasto.
