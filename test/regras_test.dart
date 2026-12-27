@@ -291,48 +291,48 @@ void main() {
     expect(ler().tarefas, isEmpty);
   });
 
-  test('dizer que procura emprego nunca rende mais que trabalhar', () {
-    Rotina de(List<Agenda> agendas) => Rotina(
+  test('procurar emprego e cuidar da casa não rendem mais que trabalhar', () {
+    Rotina de(Ocupacao ocupacao, List<Agenda> agendas) => Rotina(
       desde: dia(0),
-      ocupacao: Ocupacao.desempregado,
+      ocupacao: ocupacao,
       afazeres: [
         for (final a in agendas)
           (nome: 'Horta ou jardim', atributo: Atributo.forca, agenda: a),
       ],
     );
-    for (final agendas in [
-      <Agenda>[],
-      [
-        const Agenda({2, 4}),
-      ],
-      [
-        const Agenda({6, 7}),
-      ],
-      [
-        const Agenda({3}),
-      ],
-      [
-        const Agenda({2, 4}, vezes: 2),
-      ],
+    const tercaEQuinta = Agenda({2, 4});
+    for (final (ocupacao, atividade) in [
+      (Ocupacao.desempregado, Atividade.procura),
+      (Ocupacao.casa, Atividade.casa),
     ]) {
-      final tarefas = de(agendas).tarefas;
-      expect(tarefas.first.atividade, Atividade.procura);
-      expect(tarefas.fold(0, (soma, t) => soma + t.agenda.porSemana), 5);
-      // O afazer rende o mesmo que a procura, então a semana não muda.
-      expect(tarefas.map((t) => (t.atividade.xp, t.atividade.moedas)).toSet(), {
-        (Atividade.trabalho.xp, Atividade.trabalho.moedas),
-      });
-    }
-    // Um dia é da procura ou do afazer, nunca dos dois.
-    expect(
-      de([
-        const Agenda({2, 4}),
-      ]).tarefas.map((t) => t.agenda.dias),
-      [
+      for (final agendas in const [
+        <Agenda>[],
+        [tercaEQuinta],
+        [
+          Agenda({6, 7}),
+        ],
+        [
+          Agenda({3}),
+        ],
+        [
+          Agenda({2, 4}, vezes: 2),
+        ],
+      ]) {
+        final tarefas = de(ocupacao, agendas).tarefas;
+        expect(tarefas.first.atividade, atividade);
+        expect(tarefas.fold(0, (soma, t) => soma + t.agenda.porSemana), 5);
+        // O afazer rende o mesmo, então a semana não muda.
+        expect(
+          tarefas.map((t) => (t.atividade.xp, t.atividade.moedas)).toSet(),
+          {(Atividade.trabalho.xp, Atividade.trabalho.moedas)},
+        );
+      }
+      // Um dia é de um ou do outro, nunca dos dois.
+      expect(de(ocupacao, [tercaEQuinta]).tarefas.map((t) => t.agenda.dias), [
         {1, 3, 5},
         {2, 4},
-      ],
-    );
+      ]);
+    }
   });
 
   test('dois empregos são lutas separadas, cada uma com o seu atributo', () {

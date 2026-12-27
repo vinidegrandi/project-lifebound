@@ -203,9 +203,10 @@ Em 27/12/2026, por voz, o autor perguntou se não trabalhar limita o jogo. Limit
 
 - Aparecem no formulário para quem marca "Aposentado" ou "Não trabalho no momento", que é uma opção nova. São opcionais, e cabem até dois, em até cinco dias da semana ao todo.
 - **Quem procura emprego também escolhe um** (pedido do autor em 27/12/2026: "senão ela só vai ficar ganhando vida infinitamente"). Ele vale para até dois dias da semana e entra no lugar da procura neles.
+- **Quem cuida da casa segue a mesma regra** (decisão do autor em 27/12/2026). Antes, a casa contava os sete dias e rendia por semana 60 XP, 16 moedas e duas tochas a mais que um emprego. Agora são cinco dias, de segunda a sexta, e até dois podem virar um afazer.
 - Cada um rende o mesmo que um dia de trabalho. O primeiro já vem com segunda, quarta e sexta, e o segundo, com terça e quinta: os dois juntos igualam um emprego.
 - Há dois para cada atributo, para ninguém ficar preso a um jeito de montar o herói. Quem não acha o seu escreve e diz o que ele exige.
-- Eles contam como trabalho para o boss: ele vem na folga.
+- Eles e a casa contam como trabalho para o boss: ele vem na folga.
 
 | Atributo | Afazeres |
 |---|---|
@@ -214,7 +215,7 @@ Em 27/12/2026, por voz, o autor perguntou se não trabalhar limita o jogo. Limit
 | Estamina | Netos ou família, trabalho voluntário |
 | Inteligência | Escrever ou desenhar, xadrez ou cartas |
 
-**Mentir no formulário não pode ser "o meta secreto"** (o autor, em 27/12/2026). Por isso, quem não trabalha registra no máximo o mesmo que cinco dias de trabalho, com os mesmos XP, moedas e tochas. Se o afazer somasse à procura, em vez de entrar no lugar dela, o herói ficaria de 12% a 28% mais forte que o de quem trabalha. Como está, ele empata com o do melhor emprego para a classe. A exceção é o feiticeiro com afazeres das mãos: até 4% a mais para quem procura emprego e até 6% para o aposentado.
+**Mentir no formulário não pode ser "o meta secreto"** (o autor, em 27/12/2026). Por isso, quem não trabalha registra no máximo o mesmo que cinco dias de trabalho, com os mesmos XP, moedas e tochas. Se o afazer somasse à procura, em vez de entrar no lugar dela, o herói ficaria de 12% a 28% mais forte que o de quem trabalha. Como está, ele empata com o do melhor emprego para a classe. A exceção é o feiticeiro com afazeres das mãos: até 4% a mais para quem procura emprego ou cuida da casa e até 6% para o aposentado.
 
 As mãos dão 1 de cada porque a destreza é o atributo que mais rende na luta: com 2 de destreza todo dia, o aposentado passaria de quem trabalha. Em um ano simulado, com 70% da rotina, ele vence o boss de 68% a 89% das vezes, conforme a classe e o afazer. Quem trabalha em escritório e tem os mesmos treinos, de 61% a 87%.
 
@@ -324,7 +325,7 @@ A força é em relação ao monstro comum do nível do herói, na profundidade 1
 
 Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pessoa, difícil, mas possível. É o único que pode derrotar o herói. O plano foi aprovado em 25/12/2026, menos a ideia de o boss perder vida conforme as atividades: ele começa sempre com a vida cheia, e "os atributos que a pessoa ganha durante a semana já deviam ser o suficiente". Os números e a regra do nível são sugestão do Claude.
 
-- **Quando vem:** no primeiro dia da folga, que é a maior sequência de dias da semana sem trabalho, afazer nem estudo. No empate, vale a que tem o domingo. Fica até a folga acabar, por no máximo cinco dias. Sem trabalho nem estudo, valem os treinos. Sem folga nenhuma, vem no domingo.
+- **Quando vem:** no primeiro dia da folga, que é a maior sequência de dias da semana sem trabalho, casa, afazer nem estudo. No empate, vale a que tem o domingo. Fica até a folga acabar, por no máximo cinco dias. Sem trabalho nem estudo, valem os treinos. Sem folga nenhuma, vem no domingo.
 - **Com dias que variam,** vem no dia seguinte ao último registro de trabalho e estudo da semana, de quinta em diante, ou no domingo, e fica até o domingo acabar.
 - Quem respondeu o formulário há menos de três dias espera a próxima folga.
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
@@ -523,7 +524,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
-- Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar. Falta também decidir se quem cuida da casa, que só ganha estamina, pode trocar alguns dias por um afazer, como quem procura emprego.
+- Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.

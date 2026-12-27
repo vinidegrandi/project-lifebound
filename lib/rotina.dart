@@ -68,17 +68,19 @@ enum Ocupacao {
   ///
   /// A semana de quem não trabalha rende no máximo o mesmo que cinco dias de
   /// trabalho. Senão, valeria a pena mentir no formulário. Por isso, os dias de
-  /// quem procura emprego saem dos dias da procura: ver [diasDaProcura].
+  /// quem procura emprego ou cuida da casa saem dos dias disso: ver
+  /// [diasQueSobram].
   ({int quantos, int dias}) get afazeres => switch (this) {
     aposentado || livre => (quantos: 2, dias: 5),
-    desempregado => (quantos: 1, dias: 2),
-    trabalho || casa || estudante => (quantos: 0, dias: 0),
+    desempregado || casa => (quantos: 1, dias: 2),
+    trabalho || estudante => (quantos: 0, dias: 0),
   };
 }
 
-/// Quando dá para registrar a busca de emprego: nos dias úteis que os
-/// [afazeres] deixam, sem passar de cinco registros na semana com eles.
-Agenda diasDaProcura(List<Agenda> afazeres) {
+/// Quando dá para registrar a busca de emprego ou o cuidado da casa: nos dias
+/// úteis que os [afazeres] deixam, sem passar de cinco registros na semana com
+/// eles.
+Agenda diasQueSobram(List<Agenda> afazeres) {
   final sobram =
       diasUteis.length - afazeres.fold<int>(0, (soma, a) => soma + a.porSemana);
   if (afazeres.any((a) => a.vezes != null)) {
@@ -275,6 +277,7 @@ class Rotina {
   }
 
   List<Tarefa> get tarefas {
+    final sobram = diasQueSobram([for (final a in afazeres) a.agenda]);
     final iguais =
         empregos.length == 2 &&
         empregos[0].nome.toLowerCase() == empregos[1].nome.toLowerCase();
@@ -290,12 +293,9 @@ class Rotina {
           agenda: e.agenda,
         ),
       if (ocupacao == Ocupacao.desempregado)
-        Tarefa(
-          atividade: Atividade.procura,
-          agenda: diasDaProcura([for (final a in afazeres) a.agenda]),
-        ),
+        Tarefa(atividade: Atividade.procura, agenda: sobram),
       if (ocupacao == Ocupacao.casa)
-        Tarefa(atividade: Atividade.casa, agenda: const Agenda(todosOsDias)),
+        Tarefa(atividade: Atividade.casa, agenda: sobram),
       for (final a in afazeres)
         Tarefa(
           id: '${Atividade.afazer.name}:${a.nome}',

@@ -124,6 +124,16 @@ void main() {
       expect(quando(r, dias: 21), '....... .BBB... .BBB...');
     });
 
+    test('cuidar da casa também conta como trabalho', () {
+      final r = Rotina(
+        desde: dia(0),
+        ocupacao: Ocupacao.casa,
+        treino: Treino.cardio,
+        agendaDoTreino: const Agenda({1, 6, 7}),
+      );
+      expect(quando(r), '.....BB .....BB');
+    });
+
     test('sem trabalho nem estudo, valem os treinos', () {
       final r = rotina(trabalho: null, treino: const Agenda({1, 3, 5}));
       expect(quando(r), '.....BB .....BB');

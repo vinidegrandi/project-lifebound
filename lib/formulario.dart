@@ -306,22 +306,29 @@ class _FormularioState extends State<Formulario> {
     if (_ocupacao == Ocupacao.desempregado)
       Text(
         'Procurar emprego também é batalha. Na sua lista: '
-        '${_quando(diasDaProcura([for (final a in _afazeres) a.agenda]))}.',
+        '$_diasQueSobram.',
         style: _texto,
       ),
     if (_ocupacao == Ocupacao.casa)
-      Text('Cuidar da casa entra na sua lista, todos os dias.', style: _texto),
+      Text(
+        'Cuidar da casa também é batalha. Na sua lista: $_diasQueSobram.',
+        style: _texto,
+      ),
     if (_ocupacao == Ocupacao.estudante)
       Text('A atividade "Trabalhar" fica fora da sua lista.', style: _texto),
     if (_temAfazeres) ..._perguntaDosAfazeres(),
   ];
 
+  String get _diasQueSobram =>
+      _quando(diasQueSobram([for (final a in _afazeres) a.agenda]));
+
   List<Widget> _perguntaDosAfazeres() => [
-    if (_ocupacao == Ocupacao.desempregado) ...[
+    if (_ocupacao!.afazeres.quantos == 1) ...[
       _titulo('O que mais ocupa os seus dias?'),
       Text(
         'Opcional, um só, em até dois dias da semana. Nesses dias, ele entra '
-        'no lugar da procura e rende o mesmo.',
+        'no lugar ${_ocupacao == Ocupacao.casa ? 'da casa' : 'da procura'} e '
+        'rende o mesmo.',
         style: _texto,
       ),
     ] else ...[
@@ -373,7 +380,7 @@ class _FormularioState extends State<Formulario> {
 
   /// Segunda, quarta e sexta para o primeiro e, para o segundo, os outros dias
   /// úteis: os dois juntos ocupam os mesmos dias que um emprego. Quem procura
-  /// emprego começa pela terça e a quinta.
+  /// emprego ou cuida da casa começa pela terça e a quinta.
   Agenda _agendaDoNovo() {
     final livres = _diasLivres();
     if (_afazeres.isEmpty) {

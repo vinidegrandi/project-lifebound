@@ -263,8 +263,8 @@ class AgendaDoBoss {
     return perto ? null : visita;
   }
 
-  /// O que decide a folga: o trabalho, o estudo e os afazeres ou, para quem não
-  /// tem nenhum deles, os treinos.
+  /// O que decide a folga: o trabalho, a casa, o estudo e os afazeres ou, para
+  /// quem não tem nenhum deles, os treinos.
   static List<Tarefa> _principais(Rotina rotina) {
     List<Tarefa> de(Set<Atividade> atividades) => [
       for (final t in rotina.tarefas)
@@ -273,6 +273,7 @@ class AgendaDoBoss {
     final obrigacoes = de({
       Atividade.trabalho,
       Atividade.procura,
+      Atividade.casa,
       Atividade.afazer,
       Atividade.estudo,
     });
