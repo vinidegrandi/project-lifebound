@@ -577,7 +577,9 @@ void main() {
     final [faculdade, lingua, curso] = rotina.tarefas;
     var p = const Progresso([]).comRegistro(lingua, dia(0));
     expect((p.xpTotal, p.moedas), (35, 9));
-    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 2);
+    // Um ponto vai para a inteligência, e o outro é livre.
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 1);
+    expect(p.pontosLivres, 1);
     // Os outros já aparecem valendo metade, com a mesma tarefa e o mesmo monstro.
     final segundo = p.comoRende(faculdade, dia(0));
     expect((segundo.id, segundo.nome), (faculdade.id, faculdade.nome));
@@ -585,7 +587,9 @@ void main() {
     expect(segundo.atividade.xp, 17);
     p = p.comRegistro(segundo, dia(0)).comRegistro(curso, dia(0));
     expect((p.xpTotal, p.moedas), (69, 17));
-    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 4);
+    // Os que valem metade não têm ponto livre.
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 3);
+    expect(p.pontosLivres, 1);
     expect(
       Semana(faculdade, p.registros, dia(0), dia(0)).situacao,
       Situacao.feita,
@@ -633,7 +637,8 @@ void main() {
     );
     var p = await lido();
     expect((p.xpTotal, p.moedas), (90, 24));
-    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 4);
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 2);
+    expect(p.pontosLivres, 2);
     // Um novo, no mesmo dia, já não é o primeiro.
     final faculdade = Rotina(
       desde: dia(0),
