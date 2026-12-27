@@ -120,7 +120,7 @@ Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para que
 | Samurai | Armadura de laca, calça larga e elmo de chifres dourados | Katana | Perto |
 
 - O golpe comum do samurai começa no saque, com a espada na bainha, e o crítico é um corte só. A naginata, que não tem bainha, tem a sua própria preparação. Traje, armas e golpes são sugestão do Claude.
-- A classe decide a animação, quais armas e roupas dá para usar e um bônus em alguns atributos, com um contraponto em outros. Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
+- A classe decide com quais armas e roupas o herói começa, um bônus em alguns atributos, com um contraponto em outros, e com quais armas ele bate mais forte. Todas podem usar tudo: ver "Moedas, loja e arsenal". Dá para trocar de classe à vontade, e cada uma guarda o que estava vestindo.
 - O herói é desenhado pelo jogo em peças separadas (corpo, cabelo, traje, chapéu e arma). Uma peça nova já se move em todas as animações, como as da loja.
 
 Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mais resistente, mago com mais inteligência e menos resistente, rogue e arqueiro com mais destreza e menos resistentes ainda. O rogue "vai dar ataques mais rápidos, mas não tão poderosos". Os números e as linhas do bárbaro e do samurai são sugestão do Claude. O samurai é o do golpe crítico: acerta mais críticos que todos, com pouco mais de força e de destreza, mas não aguenta muito.
@@ -138,16 +138,17 @@ As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e 
 
 | Classe | Vida | Dano | Velocidade | Crítico |
 |---|---:|---:|---:|---:|
-| Guerreiro | 180 | 18 | 104% | 16% |
-| Rogue | 105 | 12 | 235% | 20% |
-| Feiticeiro | 120 | 20 (magia) | 117% | 26% |
-| Bárbaro | 150 | 23 | 98% | 20% |
-| Arqueiro | 105 | 15 | 183% | 24% |
-| Samurai | 120 | 17 | 143% | 28% |
+| Guerreiro | 180 | 22 | 12 | 12% |
+| Rogue | 105 | 16 | 27 | 15% |
+| Feiticeiro | 120 | 24 (magia) | 14 | 20% |
+| Bárbaro | 150 | 27 | 11 | 15% |
+| Arqueiro | 105 | 18 | 21 | 18% |
+| Samurai | 120 | 20 | 17 | 21% |
 
-- O dano vem do atributo da classe: a força no guerreiro, no rogue, no bárbaro, no arqueiro e no samurai, e a inteligência no feiticeiro. No feiticeiro, a força não muda a magia.
+- O dano vem da arma, em qualquer classe: a inteligência nos cajados e a força em todas as outras. Com um cajado, a força não muda a magia.
+- A velocidade é um número que só cresce, como a vida e o dano (27/12/2026). Antes, era uma porcentagem que caía a cada nível de quem não punha pontos em destreza.
 - **O rogue ganha pela quantidade de golpes,** e não pela força deles (pedido do autor em 26/12/2026). Por isso, nele cada ponto de destreza vale 20% a mais, e cada ponto de força vale metade. Assim, a destreza rende o dobro da força.
-- No feiticeiro, cada ponto de inteligência vale três quartos, porque ela já dá dano e crítico ao mesmo tempo. Sem isso, ele era a melhor classe, com folga, para quem trabalha com a cabeça ou estuda.
+- Com um cajado, cada ponto de inteligência vale três quartos, porque ela já dá dano e crítico ao mesmo tempo. Sem isso, o feiticeiro era a melhor classe, com folga, para quem trabalha com a cabeça ou estuda.
 - O bônus é em porcento, e não em pontos fixos, porque uma semana comum já rende uns 30 pontos: um "+3" sumiria logo.
 - Ele não muda os pontos da pessoa, e nada disso é salvo. O que mais deve acontecer ao trocar de classe ainda está em aberto.
 - "Meu herói" mostra a vida, o dano, a velocidade e o crítico de cada classe, em barras, com os pontos que a pessoa já tem.
@@ -188,6 +189,8 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Comer bem | 1 de força | 20 | 5 | Carniçal |
 | Dormir bem | 1 de inteligência | 20 | 5 | Alma Penada |
 
+**Metade dos pontos é livre** (decisão do autor em 27/12/2026, depois de comparar com deixar todos livres): nas atividades de 2 pontos, 1 vai para o atributo da tabela, e o outro, a pessoa põe onde quiser. As de 1 ponto e o treino misto não têm livre. A base que todo herói tem continua. Vale também para o que já foi registrado: metade do que estava no atributo vira ponto livre.
+
 O autor pediu academia, trabalho e leitura. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
 A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava. Pontos livres em destreza aceleram o ataque de qualquer classe (confirmado pelo autor em 25/12/2026).
@@ -226,12 +229,12 @@ Pedido do autor em 24/12/2026: os bichos não podem ser "incrivelmente fáceis d
 
 | Na luta | Conta |
 |---|---|
-| Dano | O valor da força ou, no feiticeiro, da inteligência, mais a porcentagem da arma |
+| Dano | O valor da força ou, com um cajado, da inteligência, mais a porcentagem da arma e a da classe com ela |
 | Vida | 10 vezes o valor da estamina |
-| Velocidade | O valor da destreza dividido por 2,3 bases |
-| Crítico | 20% do valor da inteligência dividido por 3 bases, até 90% |
+| Velocidade | O valor da destreza. O monstro comum do nível tem o que todo herói tem sem pontos |
+| Crítico | 15% para quem tem só a base da inteligência, e mais na mesma proporção, até 90% |
 
-O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, tira 5 bases por golpe e cresce mais 2% por nível, para acompanhar o equipamento. Cada um tem o seu jeito:
+O monstro tem sempre o nível do herói. Um monstro comum tem 17 bases de vida e tira 4,7 bases por golpe, tudo vezes 1,25 no nível 1 e mais 0,09 a cada nível, até o 16. É o que os pontos e o equipamento de uma rotina comum somam ao herói. Cada um tem o seu jeito:
 
 | Monstro | Vida | Ataque | Velocidade |
 |---|---:|---:|---:|
@@ -283,7 +286,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 A força é em relação ao monstro comum do nível do herói, na profundidade 1. O Carcereiro tem 170% da vida de um monstro comum e ataca a 75% da velocidade. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
 
 - No primeiro mês, quem escolhe com atenção vence um pouco mais da metade das vezes ou, com poucas expedições por semana, perto de 80%. Depois, a profundidade leva todo mundo para perto da metade. Quem abre portas ao acaso vence bem menos.
-- Uma expedição rende em média 13 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar a loja inteira leva 33 semanas no primeiro caso e 23 no segundo.
+- Uma expedição rende em média 13 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar tudo o que é da própria classe leva 33 semanas no primeiro caso e 23 no segundo.
 - **As expedições antigas continuam valendo:** a que ficou pela metade, de cinco salas, segue da mesma sala na masmorra maior.
 
 ### Boss semanal
@@ -304,25 +307,25 @@ O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria p
 | O que aconteceu | Força do próximo boss |
 |---|---|
 | Primeiro boss | A de um herói que fez a semana inteira, sem faltas |
-| Vitória | Sobe 1,4 semana inteira de XP |
+| Vitória | Sobe 1,2 semana inteira de XP |
 | Derrota | A mesma |
 | Terceira derrota seguida em diante | Desce uma semana inteira de XP |
 
-Cada boss luta do seu jeito. Os números são em relação a um monstro comum do nível dele, sem os 2% por nível dos monstros, e a força sobe sem degraus dentro de cada nível.
+Cada boss luta do seu jeito. Os números são em relação a 18 bases de vida e 5 de ataque do nível dele, com o mesmo crescimento dos monstros, e a força sobe sem degraus dentro de cada nível.
 
 | Boss | Vida | Ataque | Velocidade | Golpe pesado | Quando sai | Força, em golpes comuns |
 |---|---:|---:|---:|---|---|---:|
 | O Urso Ancestral | 340% | 68% | 80% | Queda do Gigante: urra, salta e cai de barriga | A cada 4 golpes | 1,8 |
-| A Hidra Negra | 340% | 48% | 110% | Três Presas: as gemas acendem e as três cabeças mordem em sequência | A cada 4 golpes | 1,8 |
-| O Dragão das Cinzas | 330% | 70% | 72% | Sopro de Cinzas: sopra fogo, mais forte a cada vez | A cada 2 golpes | 1,3, e mais 0,4 a cada vez |
-| O Ceifador | 420% | 53% | 80% | Última Badalada: o sino toca, um dia inteiro passa no céu, e a foice dá a volta como um ponteiro e desce | A cada 4 golpes | 1,8 |
+| A Hidra Negra | 335% | 48% | 110% | Três Presas: as gemas acendem e as três cabeças mordem em sequência | A cada 4 golpes | 1,8 |
+| O Dragão das Cinzas | 350% | 72% | 72% | Sopro de Cinzas: sopra fogo, mais forte a cada vez | A cada 2 golpes | 1,3, e mais 0,4 a cada vez |
+| O Ceifador | 410% | 53% | 80% | Última Badalada: o sino toca, um dia inteiro passa no céu, e a foice dá a volta como um ponteiro e desce | A cada 4 golpes | 1,8 |
 
 - O especial da arma sai duas vezes: no terceiro ataque e quando o boss chega a 35% da vida.
 - Enquanto o boss não chega, a tela dele diz em uma frase como ele luta, para a pessoa se preparar.
 - O veneno para de crescer em oito doses, e não existe "Última força!".
 - Uma luta tem uns dez ataques do herói e dura de 25 a 50 segundos.
 
-Em um ano simulado, quem cumpre toda a rotina vence perto de 80% das vezes, e quem cumpre metade, perto da metade. Entre as classes, com a rotina toda, vai de 80% a 90%. Entre os bosses, a diferença é de menos de 10 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
+Refeito em 27/12/2026, com os requisitos, metade dos pontos livre e as moedas da expedição, que antes ficavam de fora e deixavam o boss fácil demais com o tempo. Em dois anos simulados, quem gasta as tochas e cumpre toda a rotina vence perto de 85% das vezes, quem cumpre 70%, perto de 60%, e quem cumpre metade, perto da metade. Quase sem expedições, cai uns 5 a 8 pontos. Fica assim do começo ao fim, em toda classe, e a diferença entre os bosses é de menos de 5 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
 
 Milestones e eventos ficam para depois.
 
@@ -340,12 +343,31 @@ Pedido do autor em 26/12/2026: os troféus saem do refúgio, onde não ficavam b
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
 - **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam umas 13 por tocha gasta.
-- **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
+- **Loja:** fica no santuário. É uma só, com as armas e as roupas de todas as classes: as da classe do herói vêm primeiro, e as outras, mais embaixo. É uma vitrine com todos os itens da peça escolhida, cada um com o preço, uma gema na cor da raridade e, se faltam pontos para usá-lo, um cadeado. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
-- **Mistura:** as peças de todos os conjuntos da classe combinam entre si. Uma classe não usa as roupas de outra.
+- **Mistura:** as peças de todos os conjuntos combinam entre si, também as de classes diferentes. As armas e as roupas iniciais das outras classes também são de graça.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
 - O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri e a Foice Rubra cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24/12/2026).
+
+**Requisitos** (pedido do autor em 27/12/2026): cada arma e cada roupa pede um tanto de um atributo, como no Dark Souls, e em troca toda classe pode usar todas. A ideia é diversificar: um mago de machado é possível, mas precisa dos pontos para isso. Os números são sugestão do Claude:
+
+- Machados e espadas pedem força. Adagas, arcos e katanas, destreza. Cajados, inteligência.
+- As roupas pedem força, conforme o peso: as pesadas (armaduras de metal), 80% do que pede uma arma do mesmo nível, as médias, 50%, e as leves (mantos e tecidos), 20%.
+- As da própria classe pedem metade, e as iniciais dela, nada.
+
+| Nível | Arma de outra classe | Da própria | Roupa pesada de outra | Da própria |
+|---|---:|---:|---:|---:|
+| Inicial | 10 | 0 | 10 | 0 |
+| Comum | 20 | 10 | não existe | não existe |
+| Incomum | 40 | 20 | 30 | 15 |
+| Raro | 90 | 45 | 70 | 35 |
+| Épico | 180 | 90 | 145 | 70 |
+| Lendário | 320 | 160 | 255 | 130 |
+
+- **Quem é da classe bate mais forte com as armas dela:** 30% a mais no rogue com adagas, 25% no feiticeiro com cajados e 20% nas outras. Fora da classe, a adaga dá 12% a menos, e o cajado, 15%, porque o veneno e a magia ajudam qualquer um. Assim, a arma da classe é sempre a melhor, e as outras chegam a 75 a 95% dela, com os pontos no lugar certo. O cajado na mão do guerreiro ou do bárbaro fica perto de 60%.
+- **A pesada protege mais, e a leve deixa mais solto:** a pesada dá um quinto a mais no elmo e no peitoral e um quinto a menos na calça e nas botas. A leve é o contrário.
+- O que a pessoa já estava usando continua nela, mesmo sem os pontos. Para vestir de novo depois de tirar, precisa deles.
 
 **Cada lugar do corpo tem sempre o mesmo atributo** (pedido do autor em 26/12/2026): o elmo dá força, o peitoral dá vida, a calça dá inteligência e as botas dão destreza. Os números são sugestão do Claude.
 
@@ -358,7 +380,8 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 | Lendário | +60% | +12% | +18% | +30% | +9% | 1400 | 900 |
 
 - A calça tem números maiores porque a inteligência só dá golpe crítico. Na luta, cada peça ajuda perto do que custa.
-- **No feiticeiro, o chapéu dá inteligência,** e não força, que não muda a magia (sugestão do Claude, falta o autor confirmar). Como a inteligência dele é dano e crítico, o chapéu e a saia dão menos: 2, 3, 4, 6 e 8%.
+- **Os chapéus do feiticeiro dão inteligência,** e não força, que não muda a magia (sugestão do Claude, falta o autor confirmar). Com um cajado na mão, a inteligência é dano e crítico, e por isso o chapéu e as calças dão menos: 2, 3, 4, 6 e 8%.
+- A tabela é a da roupa de peso médio.
 - A loja mostra o atributo de cada peça e o que ele faz na luta.
 
 O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. No rogue, o veneno é o normal, porque a adaga inicial já é envenenada: ele não tira dano nem encarece, e as armas com outra condição têm um terço de dano a mais, para compensar o veneno que perdem. O Punhal de Ferro e o Florete também são envenenados, senão deixariam o herói mais fraco (corrigido em 25/12/2026). Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
@@ -383,7 +406,7 @@ O equipamento também é em porcento, para uma arma boa continuar boa em qualque
 
 Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é melhor que qualquer uma do nível abaixo. Antes, o gelo raro vencia armas épicas, e a Cerejeira Eterna empatava com a Muramasa. `test/balanco_test.dart` confere isso.
 
-**Existe um "meta"?** O autor pediu para descobrir. Foram comparadas, contra os quatro bosses, as seis classes em três níveis e cinco rotinas, com 35 jeitos de dividir os pontos livres. A medida é o quanto o boss pode ser mais forte e ainda perder metade das lutas.
+**Existe um "meta"?** O autor pediu para descobrir. A conta é de 26/12/2026, antes dos requisitos e dos pontos livres. Foram comparadas, contra os quatro bosses, as seis classes em três níveis e cinco rotinas, com 35 jeitos de dividir os pontos livres. A medida é o quanto o boss pode ser mais forte e ainda perder metade das lutas.
 
 - **Classe:** na média das rotinas, a diferença entre a melhor e a pior é de 5% sem equipamento e de 14% com tudo lendário, com o bárbaro e o feiticeiro na frente. O que pesa é a rotina: quem trabalha com a cabeça ou estuda rende mais de feiticeiro, e quem faz trabalho braçal, de bárbaro.
 - **Pontos livres:** pôr tudo em destreza é a melhor escolha, ou quase, em toda classe, mas só uns 5% acima de dividir entre os que a classe usa (no rogue, uns 10%). A pior é inteligência em quem não é feiticeiro.
@@ -421,7 +444,7 @@ Se o celular pede menos movimento, a câmera não treme nem se aproxima, e os cl
 ### Builds
 
 - A profissão não pode prender a build. Exemplo: um pedreiro ganha muita força pelo trabalho, mas quer jogar de mago e precisa de inteligência.
-- *Sugestão do Claude:* a vida real dá pontos genéricos, a pessoa escolhe onde aplicar, e o atributo natural da atividade recebe um bônus pequeno.
+- *Resolvido em 27/12/2026:* metade dos pontos das atividades é livre, e toda classe usa toda arma. Um pedreiro que joga de feiticeiro, com cajado, chega a perto de 85% do que faria de guerreiro com espada. Antes, ficava perto de 60%.
 
 ### Anti-trapaça
 
@@ -453,9 +476,9 @@ Escopo sugerido pelo Claude:
 Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores provisórios, escolhidos pelo Claude:
 
 - O dia do jogo vira às 4h, e não à meia-noite, para quem treina à noite e registra tarde não perder o dia (sugestão do Claude, 25/12/2026). Só o cenário segue o relógio do celular.
-- Cada registro dá os pontos da tabela, o bônus natural da atividade. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
-- Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, no feiticeiro, o dano da magia, e estamina é a vida.
-- Velocidade de ataque: com 100%, o herói e um monstro comum se alternam. Com 150%, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo de 100%, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
+- Cada registro dá os pontos da tabela, metade deles livre. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
+- Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, com um cajado, o dano da magia, e estamina é a vida.
+- Velocidade de ataque: sem pontos em destreza, um herói sem bônus de classe e um monstro comum se alternam. Com 50% a mais, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo disso, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez.
 - Na versão de teste, um botão dos ajustes pula para o dia seguinte. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
 - **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub deixa alternar entre as duas.
@@ -493,6 +516,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.
 - Os refúgios do bárbaro, do arqueiro e do samurai, os níveis seguintes do rogue e do feiticeiro e o que cada classe faz sentada: são sugestão do Claude, falta o autor confirmar.
+- Os números dos requisitos, a metade para a própria classe, a vantagem da classe com as armas dela, o que muda entre roupa pesada e leve e a força nova dos monstros e dos bosses (27/12/2026): são sugestão do Claude, falta o autor jogar e confirmar.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.

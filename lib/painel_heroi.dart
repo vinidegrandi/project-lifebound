@@ -124,7 +124,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
       ]),
     ),
     const SizedBox(height: 10),
-    Text(_v.classe.descricao, style: Letras.texto),
+    Text('${_v.classe.descricao} ${_jeito(_v.classe)}', style: Letras.texto),
     const SizedBox(height: 10),
     _Valores(widget.progresso, _v),
     const SizedBox(height: 16),
@@ -353,6 +353,12 @@ class _Grade extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// Toda classe usa qualquer arma, mas bate mais forte com as dela.
+String _jeito(Classe classe) {
+  final tipo = Equipamento.inicial(classe).arma.tipo;
+  return 'Com ${tipo.plural.toLowerCase()}, bate ${tipo.jeito}% mais forte.';
 }
 
 /// O que o herói vale na luta com os pontos de hoje, para comparar as classes.

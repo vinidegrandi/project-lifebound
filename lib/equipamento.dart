@@ -4,8 +4,6 @@
 /// conjuntos é gravado no aparelho: não renomeie.
 library;
 
-import 'dart:math';
-
 import 'avatar.dart';
 import 'progresso.dart';
 
@@ -230,7 +228,9 @@ int _exige(
   if (inicial && daClasse) return 0;
   final cheio = inicial ? Raridade.requisitoInicial : raridade.requisito;
   final valor = cheio * parte / (daClasse ? 200 : 100);
-  return max(Progresso.valorInicial, (valor / 5).round() * 5);
+  final redondo = (valor / 5).round() * 5;
+  // O que todo mundo já tem não é um requisito.
+  return redondo > Progresso.valorInicial ? redondo : 0;
 }
 
 enum Arma implements Item {

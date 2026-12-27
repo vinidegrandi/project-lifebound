@@ -505,6 +505,7 @@ class _Vitrine extends StatelessWidget {
 
 /// Quanto o item soma para um herói da [classe], com a [arma] que está usando.
 String _poder(Item item, Classe classe, Arma arma) => switch (item) {
+  final Arma a when a.danoPara(classe) == 0 => 'Sem bônus',
   final Arma a => '${comSinal(a.danoPara(classe))}% dano',
   Peca(inicial: true) => 'Sem bônus',
   final Peca p =>
