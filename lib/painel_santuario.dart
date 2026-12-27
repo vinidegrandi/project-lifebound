@@ -244,7 +244,7 @@ class _Retrato extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: _ladoDaFigura,
     child: Miniatura(
-      () => desenharDescanso(avatar, Descanso.descansar, 0),
+      () => desenharRosto(avatar),
       chave: avatar,
       recorte: Rect.fromLTWH(
         46,

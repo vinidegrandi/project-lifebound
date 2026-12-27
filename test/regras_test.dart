@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -259,11 +260,40 @@ void main() {
   });
 
   test('os refúgios se abrem com o nível', () {
-    expect(Refugio.doNivel(1), Refugio.ruinas);
-    expect(Refugio.doNivel(4), Refugio.clareira);
-    expect(Refugio.doNivel(99), Refugio.castelo);
-    expect(Refugio.depoisDoNivel(4), Refugio.taverna);
-    expect(Refugio.depoisDoNivel(13), isNull);
+    const guerreiro = Classe.guerreiro;
+    expect(Refugio.doNivel(guerreiro, 1), Refugio.ruinas);
+    expect(Refugio.doNivel(guerreiro, 4), Refugio.clareira);
+    expect(Refugio.doNivel(guerreiro, 99), Refugio.castelo);
+    expect(Refugio.depoisDoNivel(guerreiro, 4), Refugio.taverna);
+    expect(Refugio.depoisDoNivel(guerreiro, 13), isNull);
+  });
+
+  test('cada classe tem quatro refúgios, nos mesmos níveis e com arte', () {
+    for (final c in Classe.values) {
+      expect([for (final r in Refugio.da(c)) r.nivel], [1, 4, 8, 13]);
+    }
+    expect(Refugio.doNivel(Classe.rogue, 1), Refugio.gruta);
+    expect(Refugio.doNivel(Classe.feiticeiro, 1), Refugio.biblioteca);
+    for (final r in Refugio.values) {
+      expect(File('assets/images/${r.arquivo}').existsSync(), isTrue);
+      expect(
+        File('assets/images/${r.fogo.chama.arquivo}').existsSync(),
+        isTrue,
+      );
+    }
+  });
+
+  test('no refúgio, cada classe se ocupa do seu jeito', () {
+    for (final c in Classe.values) {
+      final ocupacoes = descansosDe(c);
+      expect(ocupacoes.first, Descanso.descansar);
+      expect(ocupacoes.toSet(), hasLength(ocupacoes.length));
+      expect(ocupacoes.length, greaterThan(4));
+    }
+    expect(
+      descansosDe(Classe.feiticeiro),
+      isNot(contains(Descanso.cuidarDaArma)),
+    );
   });
 
   test('treinos viram XP, nível, força e pontos livres', () {
@@ -419,6 +449,9 @@ void main() {
     }
 
     for (final classe in Classe.values) {
+      // Os quatro refúgios se revezam, para todo assento passar por aqui.
+      final refugios = Refugio.da(classe).toList();
+      Refugio em(int n) => refugios[n % refugios.length];
       for (final altura in [Altura.baixa, Altura.alta]) {
         for (final cabelo in [Cabelo.cacheado, Cabelo.longo, Cabelo.rabo]) {
           final v = Avatar(
@@ -434,10 +467,10 @@ void main() {
               '${classe.name} ${altura.name} ${cabelo.name} luta $i',
             );
           }
-          for (final d in Descanso.values) {
+          for (final d in descansosDe(classe)) {
             for (var i = 0; i < quadrosDoDescanso; i++) {
               conferir(
-                desenharDescanso(v, d, i),
+                desenharDescanso(v, em(d.index + cabelo.index), d, i),
                 origemDoDescanso.$2,
                 '${classe.name} ${altura.name} ${cabelo.name} ${d.name} $i',
               );
@@ -466,10 +499,10 @@ void main() {
               '${v.equipamento.paraJson()} luta $i',
             );
           }
-          for (final d in Descanso.values) {
+          for (final d in descansosDe(classe)) {
             for (var i = 0; i < quadrosDoDescanso; i++) {
               conferir(
-                desenharDescanso(v, d, i),
+                desenharDescanso(v, em(d.index + n), d, i),
                 origemDoDescanso.$2,
                 '${v.equipamento.paraJson()} ${d.name} $i',
               );

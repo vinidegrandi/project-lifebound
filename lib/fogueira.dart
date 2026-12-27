@@ -4,11 +4,14 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import 'cena.dart';
+import 'refugios.dart';
 
 /// O fogo do refúgio e da tela inicial: a chama, a luz dela e as brasas que
 /// sobem. A posição é a base da chama, e a lenha faz parte do cenário.
 class Fogueira extends PositionComponent with HasGameReference<Cena> {
-  Fogueira(Vector2 onde) : super(position: onde);
+  Fogueira(Vector2 onde, [this.chama = Chama.comum]) : super(position: onde);
+
+  final Chama chama;
 
   /// [altura]: até quantos pixels acima da lenha ela pode nascer.
   void soltarBrasa({double altura = 0}) {
@@ -18,15 +21,16 @@ class Fogueira extends PositionComponent with HasGameReference<Cena> {
       _Brasa(
         Vector2(sorte.nextDouble() * 16 - 8, -18 - sorte.nextDouble() * altura),
         sorte.nextDouble() * pi * 2,
+        chama.brasa,
       ),
     );
   }
 
   @override
   Future<void> onLoad() async => addAll([
-    _Clarao(Vector2(0, -14)),
+    _Clarao(Vector2(0, -14), Color(0x0C000000 | chama.luz)),
     SpriteAnimationComponent.fromFrameData(
-      await game.images.load('fogueira.png'),
+      await game.images.load(chama.arquivo),
       SpriteAnimationData.sequenced(
         amount: 6,
         stepTime: .11,
@@ -41,8 +45,9 @@ class Fogueira extends PositionComponent with HasGameReference<Cena> {
 
 /// Luz da fogueira, tremulando em degraus.
 class _Clarao extends PositionComponent {
-  _Clarao(Vector2 onde) : super(position: onde);
+  _Clarao(Vector2 onde, this._cor) : super(position: onde);
 
+  final Color _cor;
   double _tempo = 0;
 
   @override
@@ -56,7 +61,7 @@ class _Clarao extends PositionComponent {
         Offset.zero,
         raio + pulso,
         Paint()
-          ..color = const Color(0x0CFF9A3C)
+          ..color = _cor
           ..blendMode = BlendMode.plus
           ..isAntiAlias = false,
       );
@@ -65,9 +70,10 @@ class _Clarao extends PositionComponent {
 }
 
 class _Brasa extends PositionComponent {
-  _Brasa(Vector2 onde, this._fase) : super(position: onde);
+  _Brasa(Vector2 onde, this._fase, this._cores) : super(position: onde);
 
   final double _fase;
+  final List<int> _cores;
   double _idade = 0;
 
   @override
@@ -82,10 +88,13 @@ class _Brasa extends PositionComponent {
     const Rect.fromLTWH(0, 0, 1, 1),
     Paint()
       ..isAntiAlias = false
-      ..color = _idade < .8
-          ? const Color(0xFFFFDF83)
-          : _idade < 1.7
-          ? const Color(0xFFF58A3C)
-          : const Color(0xFFAD2C36),
+      ..color = Color(
+        0xFF000000 |
+            _cores[_idade < .8
+                ? 0
+                : _idade < 1.7
+                ? 1
+                : 2],
+      ),
   );
 }

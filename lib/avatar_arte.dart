@@ -7,9 +7,11 @@ library;
 import 'dart:math';
 
 import 'arte_itens.dart';
+import 'assentos.dart';
 import 'avatar.dart';
 import 'equipamento.dart';
 import 'poses.dart';
+import 'refugios.dart';
 import 'tela.dart';
 
 export 'poses.dart' show quadrosDaLuta;
@@ -822,8 +824,74 @@ double _dobra(double dx) => dx > 0 ? -1 : 1;
 
 // -------------------------------------------------------------------- refúgio
 
-/// As ocupações na fogueira, com 8 quadros cada.
-enum Descanso { descansar, descascarBatata, comer, aticarFogo, cuidarDaArma }
+/// O que o herói faz sentado perto do fogo, com 8 quadros cada.
+enum Descanso {
+  descansar,
+  descascarBatata,
+  comer,
+  aticarFogo,
+  cuidarDaArma,
+  jogarMoeda,
+  comerMaca,
+  envenenar,
+  ler,
+  orbe,
+  pocao,
+  magiaNoFogo,
+  beber,
+  emplumarFlecha,
+  passarinho,
+  meditar,
+  cha,
+  flauta,
+}
+
+/// Cada classe se ocupa do seu jeito. A primeira é a pausa entre as outras.
+List<Descanso> descansosDe(Classe classe) => switch (classe) {
+  Classe.guerreiro => const [
+    Descanso.descansar,
+    Descanso.descascarBatata,
+    Descanso.comer,
+    Descanso.aticarFogo,
+    Descanso.cuidarDaArma,
+  ],
+  Classe.rogue => const [
+    Descanso.descansar,
+    Descanso.jogarMoeda,
+    Descanso.comerMaca,
+    Descanso.envenenar,
+    Descanso.cuidarDaArma,
+    Descanso.aticarFogo,
+  ],
+  Classe.feiticeiro => const [
+    Descanso.descansar,
+    Descanso.ler,
+    Descanso.orbe,
+    Descanso.pocao,
+    Descanso.magiaNoFogo,
+  ],
+  Classe.barbaro => const [
+    Descanso.descansar,
+    Descanso.comer,
+    Descanso.beber,
+    Descanso.cuidarDaArma,
+    Descanso.aticarFogo,
+  ],
+  Classe.arqueiro => const [
+    Descanso.descansar,
+    Descanso.emplumarFlecha,
+    Descanso.passarinho,
+    Descanso.cuidarDaArma,
+    Descanso.aticarFogo,
+  ],
+  Classe.samurai => const [
+    Descanso.descansar,
+    Descanso.meditar,
+    Descanso.cha,
+    Descanso.flauta,
+    Descanso.cuidarDaArma,
+  ],
+};
 
 const quadrosDoDescanso = 8;
 const larguraDoDescanso = 96, alturaDoDescanso = 76;
@@ -831,13 +899,46 @@ const larguraDoDescanso = 96, alturaDoDescanso = 76;
 /// Chão sob o quadril, no quadro do refúgio.
 const origemDoDescanso = (54.0, 70.0);
 
-Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
+/// Para os retratos: sentado, sem nada na cabeça e sem encosto atrás dela.
+Tela desenharRosto(Avatar v) =>
+    desenharDescanso(v, Refugio.doNivel(v.classe, 1), Descanso.descansar, 0);
+
+Tela desenharDescanso(Avatar v, Refugio onde, Descanso fazendo, int i) {
   final fase = i / 8 * 2 * pi;
   final s = sin(fase), c = cos(fase);
+  // Quanto a boca sobe ou desce com a altura do herói.
+  final boca = (v.altura.escala - 1) * 18;
+
+  /// Leva algo à boca e volta. [frente] desenha o que está na mão.
+  Tela leva(void Function(Tela t, Ponto mao, double perto) frente) {
+    final m = const [
+      (-12.0, -26.0),
+      (-8.0, -32.0),
+      (-4.0, -35.0),
+      (-4.0, -35.0),
+      (-8.0, -31.0),
+      (-12.0, -26.0),
+      (-12.0, -26.0),
+      (-12.0, -26.0),
+    ][i];
+    final perto = (-26 - m.$2) / 9;
+    final mao = (m.$1, m.$2 - boca * perto);
+    return _sentado(
+      v,
+      onde,
+      (mao.$1 + 1, mao.$2),
+      (-9, -21),
+      tronco: 6,
+      boca: const [0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0][i],
+      frente: (t) => frente(t, mao, perto),
+    );
+  }
+
   switch (fazendo) {
     case Descanso.descansar:
       return _sentado(
         v,
+        onde,
         (-8, -22),
         (-11, -21),
         tronco: 9 + s,
@@ -849,6 +950,7 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
       final faca = (-15.0 + n * 2, -27 + const [0.0, .5, 1.0, 1.4][n]);
       return _sentado(
         v,
+        onde,
         (faca.$1 + 2, faca.$2 + 1),
         (-10, -25),
         tronco: 13,
@@ -871,40 +973,24 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
         },
       );
     case Descanso.comer:
-      final m = const [
-        (-12.0, -26.0),
-        (-8.0, -32.0),
-        (-4.0, -35.0),
-        (-4.0, -35.0),
-        (-8.0, -31.0),
-        (-12.0, -26.0),
-        (-12.0, -26.0),
-        (-12.0, -26.0),
-      ][i];
-      // A comida chega à boca, que muda de lugar com a altura.
-      final sobe = (v.altura.escala - 1) * 18 * ((-26 - m.$2) / 9);
-      final mao = (m.$1, m.$2 - sobe);
-      return _sentado(
-        v,
-        (mao.$1 + 1, mao.$2),
-        (-9, -21),
-        tronco: 6,
-        boca: const [0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0][i],
-        frente: (t) {
-          t.membro(
-            (mao.$1, mao.$2 + 1),
-            (mao.$1 - 1, mao.$2 - 5),
-            .9,
-            .9,
-            _miolo,
-          );
-          t.elipse((mao.$1 - 1, mao.$2 - 5), 3, 3.6, _carne);
-        },
-      );
+      return leva((t, mao, _) {
+        t.membro(
+          (mao.$1, mao.$2 + 1),
+          (mao.$1 - 1, mao.$2 - 5),
+          .9,
+          .9,
+          _miolo,
+        );
+        t.elipse((mao.$1 - 1, mao.$2 - 5), 3, 3.6, _carne);
+      });
     case Descanso.aticarFogo:
       final m = (-17 + s, -24 + c * .6);
+      // Na lareira e no braseiro, a brasa fica mais alta.
+      final alto = onde.fogo.altura;
+      final ponta = (-45 + 3 * s, -7 + 2 * c - alto * .95);
       return _sentado(
         v,
+        onde,
         m,
         (-14, -22),
         tronco: 24,
@@ -912,13 +998,13 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
         pisca: i == 3,
         tras: (t) {
           t.membro(
-            (m.$1 + 5, m.$2 - 3),
-            (-45 + 3 * s, -7 + 2 * c),
+            (m.$1 + 5, m.$2 - 3 + alto * .3),
+            ponta,
             1.1,
             .8,
             Tintas.couro,
           );
-          t.ponto(-45 + 3 * s, -7 + 2 * c, Tintas.ouro[3]);
+          t.ponto(ponta.$1, ponta.$2, Tintas.ouro[3]);
         },
       );
     case Descanso.cuidarDaArma:
@@ -928,6 +1014,7 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
       final arma = v.equipamento.arma;
       return _sentado(
         v,
+        onde,
         (x + 1, pedra.$2 - 1.6),
         (3, -22),
         tronco: 10.0 + n * 3,
@@ -962,12 +1049,308 @@ Tela desenharDescanso(Avatar v, Descanso fazendo, int i) {
           }
         },
       );
+    case Descanso.jogarMoeda:
+      final sobe = const [0.0, 9.0, 16.0, 20.0, 20.0, 15.0, 8.0, 0.0][i];
+      final m = (
+        -14.0,
+        -26 - const [0.0, 3.0, 1.0, 0.0, 0.0, 0.0, 0.0, -1.0][i],
+      );
+      return _sentado(
+        v,
+        onde,
+        m,
+        (-9, -21),
+        cabeca: -sobe * .5,
+        frente: (t) => t.elipse(
+          (m.$1 - 1, m.$2 - 3.4 - sobe),
+          i.isEven ? 2.2 : .9,
+          2.2,
+          Tintas.ouro,
+        ),
+      );
+    case Descanso.comerMaca:
+      return leva((t, mao, _) {
+        t.elipse((-13, -23), 3.4, 3.2, Tintas.vermelho);
+        t.membro((-13, -26), (-12, -28), .5, .5, Tintas.madeira);
+        // A fatia vai na ponta da faca.
+        t.membro(mao, (mao.$1 - 4, mao.$2 - 4), .9, .6, Tintas.lamina);
+        t.elipse((mao.$1 - 3, mao.$2 - 4), 1.8, 1.4, Tintas.osso);
+      });
+    case Descanso.envenenar:
+      final arma = v.equipamento.arma;
+      final cor = rampaDaCondicao(arma.condicao ?? Condicao.veneno);
+      final x = -14.0 - const [0, 1, 2, 3, 4, 3, 2, 1][i];
+      return _sentado(
+        v,
+        onde,
+        (x + 2, -33),
+        (-5, -21),
+        tronco: 11,
+        cabeca: 9,
+        pisca: i == 4,
+        frente: (t) {
+          desenharArma(t, arma, (-8, -21), -84);
+          t.elipse((x + .6, -35), 2.8, 2.8, cor);
+          t.membro((x - 1.6, -33.4), (x - 3, -32), .9, .8, Tintas.cristal);
+          for (var g = 0; g < 2; g++) {
+            final y = -30.0 + (i * 2 + g * 4) % 8;
+            t.ponto(x - 3, y, cor[2]);
+          }
+          t.ponto(x - 3, -22, cor[3]);
+        },
+      );
+    case Descanso.ler:
+      // Nos últimos quadros, a página vira.
+      final vira = const [-1.0, -1.0, -1.0, -1.0, 150.0, 115.0, 75.0, 40.0][i];
+      return _sentado(
+        v,
+        onde,
+        (-9, -24),
+        (-18, -24),
+        tronco: 9,
+        cabeca: 12,
+        pisca: i == 2,
+        frente: (t) {
+          t.poligono(
+            [(-24, -31), (-14, -25), (-14, -22), (-24, -28)],
+            Tintas.vermelho,
+            .4,
+          );
+          t.poligono(
+            [(-14, -25), (-5, -31), (-5, -28), (-14, -22)],
+            Tintas.vermelho,
+            0,
+          );
+          t.poligono(
+            [(-23, -33), (-14, -27), (-14, -24), (-23, -30)],
+            Tintas.osso,
+            .9,
+          );
+          t.poligono(
+            [(-14, -27), (-6, -33), (-6, -30), (-14, -24)],
+            Tintas.osso,
+            .4,
+          );
+          for (final x in const [-21.0, -19.0, -17.0]) {
+            t.ponto(x, -30 + (x + 21) * .66, Tintas.couro[1]);
+          }
+          if (vira < 0) return;
+          final r = vira * pi / 180;
+          t.membro(
+            (-14, -27),
+            (-14 + cos(r) * 9, -27 - sin(r) * 8),
+            .7,
+            .7,
+            Tintas.osso,
+          );
+        },
+      );
+    case Descanso.orbe:
+      final o = (-17.0, -38 + s * 1.6);
+      return _sentado(
+        v,
+        onde,
+        (-15, -26 + s * .6),
+        (-9, -21),
+        cabeca: -3,
+        pisca: i == 6,
+        frente: (t) {
+          t.elipse(o, 4, 4, Tintas.cristal);
+          t.elipse(
+            (o.$1 - 1, o.$2 - 1.2),
+            1.4,
+            1.2,
+            const [0xffffff, 0xffffff, 0xffffff, 0xffffff],
+          );
+          for (var g = 0; g < 3; g++) {
+            final a = fase + g * 2 * pi / 3;
+            t.ponto(
+              o.$1 + cos(a) * 7,
+              o.$2 + sin(a) * 3,
+              g.isEven ? Tintas.vazio[3] : Tintas.ouro[3],
+            );
+          }
+        },
+      );
+    case Descanso.pocao:
+      return leva((t, mao, perto) {
+        final (x, y) = (mao.$1 - 2, mao.$2 - 2.6);
+        t.elipse((x, y), 3.2, 3.2, Tintas.veneno);
+        t.membro((x + 1.6, y - 2.4), (x + 3, y - 5), 1.1, 1.1, Tintas.cristal);
+        if (perto < .5) {
+          t.ponto(x + 3 + s, y - 8 - i % 3, Tintas.veneno[2]);
+          t.ponto(x + 1 - s, y - 10 - i % 4, Tintas.veneno[3]);
+        }
+      });
+    case Descanso.magiaNoFogo:
+      final cor = onde.fogo.chama.brasa;
+      return _sentado(
+        v,
+        onde,
+        (-20, -29 + s * .8),
+        (-8, -21),
+        tronco: 12,
+        cabeca: -4,
+        vento: s * 1.5,
+        frente: (t) {
+          // As faíscas saem da mão e caem no fogo.
+          for (var g = 0; g < 5; g++) {
+            final u = (i / 8 + g / 5) % 1;
+            t.ponto(
+              -23 - 28 * u,
+              -30 + (18 - onde.fogo.altura) * u + sin(u * 9 + g) * 2.4,
+              cor[u < .4 ? 0 : 1],
+            );
+          }
+          t.elipse(
+            (-23, -30 + s * .8),
+            1.6,
+            1.6,
+            [cor[1], cor[1], cor[0], cor[0]],
+          );
+        },
+      );
+    case Descanso.beber:
+      return leva((t, mao, perto) {
+        // Um chifre, que vira conforme chega à boca.
+        final (x, y) = (mao.$1 - 1, mao.$2 - 2);
+        final g = 200 - perto * 60;
+        final boca = anda((x, y), g, 5);
+        t.tira([
+          (boca, 2.6),
+          ((x, y), 2.2),
+          (anda((x, y), g + 165, 5), 1.3),
+          (anda((x, y), g + 130, 9), .6),
+        ], Tintas.osso);
+        t.elipse(boca, 2.4, 1.2, Tintas.ouro);
+      });
+    case Descanso.emplumarFlecha:
+      final n = const [0, 1, 2, 3, 4, 3, 2, 1][i];
+      return _sentado(
+        v,
+        onde,
+        (-19.0 - n * 1.6, -28),
+        (-8, -23),
+        tronco: 12,
+        cabeca: 10,
+        pisca: i == 6,
+        frente: (t) {
+          t.membro((2, -22), (-31, -27), .7, .7, Tintas.madeira);
+          t.membro((2, -22), (5, -21.6), 1.3, .5, Tintas.lamina);
+          t.poligono(
+            [(-31, -27), (-31, -29.6), (-25, -28.6), (-23, -26)],
+            Tintas.vermelho,
+            .4,
+          );
+          t.poligono(
+            [(-31, -27), (-31, -24), (-25, -23.6), (-23, -26)],
+            Tintas.vermelho,
+            0,
+          );
+        },
+      );
+    case Descanso.passarinho:
+      final pula = const [0.0, 0.0, 1.6, 0.0, 0.0, 2.4, 1.0, 0.0][i];
+      final asa = i == 2 || i == 5;
+      return _sentado(
+        v,
+        onde,
+        (-17, -28),
+        (-10, -22),
+        cabeca: 4,
+        pisca: i == 4,
+        frente: (t) {
+          final (x, y) = (-19.0, -33 - pula);
+          t.membro((x - 2, y + .6), (x - 7, y + 2), 1.2, .8, Tintas.azul);
+          t.elipse((x, y), 3.2, 2.6, Tintas.azul);
+          t.elipse((x + 1, y + 1), 1.8, 1.4, Tintas.mostarda);
+          t.elipse((x + 2.6, y - 2.6), 2, 1.9, Tintas.azul);
+          t.ponto(x + 3, y - 3, contorno);
+          t.ponto(x + 5, y - 2, Tintas.mostarda[3]);
+          if (asa) {
+            t.poligono(
+              [(x - 2, y - 1), (x - 5, y - 7), (x + 1, y - 2)],
+              Tintas.azul,
+              .9,
+            );
+          }
+          if (pula == 0) t.membro((x, y + 3), (x, y + 4), .5, .5, Tintas.couro);
+        },
+      );
+    case Descanso.meditar:
+      return _sentado(
+        v,
+        onde,
+        (-7, -21 - s * .4),
+        (-9, -21 - s * .4),
+        tronco: 3 + s * .8,
+        cabeca: 3,
+        pisca: true,
+        vento: s * .6,
+        frente: (t) {
+          // Pétalas que o vento leva, virando enquanto caem.
+          for (final g in const [0.0, .5]) {
+            final u = (i / 8 + g) % 1;
+            final (x, y) = (-14 - 22 * u - g * 6, -52 + 40 * u + s * 2);
+            final deitada = (i + g * 4) % 4 < 2;
+            t.ponto(x, y, Tintas.flor[1]);
+            t.ponto(x + 1, y, Tintas.flor[2]);
+            t.ponto(x + (deitada ? 2 : 1), y - 1, Tintas.flor[2]);
+          }
+        },
+      );
+    case Descanso.cha:
+      return leva((t, mao, perto) {
+        final (x, y) = (mao.$1 - 2.4, mao.$2 - 2.4);
+        t.poligono(
+          [(x - 3, y - 3), (x + 3, y - 3), (x + 2, y + 2), (x - 2, y + 2)],
+          Tintas.petroleo,
+          .4,
+        );
+        t.membro((x - 2, y - 3), (x + 2, y - 3), .7, .7, Tintas.verde);
+        if (perto > .5) return;
+        for (var g = 0; g < 3; g++) {
+          t.ponto(
+            x + sin(fase + g * 1.4) * 1.4,
+            y - 6 - g * 2.0,
+            Tintas.branco[g == 0 ? 3 : 2],
+          );
+        }
+      });
+    case Descanso.flauta:
+      final d = boca;
+      return _sentado(
+        v,
+        onde,
+        (-13, -29 - d * .5 + s * .5),
+        (-8, -34 - d * .8 - s * .5),
+        tronco: 6,
+        cabeca: 4 + s,
+        pisca: i > 1,
+        frente: (t) {
+          t.membro((-4, -39.6 - d), (-17, -24 - d * .3), 1.2, 1.5, _miolo);
+          for (final u in const [.45, .6, .75]) {
+            t.ponto(-4 - 13 * u, -40 + 15.6 * u - d * (1 - .7 * u), contorno);
+          }
+          // As notas sobem com o vento.
+          for (var g = 0; g < 2; g++) {
+            final u = (i / 8 + g / 2) % 1;
+            final (x, y) = (-20 - 12 * u, -28 - 18 * u + sin(u * 7) * 2);
+            t.ponto(x, y, Tintas.ouro[3]);
+            t.ponto(x + 1, y, Tintas.ouro[3]);
+            t.ponto(x + 1, y - 1, Tintas.ouro[3]);
+            t.ponto(x + 1, y - 2, Tintas.ouro[3]);
+            t.ponto(x + 2, y - 3, Tintas.ouro[2]);
+          }
+        },
+      );
   }
 }
 
-/// Virado para a esquerda, sentado num tronco. As mãos têm posição própria.
+/// Virado para a esquerda, no assento do refúgio. As mãos têm posição própria.
 Tela _sentado(
   Avatar v,
+  Refugio onde,
   Ponto maoF,
   Ponto maoT, {
   double tronco = 8,
@@ -987,9 +1370,7 @@ Tela _sentado(
   final peito = anda(q, 180 + tronco, 12 * alto);
   final cab = anda(ombro, 180 + tronco + cabeca, 10);
   final (ox, oy) = ombro;
-  t.membro((-1, -7), (19, -7), 6.6, 6.6, Tintas.couro);
-  t.elipse((20, -7), 4, 6.4, _batata);
-  t.elipse((20, -7), 2, 3.4, Tintas.couro);
+  desenharAssento(t, onde.assento);
   chapeuNoChao(t, v.equipamento.cabeca);
   corpo.cabeloDeTras(t, cab, -1, 1, vento * .5);
   if (torso.capa case final capa?) {

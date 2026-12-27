@@ -36,9 +36,9 @@ Pedido do autor em 26/12/2026: uma logo para o jogo e uma tela inicial, com "PRE
 
 Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o clima do Firelink Shrine de Dark Souls 1. A arte é própria.
 
-- O personagem fica no centro, com um cenário de fundo. A câmera é afastada e ele aparece sem o elmo, sentado, alternando pequenas atividades: descasca batata, come, atiça a fogueira e afia a espada.
-- O cenário muda conforme o nível: Santuário em Ruínas (1), Clareira (4), Taverna (8) e Salão do Castelo (13). Os lugares e níveis são sugestão do Claude. Mais para frente, a pessoa escolhe o cenário nas configurações.
-- O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Na taverna e no castelo, isso aparece pelas janelas. Horários iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 16h e noite às 18h. O autor pediu o sol se pondo por volta das 18h; os outros são sugestão do Claude.
+- O personagem fica no centro, com um cenário de fundo. A câmera é afastada e ele aparece sem o elmo, sentado, alternando pequenas atividades, que dependem da classe.
+- O cenário muda conforme a classe e o nível: ver "Refúgios de cada classe". Mais para frente, a pessoa escolhe o cenário nas configurações.
+- O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Nos refúgios fechados, isso aparece pelas janelas. Horários iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 16h e noite às 18h. O autor pediu o sol se pondo por volta das 18h; os outros são sugestão do Claude.
 - Uma barra no alto mostra o nome que a pessoa deu ao personagem e o nível.
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
 - O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali. Em telas baixas, a lista desce durante a luta para o golpe caber (sugestão do Claude).
@@ -53,6 +53,32 @@ Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado
 - Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
 - A engrenagem no alto abre os "Ajustes". Hoje eles só têm a troca entre a versão final e a de teste, e por isso ela não vai aparecer no jogo das lojas. As próximas configurações entram ali.
 - A frase do refúgio diz quantas lutas ainda esperam hoje, ou que está tudo feito.
+
+#### Refúgios de cada classe
+
+Pedido do autor em 24/12/2026: cada classe tem o seu refúgio, que continua evoluindo com o nível. O guerreiro fica com os que já existiam, o rogue começa em uma caverna, e o feiticeiro, em um lugar de estudo, cheio de livros. Em 26/12/2026, completou: a fogueira e o tronco aparecerem até no castelo "não faz o menor sentido". O assento, o fogo e o que há em volta precisam combinar com o cenário. Os refúgios do bárbaro, do arqueiro e do samurai, os outros níveis do rogue e do feiticeiro e todos os nomes são sugestão do Claude.
+
+| Classe | Nível 1 | Nível 4 | Nível 8 | Nível 13 |
+|---|---|---|---|---|
+| Guerreiro | Santuário em Ruínas: coluna caída, fogueira | Clareira: tronco, fogueira | Taverna: banco, lareira | Salão do Castelo: cadeira do rei, lareira |
+| Rogue | Gruta do Mar: rocha, fogueira | Telhados da Cidade: caixote, braseiro | Cais dos Contrabandistas: barril, braseiro | Salão da Guilda: poltrona, lareira |
+| Feiticeiro | Biblioteca Antiga: pilha de livros, lareira | Laboratório de Alquimia: banquinho, fogo do caldeirão | Observatório: cadeira de bronze, braseiro de fogo azul | Torre Arcana: cristal, braseiro de fogo roxo |
+| Bárbaro | Acampamento na Neve: tronco com pele, fogueira | Ossada do Gigante: vértebra, fogueira | Casa do Clã: banco com pele, fogo no chão | Salão do Rei do Norte: trono de peles, braseiro |
+| Arqueiro | Beira do Riacho: tronco com musgo, fogueira | Casa na Árvore: toco, braseiro | Cabana da Patrulha: cadeira, lareira | Cidadela Élfica: banco de mármore, braseiro |
+| Samurai | Portal da Montanha: banco dobrável, fogueira | Bambuzal: rocha, fogueira | Dojô: almofada, fogo no chão | Castelo do Xogum: almofada do xogum, braseiro |
+
+O que o herói faz sentado também depende da classe, porque ninguém afia um cajado nem um arco ("muito importante", nas palavras do autor). As atividades são sugestão do Claude:
+
+| Classe | Atividades |
+|---|---|
+| Guerreiro | Descasca batata, come, afia a arma, atiça o fogo |
+| Rogue | Joga uma moeda para o alto, come maçã na ponta da faca, pinga veneno na lâmina, afia a arma, atiça o fogo |
+| Feiticeiro | Lê, faz um orbe flutuar, prepara uma poção, lança magia no fogo |
+| Bárbaro | Come, bebe no chifre, afia a arma, atiça o fogo |
+| Arqueiro | Põe penas em uma flecha, dá comida a um passarinho, limpa o arco, atiça o fogo |
+| Samurai | Medita, toma chá, toca flauta, limpa a lâmina com um pano |
+
+Trocar de classe troca o refúgio na hora, no mesmo nível.
 
 ### Interface
 
@@ -458,6 +484,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
+- Os refúgios do bárbaro, do arqueiro e do samurai, os níveis seguintes do rogue e do feiticeiro e o que cada classe faz sentada: são sugestão do Claude, falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.

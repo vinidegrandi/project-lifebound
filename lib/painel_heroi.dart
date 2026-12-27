@@ -220,7 +220,7 @@ class _PainelHeroiState extends State<PainelHeroi> {
 
   /// O rosto sem nada na cabeça: na arena, um elmo fechado o esconde.
   Widget _rosto(Avatar v) => Recorte(
-    () => desenharDescanso(v, Descanso.descansar, 0),
+    () => desenharRosto(v),
     chave: v,
     recorte: Rect.fromLTWH(
       41,

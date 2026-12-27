@@ -104,7 +104,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   Santuario _refugio(double alturaPainel) => Santuario(
     alturaPainel: alturaPainel,
-    refugio: Refugio.doNivel(_salvo.progresso.nivel),
+    refugio: Refugio.doNivel(_avatar.classe, _salvo.progresso.nivel),
     avatar: _avatar,
   );
 
@@ -370,8 +370,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _guardar(_salvo.com(progresso: depois));
     await arena.lutar(luta, monstro);
     if (!mounted) return;
-    final antigo = Refugio.doNivel(antes.nivel);
-    final novo = Refugio.doNivel(depois.nivel);
+    final antigo = Refugio.doNivel(_avatar.classe, antes.nivel);
+    final novo = Refugio.doNivel(_avatar.classe, depois.nivel);
     setState(() {
       _visivel = depois;
       _lutando = false;
@@ -511,10 +511,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   );
 
   void _mudarDeNivel(int nivel) {
-    final antes = Refugio.doNivel(_salvo.progresso.nivel);
+    final antes = Refugio.doNivel(_avatar.classe, _salvo.progresso.nivel);
     _visivel = _salvo.progresso.comNivel(nivel, _salvo.rotinaEm(_agora));
     _guardar(_salvo.com(progresso: _visivel));
-    if (Refugio.doNivel(nivel) == antes) return;
+    if (Refugio.doNivel(_avatar.classe, nivel) == antes) return;
     setState(() => _cena = _refugio(_cena.alturaPainel));
   }
 
@@ -846,7 +846,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   /// A frase do refúgio, com a novidade mais próxima.
   String get _recado {
-    final proximo = Refugio.depoisDoNivel(_salvo.progresso.nivel);
+    final proximo = Refugio.depoisDoNivel(
+      _avatar.classe,
+      _salvo.progresso.nivel,
+    );
     final agenda = _agendaDoBoss;
     if (agenda.aberta case final visita?) {
       final fim = diasAte(agenda.hoje, visita.fim) == 0

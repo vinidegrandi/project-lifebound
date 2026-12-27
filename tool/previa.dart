@@ -14,11 +14,17 @@ import 'package:material_ui/material_ui.dart';
 ///     flutter build web --release -t tool/previa.dart --dart-define=teste=true
 ///
 /// Para abrir com outra classe, some `--dart-define=classe=samurai`, e para
-/// abrir na versão final, `--dart-define=final=true`.
+/// abrir na versão final, `--dart-define=final=true`. O endereço também escolhe:
+/// `?classe=samurai&nivel=13` abre a versão de teste no último refúgio dele.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final jogo = progressoDaPrevia(tempoDoJogo(DateTime.now()));
-  final teste = jogo.com(progresso: jogo.progresso.paraTeste);
+  final deTeste = jogo.progresso.paraTeste;
+  final teste = jogo.com(
+    progresso: _nivel == null
+        ? deTeste
+        : deTeste.comNivel(_nivel!, jogo.rotina),
+  );
   runApp(
     const bool.fromEnvironment('final')
         ? LifeboundApp(salvo: jogo, daOutraVersao: teste)
@@ -26,7 +32,12 @@ void main() {
   );
 }
 
-const _classe = String.fromEnvironment('classe', defaultValue: 'guerreiro');
+final _classe =
+    Uri.base.queryParameters['classe'] ??
+    const String.fromEnvironment('classe', defaultValue: 'guerreiro');
+
+/// Só na versão de teste. Sem ele, vale o das três semanas de jogo.
+final _nivel = int.tryParse(Uri.base.queryParameters['nivel'] ?? '');
 
 /// Três semanas de jogo, a última sem nenhuma falta. Hoje é a revanche contra o
 /// boss do mês. Os outros já foram vencidos.

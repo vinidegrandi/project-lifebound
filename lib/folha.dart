@@ -8,6 +8,7 @@ import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'equipamento.dart';
 import 'poses.dart';
+import 'refugios.dart';
 import 'tela.dart';
 
 /// Imagem com as [telas] do mesmo tamanho, em linhas de [colunas].
@@ -68,10 +69,10 @@ Future<Image> imagemDaArma(Arma arma) {
   return imagemDe([t]);
 }
 
-/// Uma linha para cada [Descanso], na ordem do enum.
-Future<Image> folhaDoDescanso(Avatar v) => imagemDe([
-  for (final d in Descanso.values)
-    for (var i = 0; i < quadrosDoDescanso; i++) desenharDescanso(v, d, i),
+/// Uma linha para cada ocupação da classe, na ordem de [descansosDe].
+Future<Image> folhaDoDescanso(Avatar v, Refugio onde) => imagemDe([
+  for (final d in descansosDe(v.classe))
+    for (var i = 0; i < quadrosDoDescanso; i++) desenharDescanso(v, onde, d, i),
 ], colunas: quadrosDoDescanso);
 
 /// Pixels do chão até o ponto mais alto do herói parado, com o chapéu.
