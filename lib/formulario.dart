@@ -305,7 +305,7 @@ class _FormularioState extends State<Formulario> {
     ],
     if (_ocupacao == Ocupacao.desempregado)
       Text(
-        'Procurar emprego também é batalha, e entra na sua lista. '
+        'Procurar emprego também é batalha. Na sua lista: '
         '${_quando(diasDaProcura([for (final a in _afazeres) a.agenda]))}.',
         style: _texto,
       ),
