@@ -15,7 +15,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Para abrir com outra classe, some `--dart-define=classe=samurai`, e para
 /// abrir na versão final, `--dart-define=final=true`. O endereço também escolhe:
-/// `?classe=samurai&nivel=25` abre a versão de teste no último refúgio dele.
+/// `?classe=samurai&nivel=25` abre a versão de teste no último refúgio dele, e
+/// `?perfil=aposentado`, a rotina de quem não trabalha.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final jogo = progressoDaPrevia(tempoDoJogo(DateTime.now()));
@@ -36,6 +37,8 @@ final _classe =
     Uri.base.queryParameters['classe'] ??
     const String.fromEnvironment('classe', defaultValue: 'guerreiro');
 
+final _aposentado = Uri.base.queryParameters['perfil'] == 'aposentado';
+
 /// Só na versão de teste. Sem ele, vale o das três semanas de jogo.
 final _nivel = int.tryParse(Uri.base.queryParameters['nivel'] ?? '');
 
@@ -43,7 +46,8 @@ final _nivel = int.tryParse(Uri.base.queryParameters['nivel'] ?? '');
 /// boss do mês. Os outros já foram vencidos.
 ///
 /// O boss vem daqui a [bossEm] dias, e zero é hoje.
-Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0}) {
+Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
+  final semTrabalho = aposentado ?? _aposentado;
   final boss = Boss.doMes(agora);
   DateTime dia(int n) => DateTime(agora.year, agora.month, agora.day + n, 12);
   // A folga da semana são dois dias, a partir da chegada do boss.
@@ -53,9 +57,20 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0}) {
   const sempre = Agenda(todosOsDias);
   final rotina = Rotina(
     desde: dia(-21),
-    ocupacao: Ocupacao.trabalho,
+    ocupacao: semTrabalho ? Ocupacao.aposentado : Ocupacao.trabalho,
     empregos: [
-      (nome: 'Escritório', atributo: Atributo.inteligencia, agenda: trabalho),
+      if (!semTrabalho)
+        (nome: 'Escritório', atributo: Atributo.inteligencia, agenda: trabalho),
+    ],
+    afazeres: [
+      if (semTrabalho) ...[
+        (nome: 'Horta ou jardim', atributo: Atributo.forca, agenda: sempre),
+        (
+          nome: 'Artesanato ou costura',
+          atributo: Atributo.destreza,
+          agenda: sempre,
+        ),
+      ],
     ],
     treino: Treino.misto,
     agendaDoTreino: sempre,

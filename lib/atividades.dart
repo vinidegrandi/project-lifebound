@@ -53,6 +53,15 @@ enum Atividade {
     moedas: 8,
     monstro: Monstro.bruxa,
   ),
+
+  /// O que ocupa os dias de quem não trabalha. Rende o mesmo que o trabalho.
+  afazer(
+    'Afazer',
+    pontos: {Atributo.estamina: 2},
+    xp: 30,
+    moedas: 8,
+    monstro: Monstro.troll,
+  ),
   estudo(
     'Estudar',
     pontos: {Atributo.inteligencia: 2},
@@ -102,10 +111,17 @@ enum Atividade {
   final Monstro monstro;
 
   /// Os mesmos pontos, todos em [atributo] quando ele depende da pessoa, como
-  /// no trabalho e no esporte.
-  Map<Atributo, int> pontosEm(Atributo? atributo) => atributo == null
-      ? pontos
-      : {atributo: pontos.values.fold(0, (soma, n) => soma + n)};
+  /// no trabalho, no afazer e no esporte.
+  Map<Atributo, int> pontosEm(Atributo? atributo) => switch ((this, atributo)) {
+    (_, null) => pontos,
+    // O trabalho manual também usa a cabeça. Só com destreza, todo dia, ele
+    // renderia mais na luta que qualquer emprego.
+    (afazer, Atributo.destreza) => const {
+      Atributo.destreza: 1,
+      Atributo.inteligencia: 1,
+    },
+    (_, final a?) => {a: pontos.values.fold(0, (soma, n) => soma + n)},
+  };
 }
 
 enum Monstro {
@@ -164,7 +180,28 @@ enum Monstro {
     ataque: 100,
     velocidade: 75,
     pesado: (cada: 3, forca: 1.8),
-  );
+  ),
+
+  // Os de quem não trabalha. Ficam depois do carcereiro porque a posição de cada
+  // um entra no sorteio das lutas da expedição.
+  mandragora(
+    'Mandrágora',
+    altura: 87,
+    vida: 125,
+    ataque: 95,
+    velocidade: 80,
+    feminino: true,
+  ),
+  aranha(
+    'Aranha da Cripta',
+    altura: 78,
+    vida: 90,
+    ataque: 85,
+    velocidade: 125,
+    feminino: true,
+  ),
+  troll('Troll da Ponte', altura: 84, vida: 140, ataque: 105, velocidade: 70),
+  rei('Rei Esquecido', altura: 90, vida: 100, ataque: 115, velocidade: 90);
 
   const Monstro(
     this.nome, {

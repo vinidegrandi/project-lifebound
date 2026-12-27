@@ -28,6 +28,12 @@ const rotinas = <String, Rotina>{
   'vendas e corrida': {
     Atributo.forca: .15, Atributo.inteligencia: .25, Atributo.estamina: .6, //
   },
+  'jardim, cardio e leitura': {
+    Atributo.forca: .35, Atributo.estamina: .3, Atributo.inteligencia: .35, //
+  },
+  'netos e xadrez': {
+    Atributo.estamina: .5, Atributo.inteligencia: .5, //
+  },
   'estudo e vôlei': {
     Atributo.forca: .15, Atributo.inteligencia: .6, Atributo.destreza: .25, //
   },

@@ -157,6 +157,7 @@ As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e 
 Pedido do autor em 24/12/2026. É obrigatório ao abrir o jogo, também para quem já jogava, e pode ser revisto depois em "Minha rotina". Só aparece na lista de lutas o que a pessoa marcou.
 
 1. **Trabalho:** lista de profissões, com "Desempregado" e a opção de escrever. Quem escreve diz se o trabalho exige força, fôlego ou cabeça. Quem tem dois empregos escolhe os dois, e cada um vira uma luta.
+   - Quem é aposentado ou marca "Não trabalho no momento" conta o que ocupa os seus dias: ver "Afazeres de quem não trabalha".
 2. **Treino:** musculação, cardio ou misto.
 3. **Esporte:** lista, com a opção de escrever.
 4. **Estudo:** escola, faculdade, outra língua, curso ou concurso. Rende 50% mais XP.
@@ -183,6 +184,10 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Trabalho mental | 2 de inteligência | 30 | 8 | Gárgula |
 | Procurar emprego | 2 de estamina | 30 | 8 | Mímico |
 | Cuidar da casa | 2 de estamina | 30 | 8 | Bruxa do Pântano |
+| Afazer de força | 2 de força | 30 | 8 | Mandrágora |
+| Afazer das mãos | 1 de destreza e 1 de inteligência | 30 | 8 | Aranha da Cripta |
+| Afazer de fôlego | 2 de estamina | 30 | 8 | Troll da Ponte |
+| Afazer da cabeça | 2 de inteligência | 30 | 8 | Rei Esquecido |
 | Estudar | 2 de inteligência | 45 | 12 | Necromante |
 | Ler um livro | 2 de inteligência | 30 | 8 | Serpente Anciã |
 | Comer bem | 1 de força | 20 | 5 | Carniçal |
@@ -191,6 +196,24 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 O autor pediu academia, trabalho e leitura. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
 A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava. Pontos livres em destreza aceleram o ataque de qualquer classe (confirmado pelo autor em 25/12/2026).
+
+#### Afazeres de quem não trabalha
+
+Em 27/12/2026, por voz, o autor perguntou se não trabalhar limita o jogo. Limitava: quem não marca trabalho, busca de emprego, casa nem estudo, como um aposentado, tinha por semana umas 40 moedas, 150 XP e cinco tochas a menos que quem trabalha de segunda a sexta. Ele aprovou criar atividades próprias para esse perfil. O resto é sugestão do Claude:
+
+- Aparecem no formulário para quem marca "Aposentado" ou "Não trabalho no momento", que é uma opção nova. São opcionais, e cabem até dois, como os empregos.
+- Cada um rende o mesmo que um dia de trabalho. O primeiro já vem com segunda, quarta e sexta, e o segundo, com terça e quinta: os dois juntos igualam um emprego.
+- Há dois para cada atributo, para ninguém ficar preso a um jeito de montar o herói. Quem não acha o seu escreve e diz o que ele exige.
+- Eles contam como trabalho para o boss: ele vem na folga.
+
+| Atributo | Afazeres |
+|---|---|
+| Força | Horta ou jardim, consertos em casa |
+| Destreza e inteligência | Artesanato ou costura, tocar um instrumento |
+| Estamina | Netos ou família, trabalho voluntário |
+| Inteligência | Escrever ou desenhar, xadrez ou cartas |
+
+As mãos dão 1 de cada porque a destreza é o atributo que mais rende na luta: com 2 de destreza todo dia, o aposentado passaria de quem trabalha. Em um ano simulado, com 70% da rotina, ele vence o boss de 68% a 89% das vezes, conforme a classe e o afazer. Quem trabalha em escritório e tem os mesmos treinos, de 61% a 87%.
 
 #### Monstros medievais, com a vida real só nas pistas
 
@@ -206,6 +229,10 @@ Decisão do autor em 26/12/2026. Os monstros e os bosses eram coisas da vida rea
 | Gárgula | Uma pena de escrever como lança, e livros de contas no cinto |
 | Mímico | As cartas lacradas nos dentes e as chaves que não abrem nada |
 | Bruxa do Pântano | A vassoura, o caldeirão que espuma e o avental |
+| Mandrágora | O vaso quebrado que ela veste, as flores e o forcado |
+| Aranha da Cripta | A barriga é um novelo, e as patas da frente, agulhas |
+| Troll da Ponte | O filhote no cesto das costas e a clava com guizos de chocalho |
+| Rei Esquecido | A cruz na coroa, o manto xadrez, a base de peça de tabuleiro e o peão na mão |
 | Necromante | As velas derretendo na coroa e o livro aberto |
 | Serpente Anciã | O desenho de óculos no capelo e o livro que ela guarda |
 | Carniçal | O guardanapo, o cutelo e o pernil |
@@ -241,6 +268,10 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 18 bases de vida, 
 | Morto Errante | 100% | 125% | 80% |
 | Mímico | 150% | 70% | 90% |
 | Bruxa do Pântano | 85% | 100% | 115% |
+| Mandrágora | 125% | 95% | 80% |
+| Aranha da Cripta | 90% | 85% | 125% |
+| Troll da Ponte | 140% | 105% | 70% |
+| Rei Esquecido | 100% | 115% | 90% |
 | Campeão Caído | 90% | 95% | 130% |
 | Necromante | 110% | 115% | 100% |
 | Serpente Anciã | 105% | 120% | 75% |
@@ -290,7 +321,7 @@ A força é em relação ao monstro comum do nível do herói, na profundidade 1
 
 Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pessoa, difícil, mas possível. É o único que pode derrotar o herói. O plano foi aprovado em 25/12/2026, menos a ideia de o boss perder vida conforme as atividades: ele começa sempre com a vida cheia, e "os atributos que a pessoa ganha durante a semana já deviam ser o suficiente". Os números e a regra do nível são sugestão do Claude.
 
-- **Quando vem:** no primeiro dia da folga, que é a maior sequência de dias da semana sem trabalho nem estudo. No empate, vale a que tem o domingo. Fica até a folga acabar, por no máximo cinco dias. Sem trabalho nem estudo, valem os treinos. Sem folga nenhuma, vem no domingo.
+- **Quando vem:** no primeiro dia da folga, que é a maior sequência de dias da semana sem trabalho, afazer nem estudo. No empate, vale a que tem o domingo. Fica até a folga acabar, por no máximo cinco dias. Sem trabalho nem estudo, valem os treinos. Sem folga nenhuma, vem no domingo.
 - **Com dias que variam,** vem no dia seguinte ao último registro de trabalho e estudo da semana, de quinta em diante, ou no domingo, e fica até o domingo acabar.
 - Quem respondeu o formulário há menos de três dias espera a próxima folga.
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
@@ -489,6 +520,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
+- Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar. Falta também decidir se quem procura emprego ou cuida da casa, que hoje só ganha estamina, pode escolher afazeres.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.

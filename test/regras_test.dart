@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -200,6 +201,94 @@ void main() {
     );
     expect(as(DateTime(2026, 12, 24, 23, 59)).situacao, Situacao.feita);
     expect(as(DateTime(2026, 12, 25, 0, 1)).situacao, Situacao.aberta);
+  });
+
+  test('quem não trabalha tem afazeres, que rendem como um emprego', () {
+    Rotina de(
+      Ocupacao o, {
+      List<Pratica> trabalho = const [],
+      List<Pratica> afazeres = const [],
+    }) => Rotina(
+      desde: dia(0),
+      ocupacao: o,
+      empregos: trabalho,
+      afazeres: afazeres,
+    );
+    int naSemana(Rotina r, int Function(Atividade) rende) => r.tarefas.fold(
+      0,
+      (soma, t) => soma + rende(t.atividade) * t.agenda.porSemana,
+    );
+    final escritorio = de(
+      Ocupacao.trabalho,
+      trabalho: const [
+        (
+          nome: 'Tecnologia',
+          atributo: Atributo.inteligencia,
+          agenda: Agenda(diasUteis),
+        ),
+      ],
+    );
+    final aposentado = de(
+      Ocupacao.aposentado,
+      afazeres: const [
+        (
+          nome: 'Tocar um instrumento',
+          atributo: Atributo.destreza,
+          agenda: Agenda({1, 3, 5}),
+        ),
+        (
+          nome: 'Trabalho voluntário',
+          atributo: Atributo.estamina,
+          agenda: Agenda({2, 4}),
+        ),
+      ],
+    );
+    expect(
+      naSemana(aposentado, (a) => a.xp),
+      naSemana(escritorio, (a) => a.xp),
+    );
+    expect(
+      naSemana(aposentado, (a) => a.moedas),
+      naSemana(escritorio, (a) => a.moedas),
+    );
+    // Um não fecha o dia do outro.
+    final [musica, voluntario] = aposentado.tarefas;
+    final p = const Progresso([]).comRegistro(musica, dia(0));
+    expect(
+      Semana(musica, p.registros, dia(0), dia(0)).situacao,
+      Situacao.feita,
+    );
+    expect(
+      Semana(voluntario, p.registros, dia(0), dia(1)).situacao,
+      Situacao.aberta,
+    );
+    expect(p.valor(Atributo.destreza), Progresso.valorInicial + 1);
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 1);
+    // Cada atributo tem o seu monstro, e nenhum deles é o de um trabalho.
+    final monstros = {
+      for (final a in Atributo.values)
+        Tarefa(
+          atividade: Atividade.afazer,
+          atributo: a,
+          agenda: const Agenda({1}),
+        ).monstro,
+    };
+    expect(monstros, {
+      Monstro.mandragora,
+      Monstro.aranha,
+      Monstro.rei,
+      Monstro.troll,
+    });
+    for (final a in Atributo.values) {
+      expect(afazeres.values.any((g) => g.$1 == a), isTrue);
+    }
+    // A rotina é salva com eles, e a de antes deles ainda abre.
+    final json = aposentado.paraJson();
+    Rotina ler() =>
+        Rotina.deJson(jsonDecode(jsonEncode(json)) as Map<String, dynamic>);
+    expect(ler().tarefas.map((t) => t.id), aposentado.tarefas.map((t) => t.id));
+    json.remove('afazeres');
+    expect(ler().tarefas, isEmpty);
   });
 
   test('dois empregos são lutas separadas, cada uma com o seu atributo', () {
@@ -1642,6 +1731,94 @@ void main() {
     expect(tarefas[0].agenda.dias, {1, 2, 3, 4});
     expect(tarefas[1].atributo, Atributo.inteligencia);
     expect(tarefas[2].agenda.vezes, 3);
+  });
+
+  testWidgets('quem se aposentou escolhe até dois afazeres', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Rotina? pronta;
+    Widget formulario(Rotina? atual) => MaterialApp(
+      home: Scaffold(
+        body: Formulario(
+          key: ValueKey(atual),
+          atual: atual,
+          jaJoga: false,
+          agora: dia(0),
+          aoTerminar: (r) => pronta = r,
+          aoCancelar: () {},
+          aoMudarDePasso: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpWidget(formulario(null));
+    Future<void> tocar(String rotulo) async {
+      final alvo = find.bySemanticsLabel(rotulo).last;
+      await tester.ensureVisible(alvo);
+      await tester.pumpAndSettle();
+      await tester.tap(alvo);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> escolher(String campo, String opcao) async {
+      await tocar(campo);
+      await tester.scrollUntilVisible(
+        find.text(opcao),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(opcao).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tocar('Começar');
+    await escolher('Trabalho principal: escolha na lista', 'Aposentado');
+    await escolher('Afazer: escolha na lista', 'Tocar um instrumento');
+    await escolher(
+      'Adicionar outro afazer: escolha na lista',
+      'Outro, quero escrever',
+    );
+    // Com dois, não cabe mais nenhum.
+    expect(find.text('Adicionar outro afazer'), findsNothing);
+    await tocar('Continuar');
+    // Falta escrever e dizer o que ele exige.
+    expect(find.text('O que ocupa os seus dias?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Passear com os cães');
+    await tester.pumpAndSettle();
+    await tocar('Fôlego: em pé, na rua ou com gente');
+    await tocar('Continuar');
+    await tocar('Não treino');
+    await tocar('Continuar');
+    await tocar('Não pratico esporte');
+    await tocar('Continuar');
+    await tocar('Não estou estudando');
+    await tocar('Continuar');
+    await tocar('Ver minhas batalhas');
+    await tocar('Entrar no refúgio');
+    expect(pronta!.tarefas.map((t) => (t.nome, t.atributo, t.monstro)), [
+      ('Tocar um instrumento', Atributo.destreza, Monstro.aranha),
+      ('Passear com os cães', Atributo.estamina, Monstro.troll),
+    ]);
+    expect(pronta!.tarefas.map((t) => t.agenda.dias), [
+      {1, 3, 5},
+      {2, 4},
+    ]);
+
+    // Ao rever, as respostas voltam. Quem passa a trabalhar deixa os afazeres.
+    final antes = pronta!;
+    await tester.pumpWidget(formulario(antes));
+    expect(find.text('Tocar um instrumento'), findsOneWidget);
+    expect(find.text('Passear com os cães'), findsOneWidget);
+    await escolher('Trabalho principal: Aposentado', 'Construção civil');
+    expect(find.text('O que ocupa os seus dias?'), findsNothing);
+    for (var i = 0; i < 4; i++) {
+      await tocar('Continuar');
+    }
+    await tocar('Ver minhas batalhas');
+    await tocar('Entrar no refúgio');
+    expect(pronta!.tarefas.map((t) => t.nome), ['Trabalhar']);
   });
 
   testWidgets('a tela inicial cabe em qualquer celular e começa com um toque', (

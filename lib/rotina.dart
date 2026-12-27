@@ -57,11 +57,16 @@ enum Ocupacao {
   desempregado('Desempregado'),
   casa('Cuido da casa ou da família'),
   estudante('Só estudo'),
-  aposentado('Aposentado');
+  aposentado('Aposentado'),
+  livre('Não trabalho no momento');
 
   const Ocupacao(this.nome);
 
   final String nome;
+
+  /// Quem não trabalha, não procura emprego nem cuida da casa conta o que ocupa
+  /// os seus dias.
+  bool get temAfazeres => this == aposentado || this == livre;
 }
 
 enum Treino {
@@ -140,6 +145,32 @@ Atributo? atributoDaProfissao(String nome) {
   return null;
 }
 
+/// O que ocupa os dias de quem não trabalha. Cada atributo tem os seus, para
+/// ninguém ficar preso a um jeito de montar o herói.
+const afazeres = {
+  'Força do corpo': (Atributo.forca, ['Horta ou jardim', 'Consertos em casa']),
+  'Habilidade das mãos': (
+    Atributo.destreza,
+    ['Artesanato ou costura', 'Tocar um instrumento'],
+  ),
+  'Fôlego: na rua ou com gente': (
+    Atributo.estamina,
+    ['Netos ou família', 'Trabalho voluntário'],
+  ),
+  'A cabeça': (
+    Atributo.inteligencia,
+    ['Escrever ou desenhar', 'Xadrez ou cartas'],
+  ),
+};
+
+/// Atributo do afazer, ou nulo se ele não está na lista.
+Atributo? atributoDoAfazer(String nome) {
+  for (final (atributo, nomes) in afazeres.values) {
+    if (nomes.contains(nome)) return atributo;
+  }
+  return null;
+}
+
 const esportes = {
   'Artes marciais': Atributo.forca,
   'Basquete': Atributo.destreza,
@@ -159,7 +190,7 @@ Atributo? atributoDoEsporte(String nome) => esportes[nome];
 
 const habitos = [Atividade.leitura, Atividade.alimentacao, Atividade.sono];
 
-/// Um emprego ou um esporte, com o atributo que ele fortalece.
+/// Um emprego, um afazer ou um esporte, com o atributo que ele fortalece.
 typedef Pratica = ({String nome, Atributo atributo, Agenda agenda});
 
 /// As respostas do formulário inicial, de onde sai o que dá para registrar.
@@ -168,6 +199,7 @@ class Rotina {
     required this.desde,
     required this.ocupacao,
     this.empregos = const [],
+    this.afazeres = const [],
     this.treino = Treino.nenhum,
     this.agendaDoTreino,
     this.esportes = const [],
@@ -182,6 +214,10 @@ class Rotina {
 
   /// Vazio, um ou dois.
   final List<Pratica> empregos;
+
+  /// Só de quem não trabalha: até [maximoDeAfazeres], como os empregos.
+  final List<Pratica> afazeres;
+  static const maximoDeAfazeres = 2;
   final Treino treino;
   final Agenda? agendaDoTreino;
   final List<Pratica> esportes;
@@ -193,6 +229,7 @@ class Rotina {
     desde: dia,
     ocupacao: ocupacao,
     empregos: empregos,
+    afazeres: afazeres,
     treino: treino,
     agendaDoTreino: agendaDoTreino,
     esportes: esportes,
@@ -238,6 +275,14 @@ class Rotina {
         Tarefa(atividade: Atividade.procura, agenda: const Agenda(diasUteis)),
       if (ocupacao == Ocupacao.casa)
         Tarefa(atividade: Atividade.casa, agenda: const Agenda(todosOsDias)),
+      for (final a in afazeres)
+        Tarefa(
+          id: '${Atividade.afazer.name}:${a.nome}',
+          atividade: Atividade.afazer,
+          nome: a.nome,
+          atributo: a.atributo,
+          agenda: a.agenda,
+        ),
       if (treino.atividade case final atividade?)
         Tarefa(atividade: atividade, agenda: agendaDoTreino!),
       for (final e in esportes)
@@ -273,6 +318,7 @@ class Rotina {
       'desde': desde.toIso8601String(),
       'ocupacao': ocupacao.name,
       'empregos': lista(empregos),
+      'afazeres': lista(afazeres),
       'treino': treino.name,
       'agendaDoTreino': agendaDoTreino?.paraJson(),
       'esportes': lista(esportes),
@@ -286,7 +332,8 @@ class Rotina {
 
   static Rotina deJson(Map<String, dynamic> json) {
     List<Pratica> lista(String chave) => [
-      for (final p in json[chave] as List)
+      // Os afazeres não existem nas rotinas mais antigas.
+      for (final p in json[chave] as List? ?? const [])
         (
           nome: p['nome'] as String,
           atributo: Atributo.values.byName(p['atributo'] as String),
@@ -298,6 +345,7 @@ class Rotina {
       desde: DateTime.parse(json['desde'] as String),
       ocupacao: Ocupacao.values.byName(json['ocupacao'] as String),
       empregos: lista('empregos'),
+      afazeres: lista('afazeres'),
       treino: Treino.values.byName(json['treino'] as String),
       agendaDoTreino: agenda == null ? null : Agenda.deJson(agenda),
       esportes: [
@@ -339,18 +387,19 @@ class Tarefa {
   final Atividade atividade;
   final Agenda agenda;
 
-  /// Só quando depende da pessoa, como no trabalho e no esporte.
+  /// Só quando depende da pessoa, como no trabalho, no afazer e no esporte.
   final Atributo? atributo;
 
   Map<Atributo, int> get pontos => atividade.pontosEm(atributo);
 
-  Monstro get monstro => atividade != Atividade.trabalho
-      ? atividade.monstro
-      : switch (atributo) {
-          Atributo.forca => Monstro.golem,
-          Atributo.estamina => Monstro.andarilho,
-          _ => Monstro.gargula,
-        };
+  Monstro get monstro => switch ((atividade, atributo)) {
+    (Atividade.trabalho, Atributo.forca) => Monstro.golem,
+    (Atividade.trabalho, Atributo.estamina) => Monstro.andarilho,
+    (Atividade.afazer, Atributo.forca) => Monstro.mandragora,
+    (Atividade.afazer, Atributo.destreza) => Monstro.aranha,
+    (Atividade.afazer, Atributo.inteligencia) => Monstro.rei,
+    _ => atividade.monstro,
+  };
 
   /// Com dias que variam, quantos dias seguidos dá para registrar antes de um
   /// descanso. Assim ninguém gasta os treinos da semana logo no começo.

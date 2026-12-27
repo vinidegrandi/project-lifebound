@@ -709,6 +709,10 @@ class Arena extends Cena {
     Monstro.carnical: (Efeito.mastigar, .8),
     Monstro.alma: (Efeito.fantasma, 1.2),
     Monstro.carcereiro: (Efeito.rugido, .6),
+    Monstro.mandragora: (Efeito.fantasma, 1.5),
+    Monstro.aranha: (Efeito.gosma, 1.5),
+    Monstro.troll: (Efeito.rugido, .75),
+    Monstro.rei: (Efeito.sino, .8),
   };
 }
 

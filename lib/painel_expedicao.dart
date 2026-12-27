@@ -109,6 +109,9 @@ class _VaoState extends State<_Vao> {
           switch (monstro) {
             // As velas da coroa sobem bem acima do rosto.
             Monstro.necromante => 8,
+            // A coroa também, e a cabeça da aranha fica bem abaixo do novelo.
+            Monstro.rei => 10,
+            Monstro.aranha => 27,
             _ => 0,
           },
       56,
