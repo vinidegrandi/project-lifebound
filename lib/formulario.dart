@@ -594,7 +594,11 @@ class _FormularioState extends State<Formulario> {
 
   List<Widget> _perguntaDoEstudo() => [
     _titulo('Você estuda?'),
-    Text('Estudar rende 50% mais XP.\nPode marcar mais de um.', style: _texto),
+    Text(
+      'Estudar rende um pouco mais que trabalhar. Pode marcar mais de um, mas '
+      'só o primeiro estudo do dia rende tudo. Os outros rendem metade.',
+      style: _texto,
+    ),
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -632,8 +636,8 @@ class _FormularioState extends State<Formulario> {
     _titulo('O que mais você quer cultivar?'),
     Text(
       _podeSeguir
-          ? 'Opcional. Cada hábito vale uma vez por dia.'
-          : 'Marque pelo menos um, para o seu herói ter com o que lutar.',
+          ? 'Opcional. Escolha um só, que vale uma vez por dia.'
+          : 'Escolha um, para o seu herói ter com o que lutar.',
       style: _texto,
     ),
     Column(
@@ -643,11 +647,17 @@ class _FormularioState extends State<Formulario> {
           _Opcao(
             texto: h.nome,
             marcada: _habitos.contains(h),
-            varias: true,
             aoTocar: () => setState(
-              () => _habitos.contains(h) ? _habitos.remove(h) : _habitos.add(h),
+              () => _habitos
+                ..clear()
+                ..add(h),
             ),
           ),
+        _Opcao(
+          texto: 'Nenhum por enquanto',
+          marcada: _habitos.isEmpty,
+          aoTocar: () => setState(_habitos.clear),
+        ),
       ],
     ),
   ];

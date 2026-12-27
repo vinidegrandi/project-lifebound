@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'atividades.dart';
 import 'progresso.dart';
 
@@ -242,11 +244,19 @@ class Rotina {
   final Agenda? agendaDoTreino;
   final List<Pratica> esportes;
   final Map<Estudo, Agenda> estudos;
+
+  /// Vazio ou só um. As rotinas de até 27/12/2026 podiam ter mais: ver
+  /// [Salvo.comUmHabito].
   final Set<Atividade> habitos;
 
   /// As mesmas respostas, como se a pessoa as tivesse dado em [dia].
-  Rotina comecandoEm(DateTime dia) => Rotina(
-    desde: dia,
+  Rotina comecandoEm(DateTime dia) => _com(desde: dia);
+
+  /// As mesmas respostas, com um hábito só.
+  Rotina comHabito(Atividade habito) => _com(habitos: {habito});
+
+  Rotina _com({DateTime? desde, Set<Atividade>? habitos}) => Rotina(
+    desde: desde ?? this.desde,
     ocupacao: ocupacao,
     empregos: empregos,
     afazeres: afazeres,
@@ -254,23 +264,50 @@ class Rotina {
     agendaDoTreino: agendaDoTreino,
     esportes: esportes,
     estudos: estudos,
-    habitos: habitos,
+    habitos: habitos ?? this.habitos,
   );
+
+  /// Cada tarefa e quantas vezes ela é feita numa semana sem faltas. Um estudo
+  /// que não é o primeiro do dia conta como [Tarefa.naMetade].
+  List<(Tarefa, int)> get semana {
+    final todas = tarefas;
+    final estudos = todas.where((t) => t.atividade.deEstudo);
+    final fixos = {
+      for (final t in estudos)
+        if (t.agenda.vezes == null) ...t.agenda.dias,
+    };
+    // Os que têm dias que variam ficam nos dias ainda sem estudo.
+    var inteiros = estudos.fold(
+      fixos.length,
+      (soma, t) => soma + (t.agenda.vezes ?? 0),
+    );
+    inteiros = min(7, inteiros);
+    return [
+      for (final t in todas)
+        if (!t.atividade.deEstudo) (t, t.agenda.porSemana),
+      for (final t in estudos)
+        ...() {
+          final cheios = min(inteiros, t.agenda.porSemana);
+          inteiros -= cheios;
+          return [(t, cheios), (t.naMetade, t.agenda.porSemana - cheios)];
+        }(),
+    ];
+  }
+
+  /// XP de uma semana sem faltas.
+  int get xpDaSemana =>
+      semana.fold(0, (soma, item) => soma + item.$1.atividade.xp * item.$2);
 
   /// Quantos pontos de cada atributo cada XP traz, numa semana sem faltas.
   Map<Atributo, double> get pontosPorXp {
-    final semana = tarefas;
-    final xp = semana.fold(
-      0,
-      (soma, t) => soma + t.atividade.xp * t.agenda.porSemana,
-    );
+    final xp = xpDaSemana;
     return {
       if (xp > 0)
         for (final a in Atributo.values)
           a:
               semana.fold(
                 0,
-                (soma, t) => soma + (t.pontos[a] ?? 0) * t.agenda.porSemana,
+                (soma, item) => soma + (item.$1.pontos[a] ?? 0) * item.$2,
               ) /
               xp,
     };
@@ -317,7 +354,7 @@ class Rotina {
       for (final MapEntry(key: estudo, value: agenda) in estudos.entries)
         Tarefa(
           id: '${Atividade.estudo.name}:${estudo.name}',
-          atividade: Atividade.estudo,
+          atividade: Atividade.estudoInteiro,
           nome: estudo.tarefa,
           agenda: agenda,
         ),
@@ -412,6 +449,15 @@ class Tarefa {
   final Atributo? atributo;
 
   Map<Atributo, int> get pontos => atividade.pontosEm(atributo);
+
+  /// O mesmo estudo, quando não é o primeiro do dia.
+  Tarefa get naMetade => Tarefa(
+    atividade: Atividade.estudoMetade,
+    agenda: agenda,
+    atributo: atributo,
+    id: id,
+    nome: nome,
+  );
 
   Monstro get monstro => switch ((atividade, atributo)) {
     (Atividade.trabalho, Atributo.forca) => Monstro.golem,

@@ -62,10 +62,12 @@ enum Atividade {
     moedas: 8,
     monstro: Monstro.troll,
   ),
+
+  /// Só nos registros feitos até 27/12/2026, que continuam rendendo o que
+  /// renderam. Os novos são [estudoInteiro] ou [estudoMetade].
   estudo(
     'Estudar',
     pontos: {Atributo.inteligencia: 2},
-    // Metade a mais que o trabalho e a leitura.
     xp: 45,
     moedas: 12,
     monstro: Monstro.necromante,
@@ -90,6 +92,25 @@ enum Atividade {
     xp: 20,
     moedas: 5,
     monstro: Monstro.alma,
+  ),
+
+  /// O primeiro estudo do dia.
+  estudoInteiro(
+    'Estudar',
+    pontos: {Atributo.inteligencia: 2},
+    xp: 35,
+    moedas: 9,
+    monstro: Monstro.necromante,
+  ),
+
+  /// Do segundo estudo do dia em diante. Senão, marcar vários no formulário
+  /// renderia mais que qualquer outra coisa.
+  estudoMetade(
+    'Estudar',
+    pontos: {Atributo.inteligencia: 1},
+    xp: 17,
+    moedas: 4,
+    monstro: Monstro.necromante,
   );
 
   const Atividade(
@@ -109,6 +130,9 @@ enum Atividade {
   /// Para gastar na loja.
   final int moedas;
   final Monstro monstro;
+
+  bool get deEstudo =>
+      this == estudo || this == estudoInteiro || this == estudoMetade;
 
   /// Os mesmos pontos, todos em [atributo] quando ele depende da pessoa, como
   /// no trabalho, no afazer e no esporte.

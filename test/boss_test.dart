@@ -432,7 +432,7 @@ void main() {
         trabalho: null,
         estudo: util,
         treino: const Agenda({2, 4, 6}),
-        habitos: {Atividade.sono, Atividade.alimentacao},
+        habitos: {Atividade.sono},
       ),
       rotina(
         trabalho: null,

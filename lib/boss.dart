@@ -275,7 +275,7 @@ class AgendaDoBoss {
       Atividade.procura,
       Atividade.casa,
       Atividade.afazer,
-      Atividade.estudo,
+      Atividade.estudoInteiro,
     });
     return obrigacoes.isNotEmpty
         ? obrigacoes
@@ -352,10 +352,7 @@ class AgendaDoBoss {
 }
 
 /// XP de uma semana inteira da [rotina], sem nenhuma falta.
-int xpDaSemana(Rotina rotina) => rotina.tarefas.fold(
-  0,
-  (soma, t) => soma + t.agenda.porSemana * t.atividade.xp,
-);
+int xpDaSemana(Rotina rotina) => rotina.xpDaSemana;
 
 /// A força do boss da [visita], em XP: é quanto um herói do tamanho dele teria
 /// acumulado.

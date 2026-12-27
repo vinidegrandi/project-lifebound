@@ -145,7 +145,7 @@ class Progresso {
   }
 
   /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
-  /// de 550, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
+  /// de 500, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
   /// meses.
   static int xpDoNivel(int nivel) => 150 * nivel;
 
@@ -267,11 +267,25 @@ class Progresso {
     );
   }
 
+  /// A tarefa [t] com o que ela rende [agora]: só o primeiro estudo do dia rende
+  /// tudo.
+  Tarefa comoRende(Tarefa t, DateTime agora) {
+    final outroEstudo =
+        t.atividade == Atividade.estudoInteiro &&
+        registros.any(
+          (r) =>
+              r.atividade.deEstudo &&
+              r.tarefa != t.id &&
+              diasAte(r.quando, agora) == 0,
+        );
+    return outroEstudo ? t.naMetade : t;
+  }
+
   Progresso comRegistro(Tarefa t, DateTime agora) => _com(
     registros: [
       ...registros,
       (
-        atividade: t.atividade,
+        atividade: comoRende(t, agora).atividade,
         quando: agora,
         tarefa: t.id,
         atributo: t.atributo,
@@ -431,6 +445,28 @@ class Salvo {
       rotina: inicio == null ? nova : atual,
       troca: () =>
           inicio == null || !mudou ? null : (rotina: nova, inicio: inicio),
+    );
+  }
+
+  /// Quem respondeu o formulário quando cabiam vários hábitos fica com um só a
+  /// partir da próxima segunda-feira: o que mais registrou. Até lá, nada muda, e
+  /// dá para escolher outro em "Minha rotina". O que já foi ganho continua.
+  Salvo comUmHabito(DateTime agora) {
+    final atual = rotinaEm(agora);
+    if (atual == null) return this;
+    final (rotina: ultima, :inicio) = switch (troca) {
+      final troca? when agora.isBefore(troca.inicio) => troca,
+      _ => (rotina: atual, inicio: proximaSegunda(agora)),
+    };
+    if (ultima.habitos.length <= 1) return this;
+    int vezes(Atividade h) =>
+        progresso.registros.where((r) => r.atividade == h).length;
+    final preferido = ultima.habitos.reduce(
+      (a, b) => vezes(b) > vezes(a) ? b : a,
+    );
+    return com(
+      rotina: atual,
+      troca: () => (rotina: ultima.comHabito(preferido), inicio: inicio),
     );
   }
 

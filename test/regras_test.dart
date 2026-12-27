@@ -537,6 +537,135 @@ void main() {
     );
   });
 
+  test('só o primeiro estudo do dia rende tudo', () {
+    const util = Agenda(diasUteis);
+    Rotina de(Map<Estudo, Agenda> estudos) =>
+        Rotina(desde: dia(0), ocupacao: Ocupacao.estudante, estudos: estudos);
+    final rotina = de(const {
+      Estudo.faculdade: util,
+      Estudo.lingua: util,
+      Estudo.curso: util,
+    });
+    final [faculdade, lingua, curso] = rotina.tarefas;
+    var p = const Progresso([]).comRegistro(lingua, dia(0));
+    expect((p.xpTotal, p.moedas), (35, 9));
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 2);
+    // Os outros já aparecem valendo metade, com a mesma tarefa e o mesmo monstro.
+    final segundo = p.comoRende(faculdade, dia(0));
+    expect((segundo.id, segundo.nome), (faculdade.id, faculdade.nome));
+    expect(segundo.monstro, Monstro.necromante);
+    expect(segundo.atividade.xp, 17);
+    p = p.comRegistro(segundo, dia(0)).comRegistro(curso, dia(0));
+    expect((p.xpTotal, p.moedas), (69, 17));
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 4);
+    expect(
+      Semana(faculdade, p.registros, dia(0), dia(0)).situacao,
+      Situacao.feita,
+    );
+    // No dia seguinte, o primeiro volta a render tudo.
+    p = p.comRegistro(faculdade, dia(1));
+    expect(p.xpTotal, 104);
+    // A força do boss conta a mesma semana.
+    expect(rotina.xpDaSemana, 5 * 69);
+    expect(de(const {Estudo.curso: util}).xpDaSemana, 5 * 35);
+    expect(
+      de(const {
+        Estudo.curso: Agenda({1, 2}),
+        Estudo.lingua: Agenda({2, 3}),
+      }).xpDaSemana,
+      3 * 35 + 17,
+    );
+    expect(
+      de(const {
+        Estudo.curso: util,
+        Estudo.lingua: Agenda({1}, vezes: 4),
+      }).xpDaSemana,
+      7 * 35 + 2 * 17,
+    );
+  });
+
+  test('o estudo de antes continua rendendo o que rendeu', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    Future<Progresso> lido() async => (await Salvo.carregar()).progresso;
+    // Como o jogo gravava até 27/12/2026.
+    await SharedPreferencesAsync().setString(
+      'lifebound.v1',
+      jsonEncode({
+        'registros': [
+          for (final t in ['lingua', 'curso'])
+            {
+              'atividade': 'estudo',
+              'quando': dia(0).toIso8601String(),
+              'tarefa': 'estudo:$t',
+            },
+        ],
+        'diasPulados': 0,
+      }),
+    );
+    var p = await lido();
+    expect((p.xpTotal, p.moedas), (90, 24));
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 4);
+    // Um novo, no mesmo dia, já não é o primeiro.
+    final faculdade = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.estudante,
+      estudos: const {Estudo.faculdade: Agenda(diasUteis)},
+    ).tarefas.single;
+    p = p.comRegistro(faculdade, dia(0)).comRegistro(faculdade, dia(1));
+    await Salvo(progresso: p).salvar();
+    expect((await lido()).xpTotal, 90 + 17 + 35);
+  });
+
+  test('quem tinha vários hábitos fica com um na segunda-feira', () {
+    // A quinta-feira de uma semana que já começou.
+    final hoje = dia(3);
+    Rotina de(Set<Atividade> habitos) => Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.trabalho,
+      empregos: const [
+        (nome: 'Luthier', atributo: Atributo.forca, agenda: Agenda(diasUteis)),
+      ],
+      habitos: habitos,
+    );
+    Tarefa habito(Atividade a) => tarefa(a);
+    final tres = de(habitos.toSet());
+    final p = const Progresso([])
+        .comRegistro(habito(Atividade.leitura), dia(0))
+        .comRegistro(habito(Atividade.sono), dia(0))
+        .comRegistro(habito(Atividade.sono), dia(1));
+    final antes = Salvo(progresso: p, rotina: tres);
+    final s = antes.comUmHabito(hoje);
+    // Nesta semana nada muda, e o que já foi ganho continua.
+    expect(s.rotinaEm(hoje)!.habitos, habitos.toSet());
+    expect(s.progresso.xpTotal, p.xpTotal);
+    final segunda = proximaSegunda(hoje);
+    expect(s.troca!.inicio, segunda);
+    // Fica o que a pessoa mais registrou, com o resto da rotina igual.
+    expect(s.rotinaEm(segunda)!.habitos, {Atividade.sono});
+    expect(s.rotinaEm(segunda)!.empregos, tres.empregos);
+    // Abrir o jogo de novo não adia nem repete a troca.
+    expect(s.comUmHabito(dia(4)).troca, s.troca);
+    expect(s.comUmHabito(segunda).troca, s.troca);
+    // Ela pode escolher outro antes disso.
+    final outra = s.comRotina(de({Atividade.leitura}), hoje);
+    expect(outra.comUmHabito(segunda).rotinaEm(segunda)!.habitos, {
+      Atividade.leitura,
+    });
+    // Uma troca marcada antes, com vários, também fica com um, na mesma data.
+    final marcada = Salvo(
+      progresso: p,
+      rotina: de(const {}),
+      troca: (rotina: tres, inicio: segunda),
+    ).comUmHabito(hoje);
+    expect(marcada.rotinaEm(hoje)!.habitos, isEmpty);
+    expect(marcada.troca!.inicio, segunda);
+    expect(marcada.troca!.rotina.habitos, {Atividade.sono});
+    // Quem só tem um, ou ainda não respondeu, não ganha troca nenhuma.
+    expect(Salvo(rotina: de({Atividade.sono})).comUmHabito(hoje).troca, isNull);
+    expect(const Salvo().comUmHabito(hoje).rotina, isNull);
+  });
+
   test('o que foi salvo volta igual', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -1759,6 +1888,8 @@ void main() {
     await tocar('Continuar');
     await tocar('Outra língua');
     await tocar('Continuar');
+    // Só cabe um hábito: vale o último tocado.
+    await tocar('Ler um livro');
     await tocar('Dormir bem');
     await tocar('Ver minhas batalhas');
     expect(pronta, isNull);

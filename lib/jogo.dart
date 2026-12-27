@@ -78,7 +78,7 @@ class Jogo extends StatefulWidget {
 }
 
 class _JogoState extends State<Jogo> with WidgetsBindingObserver {
-  late Salvo _salvo = _semExpedicaoAntiga(widget.salvo);
+  late Salvo _salvo = _emDia(widget.salvo);
 
   /// O que a barra mostra. Só alcança o salvo quando o monstro cai.
   late Progresso _visivel = _salvo.progresso;
@@ -143,6 +143,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // A troca tem data marcada. Sem salvar, ela seria adiada a cada abertura.
+    if (_salvo.troca != widget.salvo.troca) unawaited(_salvo.salvar());
     Som.jogo
       ..ligar(_salvo.som)
       ..preparar()
@@ -204,6 +206,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       tempoDoJogo(DateTime.now(), pulados: s.diasPulados),
     ),
   );
+
+  /// O que foi salvo, já com as regras de hoje.
+  static Salvo _emDia(Salvo s) =>
+      _semExpedicaoAntiga(s)
+          .comUmHabito(tempoDoJogo(DateTime.now(), pulados: s.diasPulados));
 
   void _encerrarExpedicaoAntiga() {
     if (!_salvo.progresso.jornadas.any((j) => j.fim == null)) return;
@@ -351,7 +358,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   });
 
   Semana _semana(Tarefa t) => Semana(
-    t,
+    _salvo.progresso.comoRende(t, _agora),
     _salvo.progresso.registros,
     _rotina.desde,
     _agora,
@@ -509,9 +516,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       outro = outro.semDiasPulados(DateTime.now());
     }
     _daOutraVersao = atual;
-    final novo = _semExpedicaoAntiga(
-      outro.com(som: atual.som, rapido: atual.rapido),
-    );
+    final novo = _emDia(outro.com(som: atual.som, rapido: atual.rapido));
     _visivel = novo.progresso;
     _guardar(novo);
     setState(() {

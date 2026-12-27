@@ -130,7 +130,9 @@ List<String> desenhoDaTarefa(Tarefa t) => switch (t.atividade) {
     Atributo.inteligencia => Desenhos.peao,
     _ => Desenhos.coracao,
   },
-  Atividade.estudo => Desenhos.capelo,
+  Atividade.estudo ||
+  Atividade.estudoInteiro ||
+  Atividade.estudoMetade => Desenhos.capelo,
   Atividade.leitura => Desenhos.livro,
   Atividade.alimentacao => Desenhos.maca,
   Atividade.sono => Desenhos.lua,

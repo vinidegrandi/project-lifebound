@@ -160,8 +160,8 @@ Pedido do autor em 24/12/2026. É obrigatório ao abrir o jogo, também para que
    - Quem é aposentado ou marca "Não trabalho no momento" conta o que ocupa os seus dias: ver "Afazeres de quem não trabalha".
 2. **Treino:** musculação, cardio ou misto.
 3. **Esporte:** lista, com a opção de escrever.
-4. **Estudo:** escola, faculdade, outra língua, curso ou concurso. Rende 50% mais XP.
-5. **Hábitos, opcional:** ler, comer bem e dormir bem.
+4. **Estudo:** escola, faculdade, outra língua, curso ou concurso. Rende um pouco mais que o trabalho, e só o primeiro do dia rende tudo.
+5. **Hábito, opcional:** ler, comer bem ou dormir bem. Só um (pedido do autor em 27/12/2026, que achou os três "muito").
 
 A semana da pessoa (proposta do Claude, a pedido do autor):
 
@@ -188,7 +188,8 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Afazer das mãos | 1 de destreza e 1 de inteligência | 30 | 8 | Aranha da Cripta |
 | Afazer de fôlego | 2 de estamina | 30 | 8 | Troll da Ponte |
 | Afazer da cabeça | 2 de inteligência | 30 | 8 | Rei Esquecido |
-| Estudar | 2 de inteligência | 45 | 12 | Necromante |
+| Estudar, o primeiro do dia | 2 de inteligência | 35 | 9 | Necromante |
+| Estudar, do segundo em diante | 1 de inteligência | 17 | 4 | Necromante |
 | Ler um livro | 2 de inteligência | 30 | 8 | Serpente Anciã |
 | Comer bem | 1 de força | 20 | 5 | Carniçal |
 | Dormir bem | 1 de inteligência | 20 | 5 | Alma Penada |
@@ -196,6 +197,11 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 O autor pediu academia, trabalho e leitura. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
 A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava. Pontos livres em destreza aceleram o ataque de qualquer classe (confirmado pelo autor em 25/12/2026).
+
+**Estudo e hábitos rendem menos desde 27/12/2026.** O estudo dava 45 XP e 12 moedas, e o autor achou 50% a mais "muita coisa". Pior era a soma: três estudos no mesmo dia rendiam 135 XP. Agora rendem 69. Os números são sugestão do Claude, aceita pelo autor, e a metade é arredondada para baixo.
+
+- Os estudos já registrados continuam valendo 45 XP, 12 moedas e 2 pontos: o que foi ganho fica.
+- Quem tinha mais de um hábito fica com todos até o fim da semana. Na segunda-feira, sobra o que a pessoa mais registrou, e antes disso ela pode escolher outro em "Minha rotina" (sugestão do Claude).
 
 #### Afazeres de quem não trabalha
 
@@ -318,7 +324,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 A força é em relação ao monstro comum do nível do herói, na profundidade 1. O Carcereiro tem 170% da vida de um monstro comum e ataca a 75% da velocidade. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
 
 - No primeiro mês, quem escolhe com atenção vence um pouco mais da metade das vezes ou, com poucas expedições por semana, perto de 80%. Depois, a profundidade leva todo mundo para perto da metade. Quem abre portas ao acaso vence bem menos.
-- Uma expedição rende em média 13 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar a loja inteira leva 33 semanas no primeiro caso e 23 no segundo.
+- Uma expedição rende em média 13 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar a loja inteira leva 33 semanas no primeiro caso e 23 no segundo. Essas contas são de antes de o estudo e os hábitos renderem menos.
 - **As expedições antigas continuam valendo:** a que ficou pela metade, de cinco salas, segue da mesma sala na masmorra maior.
 
 ### Boss semanal
@@ -374,7 +380,7 @@ Pedido do autor em 26/12/2026: os troféus saem do refúgio, onde não ficavam b
 
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
-- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam umas 13 por tocha gasta.
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 130, e vencer o boss, mais 50. As expedições somam umas 13 por tocha gasta.
 - **Loja:** fica no santuário. É uma vitrine com todos os itens da peça escolhida, cada um com o preço e uma gema na cor da raridade. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
@@ -524,6 +530,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
+- Com um hábito só, ler é sempre a melhor escolha: rende 30 XP, 8 moedas e 2 pontos, contra 20, 5 e 1 de comer ou dormir bem. Igualar os três?
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
