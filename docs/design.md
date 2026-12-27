@@ -352,7 +352,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 
 **Requisitos** (pedido do autor em 27/12/2026): cada arma e cada roupa pede um tanto de um atributo, como no Dark Souls, e em troca toda classe pode usar todas. A ideia é diversificar: um mago de machado é possível, mas precisa dos pontos para isso. Os números são sugestão do Claude:
 
-- Machados e espadas pedem força. Adagas, arcos e katanas, destreza. Cajados, inteligência.
+- Espadas, maças, machados e marretas pedem força. Adagas, arcos e katanas, destreza. Cajados, inteligência.
 - As roupas pedem força, conforme o peso: as pesadas (armaduras de metal), 80% do que pede uma arma do mesmo nível, as médias, 50%, e as leves (mantos e tecidos), 20%.
 - As da própria classe pedem metade, e as iniciais dela, nada.
 

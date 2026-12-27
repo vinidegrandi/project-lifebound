@@ -107,7 +107,7 @@ enum Condicao {
 /// O [atributo] é o que cada tipo pede para ser usado.
 enum TipoDeArma {
   /// Uma mão, com o escudo na outra.
-  espada('Espadas', Atributo.forca, alcance: false),
+  espada('Espadas e maças', Atributo.forca, alcance: false),
   adaga('Adagas', Atributo.destreza, alcance: false, jeito: 30, semJeito: -12),
   cajado(
     'Cajados',
@@ -118,7 +118,7 @@ enum TipoDeArma {
   ),
 
   /// Duas mãos.
-  machado('Machados', Atributo.forca, alcance: false),
+  machado('Machados e marretas', Atributo.forca, alcance: false),
   arco('Arcos', Atributo.destreza, alcance: true),
 
   /// Duas mãos, menos no saque, quando a outra segura a bainha.
