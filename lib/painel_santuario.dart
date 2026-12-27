@@ -2,11 +2,8 @@ import 'package:flame/components.dart' show SpriteAnimationData, Vector2;
 import 'package:flame/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'avatar.dart';
-import 'avatar_arte.dart';
 import 'cena.dart';
 import 'expedicao.dart';
-import 'miniatura.dart';
 import 'rotina.dart';
 import 'visual.dart';
 
@@ -26,11 +23,11 @@ String recadoDoDia(List<Semana> semanas, {bool masmorra = false}) {
   };
 }
 
-/// Os botões do refúgio: lutar em destaque, a lojinha e o que é do herói.
+/// Só o que a pessoa usa todo dia: lutar, a expedição e a lojinha. O resto fica
+/// no menu, em painel_menu.dart.
 class PainelSantuario extends StatelessWidget {
   const PainelSantuario({
     super.key,
-    required this.avatar,
     required this.pontosLivres,
     required this.recado,
     required this.temLuta,
@@ -38,14 +35,12 @@ class PainelSantuario extends StatelessWidget {
     required this.aoLutar,
     required this.aoAbrirExpedicao,
     required this.aoAbrirLoja,
-    required this.aoAbrirAtributos,
-    required this.aoAbrirHeroi,
-    required this.aoAbrirRotina,
+    required this.aoAbrirMenu,
   });
 
-  static const altura = 312.0;
+  static const altura = 240.0;
+  static const _alturaDosBotoes = 154.0;
 
-  final Avatar avatar;
   final int pontosLivres;
 
   /// Frase no alto do painel.
@@ -57,95 +52,95 @@ class PainelSantuario extends StatelessWidget {
   final VoidCallback aoLutar;
   final VoidCallback aoAbrirExpedicao;
   final VoidCallback aoAbrirLoja;
-  final VoidCallback aoAbrirAtributos;
-  final VoidCallback aoAbrirHeroi;
-  final VoidCallback aoAbrirRotina;
+  final VoidCallback aoAbrirMenu;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(
-        // Em telas estreitas a frase passa de duas linhas e encolhe.
-        child: LayoutBuilder(
-          builder: (_, espaco) => FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: espaco.maxWidth,
-              child: Text(
-                recado,
-                textAlign: TextAlign.center,
-                style: Letras.texto,
+  Widget build(BuildContext context) {
+    // O ouro fica no que a pessoa ainda tem para fazer hoje.
+    final lutar = temLuta || !expedicao.podeEntrar;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          // Em telas estreitas a frase passa de duas linhas e encolhe.
+          child: LayoutBuilder(
+            builder: (_, espaco) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: espaco.maxWidth,
+                child: Text(
+                  recado,
+                  textAlign: TextAlign.center,
+                  style: Letras.texto,
+                ),
               ),
             ),
           ),
         ),
-      ),
-      const SizedBox(height: 6),
-      Row(
-        spacing: 12,
-        children: [
-          // O ouro fica no que a pessoa ainda tem para fazer hoje.
-          Expanded(
-            child: Botao(
-              rotulo: 'Lutar',
-              desenho: Desenhos.espadas,
-              principal: temLuta || !expedicao.podeEntrar,
-              aoTocar: aoLutar,
-            ),
-          ),
-          Expanded(
-            child: Botao(
-              rotulo: 'Expedição',
-              desenho: Desenhos.chama,
-              principal: !temLuta && expedicao.podeEntrar,
-              // Na versão de teste elas não acabam.
-              selo: expedicao.podeEntrar && !expedicao.progresso.teste
-                  ? expedicao.tochas
-                  : 0,
-              descricaoDoSelo: expedicao.tochas == 1 ? 'tocha' : 'tochas',
-              aoTocar: aoAbrirExpedicao,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      Row(
-        spacing: 12,
-        children: [
-          BotaoDaLoja(aoTocar: aoAbrirLoja),
-          Expanded(
-            child: SizedBox(
-              height: BotaoDaLoja.tamanho.height,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Botao.opcao(
-                    rotulo: 'Atributos',
-                    figura: const _Figura('icone_atributos.png'),
-                    selo: pontosLivres,
-                    descricaoDoSelo: 'para distribuir',
-                    aoTocar: aoAbrirAtributos,
-                  ),
-                  Botao.opcao(
-                    rotulo: 'Meu herói',
-                    figura: _Retrato(avatar),
-                    aoTocar: aoAbrirHeroi,
-                  ),
-                  Botao.opcao(
-                    rotulo: 'Minha rotina',
-                    figura: const _Figura('icone_rotina.png'),
-                    aoTocar: aoAbrirRotina,
-                  ),
-                ],
+        const SizedBox(height: 10),
+        SizedBox(
+          height: _alturaDosBotoes,
+          child: Row(
+            spacing: 14,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              BotaoDaLoja(aoTocar: aoAbrirLoja),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Botao.opcao(
+                      rotulo: 'Lutar',
+                      figura: _Simbolo(Desenhos.espadas, noOuro: lutar),
+                      principal: lutar,
+                      aoTocar: aoLutar,
+                    ),
+                    Botao.opcao(
+                      rotulo: 'Expedição',
+                      figura: _Simbolo(Desenhos.chama, noOuro: !lutar),
+                      principal: !lutar,
+                      // Na versão de teste elas não acabam.
+                      selo: expedicao.podeEntrar && !expedicao.progresso.teste
+                          ? expedicao.tochas
+                          : 0,
+                      descricaoDoSelo: expedicao.tochas == 1
+                          ? 'tocha'
+                          : 'tochas',
+                      aoTocar: aoAbrirExpedicao,
+                    ),
+                    Botao.opcao(
+                      rotulo: 'Menu',
+                      figura: const _Simbolo(Desenhos.menu),
+                      selo: pontosLivres,
+                      descricaoDoSelo: 'pontos para distribuir',
+                      aoTocar: aoAbrirMenu,
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
-      const SizedBox(height: 14),
-    ],
+        ),
+        const SizedBox(height: 14),
+      ],
+    );
+  }
+}
+
+/// O desenho à esquerda do nome, sempre na mesma largura.
+class _Simbolo extends StatelessWidget {
+  const _Simbolo(this.desenho, {this.noOuro = false});
+
+  final List<String> desenho;
+  final bool noOuro;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 30,
+    child: Center(
+      child: Icone(desenho, cor: noOuro ? Cores.tintaNoOuro : Cores.osso),
+    ),
   );
 }
 
@@ -212,45 +207,6 @@ class _BotaoDaLojaState extends State<BotaoDaLoja> {
             ),
           ],
         ),
-      ),
-    ),
-  );
-}
-
-const _ladoDaFigura = 36.0;
-
-class _Figura extends StatelessWidget {
-  const _Figura(this.arquivo);
-
-  final String arquivo;
-
-  @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/images/$arquivo',
-    width: _ladoDaFigura,
-    height: _ladoDaFigura,
-    fit: BoxFit.fill,
-    filterQuality: FilterQuality.none,
-  );
-}
-
-/// O rosto do herói da pessoa, sem nada na cabeça.
-class _Retrato extends StatelessWidget {
-  const _Retrato(this.avatar);
-
-  final Avatar avatar;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: _ladoDaFigura,
-    child: Miniatura(
-      () => desenharDescanso(avatar, Descanso.descansar, 0),
-      chave: avatar,
-      recorte: Rect.fromLTWH(
-        46,
-        (15 - (avatar.altura.escala - 1) * 24).roundToDouble(),
-        18,
-        18,
       ),
     ),
   );

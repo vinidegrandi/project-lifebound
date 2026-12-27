@@ -36,59 +36,6 @@ String mesesDoBoss(Boss boss) {
   return '${nomes.take(nomes.length - 1).join(', ')} e ${nomes.last}';
 }
 
-/// O botão da sala, no alto do refúgio, do outro lado do boss.
-class BotaoDosTrofeus extends StatelessWidget {
-  const BotaoDosTrofeus({super.key, required this.aoTocar});
-
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) => Apertavel(
-    rotulo: 'Sala de troféus',
-    aoTocar: aoTocar,
-    construir: (apertado) => Transform.translate(
-      offset: Offset(0, apertado ? umPixel : 0),
-      child: Container(
-        decoration: const ShapeDecoration(
-          shape: BordaPixel(),
-          color: Cores.borda,
-        ),
-        padding: const EdgeInsets.all(umPixel),
-        child: Container(
-          width: 72,
-          clipBehavior: Clip.hardEdge,
-          decoration: const ShapeDecoration(
-            shape: BordaPixel(),
-            color: Cores.painel,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 4, 0, 2),
-                child: Image.asset(
-                  'assets/images/icone_trofeus.png',
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.none,
-                ),
-              ),
-              Container(
-                height: 25,
-                width: double.infinity,
-                alignment: Alignment.center,
-                color: const Color(0xFF292340),
-                child: Text('Troféus', style: Letras.texto.copyWith(height: 1)),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 /// A sala de troféus: um armário com um nicho por boss. Tocar em um conta de
 /// quem ele é, e os que faltam aparecem só na sombra.
 class TelaTrofeus extends StatefulWidget {

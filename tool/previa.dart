@@ -14,11 +14,17 @@ import 'package:material_ui/material_ui.dart';
 ///     flutter build web --release -t tool/previa.dart --dart-define=teste=true
 ///
 /// Para abrir com outra classe, some `--dart-define=classe=samurai`, e para
-/// abrir na versão final, `--dart-define=final=true`.
+/// abrir na versão final, `--dart-define=final=true`. O endereço também escolhe:
+/// `?classe=samurai&nivel=25` abre a versão de teste no último refúgio dele.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final jogo = progressoDaPrevia(tempoDoJogo(DateTime.now()));
-  final teste = jogo.com(progresso: jogo.progresso.paraTeste);
+  final deTeste = jogo.progresso.paraTeste;
+  final teste = jogo.com(
+    progresso: _nivel == null
+        ? deTeste
+        : deTeste.comNivel(_nivel!, jogo.rotina),
+  );
   runApp(
     const bool.fromEnvironment('final')
         ? LifeboundApp(salvo: jogo, daOutraVersao: teste)
@@ -26,15 +32,24 @@ void main() {
   );
 }
 
-const _classe = String.fromEnvironment('classe', defaultValue: 'guerreiro');
+final _classe =
+    Uri.base.queryParameters['classe'] ??
+    const String.fromEnvironment('classe', defaultValue: 'guerreiro');
+
+/// Só na versão de teste. Sem ele, vale o das três semanas de jogo.
+final _nivel = int.tryParse(Uri.base.queryParameters['nivel'] ?? '');
 
 /// Três semanas de jogo, a última sem nenhuma falta. Hoje é a revanche contra o
 /// boss do mês. Os outros já foram vencidos.
-Salvo progressoDaPrevia(DateTime agora) {
+///
+/// O boss vem daqui a [bossEm] dias, e zero é hoje.
+Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0}) {
   final boss = Boss.doMes(agora);
   DateTime dia(int n) => DateTime(agora.year, agora.month, agora.day + n, 12);
-  // Hoje e amanhã são a folga da semana.
-  final trabalho = Agenda({for (var n = 2; n < 7; n++) dia(n).weekday});
+  // A folga da semana são dois dias, a partir da chegada do boss.
+  final trabalho = Agenda({
+    for (var n = 2; n < 7; n++) dia(bossEm + n).weekday,
+  });
   const sempre = Agenda(todosOsDias);
   final rotina = Rotina(
     desde: dia(-21),
@@ -75,7 +90,7 @@ Salvo progressoDaPrevia(DateTime agora) {
     equipamento = equipamento.com(item);
   }
   final semBoss = Salvo(rotina: rotina, progresso: progresso);
-  final forca = forcaDoBoss(semBoss, Visita(dia(0), dia(1)));
+  final forca = forcaDoBoss(semBoss, Visita(dia(bossEm), dia(bossEm + 1)));
   Duelo duelo(Boss b, int n, {required bool venceu}) => (
     boss: b,
     quando: dia(n),
@@ -94,7 +109,7 @@ Salvo progressoDaPrevia(DateTime agora) {
       duelos: [
         for (final b in Boss.values)
           if (b != boss) duelo(b, -60 + b.index * 7, venceu: true),
-        duelo(boss, -7, venceu: false),
+        duelo(boss, bossEm - 7, venceu: false),
       ],
     ),
   );

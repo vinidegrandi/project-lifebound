@@ -8,6 +8,7 @@ import 'avatar.dart';
 import 'boss.dart';
 import 'equipamento.dart';
 import 'expedicao.dart';
+import 'refugios.dart';
 import 'rotina.dart';
 
 /// O `name` de cada valor é gravado no aparelho: não renomeie.
@@ -300,6 +301,7 @@ class Salvo {
     this.avatar,
     this.recuperado = false,
     this.bossDeTeste,
+    this.refugios = const {},
   });
 
   final Progresso progresso;
@@ -331,6 +333,10 @@ class Salvo {
   /// Só na versão de teste: o boss que espera o herói. Nulo é o de sempre.
   final Boss? bossDeTeste;
 
+  /// Os refúgios que a pessoa escolheu no lugar do mais novo, um por classe no
+  /// máximo.
+  final Set<Refugio> refugios;
+
   /// A versão de teste é outro jogo, salvo à parte: nada do que se faz nela mexe
   /// no de verdade.
   bool get teste => progresso.teste;
@@ -352,6 +358,7 @@ class Salvo {
     bool? rapido,
     Avatar? avatar,
     Boss? bossDeTeste,
+    Set<Refugio>? refugios,
   }) => Salvo(
     progresso: progresso ?? this.progresso,
     diasPulados: diasPulados ?? this.diasPulados,
@@ -362,7 +369,41 @@ class Salvo {
     rapido: rapido ?? this.rapido,
     avatar: avatar ?? this.avatar,
     bossDeTeste: bossDeTeste ?? this.bossDeTeste,
+    refugios: refugios ?? this.refugios,
   );
+
+  Classe get _classe => (avatar ?? const Avatar()).classe;
+
+  /// Onde o herói descansa: o que a pessoa escolheu ou, sem escolha, o mais novo
+  /// que ela abriu.
+  Refugio get refugio {
+    final novo = Refugio.doNivel(_classe, progresso.nivel);
+    return refugios
+            .where((r) => r.classe == _classe && r.nivel <= novo.nivel)
+            .firstOrNull ??
+        novo;
+  }
+
+  /// Quem escolhe o mais novo continua recebendo os que se abrirem depois. Não
+  /// muda nada se o nível ainda não abriu [escolhido].
+  Salvo comRefugio(Refugio escolhido) => escolhido.nivel > progresso.nivel
+      ? this
+      : com(
+          refugios: {
+            for (final r in refugios)
+              if (r.classe != escolhido.classe) r,
+            if (escolhido != Refugio.doNivel(escolhido.classe, progresso.nivel))
+              escolhido,
+          },
+        );
+
+  /// Com um [novo] progresso. Se ele abre um refúgio, o herói vai para lá.
+  Salvo comProgresso(Progresso novo) {
+    final abriu =
+        Refugio.doNivel(_classe, novo.nivel).nivel >
+        Refugio.doNivel(_classe, progresso.nivel).nivel;
+    return com(progresso: novo, refugios: abriu ? const {} : null);
+  }
 
   Rotina? rotinaEm(DateTime agora) => switch (troca) {
     (:final rotina, :final inicio) when !agora.isBefore(inicio) => rotina,
@@ -492,12 +533,13 @@ class Salvo {
   static Salvo _ler(String texto, {bool recuperado = false}) {
     final json = jsonDecode(texto) as Map<String, dynamic>;
     // 'pontos', 'nome', 'som', 'rapido', 'rotina', 'troca', 'avatar',
-    // 'compras', 'duelos' e 'expedicoes' não existem no que as primeiras versões
-    // salvaram, nem 'tarefa' e 'atributo' nos registros delas.
+    // 'compras', 'duelos', 'expedicoes' e 'refugios' não existem no que as
+    // primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
     // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final bosses = Boss.values.asNameMap();
+    final refugios = Refugio.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
     return Salvo(
       progresso: Progresso(
@@ -536,6 +578,9 @@ class Salvo {
         xpDeTeste: json['xpDeTeste'] as int?,
       ),
       bossDeTeste: bosses[json['bossDeTeste']],
+      refugios: {
+        for (final r in json['refugios'] as List? ?? const []) ?refugios[r],
+      },
       recuperado: recuperado,
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
@@ -601,6 +646,7 @@ class Salvo {
       'som': som,
       'rapido': rapido,
       'avatar': avatar?.paraJson(),
+      'refugios': [for (final r in refugios) r.name],
       if (teste) ...{
         'xpDeTeste': progresso.xpDeTeste,
         'bossDeTeste': bossDeTeste?.name,

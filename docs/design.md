@@ -36,9 +36,9 @@ Pedido do autor em 26/12/2026: uma logo para o jogo e uma tela inicial, com "PRE
 
 Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o clima do Firelink Shrine de Dark Souls 1. A arte é própria.
 
-- O personagem fica no centro, com um cenário de fundo. A câmera é afastada e ele aparece sem o elmo, sentado, alternando pequenas atividades: descasca batata, come, atiça a fogueira e afia a espada.
-- O cenário muda conforme o nível: Santuário em Ruínas (1), Clareira (4), Taverna (8) e Salão do Castelo (13). Os lugares e níveis são sugestão do Claude. Mais para frente, a pessoa escolhe o cenário nas configurações.
-- O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Na taverna e no castelo, isso aparece pelas janelas. Horários iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 16h e noite às 18h. O autor pediu o sol se pondo por volta das 18h; os outros são sugestão do Claude.
+- O personagem fica no centro, com um cenário de fundo. A câmera é afastada e ele aparece sem o elmo, sentado, alternando pequenas atividades, que dependem da classe.
+- O cenário muda conforme a classe e o nível, e a pessoa alterna entre os que já abriu: ver "Refúgios de cada classe".
+- O fundo segue a hora do celular, no santuário e na luta (pedido do autor em 24/12/2026): sol nascendo de manhã, sol forte ao meio-dia, sol se pondo no fim da tarde e lua à noite. Nos refúgios fechados, isso aparece pelas janelas. Horários iguais o ano todo: amanhecer às 5h, dia às 8h, entardecer às 16h e noite às 18h. O autor pediu o sol se pondo por volta das 18h; os outros são sugestão do Claude.
 - Uma barra no alto mostra o nome que a pessoa deu ao personagem e o nível.
 - Uma aba de atributos permite pôr os pontos livres no atributo que a pessoa quiser.
 - O botão "Lutar" abre a lista de atividades na metade de baixo da tela, com rolagem. Ao tocar em uma, o monstro dela aparece na metade de cima e a luta acontece ali. Em telas baixas, a lista desce durante a luta para o golpe caber (sugestão do Claude).
@@ -46,13 +46,46 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - Um botão "2x", durante a luta, faz ela passar em dobro, e a escolha fica salva. Ele também vale na expedição, mas não no boss (pedido do autor em 26/12/2026).
 - Os outros botões entram aos poucos.
 
-Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. O arranjo é proposta do Claude:
+Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. Em 27/12/2026, por voz, ele achou que a tela ia ficar "muito poluída" com os troféus, o cenário e o que ainda vem, e aprovou a ideia de mostrar só o essencial e o que é temporário. O arranjo é proposta do Claude:
 
-- "Lutar" e "Expedição" ficam lado a lado, no alto. O ouro vai para o que ainda falta fazer no dia: primeiro as lutas e, com tudo registrado, a expedição.
+- **Na tela, só o que se usa todo dia:** "Lutar", "Expedição", a loja e o "Menu". O ouro vai para o que ainda falta fazer no dia: primeiro as lutas e, com tudo registrado, a expedição.
 - A loja é uma barraca com toldo listrado, e o vendedor joga uma moeda para o alto. O desenho inteiro é o botão, com o nome no balcão. Se o celular pede menos movimento, ela fica parada.
-- Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
-- A engrenagem no alto abre os "Ajustes". Hoje eles só têm a troca entre a versão final e a de teste, e por isso ela não vai aparecer no jogo das lojas. As próximas configurações entram ali.
+- **O que é temporário aparece sobre o cenário e depois some,** como o rosto do boss.
+- **O menu guarda o resto,** em botões com desenho: "Meu herói", "Atributos", "Minha rotina", "Cenário", "Troféus" e "Boss", com os dias que faltam para ele chegar. O que o jogo ganhar entra ali, em mais uma fileira, e o cenário continua limpo. A seta de cada tela volta para o menu, e tocar no cenário o fecha.
+- O número de pontos livres aparece no botão "Menu" e, dentro dele, em "Atributos".
+- A engrenagem, no alto do menu, abre os "Ajustes". Hoje eles só têm a troca entre a versão final e a de teste, e por isso ela não vai aparecer no jogo das lojas. As próximas configurações entram ali.
 - A frase do refúgio diz quantas lutas ainda esperam hoje, ou que está tudo feito.
+
+#### Refúgios de cada classe
+
+Pedido do autor em 24/12/2026: cada classe tem o seu refúgio, que continua evoluindo com o nível. O guerreiro fica com os que já existiam, o rogue começa em uma caverna, e o feiticeiro, em um lugar de estudo, cheio de livros. Em 26/12/2026, completou: a fogueira e o tronco aparecerem até no castelo "não faz o menor sentido". O assento, o fogo e o que há em volta precisam combinar com o cenário. Os refúgios do bárbaro, do arqueiro e do samurai, os outros níveis do rogue e do feiticeiro e todos os nomes são sugestão do Claude.
+
+| Classe | Nível 1 | Nível 8 | Nível 16 | Nível 25 |
+|---|---|---|---|---|
+| Guerreiro | Santuário em Ruínas: coluna caída, fogueira | Clareira: tronco, fogueira | Taverna: banco, lareira | Salão do Castelo: cadeira do rei, lareira |
+| Rogue | Gruta do Mar: rocha, fogueira | Telhados da Cidade: caixote, braseiro | Cais dos Contrabandistas: barril, braseiro | Salão da Guilda: poltrona, lareira |
+| Feiticeiro | Biblioteca Antiga: pilha de livros, lareira | Laboratório de Alquimia: banquinho, fogo do caldeirão | Observatório: cadeira de bronze, braseiro de fogo azul | Torre Arcana: cristal, braseiro de fogo roxo |
+| Bárbaro | Acampamento na Neve: tronco com pele, fogueira | Ossada do Gigante: vértebra, fogueira | Casa do Clã: banco com pele, fogo no chão | Salão do Rei do Norte: trono de peles, braseiro |
+| Arqueiro | Beira do Riacho: tronco com musgo, fogueira | Casa na Árvore: toco, braseiro | Cabana da Patrulha: cadeira, lareira | Cidadela Élfica: banco de mármore, braseiro |
+| Samurai | Portal da Montanha: banco dobrável, fogueira | Bambuzal: rocha, fogueira | Dojô: almofada, fogo no chão | Castelo do Xogum: almofada do xogum, braseiro |
+
+O que o herói faz sentado também depende da classe, porque ninguém afia um cajado nem um arco ("muito importante", nas palavras do autor). As atividades são sugestão do Claude:
+
+| Classe | Atividades |
+|---|---|
+| Guerreiro | Descasca batata, come, afia a arma, atiça o fogo |
+| Rogue | Joga uma moeda para o alto, come maçã na ponta da faca, pinga veneno na lâmina, afia a arma, atiça o fogo |
+| Feiticeiro | Lê, faz um orbe flutuar, prepara uma poção, lança magia no fogo |
+| Bárbaro | Come, bebe no chifre, afia a arma, atiça o fogo |
+| Arqueiro | Põe penas em uma flecha, dá comida a um passarinho, limpa o arco, atiça o fogo |
+| Samurai | Medita, toma chá, toca flauta, limpa a lâmina com um pano |
+
+Níveis e escolha, pedido do autor em 27/12/2026: o primeiro refúgio, o mais básico, já vem aberto, e os outros precisam ser "bem espaçados". Antes eles se abriam nos níveis 4, 8 e 13. A pessoa pode alternar entre os que já desbloqueou. Os números e o arranjo são sugestão do Claude:
+
+- Com uma rotina comum, o nível 8 vem em uns dois meses, o 16, em uns oito meses, e o 25, em um ano e meio.
+- O botão "Cenário", no menu, abre os quatro refúgios da classe. Tocar em um já aberto leva o herói para lá na hora. Os outros aparecem no escuro, com o nível em que se abrem.
+- Cada classe guarda a sua escolha. Quando um refúgio novo se abre, o herói vai para ele, e dá para voltar ao anterior.
+- Trocar de classe troca o refúgio na hora.
 
 ### Interface
 
@@ -264,7 +297,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
 - **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. O boss não rende XP.
 - **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
-- No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
+- No refúgio, o rosto do boss aparece no alto, à direita, só enquanto ele está esperando (pedido do autor em 27/12/2026). Antes de ele chegar e depois da luta, ele fica no menu, com os dias que faltam.
 
 O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 10, ela soma uns 7% aos atributos.
 
@@ -297,7 +330,7 @@ Milestones e eventos ficam para depois.
 
 Pedido do autor em 26/12/2026: os troféus saem do refúgio, onde não ficavam bonitos, e ganham uma página própria. Também pediu troféus mais genéricos, no lugar dos que lembravam cada boss, e avisou: "Genérico não quer dizer feio". O resto é sugestão do Claude.
 
-- A sala se abre pelo botão com a taça, no alto do refúgio, à esquerda, do outro lado do boss.
+- A sala se abre pelo botão com a taça, no menu.
 - É um armário de madeira com um nicho por boss. O troféu ganho fica com o nicho aceso, e o que falta aparece só na sombra.
 - Tocar em um nicho mostra de qual boss ele é, o dia da primeira vitória e quantas já foram. Se falta, mostra em que meses o boss aparece. O escolhido tem moldura de bronze, e um brilho passa por ele de tempos em tempos.
 - São quatro: taça de ouro, cálice de prata, coroa de louros e estrela alada. Nenhum tem algo do boss, então eles continuam servindo se os bosses mudarem.
@@ -458,6 +491,8 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
+- Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.
+- Os refúgios do bárbaro, do arqueiro e do samurai, os níveis seguintes do rogue e do feiticeiro e o que cada classe faz sentada: são sugestão do Claude, falta o autor confirmar.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.

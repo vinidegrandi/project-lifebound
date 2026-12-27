@@ -380,14 +380,21 @@ def tocha():
 
 
 # ----------------------------------------------------------------- santuário
-def fogueira():
+# As cores da chama, de fora para dentro.
+CHAMAS = {
+    "fogueira": ("ad2c36", "d6503f", "f58a3c", "ffdf83"),
+    "fogueira_azul": ("1c3f7a", "2f7ac8", "6ac8f4", "e4fbff"),
+    "fogueira_roxa": ("4a1c7a", "8a3ac8", "c878f0", "fbe4ff"),
+}
+
+
+def fogueira(cores):
     """6 quadros de 40x56. A base da chama fica em y = 50."""
     q = []
     for i in range(6):
         f = i / 6 * math.tau
         img = np.zeros((56, 40, 4), np.uint8)
-        for r, c, alt, fase in ((9, "ad2c36", 40, 0), (7.6, "d6503f", 34, .5),
-                                (5.8, "f58a3c", 26, 1.1), (3.6, "ffdf83", 16, 1.8)):
+        for c, (r, alt, fase) in zip(cores, ((9, 40, 0), (7.6, 34, .5), (5.8, 26, 1.1), (3.6, 16, 1.8))):
             for dx, k, sub in ((0, 1, 0), (-6, .55, 2), (6, .62, 4)):
                 a = alt * k * (1 + .1 * math.sin(f + fase + sub))
                 for y in range(int(a)):
@@ -459,13 +466,15 @@ def roda_de_pedras():
 FORCA_DO_FOGO = {AMANHECER: .6, DIA: .25, ENTARDECER: .8, NOITE: 1}
 
 
-def luz_quente(a, solido, alcance=105, forca=1):
-    """Luz do fogo sobre o que é sólido, em degraus pontilhados."""
+def luz_quente(a, solido, alcance=105, forca=1, onde=FOGO, tinta=None):
+    """Luz do fogo sobre o que é sólido, em degraus pontilhados. [tinta] é a de um fogo de outra cor."""
     yy, xx = np.mgrid[0:H, 0:W]
     trama = np.tile(BAYER, (H // 4, W // 4))
-    d = np.hypot(xx - FOGO[0], (yy - FOGO[1]) * np.where(yy > 346, 1.9, 1.0))
+    d = np.hypot(xx - onde[0], (yy - onde[1]) * np.where(yy > 346, 1.9, 1.0))
     f = np.clip((1 - d / alcance) * 4 + trama - .5, 0, 3).astype(int)
     ganho = np.array([[1, 1, 1], [1.22, 1.06, .92], [1.55, 1.18, .88], [1.95, 1.32, .86]])[f]
+    if tinta:
+        ganho = 1 + f[..., None] / 3 * (np.array(tinta) - 1)
     ganho = 1 + (ganho - 1) * forca
     quente = np.clip(a * ganho, 0, 255).astype(np.uint8)
     a[solido] = quente[solido]
@@ -690,8 +699,8 @@ if __name__ == "__main__":
     # Cobre a lua cheia quando um golpe especial põe outra lua no céu.
     Image.fromarray(cenario(NOITE, com_lua=False)[167:239, 178:250]).save(IMAGENS / "ceu_sem_lua.png")
     tocha()
-    folha(fogueira(), "fogueira.png")
-    salva_momentos(ruinas, "refugio_ruinas.png")
+    for nome, cores in CHAMAS.items():
+        folha(fogueira(cores), f"{nome}.png")
     import arte_abertura
     import arte_bosses
     import arte_botoes

@@ -563,10 +563,10 @@ class Botao extends StatelessWidget {
     required this.rotulo,
     required Widget this.figura,
     required this.aoTocar,
+    this.principal = false,
     this.selo = 0,
     this.descricaoDoSelo = '',
   }) : desenho = null,
-       principal = false,
        perigoso = false;
 
   static const altura = 56.0;
@@ -647,32 +647,39 @@ class Botao extends StatelessWidget {
               ),
             ),
           ),
-          if (selo > 0)
-            Positioned(
-              top: -10,
-              right: -8,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 28),
-                height: 26,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                decoration: const ShapeDecoration(
-                  shape: BordaPixel(),
-                  color: Cores.ouroClaro,
-                ),
-                child: Text(
-                  '$selo',
-                  style: Letras.texto.copyWith(
-                    height: 1,
-                    color: Cores.tintaNoOuro,
-                  ),
-                ),
-              ),
-            ),
+          if (selo > 0) Positioned(top: -10, right: -8, child: Selo('$selo')),
         ],
       ),
     );
   }
+}
+
+/// Etiqueta no canto de um botão: o que espera a pessoa ali ou, [apagado], só
+/// uma informação.
+class Selo extends StatelessWidget {
+  const Selo(this.texto, {super.key, this.apagado = false});
+
+  final String texto;
+  final bool apagado;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 28),
+    height: 26,
+    alignment: Alignment.center,
+    padding: const EdgeInsets.symmetric(horizontal: 7),
+    decoration: ShapeDecoration(
+      shape: const BordaPixel(),
+      color: apagado ? Cores.contorno : Cores.ouroClaro,
+    ),
+    child: Text(
+      texto,
+      style: Letras.texto.copyWith(
+        height: 1,
+        color: apagado ? Cores.texto : Cores.tintaNoOuro,
+      ),
+    ),
+  );
 }
 
 /// Desenhos de um bit: cada '#' é um pixel.
@@ -949,6 +956,18 @@ abstract final class Desenhos {
     '...##.#...#',
     '....#......',
   ];
+  static const menu = [
+    '###########',
+    '###########',
+    '...........',
+    '...........',
+    '###########',
+    '###########',
+    '...........',
+    '...........',
+    '###########',
+    '###########',
+  ];
   static const mais = [
     '...##...', '...##...', '...##...', '########', //
     '########', '...##...', '...##...', '...##...',
@@ -1050,6 +1069,26 @@ abstract final class Desenhos {
     '###...###',
     '.##...##.',
     '..##.##..',
+  ];
+  static const paisagem = [
+    '#############',
+    '#...........#',
+    '#..##.......#',
+    '#..##...#...#',
+    '#......###..#',
+    '#..#..#####.#',
+    '#.#########.#',
+    '#############',
+  ];
+  static const cadeado = [
+    '..#####..',
+    '.##...##.',
+    '.##...##.',
+    '#########',
+    '####.####',
+    '####.####',
+    '#########',
+    '#########',
   ];
   static const punhal = [
     '.......##',

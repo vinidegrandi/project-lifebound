@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -19,6 +20,8 @@ import 'package:lifebound/painel_ajustes.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/painel_heroi.dart';
 import 'package:lifebound/painel_loja.dart';
+import 'package:lifebound/painel_menu.dart';
+import 'package:lifebound/painel_refugios.dart';
 import 'package:lifebound/painel_santuario.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/refugios.dart';
@@ -259,11 +262,119 @@ void main() {
   });
 
   test('os refúgios se abrem com o nível', () {
-    expect(Refugio.doNivel(1), Refugio.ruinas);
-    expect(Refugio.doNivel(4), Refugio.clareira);
-    expect(Refugio.doNivel(99), Refugio.castelo);
-    expect(Refugio.depoisDoNivel(4), Refugio.taverna);
-    expect(Refugio.depoisDoNivel(13), isNull);
+    const guerreiro = Classe.guerreiro;
+    expect(Refugio.doNivel(guerreiro, 1), Refugio.ruinas);
+    expect(Refugio.doNivel(guerreiro, 7), Refugio.ruinas);
+    expect(Refugio.doNivel(guerreiro, 8), Refugio.clareira);
+    expect(Refugio.doNivel(guerreiro, 99), Refugio.castelo);
+    expect(Refugio.depoisDoNivel(guerreiro, 8), Refugio.taverna);
+    expect(Refugio.depoisDoNivel(guerreiro, 25), isNull);
+  });
+
+  test('cada classe tem quatro refúgios, nos mesmos níveis e com arte', () {
+    for (final c in Classe.values) {
+      expect([for (final r in Refugio.da(c)) r.nivel], [1, 8, 16, 25]);
+    }
+    expect(Refugio.doNivel(Classe.rogue, 1), Refugio.gruta);
+    expect(Refugio.doNivel(Classe.feiticeiro, 1), Refugio.biblioteca);
+    for (final r in Refugio.values) {
+      expect(File('assets/images/${r.arquivo}').existsSync(), isTrue);
+      expect(
+        File('assets/images/${r.fogo.chama.arquivo}').existsSync(),
+        isTrue,
+      );
+    }
+  });
+
+  test('a pessoa alterna entre os refúgios que já abriu', () async {
+    Salvo no(int nivel, [Salvo antes = const Salvo()]) =>
+        antes.comProgresso(antes.progresso.paraTeste.comNivel(nivel, null));
+    // Sem escolha, vale o mais novo. O que ainda não se abriu não muda nada.
+    var s = no(16);
+    expect(s.refugio, Refugio.taverna);
+    expect(s.comRefugio(Refugio.castelo).refugio, Refugio.taverna);
+
+    s = s.comRefugio(Refugio.ruinas);
+    expect(s.refugio, Refugio.ruinas);
+    expect(no(17, s).refugio, Refugio.ruinas);
+    expect(s.comRefugio(Refugio.clareira).refugios, {Refugio.clareira});
+    expect(s.comRefugio(Refugio.taverna).refugios, isEmpty);
+
+    // Um refúgio novo leva o herói para lá, e dá para voltar.
+    final subiu = no(25, s);
+    expect(subiu.refugio, Refugio.castelo);
+    expect(subiu.comRefugio(Refugio.ruinas).refugio, Refugio.ruinas);
+    // Na versão de teste dá para descer: o que se fechou deixa de valer.
+    expect(no(8, s.comRefugio(Refugio.clareira)).refugio, Refugio.clareira);
+    expect(no(1, s.comRefugio(Refugio.clareira)).refugio, Refugio.ruinas);
+
+    // Cada classe guarda a sua escolha.
+    final rogue = s.com(avatar: const Avatar(classe: Classe.rogue));
+    expect(rogue.refugio, Refugio.cais);
+    final dois = rogue.comRefugio(Refugio.gruta);
+    expect(dois.refugios, {Refugio.ruinas, Refugio.gruta});
+
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    await dois.salvar();
+    expect((await Salvo.carregarTeste())!.refugios, dois.refugios);
+  });
+
+  testWidgets('o painel dos refúgios só leva aos que já se abriram', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    for (final largura in [320.0, 390.0, 480.0]) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(largura, 667);
+      for (final classe in Classe.values) {
+        final [primeiro, segundo, terceiro, _] = Refugio.da(classe).toList();
+        final escolhas = <Refugio>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _comALetraDoJogo,
+            home: Material(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: largura - 40,
+                  height: PainelRefugios.altura - 20,
+                  child: PainelRefugios(
+                    classe: classe,
+                    nivel: 8,
+                    atual: segundo,
+                    aoEscolher: escolhas.add,
+                    aoVoltar: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.bySemanticsLabel(primeiro.nome));
+        await tester.tap(
+          find.bySemanticsLabel('${terceiro.nome}, abre no nível 16'),
+        );
+        await tester.pump();
+        expect(escolhas, [primeiro]);
+        expect(find.text('Nível 16'), findsOneWidget);
+        expect(find.text('Nível 25'), findsOneWidget);
+      }
+    }
+  });
+
+  test('no refúgio, cada classe se ocupa do seu jeito', () {
+    for (final c in Classe.values) {
+      final ocupacoes = descansosDe(c);
+      expect(ocupacoes.first, Descanso.descansar);
+      expect(ocupacoes.toSet(), hasLength(ocupacoes.length));
+      expect(ocupacoes.length, greaterThan(4));
+    }
+    expect(
+      descansosDe(Classe.feiticeiro),
+      isNot(contains(Descanso.cuidarDaArma)),
+    );
   });
 
   test('treinos viram XP, nível, força e pontos livres', () {
@@ -419,6 +530,9 @@ void main() {
     }
 
     for (final classe in Classe.values) {
+      // Os quatro refúgios se revezam, para todo assento passar por aqui.
+      final refugios = Refugio.da(classe).toList();
+      Refugio em(int n) => refugios[n % refugios.length];
       for (final altura in [Altura.baixa, Altura.alta]) {
         for (final cabelo in [Cabelo.cacheado, Cabelo.longo, Cabelo.rabo]) {
           final v = Avatar(
@@ -434,10 +548,10 @@ void main() {
               '${classe.name} ${altura.name} ${cabelo.name} luta $i',
             );
           }
-          for (final d in Descanso.values) {
+          for (final d in descansosDe(classe)) {
             for (var i = 0; i < quadrosDoDescanso; i++) {
               conferir(
-                desenharDescanso(v, d, i),
+                desenharDescanso(v, em(d.index + cabelo.index), d, i),
                 origemDoDescanso.$2,
                 '${classe.name} ${altura.name} ${cabelo.name} ${d.name} $i',
               );
@@ -466,10 +580,10 @@ void main() {
               '${v.equipamento.paraJson()} luta $i',
             );
           }
-          for (final d in Descanso.values) {
+          for (final d in descansosDe(classe)) {
             for (var i = 0; i < quadrosDoDescanso; i++) {
               conferir(
-                desenharDescanso(v, d, i),
+                desenharDescanso(v, em(d.index + n), d, i),
                 origemDoDescanso.$2,
                 '${v.equipamento.paraJson()} ${d.name} $i',
               );
@@ -821,19 +935,16 @@ void main() {
                 width: largura - 40,
                 height: PainelSantuario.altura - 20,
                 child: PainelSantuario(
-                  avatar: const Avatar(),
                   pontosLivres: pontos,
                   recado:
                       'O que você fez hoje? Registre e veja seu herói lutar. '
-                      'Novo refúgio no nível 13.',
+                      'Novo refúgio no nível 25.',
                   temLuta: true,
                   expedicao: AgendaDaExpedicao(comTreinos(pontos), dia(0)),
                   aoLutar: () => toques.add('lutar'),
                   aoAbrirExpedicao: () => toques.add('expedição'),
                   aoAbrirLoja: () => toques.add('loja'),
-                  aoAbrirAtributos: () => toques.add('atributos'),
-                  aoAbrirHeroi: () => toques.add('herói'),
-                  aoAbrirRotina: () => toques.add('rotina'),
+                  aoAbrirMenu: () => toques.add('menu'),
                 ),
               ),
             ),
@@ -852,21 +963,86 @@ void main() {
         'Lutar',
         pontos == 0 ? 'Expedição' : 'Expedição, 3 tochas',
         'Loja',
-        pontos == 0 ? 'Atributos' : 'Atributos, 3 para distribuir',
-        'Meu herói',
-        'Minha rotina',
+        pontos == 0 ? 'Menu' : 'Menu, 3 pontos para distribuir',
       ]) {
         await tester.tap(find.bySemanticsLabel(rotulo));
         await tester.pump();
       }
-      expect(toques, [
-        'lutar',
-        'expedição',
-        'loja',
-        'atributos',
-        'herói',
-        'rotina',
-      ]);
+      expect(toques, ['lutar', 'expedição', 'loja', 'menu']);
+    }
+  });
+
+  testWidgets('cada botão do menu abre o seu lugar', (tester) async {
+    addTearDown(tester.view.reset);
+    final salvo = Salvo(
+      rotina: Rotina(
+        desde: dia(0),
+        ocupacao: Ocupacao.trabalho,
+        empregos: const [
+          (
+            nome: 'Escritório',
+            atributo: Atributo.inteligencia,
+            agenda: Agenda({1, 2, 3, 4, 5}),
+          ),
+        ],
+      ),
+    );
+    for (final largura in [320.0, 390.0, 480.0]) {
+      for (final (pontos, ajustes) in [(0, false), (3, true)]) {
+        final toques = <String>[];
+        VoidCallback abre(String nome) =>
+            () => toques.add(nome);
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(largura, 667);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _comALetraDoJogo,
+            home: Material(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: largura - 40,
+                  height: PainelMenu.altura - 20,
+                  child: PainelMenu(
+                    avatar: const Avatar(),
+                    pontosLivres: pontos,
+                    boss: AgendaDoBoss(salvo, dia(0)),
+                    aoAbrirHeroi: abre('Meu herói'),
+                    aoAbrirAtributos: abre('Atributos'),
+                    aoAbrirRotina: abre('Minha rotina'),
+                    aoAbrirCenario: abre('Cenário'),
+                    aoAbrirTrofeus: abre('Troféus'),
+                    aoAbrirBoss: abre('Boss'),
+                    aoAbrirAjustes: ajustes ? abre('Ajustes') : null,
+                    aoVoltar: abre('Voltar'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final nomes = [
+          'Meu herói',
+          'Atributos',
+          'Minha rotina',
+          'Cenário',
+          'Troféus',
+          'Boss',
+          if (ajustes) 'Ajustes',
+          'Voltar',
+        ];
+        for (final nome in nomes) {
+          await tester.tap(find.bySemanticsLabel(RegExp('^$nome')));
+          await tester.pump();
+        }
+        expect(toques, nomes);
+        expect(
+          find.bySemanticsLabel('Atributos, 3 para distribuir'),
+          pontos == 3 ? findsOneWidget : findsNothing,
+        );
+      }
     }
   });
 

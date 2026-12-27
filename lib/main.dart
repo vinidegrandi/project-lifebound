@@ -41,16 +41,28 @@ Future<void> _abrir() async {
 }
 
 class LifeboundApp extends StatelessWidget {
-  const LifeboundApp({super.key, required this.salvo, this.daOutraVersao});
+  const LifeboundApp({
+    super.key,
+    required this.salvo,
+    this.daOutraVersao,
+    this.comAbertura = true,
+  });
 
   final Salvo salvo;
 
   /// Ver [Jogo.daOutraVersao].
   final Salvo? daOutraVersao;
 
+  /// Ver [Jogo.comAbertura].
+  final bool comAbertura;
+
   @override
   Widget build(BuildContext context) => _Aplicativo(
-    tela: Jogo(salvo: salvo, daOutraVersao: daOutraVersao),
+    tela: Jogo(
+      salvo: salvo,
+      daOutraVersao: daOutraVersao,
+      comAbertura: comAbertura,
+    ),
   );
 }
 

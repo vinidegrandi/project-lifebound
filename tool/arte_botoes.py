@@ -158,32 +158,67 @@ def _lojinha(i):
 
 
 # ------------------------------------------------------------------- ícones
+# Do tamanho da taça, em arte_trofeus.py, para ficarem lado a lado no menu.
+LADO = 28
+
+
 def _rotina():
     """Pergaminho com a semana riscada."""
-    t = Tela(18, 18)
-    t.poligono([(3, 3), (14, 3), (14, 15), (3, 15)], CREME, .5)
-    t.membro((2.5, 2.6), (14.5, 2.6), 1.4, 1.4, CREME)
-    t.membro((2.5, 14.8), (14.5, 14.8), 1.4, 1.4, CREME)
-    for x in (2, 15):
-        for y in (3, 15):
-            t.ponto(x, y, MADEIRA[2])
+    t = Tela(LADO, LADO)
+    t.poligono([(5, 4), (23, 4), (23, 24), (5, 24)], CREME, .5)
+    t.membro((4.5, 3.8), (23, 3.8), 1.9, 1.9, CREME)
+    t.membro((4.5, 23.6), (23, 23.6), 1.9, 1.9, CREME)
+    for x in (3, 24):
+        for y in (3, 4, 23, 24):
+            t.ponto(x, y, MADEIRA[2 if y % 2 else 1])
     # Os dias feitos em vermelho, os que faltam em branco
-    for k in range(9):
-        x, y = 4 + k % 3 * 4, 5 + k // 3 * 3
-        for dx in range(2):
-            for dy in range(2):
-                t.ponto(x + dx, y + dy, CAPA[2] if k < 5 else CREME[0])
+    for k in range(12):
+        x, y = 7 + k % 4 * 4, 8 + k // 4 * 5
+        for dx in range(3):
+            for dy in range(3):
+                feito = CAPA[3] if dx + dy == 0 else CAPA[2]
+                t.ponto(x + dx, y + dy, feito if k < 7 else CREME[1])
     return t.fecha()
 
 
 def _atributos():
     """Escudo com uma estrela no centro."""
-    t = Tela(18, 18)
-    t.poligono([(2, 2), (16, 2), (16, 8), (13, 13), (9, 16), (5, 13), (2, 8)], OURO, .5)
-    t.poligono([(4, 4), (14, 4), (14, 8), (12, 12), (9, 14), (6, 12), (4, 8)], AZUL, 0)
-    for dx, dy in ((0, -3), (0, -2), (-1, -1), (0, -1), (1, -1), (-3, 0), (-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0),
-                   (3, 0), (-1, 1), (0, 1), (1, 1), (0, 2), (0, 3)):
-        t.ponto(9 + dx, 8 + dy, OSSO[3])
+    t = Tela(LADO, LADO)
+    t.poligono([(3, 2), (25, 2), (25, 13), (21, 20), (14, 26), (7, 20), (3, 13)], OURO, .5)
+    t.poligono([(5, 4), (14, 4), (14, 23.6), (8.4, 19), (5, 12.6)], AZUL, .5)
+    t.poligono([(14, 4), (23, 4), (23, 12.6), (19.6, 19), (14, 23.6)], AZUL, 0)
+    for y in range(-6, 7):
+        for x in range(-6, 7):
+            # Quatro pontas, a de cima e a de baixo mais finas
+            if math.sqrt(abs(x)) + math.sqrt(abs(y)) <= 2.5:
+                t.ponto(14 + x, 12 + y, OSSO[3] if x <= 0 else OSSO[2])
+    return t.fecha()
+
+
+def _cenario():
+    """Um quadro com a fogueira acesa diante das montanhas."""
+    t = Tela(LADO, LADO)
+    t.poligono([(2, 3), (26, 3), (26, 25), (2, 25)], OURO, .5)
+    ceu = [cor(c) for c in ("241f4a", "3b2f63", "6d3f6c", "b8605a")]
+    for y in range(5, 23):
+        for x in range(4, 24):
+            t.ponto(x, y, ceu[min(3, (y - 5 + (x + y) % 2) // 4)])
+    for dx, dy in ((0, 0), (1, 0), (-1, 1), (0, 1), (-1, 2), (0, 2), (0, 3), (1, 3)):  # lua
+        t.ponto(19 + dx, 6 + dy, OSSO[3])
+    for x, y in ((6, 7), (12, 6), (15, 9)):
+        t.ponto(x, y, OSSO[2])
+    for x in range(4, 24):
+        serra = 12 + min(abs(x - 9), abs(x - 20) + 2)
+        for y in range(min(serra, 19), 19):
+            t.ponto(x, y, cor("2c2747") if y > serra else cor("574a78"))
+        for y in range(19, 23):
+            t.ponto(x, y, cor("3a2a38") if y == 19 and abs(x - 14) < 7 else cor("1f1828"))
+    for largura, y in ((0, 13), (0, 14), (1, 15), (1, 16), (2, 17), (2, 18), (2, 19)):  # fogo
+        for x in range(-largura, largura + 1):
+            dentro = abs(x) < largura and y > 15
+            t.ponto(14 + x, y, cor("fff4d0") if dentro and y > 17 else OURO[3] if dentro else cor("f08a3c"))
+    for x in range(10, 19):
+        t.ponto(x, 20, MADEIRA[2 if x % 3 else 1])
     return t.fecha()
 
 
@@ -191,6 +226,7 @@ def gerar():
     folha([_lojinha(i) for i in range(QUADROS)], "lojinha.png")
     _rotina().save(IMAGENS / "icone_rotina.png")
     _atributos().save(IMAGENS / "icone_atributos.png")
+    _cenario().save(IMAGENS / "icone_cenario.png")
 
 
 if __name__ == "__main__":

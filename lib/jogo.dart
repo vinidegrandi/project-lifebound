@@ -21,6 +21,8 @@ import 'painel_boss.dart';
 import 'painel_heroi.dart';
 import 'painel_loja.dart';
 import 'painel_lutar.dart';
+import 'painel_menu.dart';
+import 'painel_refugios.dart';
 import 'painel_santuario.dart';
 import 'pecas.dart';
 import 'progresso.dart';
@@ -38,6 +40,7 @@ enum _Lugar {
   formulario,
   heroi,
   santuario,
+  menu,
   atributos,
   ajustes,
   loja,
@@ -45,6 +48,7 @@ enum _Lugar {
   boss,
   expedicao,
   trofeus,
+  refugios,
 }
 
 /// Entre a beirada do painel e o conteúdo.
@@ -53,13 +57,21 @@ const _respiro = 12.0;
 /// O santuário é o ponto de partida; a luta, os atributos e a rotina se abrem a
 /// partir dele. Quem ainda não tem rotina passa primeiro pelo formulário.
 class Jogo extends StatefulWidget {
-  const Jogo({super.key, required this.salvo, this.daOutraVersao});
+  const Jogo({
+    super.key,
+    required this.salvo,
+    this.daOutraVersao,
+    this.comAbertura = true,
+  });
 
   final Salvo salvo;
 
   /// O jogo da versão que não está aberta, a final ou a de teste. Nulo para
   /// buscar o que está salvo, na hora de trocar.
   final Salvo? daOutraVersao;
+
+  /// Falso para abrir direto no refúgio. Só as prévias usam.
+  final bool comAbertura;
 
   @override
   State<Jogo> createState() => _JogoState();
@@ -78,10 +90,13 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   /// A tela inicial está na frente, com um cenário só dela. O refúgio carrega
   /// atrás e espera parado, para já estar pronto no toque.
-  bool _naAbertura = true;
+  late bool _naAbertura = widget.comAbertura;
   final _abertura = Abertura();
   late Cena _cena = _refugio(TelaInicial.alturaDoConvite);
   int _passoDoFormulario = 0;
+
+  /// O que está aberto veio do menu, e a seta volta para lá.
+  bool _doMenu = false;
   late Salvo? _daOutraVersao = widget.daOutraVersao;
 
   /// A ordem da lista de lutas, que não muda enquanto ela está aberta, e a
@@ -104,7 +119,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   Santuario _refugio(double alturaPainel) => Santuario(
     alturaPainel: alturaPainel,
-    refugio: Refugio.doNivel(_salvo.progresso.nivel),
+    refugio: _salvo.refugio,
     avatar: _avatar,
   );
 
@@ -245,6 +260,18 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _abrir(_Lugar lugar) => setState(() => _lugar = lugar);
 
+  _Lugar get _origem => _doMenu ? _Lugar.menu : _Lugar.santuario;
+
+  void _abrirMenu() => setState(() {
+    _doMenu = true;
+    _lugar = _Lugar.menu;
+  });
+
+  void _fecharMenu() => setState(() {
+    _doMenu = false;
+    _lugar = _Lugar.santuario;
+  });
+
   void _abrirRotina() => setState(() {
     _passoDoFormulario = 1;
     _lugar = _Lugar.formulario;
@@ -256,7 +283,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (_salvo.avatar == null) {
       _abrirHeroi();
     } else {
-      setState(() => _lugar = _Lugar.santuario);
+      _fecharMenu();
     }
   }
 
@@ -288,12 +315,13 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _fecharHeroi() => setState(() {
     _cena = _refugio(_cena.alturaPainel);
-    _lugar = _Lugar.santuario;
+    _lugar = _origem;
   });
 
   void _concluirHeroi(Avatar avatar) {
     Som.jogo.tocar(Efeito.confirmar);
     _guardar(_salvo.com(avatar: avatar));
+    _doMenu = false;
     _fecharHeroi();
     if (_salvo.nome == null) unawaited(_nomear());
   }
@@ -367,11 +395,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     _mensagem = monstro.chegou(antes.nivel);
     _vencida = null;
     // Salva antes da luta: fechar o app no meio não perde o registro.
-    _guardar(_salvo.com(progresso: depois));
+    _guardar(_salvo.comProgresso(depois));
     await arena.lutar(luta, monstro);
     if (!mounted) return;
-    final antigo = Refugio.doNivel(antes.nivel);
-    final novo = Refugio.doNivel(depois.nivel);
+    final antigo = Refugio.doNivel(_avatar.classe, antes.nivel);
+    final novo = Refugio.doNivel(_avatar.classe, depois.nivel);
     setState(() {
       _visivel = depois;
       _lutando = false;
@@ -427,6 +455,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     );
     final depois = _salvo.progresso.comDuelo(duelo);
     _lutando = true;
+    _doMenu = false;
     // Salva antes da luta: fechar o app no meio não dá outra tentativa.
     _guardar(_salvo.com(progresso: depois));
     await arena.enfrentar(luta, boss.nivel);
@@ -442,7 +471,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     Som.jogo.trilha(Trilha.refugio);
     setState(() {
       _cena = _refugio(_cena.alturaPainel);
-      _lugar = _Lugar.santuario;
+      _lugar = _origem;
       _subiuDeNivel = false;
     });
   }
@@ -456,6 +485,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _distribuir(Map<Atributo, int> pontos) {
     _visivel = _salvo.progresso.comPontos(pontos);
+    _doMenu = false;
     _lugar = _Lugar.santuario;
     _guardar(_salvo.com(progresso: _visivel));
     Som.jogo.tocar(Efeito.confirmar);
@@ -511,10 +541,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   );
 
   void _mudarDeNivel(int nivel) {
-    final antes = Refugio.doNivel(_salvo.progresso.nivel);
     _visivel = _salvo.progresso.comNivel(nivel, _salvo.rotinaEm(_agora));
-    _guardar(_salvo.com(progresso: _visivel));
-    if (Refugio.doNivel(nivel) == antes) return;
+    _irAoRefugio(_salvo.comProgresso(_visivel));
+  }
+
+  /// Guarda o [novo] e, se o herói descansa em outro lugar, troca o cenário.
+  void _irAoRefugio(Salvo novo) {
+    final antes = _salvo.refugio;
+    _guardar(novo);
+    if (novo.refugio == antes) return;
     setState(() => _cena = _refugio(_cena.alturaPainel));
   }
 
@@ -617,12 +652,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.formulario => _alturaDoFormulario(alturaDaTela, margem),
           _Lugar.heroi => PainelHeroi.altura(alturaDaTela, margem),
           _Lugar.santuario => PainelSantuario.altura,
+          _Lugar.menu => PainelMenu.altura,
           _Lugar.ajustes => PainelAjustes.altura(
             alturaDaTela,
             teste: _salvo.teste,
             diasPulados: _salvo.diasPulados,
           ),
           _Lugar.atributos => PainelAtributos.altura,
+          _Lugar.refugios => PainelRefugios.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
           _Lugar.boss when _agendaDoBoss.aberta == null && _duelo == null =>
@@ -662,6 +699,15 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
             ),
           ),
         ),
+        // Tocar no cenário também fecha o menu.
+        if (_lugar == _Lugar.menu)
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: _fecharMenu,
+            ),
+          ),
         Positioned(
           top: 0,
           left: 0,
@@ -680,21 +726,16 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     aoTocarNome: _lugar == _Lugar.santuario ? _nomear : null,
                     som: _salvo.som,
                     aoTocarSom: _alternarSom,
-                    // Hoje só há atalhos de teste nos ajustes.
-                    aoTocarAjustes: versaoDeTeste && _lugar == _Lugar.santuario
-                        ? () => _abrir(_Lugar.ajustes)
-                        : null,
                   ),
                 if (_lugar == _Lugar.santuario && _salvo.rotina != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        BotaoDosTrofeus(aoTocar: () => _abrir(_Lugar.trofeus)),
-                        BotaoDoBoss(agenda: _agendaDoBoss, aoTocar: _irAoBoss),
-                      ],
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: BotaoDoBoss(
+                        agenda: _agendaDoBoss,
+                        aoTocar: _irAoBoss,
+                      ),
                     ),
                   ),
                 // Encostado na barra, para não cobrir o herói que comemora.
@@ -741,7 +782,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       jaJoga: _salvo.progresso.registros.isNotEmpty,
                       agora: _agora,
                       aoTerminar: _concluirFormulario,
-                      aoCancelar: () => _abrir(_Lugar.santuario),
+                      aoCancelar: () => _abrir(_origem),
                       aoMudarDePasso: (passo) =>
                           setState(() => _passoDoFormulario = passo),
                     ),
@@ -753,7 +794,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoCancelar: _fecharHeroi,
                     ),
                     _Lugar.santuario => PainelSantuario(
-                      avatar: _avatar,
                       pontosLivres: _salvo.progresso.pontosLivres,
                       recado: _recado,
                       temLuta: _semanasDeHoje.any(
@@ -763,9 +803,23 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoLutar: _irLutar,
                       aoAbrirExpedicao: _irAExpedicao,
                       aoAbrirLoja: _abrirLoja,
-                      aoAbrirAtributos: () => _abrir(_Lugar.atributos),
+                      aoAbrirMenu: _abrirMenu,
+                    ),
+                    _Lugar.menu => PainelMenu(
+                      avatar: _avatar,
+                      pontosLivres: _salvo.progresso.pontosLivres,
+                      boss: _agendaDoBoss,
                       aoAbrirHeroi: _abrirHeroi,
+                      aoAbrirAtributos: () => _abrir(_Lugar.atributos),
                       aoAbrirRotina: _abrirRotina,
+                      aoAbrirCenario: () => _abrir(_Lugar.refugios),
+                      aoAbrirTrofeus: () => _abrir(_Lugar.trofeus),
+                      aoAbrirBoss: _irAoBoss,
+                      // Hoje só há atalhos de teste nos ajustes.
+                      aoAbrirAjustes: versaoDeTeste
+                          ? () => _abrir(_Lugar.ajustes)
+                          : null,
+                      aoVoltar: _fecharMenu,
                     ),
                     _Lugar.ajustes => PainelAjustes(
                       teste: _salvo.teste,
@@ -790,13 +844,20 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoRecomecar: _salvo.progresso.registros.isEmpty
                           ? null
                           : _recomecar,
-                      aoVoltar: () => _abrir(_Lugar.santuario),
+                      aoVoltar: () => _abrir(_origem),
                     ),
                     _Lugar.atributos => PainelAtributos(
                       progresso: _salvo.progresso,
                       avatar: _avatar,
                       aoConfirmar: _distribuir,
-                      aoVoltar: () => _abrir(_Lugar.santuario),
+                      aoVoltar: () => _abrir(_origem),
+                    ),
+                    _Lugar.refugios => PainelRefugios(
+                      classe: _avatar.classe,
+                      nivel: _salvo.progresso.nivel,
+                      atual: _salvo.refugio,
+                      aoEscolher: (r) => _irAoRefugio(_salvo.comRefugio(r)),
+                      aoVoltar: () => _abrir(_origem),
                     ),
                     _Lugar.loja => PainelLoja(
                       avatar: _avatar,
@@ -846,7 +907,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   /// A frase do refúgio, com a novidade mais próxima.
   String get _recado {
-    final proximo = Refugio.depoisDoNivel(_salvo.progresso.nivel);
+    final proximo = Refugio.depoisDoNivel(
+      _avatar.classe,
+      _salvo.progresso.nivel,
+    );
     final agenda = _agendaDoBoss;
     if (agenda.aberta case final visita?) {
       final fim = diasAte(agenda.hoje, visita.fim) == 0
@@ -878,7 +942,6 @@ class _Barra extends StatelessWidget {
     required this.aoTocarNome,
     required this.som,
     required this.aoTocarSom,
-    required this.aoTocarAjustes,
   });
 
   final String? nome;
@@ -886,9 +949,6 @@ class _Barra extends StatelessWidget {
   final VoidCallback? aoTocarNome;
   final bool som;
   final VoidCallback aoTocarSom;
-
-  /// Nulo onde os ajustes não se abrem: o botão some.
-  final VoidCallback? aoTocarAjustes;
 
   @override
   Widget build(BuildContext context) {
@@ -938,13 +998,6 @@ class _Barra extends StatelessWidget {
                   'Nível ${progresso.nivel}',
                   style: forte.copyWith(color: Cores.ouroClaro),
                 ),
-                if (aoTocarAjustes case final aoTocar?)
-                  _BotaoDaBarra(
-                    'Ajustes',
-                    Desenhos.engrenagem,
-                    cor: Cores.texto,
-                    aoTocar: aoTocar,
-                  ),
                 _BotaoDaBarra(
                   som ? 'Desligar o som' : 'Ligar o som',
                   som ? Desenhos.som : Desenhos.semSom,

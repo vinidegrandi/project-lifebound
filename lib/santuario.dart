@@ -11,7 +11,7 @@ import 'folha.dart';
 import 'refugios.dart';
 import 'som.dart';
 
-/// O lugar seguro do jogo: o herói tira o elmo e se ocupa perto da fogueira.
+/// O lugar seguro do jogo: o herói tira o elmo e se ocupa perto do fogo.
 class Santuario extends Cena {
   Santuario({
     required super.alturaPainel,
@@ -22,7 +22,10 @@ class Santuario extends Cena {
   final Refugio refugio;
   final Avatar avatar;
 
-  final _fogueira = Fogueira(Vector2(104, 456));
+  late final _fogueira = Fogueira(
+    Vector2(104, 456 - refugio.fogo.altura),
+    refugio.fogo.chama,
+  );
 
   @override
   Future<void> onLoad() async {
@@ -30,7 +33,10 @@ class Santuario extends Cena {
     await world.addAll([
       Fundo(await images.load(refugio.arquivo)),
       _fogueira,
-      _HeroiDescansando(await folhaDoDescanso(avatar), Vector2(164, chaoY)),
+      _HeroiDescansando(
+        await folhaDoDescanso(avatar, refugio),
+        Vector2(164, chaoY),
+      ),
     ]);
   }
 }
@@ -39,13 +45,23 @@ class Santuario extends Cena {
 ({double tempo, Efeito? som}) _ritmo(Descanso d, Arma arma) => switch (d) {
   Descanso.descansar => (tempo: .3, som: null),
   Descanso.descascarBatata => (tempo: .16, som: Efeito.faca),
-  Descanso.comer => (tempo: .24, som: Efeito.comer),
+  Descanso.comer || Descanso.comerMaca => (tempo: .24, som: Efeito.comer),
   Descanso.aticarFogo => (tempo: .14, som: Efeito.graveto),
   Descanso.cuidarDaArma => (
     tempo: .13,
-    // Cajado e arco são lustrados com um pano, em silêncio.
+    // Arco e katana são lustrados com um pano, em silêncio.
     som: arma.tipo.limpa ? null : Efeito.amolar,
   ),
+  Descanso.jogarMoeda => (tempo: .09, som: null),
+  Descanso.envenenar => (tempo: .2, som: null),
+  Descanso.ler => (tempo: .3, som: Efeito.papel),
+  Descanso.orbe => (tempo: .16, som: null),
+  Descanso.magiaNoFogo => (tempo: .13, som: Efeito.magia),
+  Descanso.beber || Descanso.pocao || Descanso.cha => (tempo: .28, som: null),
+  Descanso.emplumarFlecha => (tempo: .18, som: null),
+  Descanso.passarinho => (tempo: .2, som: null),
+  Descanso.meditar => (tempo: .36, som: null),
+  Descanso.flauta => (tempo: .26, som: null),
 };
 
 /// Alterna pequenas ocupações, com uma pausa entre uma e outra.
@@ -63,6 +79,7 @@ class _HeroiDescansando extends SpriteAnimationComponent
   );
 
   final Image _folha;
+  late final _ocupacoes = descansosDe(game.avatar.classe);
   Descanso _atual = Descanso.descansar;
   var _ultima = Descanso.descansar;
   int _voltas = 0;
@@ -72,7 +89,7 @@ class _HeroiDescansando extends SpriteAnimationComponent
 
   Descanso _sortear() {
     final opcoes = [
-      for (final o in Descanso.values)
+      for (final o in _ocupacoes)
         if (o != Descanso.descansar && o != _ultima) o,
     ];
     return _ultima = opcoes[game.sorte.nextInt(opcoes.length)];
@@ -87,7 +104,7 @@ class _HeroiDescansando extends SpriteAnimationComponent
         amount: quadrosDoDescanso,
         stepTime: _ritmo(o, game.avatar.equipamento.arma).tempo,
         textureSize: _quadro,
-        texturePosition: Vector2(0, _quadro.y * o.index),
+        texturePosition: Vector2(0, _quadro.y * _ocupacoes.indexOf(o)),
         loop: false,
       ),
     );
@@ -104,7 +121,7 @@ class _HeroiDescansando extends SpriteAnimationComponent
         velocidade: .9 + game.sorte.nextDouble() * .2,
       );
     }
-    if (_atual == Descanso.aticarFogo) {
+    if (_atual == Descanso.aticarFogo || _atual == Descanso.magiaNoFogo) {
       for (var i = 0; i < 4; i++) {
         game._fogueira.soltarBrasa();
       }
