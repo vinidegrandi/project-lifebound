@@ -201,7 +201,8 @@ A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. E
 
 Em 27/12/2026, por voz, o autor perguntou se não trabalhar limita o jogo. Limitava: quem não marca trabalho, busca de emprego, casa nem estudo, como um aposentado, tinha por semana umas 40 moedas, 150 XP e cinco tochas a menos que quem trabalha de segunda a sexta. Ele aprovou criar atividades próprias para esse perfil. O resto é sugestão do Claude:
 
-- Aparecem no formulário para quem marca "Aposentado" ou "Não trabalho no momento", que é uma opção nova. São opcionais, e cabem até dois, como os empregos.
+- Aparecem no formulário para quem marca "Aposentado" ou "Não trabalho no momento", que é uma opção nova. São opcionais, e cabem até dois, em até cinco dias da semana ao todo.
+- **Quem procura emprego também escolhe um** (pedido do autor em 27/12/2026: "senão ela só vai ficar ganhando vida infinitamente"). Ele vale para até dois dias da semana e entra no lugar da procura neles.
 - Cada um rende o mesmo que um dia de trabalho. O primeiro já vem com segunda, quarta e sexta, e o segundo, com terça e quinta: os dois juntos igualam um emprego.
 - Há dois para cada atributo, para ninguém ficar preso a um jeito de montar o herói. Quem não acha o seu escreve e diz o que ele exige.
 - Eles contam como trabalho para o boss: ele vem na folga.
@@ -212,6 +213,8 @@ Em 27/12/2026, por voz, o autor perguntou se não trabalhar limita o jogo. Limit
 | Destreza e inteligência | Artesanato ou costura, tocar um instrumento |
 | Estamina | Netos ou família, trabalho voluntário |
 | Inteligência | Escrever ou desenhar, xadrez ou cartas |
+
+**Mentir no formulário não pode ser "o meta secreto"** (o autor, em 27/12/2026). Por isso, quem não trabalha registra no máximo o mesmo que cinco dias de trabalho, com os mesmos XP, moedas e tochas. Se o afazer somasse à procura, em vez de entrar no lugar dela, o herói ficaria de 12% a 28% mais forte que o de quem trabalha. Como está, ele empata com o do melhor emprego para a classe. A exceção é o feiticeiro com afazeres das mãos: até 4% a mais para quem procura emprego e até 6% para o aposentado.
 
 As mãos dão 1 de cada porque a destreza é o atributo que mais rende na luta: com 2 de destreza todo dia, o aposentado passaria de quem trabalha. Em um ano simulado, com 70% da rotina, ele vence o boss de 68% a 89% das vezes, conforme a classe e o afazer. Quem trabalha em escritório e tem os mesmos treinos, de 61% a 87%.
 
@@ -520,7 +523,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
-- Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar. Falta também decidir se quem procura emprego ou cuida da casa, que hoje só ganha estamina, pode escolher afazeres.
+- Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar. Falta também decidir se quem cuida da casa, que só ganha estamina, pode trocar alguns dias por um afazer, como quem procura emprego.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.

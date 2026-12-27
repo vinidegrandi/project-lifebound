@@ -291,6 +291,50 @@ void main() {
     expect(ler().tarefas, isEmpty);
   });
 
+  test('dizer que procura emprego nunca rende mais que trabalhar', () {
+    Rotina de(List<Agenda> agendas) => Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.desempregado,
+      afazeres: [
+        for (final a in agendas)
+          (nome: 'Horta ou jardim', atributo: Atributo.forca, agenda: a),
+      ],
+    );
+    for (final agendas in [
+      <Agenda>[],
+      [
+        const Agenda({2, 4}),
+      ],
+      [
+        const Agenda({6, 7}),
+      ],
+      [
+        const Agenda({3}),
+      ],
+      [
+        const Agenda({2, 4}, vezes: 2),
+      ],
+    ]) {
+      final tarefas = de(agendas).tarefas;
+      expect(tarefas.first.atividade, Atividade.procura);
+      expect(tarefas.fold(0, (soma, t) => soma + t.agenda.porSemana), 5);
+      // O afazer rende o mesmo que a procura, então a semana não muda.
+      expect(tarefas.map((t) => (t.atividade.xp, t.atividade.moedas)).toSet(), {
+        (Atividade.trabalho.xp, Atividade.trabalho.moedas),
+      });
+    }
+    // Um dia é da procura ou do afazer, nunca dos dois.
+    expect(
+      de([
+        const Agenda({2, 4}),
+      ]).tarefas.map((t) => t.agenda.dias),
+      [
+        {1, 3, 5},
+        {2, 4},
+      ],
+    );
+  });
+
   test('dois empregos são lutas separadas, cada uma com o seu atributo', () {
     final rotina = Rotina(
       desde: dia(0),
@@ -1819,6 +1863,77 @@ void main() {
     await tocar('Ver minhas batalhas');
     await tocar('Entrar no refúgio');
     expect(pronta!.tarefas.map((t) => t.nome), ['Trabalhar']);
+  });
+
+  testWidgets('o afazer entra no lugar da procura de emprego', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Rotina? pronta;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Formulario(
+            // Alguém que tinha dois afazeres, um deles três vezes por semana.
+            atual: Rotina(
+              desde: dia(0),
+              ocupacao: Ocupacao.aposentado,
+              afazeres: const [
+                (
+                  nome: 'Horta ou jardim',
+                  atributo: Atributo.forca,
+                  agenda: Agenda({1, 3, 5}),
+                ),
+                (
+                  nome: 'Xadrez ou cartas',
+                  atributo: Atributo.inteligencia,
+                  agenda: Agenda({2, 4}),
+                ),
+              ],
+            ),
+            jaJoga: true,
+            agora: dia(0),
+            aoTerminar: (r) => pronta = r,
+            aoCancelar: () {},
+            aoMudarDePasso: (_) {},
+          ),
+        ),
+      ),
+    );
+    Future<void> tocar(String rotulo) async {
+      final alvo = find.bySemanticsLabel(rotulo).last;
+      await tester.ensureVisible(alvo);
+      await tester.pumpAndSettle();
+      await tester.tap(alvo);
+      await tester.pumpAndSettle();
+    }
+
+    // Com cinco dias ocupados, um dia novo toma o lugar de outro.
+    await tocar('sábado');
+    await tocar('Trabalho principal: Aposentado');
+    await tester.tap(find.text('Desempregado').last);
+    await tester.pumpAndSettle();
+    // Só cabe um afazer, em dois dias.
+    expect(find.text('Horta ou jardim'), findsOneWidget);
+    expect(find.text('Xadrez ou cartas'), findsNothing);
+    expect(find.text('Adicionar outro afazer'), findsNothing);
+    await tocar('terça');
+    await tocar('quinta');
+    expect(find.textContaining('Seg, Qua, Sex.'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await tocar('Continuar');
+    }
+    await tocar('Ver minhas batalhas');
+    await tocar('Entrar no refúgio');
+    expect(pronta!.tarefas.map((t) => t.atividade), [
+      Atividade.procura,
+      Atividade.afazer,
+    ]);
+    expect(pronta!.tarefas.map((t) => t.agenda.dias), [
+      {1, 3, 5},
+      {2, 4},
+    ]);
   });
 
   testWidgets('a tela inicial cabe em qualquer celular e começa com um toque', (

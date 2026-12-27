@@ -64,9 +64,28 @@ enum Ocupacao {
 
   final String nome;
 
-  /// Quem não trabalha, não procura emprego nem cuida da casa conta o que ocupa
-  /// os seus dias.
-  bool get temAfazeres => this == aposentado || this == livre;
+  /// Quantos afazeres cabem, e em quantos dias da semana, somando todos.
+  ///
+  /// A semana de quem não trabalha rende no máximo o mesmo que cinco dias de
+  /// trabalho. Senão, valeria a pena mentir no formulário. Por isso, os dias de
+  /// quem procura emprego saem dos dias da procura: ver [diasDaProcura].
+  ({int quantos, int dias}) get afazeres => switch (this) {
+    aposentado || livre => (quantos: 2, dias: 5),
+    desempregado => (quantos: 1, dias: 2),
+    trabalho || casa || estudante => (quantos: 0, dias: 0),
+  };
+}
+
+/// Quando dá para registrar a busca de emprego: nos dias úteis que os
+/// [afazeres] deixam, sem passar de cinco registros na semana com eles.
+Agenda diasDaProcura(List<Agenda> afazeres) {
+  final sobram =
+      diasUteis.length - afazeres.fold<int>(0, (soma, a) => soma + a.porSemana);
+  if (afazeres.any((a) => a.vezes != null)) {
+    return Agenda(diasUteis, vezes: sobram);
+  }
+  final ocupados = {for (final a in afazeres) ...a.dias};
+  return Agenda({...diasUteis.difference(ocupados).take(sobram)});
 }
 
 enum Treino {
@@ -215,9 +234,8 @@ class Rotina {
   /// Vazio, um ou dois.
   final List<Pratica> empregos;
 
-  /// Só de quem não trabalha: até [maximoDeAfazeres], como os empregos.
+  /// Só de quem não trabalha, dentro do que diz [Ocupacao.afazeres].
   final List<Pratica> afazeres;
-  static const maximoDeAfazeres = 2;
   final Treino treino;
   final Agenda? agendaDoTreino;
   final List<Pratica> esportes;
@@ -272,7 +290,10 @@ class Rotina {
           agenda: e.agenda,
         ),
       if (ocupacao == Ocupacao.desempregado)
-        Tarefa(atividade: Atividade.procura, agenda: const Agenda(diasUteis)),
+        Tarefa(
+          atividade: Atividade.procura,
+          agenda: diasDaProcura([for (final a in afazeres) a.agenda]),
+        ),
       if (ocupacao == Ocupacao.casa)
         Tarefa(atividade: Atividade.casa, agenda: const Agenda(todosOsDias)),
       for (final a in afazeres)
