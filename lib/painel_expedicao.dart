@@ -112,6 +112,9 @@ class _VaoState extends State<_Vao> {
     Monstro.lobo => Offset(8, max(0, 90 - monstro.altura)),
     // As velas da coroa sobem bem acima do rosto.
     Monstro.necromante => Offset(32, 98 - monstro.altura),
+    // A coroa também, e a cabeça da aranha fica bem abaixo do novelo.
+    Monstro.rei => Offset(32, max(0, 90 - monstro.altura) + 10),
+    Monstro.aranha => Offset(32, max(0, 90 - monstro.altura) + 27),
     _ => Offset(32, max(0, 90 - monstro.altura)),
   };
 

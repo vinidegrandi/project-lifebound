@@ -59,11 +59,37 @@ enum Ocupacao {
   desempregado('Desempregado'),
   casa('Cuido da casa ou da família'),
   estudante('Só estudo'),
-  aposentado('Aposentado');
+  aposentado('Aposentado'),
+  livre('Não trabalho no momento');
 
   const Ocupacao(this.nome);
 
   final String nome;
+
+  /// Quantos afazeres cabem, e em quantos dias da semana, somando todos.
+  ///
+  /// A semana de quem não trabalha rende no máximo o mesmo que cinco dias de
+  /// trabalho. Senão, valeria a pena mentir no formulário. Por isso, os dias de
+  /// quem procura emprego ou cuida da casa saem dos dias disso: ver
+  /// [diasQueSobram].
+  ({int quantos, int dias}) get afazeres => switch (this) {
+    aposentado || livre => (quantos: 2, dias: 5),
+    desempregado || casa => (quantos: 1, dias: 2),
+    trabalho || estudante => (quantos: 0, dias: 0),
+  };
+}
+
+/// Quando dá para registrar a busca de emprego ou o cuidado da casa: nos dias
+/// úteis que os [afazeres] deixam, sem passar de cinco registros na semana com
+/// eles.
+Agenda diasQueSobram(List<Agenda> afazeres) {
+  final sobram =
+      diasUteis.length - afazeres.fold<int>(0, (soma, a) => soma + a.porSemana);
+  if (afazeres.any((a) => a.vezes != null)) {
+    return Agenda(diasUteis, vezes: sobram);
+  }
+  final ocupados = {for (final a in afazeres) ...a.dias};
+  return Agenda({...diasUteis.difference(ocupados).take(sobram)});
 }
 
 enum Treino {
@@ -142,6 +168,32 @@ Atributo? atributoDaProfissao(String nome) {
   return null;
 }
 
+/// O que ocupa os dias de quem não trabalha. Cada atributo tem os seus, para
+/// ninguém ficar preso a um jeito de montar o herói.
+const afazeres = {
+  'Força do corpo': (Atributo.forca, ['Horta ou jardim', 'Consertos em casa']),
+  'Habilidade das mãos': (
+    Atributo.destreza,
+    ['Artesanato ou costura', 'Tocar um instrumento'],
+  ),
+  'Fôlego: na rua ou com gente': (
+    Atributo.estamina,
+    ['Netos ou família', 'Trabalho voluntário'],
+  ),
+  'A cabeça': (
+    Atributo.inteligencia,
+    ['Escrever ou desenhar', 'Xadrez ou cartas'],
+  ),
+};
+
+/// Atributo do afazer, ou nulo se ele não está na lista.
+Atributo? atributoDoAfazer(String nome) {
+  for (final (atributo, nomes) in afazeres.values) {
+    if (nomes.contains(nome)) return atributo;
+  }
+  return null;
+}
+
 const esportes = {
   'Artes marciais': Atributo.forca,
   'Basquete': Atributo.destreza,
@@ -161,7 +213,7 @@ Atributo? atributoDoEsporte(String nome) => esportes[nome];
 
 const habitos = [Atividade.leitura, Atividade.alimentacao, Atividade.sono];
 
-/// Um emprego ou um esporte, com o atributo que ele fortalece.
+/// Um emprego, um afazer ou um esporte, com o atributo que ele fortalece.
 typedef Pratica = ({String nome, Atributo atributo, Agenda agenda});
 
 /// As respostas do formulário inicial, de onde sai o que dá para registrar.
@@ -170,6 +222,7 @@ class Rotina {
     required this.desde,
     required this.ocupacao,
     this.empregos = const [],
+    this.afazeres = const [],
     this.treino = Treino.nenhum,
     this.agendaDoTreino,
     this.esportes = const [],
@@ -184,23 +237,66 @@ class Rotina {
 
   /// Vazio, um ou dois.
   final List<Pratica> empregos;
+
+  /// Só de quem não trabalha, dentro do que diz [Ocupacao.afazeres].
+  final List<Pratica> afazeres;
   final Treino treino;
   final Agenda? agendaDoTreino;
   final List<Pratica> esportes;
   final Map<Estudo, Agenda> estudos;
+
+  /// Vazio ou só um. As rotinas de até 27/12/2026 podiam ter mais: ver
+  /// [Salvo.comUmHabito].
   final Set<Atividade> habitos;
 
   /// As mesmas respostas, como se a pessoa as tivesse dado em [dia].
-  Rotina comecandoEm(DateTime dia) => Rotina(
-    desde: dia,
+  Rotina comecandoEm(DateTime dia) => _com(desde: dia);
+
+  /// As mesmas respostas, com um hábito só.
+  Rotina comHabito(Atividade habito) => _com(habitos: {habito});
+
+  Rotina _com({DateTime? desde, Set<Atividade>? habitos}) => Rotina(
+    desde: desde ?? this.desde,
     ocupacao: ocupacao,
     empregos: empregos,
+    afazeres: afazeres,
     treino: treino,
     agendaDoTreino: agendaDoTreino,
     esportes: esportes,
     estudos: estudos,
-    habitos: habitos,
+    habitos: habitos ?? this.habitos,
   );
+
+  /// Cada tarefa e quantas vezes ela é feita numa semana sem faltas. Um estudo
+  /// que não é o primeiro do dia conta como [Tarefa.naMetade].
+  List<(Tarefa, int)> get semana {
+    final todas = tarefas;
+    final estudos = todas.where((t) => t.atividade.deEstudo);
+    final fixos = {
+      for (final t in estudos)
+        if (t.agenda.vezes == null) ...t.agenda.dias,
+    };
+    // Os que têm dias que variam ficam nos dias ainda sem estudo.
+    var inteiros = estudos.fold(
+      fixos.length,
+      (soma, t) => soma + (t.agenda.vezes ?? 0),
+    );
+    inteiros = min(7, inteiros);
+    return [
+      for (final t in todas)
+        if (!t.atividade.deEstudo) (t, t.agenda.porSemana),
+      for (final t in estudos)
+        ...() {
+          final cheios = min(inteiros, t.agenda.porSemana);
+          inteiros -= cheios;
+          return [(t, cheios), (t.naMetade, t.agenda.porSemana - cheios)];
+        }(),
+    ];
+  }
+
+  /// XP de uma semana sem faltas.
+  int get xpDaSemana =>
+      semana.fold(0, (soma, item) => soma + item.$1.atividade.xp * item.$2);
 
   /// Quantos pontos de cada atributo cada XP traz, numa semana sem faltas.
   Map<Atributo, double> get pontosPorXp => {
@@ -211,13 +307,14 @@ class Rotina {
   double get livresPorXp => _porXp((t) => t.livres);
 
   double _porXp(int Function(Tarefa) quanto) {
-    int semana(int Function(Tarefa) conta) =>
-        tarefas.fold(0, (soma, t) => soma + conta(t) * t.agenda.porSemana);
-    final xp = semana((t) => t.atividade.xp);
-    return xp == 0 ? 0 : semana(quanto) / xp;
+    final xp = xpDaSemana;
+    return xp == 0
+        ? 0
+        : semana.fold(0, (soma, item) => soma + quanto(item.$1) * item.$2) / xp;
   }
 
   List<Tarefa> get tarefas {
+    final sobram = diasQueSobram([for (final a in afazeres) a.agenda]);
     final iguais =
         empregos.length == 2 &&
         empregos[0].nome.toLowerCase() == empregos[1].nome.toLowerCase();
@@ -233,9 +330,17 @@ class Rotina {
           agenda: e.agenda,
         ),
       if (ocupacao == Ocupacao.desempregado)
-        Tarefa(atividade: Atividade.procura, agenda: const Agenda(diasUteis)),
+        Tarefa(atividade: Atividade.procura, agenda: sobram),
       if (ocupacao == Ocupacao.casa)
-        Tarefa(atividade: Atividade.casa, agenda: const Agenda(todosOsDias)),
+        Tarefa(atividade: Atividade.casa, agenda: sobram),
+      for (final a in afazeres)
+        Tarefa(
+          id: '${Atividade.afazer.name}:${a.nome}',
+          atividade: Atividade.afazer,
+          nome: a.nome,
+          atributo: a.atributo,
+          agenda: a.agenda,
+        ),
       if (treino.atividade case final atividade?)
         Tarefa(atividade: atividade, agenda: agendaDoTreino!),
       for (final e in esportes)
@@ -249,7 +354,7 @@ class Rotina {
       for (final MapEntry(key: estudo, value: agenda) in estudos.entries)
         Tarefa(
           id: '${Atividade.estudo.name}:${estudo.name}',
-          atividade: Atividade.estudo,
+          atividade: Atividade.estudoInteiro,
           nome: estudo.tarefa,
           agenda: agenda,
         ),
@@ -271,6 +376,7 @@ class Rotina {
       'desde': desde.toIso8601String(),
       'ocupacao': ocupacao.name,
       'empregos': lista(empregos),
+      'afazeres': lista(afazeres),
       'treino': treino.name,
       'agendaDoTreino': agendaDoTreino?.paraJson(),
       'esportes': lista(esportes),
@@ -284,7 +390,8 @@ class Rotina {
 
   static Rotina deJson(Map<String, dynamic> json) {
     List<Pratica> lista(String chave) => [
-      for (final p in json[chave] as List)
+      // Os afazeres não existem nas rotinas mais antigas.
+      for (final p in json[chave] as List? ?? const [])
         (
           nome: p['nome'] as String,
           atributo: Atributo.values.byName(p['atributo'] as String),
@@ -296,6 +403,7 @@ class Rotina {
       desde: DateTime.parse(json['desde'] as String),
       ocupacao: Ocupacao.values.byName(json['ocupacao'] as String),
       empregos: lista('empregos'),
+      afazeres: lista('afazeres'),
       treino: Treino.values.byName(json['treino'] as String),
       agendaDoTreino: agenda == null ? null : Agenda.deJson(agenda),
       esportes: [
@@ -337,19 +445,29 @@ class Tarefa {
   final Atividade atividade;
   final Agenda agenda;
 
-  /// Só quando depende da pessoa, como no trabalho e no esporte.
+  /// Só quando depende da pessoa, como no trabalho, no afazer e no esporte.
   final Atributo? atributo;
 
   Map<Atributo, int> get pontos => atividade.pontosEm(atributo);
   int get livres => atividade.livresEm(atributo);
 
-  Monstro get monstro => atividade != Atividade.trabalho
-      ? atividade.monstro
-      : switch (atributo) {
-          Atributo.forca => Monstro.golem,
-          Atributo.estamina => Monstro.andarilho,
-          _ => Monstro.gargula,
-        };
+  /// O mesmo estudo, quando não é o primeiro do dia.
+  Tarefa get naMetade => Tarefa(
+    atividade: Atividade.estudoMetade,
+    agenda: agenda,
+    atributo: atributo,
+    id: id,
+    nome: nome,
+  );
+
+  Monstro get monstro => switch ((atividade, atributo)) {
+    (Atividade.trabalho, Atributo.forca) => Monstro.golem,
+    (Atividade.trabalho, Atributo.estamina) => Monstro.andarilho,
+    (Atividade.afazer, Atributo.forca) => Monstro.mandragora,
+    (Atividade.afazer, Atributo.destreza) => Monstro.aranha,
+    (Atividade.afazer, Atributo.inteligencia) => Monstro.rei,
+    _ => atividade.monstro,
+  };
 
   /// Quem aparece quando a tarefa já foi registrada [vezes] vezes.
   ///

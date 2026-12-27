@@ -158,10 +158,11 @@ As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e 
 Pedido do autor em 24/12/2026. É obrigatório ao abrir o jogo, também para quem já jogava, e pode ser revisto depois em "Minha rotina". Só aparece na lista de lutas o que a pessoa marcou.
 
 1. **Trabalho:** lista de profissões, com "Desempregado" e a opção de escrever. Quem escreve diz se o trabalho exige força, fôlego ou cabeça. Quem tem dois empregos escolhe os dois, e cada um vira uma luta.
+   - Quem é aposentado ou marca "Não trabalho no momento" conta o que ocupa os seus dias: ver "Afazeres de quem não trabalha".
 2. **Treino:** musculação, cardio ou misto.
 3. **Esporte:** lista, com a opção de escrever.
-4. **Estudo:** escola, faculdade, outra língua, curso ou concurso. Rende 50% mais XP.
-5. **Hábitos, opcional:** ler, comer bem e dormir bem.
+4. **Estudo:** escola, faculdade, outra língua, curso ou concurso. Rende um pouco mais que o trabalho, e só o primeiro do dia rende tudo.
+5. **Hábito, opcional:** ler, comer bem ou dormir bem. Só um (pedido do autor em 27/12/2026, que achou os três "muito").
 
 A semana da pessoa (proposta do Claude, a pedido do autor):
 
@@ -184,16 +185,49 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Trabalho mental | 2 de inteligência | 30 | 8 | Gárgula |
 | Procurar emprego | 2 de estamina | 30 | 8 | Mímico |
 | Cuidar da casa | 2 de estamina | 30 | 8 | Bruxa do Pântano |
-| Estudar | 2 de inteligência | 45 | 12 | Necromante |
+| Afazer de força | 2 de força | 30 | 8 | Mandrágora |
+| Afazer das mãos | 1 de destreza e 1 de inteligência | 30 | 8 | Aranha da Cripta |
+| Afazer de fôlego | 2 de estamina | 30 | 8 | Troll da Ponte |
+| Afazer da cabeça | 2 de inteligência | 30 | 8 | Rei Esquecido |
+| Estudar, o primeiro do dia | 2 de inteligência | 35 | 9 | Necromante |
+| Estudar, do segundo em diante | 1 de inteligência | 17 | 4 | Necromante |
 | Ler um livro | 2 de inteligência | 30 | 8 | Serpente Anciã |
-| Comer bem | 1 de força | 20 | 5 | Carniçal |
-| Dormir bem | 1 de inteligência | 20 | 5 | Alma Penada |
+| Comer bem | 2 de força | 30 | 8 | Carniçal |
+| Dormir bem | 2 de inteligência | 30 | 8 | Alma Penada |
 
 **Metade dos pontos é livre** (decisão do autor em 27/12/2026, depois de comparar com deixar todos livres): nas atividades de 2 pontos, 1 vai para o atributo da tabela, e o outro, a pessoa põe onde quiser. As de 1 ponto e o treino misto não têm livre. A base que todo herói tem continua. Vale também para o que já foi registrado: metade do que estava no atributo vira ponto livre.
 
 O autor pediu academia, trabalho e leitura. Também decidiu, em 24/12/2026, usar só pontos inteiros: 2 na musculação, 2 no cardio e 1 em cada no misto. O resto da tabela é sugestão do Claude.
 
 A destreza foi pedida pelo autor em 24/12/2026, para dar velocidade de ataque. Ela vem dos pontos livres e, por sugestão do Claude, de basquete, dança, tênis e vôlei, que antes davam estamina. O que já foi registrado fica como estava. Pontos livres em destreza aceleram o ataque de qualquer classe (confirmado pelo autor em 25/12/2026).
+
+**Estudo e hábitos rendem menos desde 27/12/2026.** O estudo dava 45 XP e 12 moedas, e o autor achou 50% a mais "muita coisa". Pior era a soma: três estudos no mesmo dia rendiam 135 XP. Agora rendem 69. Os números são sugestão do Claude, aceita pelo autor, e a metade é arredondada para baixo.
+
+- Os estudos já registrados continuam valendo 45 XP, 12 moedas e 2 pontos: o que foi ganho fica.
+- Os três hábitos rendem o mesmo (decisão do autor em 27/12/2026). Antes, comer e dormir bem davam 20 XP, 5 moedas e 1 ponto e, com um hábito só, ler seria sempre a melhor escolha. A mudança vale também para os registros antigos, que sobem.
+- Quem tinha mais de um hábito fica com todos até o fim da semana. Na segunda-feira, sobra o que a pessoa mais registrou, e antes disso ela pode escolher outro em "Minha rotina" (sugestão do Claude).
+
+#### Afazeres de quem não trabalha
+
+Em 27/12/2026, por voz, o autor perguntou se não trabalhar limita o jogo. Limitava: quem não marca trabalho, busca de emprego, casa nem estudo, como um aposentado, tinha por semana umas 40 moedas, 150 XP e cinco tochas a menos que quem trabalha de segunda a sexta. Ele aprovou criar atividades próprias para esse perfil. O resto é sugestão do Claude:
+
+- Aparecem no formulário para quem marca "Aposentado" ou "Não trabalho no momento", que é uma opção nova. São opcionais, e cabem até dois, em até cinco dias da semana ao todo.
+- **Quem procura emprego também escolhe um** (pedido do autor em 27/12/2026: "senão ela só vai ficar ganhando vida infinitamente"). Ele vale para até dois dias da semana e entra no lugar da procura neles.
+- **Quem cuida da casa segue a mesma regra** (decisão do autor em 27/12/2026). Antes, a casa contava os sete dias e rendia por semana 60 XP, 16 moedas e duas tochas a mais que um emprego. Agora são cinco dias, de segunda a sexta, e até dois podem virar um afazer.
+- Cada um rende o mesmo que um dia de trabalho. O primeiro já vem com segunda, quarta e sexta, e o segundo, com terça e quinta: os dois juntos igualam um emprego.
+- Há dois para cada atributo, para ninguém ficar preso a um jeito de montar o herói. Quem não acha o seu escreve e diz o que ele exige.
+- Eles e a casa contam como trabalho para o boss: ele vem na folga.
+
+| Atributo | Afazeres |
+|---|---|
+| Força | Horta ou jardim, consertos em casa |
+| Destreza e inteligência | Artesanato ou costura, tocar um instrumento |
+| Estamina | Netos ou família, trabalho voluntário |
+| Inteligência | Escrever ou desenhar, xadrez ou cartas |
+
+**Mentir no formulário não pode ser "o meta secreto"** (o autor, em 27/12/2026). Por isso, quem não trabalha registra no máximo o mesmo que cinco dias de trabalho, com os mesmos XP, moedas e tochas. Se o afazer somasse à procura, em vez de entrar no lugar dela, o herói ficaria de 12% a 28% mais forte que o de quem trabalha. Como está, ele empata com o do melhor emprego para a classe. A exceção é o feiticeiro com afazeres das mãos: até 4% a mais para quem procura emprego ou cuida da casa e até 6% para o aposentado.
+
+As mãos dão 1 de cada porque a destreza é o atributo que mais rende na luta: com 2 de destreza todo dia, o aposentado passaria de quem trabalha. Em um ano simulado, com 70% da rotina, ele vence o boss de 68% a 89% das vezes, conforme a classe e o afazer. Quem trabalha em escritório e tem os mesmos treinos, de 61% a 87%.
 
 #### Monstros medievais, com a vida real só nas pistas
 
@@ -209,6 +243,10 @@ Decisão do autor em 26/12/2026. Os monstros e os bosses eram coisas da vida rea
 | Gárgula | Uma pena de escrever como lança, e livros de contas no cinto |
 | Mímico | As cartas lacradas nos dentes e as chaves que não abrem nada |
 | Bruxa do Pântano | A vassoura, o caldeirão que espuma e o avental |
+| Mandrágora | O vaso quebrado que ela veste, as flores e o forcado |
+| Aranha da Cripta | A barriga é um novelo, e as patas da frente, agulhas |
+| Troll da Ponte | O filhote no cesto das costas e a clava com guizos de chocalho |
+| Rei Esquecido | A cruz na coroa, o manto xadrez, a base de peça de tabuleiro e o peão na mão |
 | Necromante | As velas derretendo na coroa e o livro aberto |
 | Serpente Anciã | O desenho de óculos no capelo e o livro que ela guarda |
 | Carniçal | O guardanapo, o cutelo e o pernil |
@@ -278,6 +316,10 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 17 bases de vida e
 | Morto Errante | 100% | 125% | 80% |
 | Mímico | 150% | 70% | 90% |
 | Bruxa do Pântano | 85% | 100% | 115% |
+| Mandrágora | 125% | 95% | 80% |
+| Aranha da Cripta | 90% | 85% | 125% |
+| Troll da Ponte | 140% | 105% | 70% |
+| Rei Esquecido | 100% | 115% | 90% |
 | Campeão Caído | 90% | 95% | 130% |
 | Necromante | 110% | 115% | 100% |
 | Serpente Anciã | 105% | 120% | 75% |
@@ -341,7 +383,7 @@ A força é em relação ao monstro comum do nível do herói, na profundidade 1
 
 Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pessoa, difícil, mas possível. É o único que pode derrotar o herói. O plano foi aprovado em 25/12/2026, menos a ideia de o boss perder vida conforme as atividades: ele começa sempre com a vida cheia, e "os atributos que a pessoa ganha durante a semana já deviam ser o suficiente". Os números e a regra do nível são sugestão do Claude.
 
-- **Quando vem:** no primeiro dia da folga, que é a maior sequência de dias da semana sem trabalho nem estudo. No empate, vale a que tem o domingo. Fica até a folga acabar, por no máximo cinco dias. Sem trabalho nem estudo, valem os treinos. Sem folga nenhuma, vem no domingo.
+- **Quando vem:** no primeiro dia da folga, que é a maior sequência de dias da semana sem trabalho, casa, afazer nem estudo. No empate, vale a que tem o domingo. Fica até a folga acabar, por no máximo cinco dias. Sem trabalho nem estudo, valem os treinos. Sem folga nenhuma, vem no domingo.
 - **Com dias que variam,** vem no dia seguinte ao último registro de trabalho e estudo da semana, de quinta em diante, ou no domingo, e fica até o domingo acabar.
 - Quem respondeu o formulário há menos de três dias espera a próxima folga.
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
@@ -391,7 +433,7 @@ Pedido do autor em 26/12/2026: os troféus saem do refúgio, onde não ficavam b
 
 Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de poder diferentes para cada classe, algumas com condições especiais, e quatro peças de roupa (cabeça, torso, calça e botas) para misturar como quiser. Os nomes, os números e os preços são sugestão do Claude.
 
-- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 150, e vencer o boss, mais 50. As expedições somam umas 13 por tocha gasta.
+- **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 130, e vencer o boss, mais 50. As expedições somam umas 13 por tocha gasta.
 - **Loja:** fica no santuário. É uma só, com as armas e as roupas de todas as classes: as da classe do herói vêm primeiro, e as outras, mais embaixo. É uma vitrine com todos os itens da peça escolhida, cada um com o preço, uma gema na cor da raridade e, se faltam pontos para usá-lo, um cadeado. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
@@ -562,6 +604,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
+- Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
 - Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.

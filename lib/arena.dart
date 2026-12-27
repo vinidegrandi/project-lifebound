@@ -835,6 +835,10 @@ class Arena extends Cena {
     Monstro.grimorio: (Efeito.papel, .7),
     Monstro.javali: (Efeito.rugido, 1.25),
     Monstro.mariposa: (Efeito.vento, 1.8),
+    Monstro.mandragora: (Efeito.fantasma, 1.5),
+    Monstro.aranha: (Efeito.gosma, 1.5),
+    Monstro.troll: (Efeito.rugido, .75),
+    Monstro.rei: (Efeito.sino, .8),
   };
 }
 

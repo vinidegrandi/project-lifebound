@@ -29,6 +29,7 @@ Rotina rotina({
   Agenda? treino,
   Treino tipo = Treino.musculacao,
   Agenda? estudo,
+  List<Pratica> afazeres = const [],
   Set<Atividade> habitos = const {},
   int desde = 0,
 }) => Rotina(
@@ -38,6 +39,7 @@ Rotina rotina({
     if (trabalho != null)
       (nome: 'Tecnologia', atributo: Atributo.inteligencia, agenda: trabalho),
   ],
+  afazeres: afazeres,
   treino: treino == null ? Treino.nenhum : tipo,
   agendaDoTreino: treino,
   estudos: {Estudo.lingua: ?estudo},
@@ -106,6 +108,31 @@ void main() {
         quando(rotina(trabalho: const Agenda(todosOsDias))),
         '......B ......B',
       );
+    });
+
+    test('os afazeres de quem não trabalha contam como trabalho', () {
+      final r = rotina(
+        trabalho: null,
+        afazeres: const [
+          (
+            nome: 'Trabalho voluntário',
+            atributo: Atributo.estamina,
+            agenda: Agenda({5, 6, 7, 1}),
+          ),
+        ],
+        treino: const Agenda({3}),
+      );
+      expect(quando(r, dias: 21), '....... .BBB... .BBB...');
+    });
+
+    test('cuidar da casa também conta como trabalho', () {
+      final r = Rotina(
+        desde: dia(0),
+        ocupacao: Ocupacao.casa,
+        treino: Treino.cardio,
+        agendaDoTreino: const Agenda({1, 6, 7}),
+      );
+      expect(quando(r), '.....BB .....BB');
     });
 
     test('sem trabalho nem estudo, valem os treinos', () {
@@ -406,7 +433,25 @@ void main() {
         trabalho: null,
         estudo: util,
         treino: const Agenda({2, 4, 6}),
-        habitos: {Atividade.sono, Atividade.alimentacao},
+        habitos: {Atividade.sono},
+      ),
+      rotina(
+        trabalho: null,
+        afazeres: const [
+          (
+            nome: 'Horta ou jardim',
+            atributo: Atributo.forca,
+            agenda: Agenda({1, 3, 5}),
+          ),
+          (
+            nome: 'Xadrez ou cartas',
+            atributo: Atributo.inteligencia,
+            agenda: Agenda({2, 4}),
+          ),
+        ],
+        treino: const Agenda({1, 3, 5}),
+        tipo: Treino.cardio,
+        habitos: {Atividade.leitura},
       ),
     ];
     const semanas = 26;

@@ -268,8 +268,8 @@ class AgendaDoBoss {
     return perto ? null : visita;
   }
 
-  /// O que decide a folga: o trabalho e o estudo ou, para quem não tem nenhum
-  /// dos dois, os treinos.
+  /// O que decide a folga: o trabalho, a casa, o estudo e os afazeres ou, para
+  /// quem não tem nenhum deles, os treinos.
   static List<Tarefa> _principais(Rotina rotina) {
     List<Tarefa> de(Set<Atividade> atividades) => [
       for (final t in rotina.tarefas)
@@ -278,7 +278,9 @@ class AgendaDoBoss {
     final obrigacoes = de({
       Atividade.trabalho,
       Atividade.procura,
-      Atividade.estudo,
+      Atividade.casa,
+      Atividade.afazer,
+      Atividade.estudoInteiro,
     });
     return obrigacoes.isNotEmpty
         ? obrigacoes
@@ -355,10 +357,7 @@ class AgendaDoBoss {
 }
 
 /// XP de uma semana inteira da [rotina], sem nenhuma falta.
-int xpDaSemana(Rotina rotina) => rotina.tarefas.fold(
-  0,
-  (soma, t) => soma + t.agenda.porSemana * t.atividade.xp,
-);
+int xpDaSemana(Rotina rotina) => rotina.xpDaSemana;
 
 /// A força do boss da [visita], em XP: é quanto um herói do tamanho dele teria
 /// acumulado.

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'atividades.dart';
-import 'painel_lutar.dart' show desenhoDaAtividade;
+import 'painel_lutar.dart' show desenhoDaTarefa;
 import 'pecas.dart';
 import 'progresso.dart';
 import 'rotina.dart';
@@ -13,7 +13,7 @@ import 'visual.dart';
 TextStyle get _texto => Letras.texto;
 TextStyle get _rotulo => Letras.nome;
 
-/// Um emprego ou esporte ainda sendo respondido.
+/// Um emprego, afazer ou esporte ainda sendo respondido.
 class _Rascunho {
   _Rascunho({this.nome, this.atributo, String texto = '', required this.agenda})
     : campo = TextEditingController(text: texto);
@@ -84,6 +84,37 @@ class _FormularioState extends State<Formulario> {
     for (final e in widget.atual?.empregos ?? const <Pratica>[])
       _Rascunho.de(e, naLista: atributoDaProfissao(e.nome) == e.atributo),
   ];
+
+  /// Guardados mesmo se a pessoa mudar a situação, para o caso de ela voltar.
+  late final _afazeres = [
+    for (final a in widget.atual?.afazeres ?? const <Pratica>[])
+      _Rascunho.de(a, naLista: atributoDoAfazer(a.nome) != null),
+  ];
+  bool get _temAfazeres => (_ocupacao?.afazeres.quantos ?? 0) > 0;
+
+  /// Os dias da semana que os afazeres ainda podem ocupar, sem contar os de [a].
+  int _diasLivres([_Rascunho? a]) => _afazeres
+      .where((outro) => outro != a)
+      .fold(
+        _ocupacao!.afazeres.dias,
+        (sobram, outro) => sobram - outro.agenda.porSemana,
+      );
+
+  /// Ao mudar de situação, tira o que não cabe na nova.
+  void _apararAfazeres() {
+    if (!_temAfazeres) return;
+    final (:quantos, :dias) = _ocupacao!.afazeres;
+    if (_afazeres.length > quantos) {
+      _afazeres.removeRange(quantos, _afazeres.length);
+    }
+    for (final a in _afazeres) {
+      if (a.agenda.porSemana <= dias) continue;
+      a.agenda = a.agenda.vezes == null
+          ? Agenda({...a.agenda.dias.take(dias)})
+          : Agenda({...a.agenda.dias.take(dias)}, vezes: dias);
+    }
+  }
+
   late Treino? _treino = widget.atual?.treino;
   late Agenda _agendaDoTreino =
       widget.atual?.agendaDoTreino ?? const Agenda({1, 3, 5});
@@ -103,7 +134,7 @@ class _FormularioState extends State<Formulario> {
   @override
   void dispose() {
     _rolagem.dispose();
-    for (final r in [..._empregos, ...?_esportes]) {
+    for (final r in [..._empregos, ..._afazeres, ...?_esportes]) {
       r.campo.dispose();
     }
     super.dispose();
@@ -113,6 +144,10 @@ class _FormularioState extends State<Formulario> {
     desde: widget.atual?.desde ?? widget.agora,
     ocupacao: _ocupacao!,
     empregos: [for (final e in _empregos) e.pratica],
+    afazeres: [
+      if (_temAfazeres)
+        for (final a in _afazeres) a.pratica,
+    ],
     treino: _treino!,
     agendaDoTreino: _treino == Treino.nenhum ? null : _agendaDoTreino,
     esportes: [for (final e in _esportes!) e.pratica],
@@ -124,7 +159,10 @@ class _FormularioState extends State<Formulario> {
   );
 
   bool get _podeSeguir => switch (_passo) {
-    1 => _ocupacao != null && _empregos.every((e) => e.pronto),
+    1 =>
+      _ocupacao != null &&
+          _empregos.every((e) => e.pronto) &&
+          (!_temAfazeres || _afazeres.every((a) => a.pronto)),
     2 => _treino != null,
     3 => _esportes?.every((e) => e.pronto) ?? false,
     4 => _estudos != null,
@@ -267,15 +305,146 @@ class _FormularioState extends State<Formulario> {
     ],
     if (_ocupacao == Ocupacao.desempregado)
       Text(
-        'Procurar emprego também é batalha. Essa atividade entra na sua '
-        'lista, de segunda a sexta.',
+        'Procurar emprego também é batalha. Na sua lista: '
+        '$_diasQueSobram.',
         style: _texto,
       ),
     if (_ocupacao == Ocupacao.casa)
-      Text('Cuidar da casa entra na sua lista, todos os dias.', style: _texto),
-    if (_ocupacao == Ocupacao.estudante || _ocupacao == Ocupacao.aposentado)
+      Text(
+        'Cuidar da casa também é batalha. Na sua lista: $_diasQueSobram.',
+        style: _texto,
+      ),
+    if (_ocupacao == Ocupacao.estudante)
       Text('A atividade "Trabalhar" fica fora da sua lista.', style: _texto),
+    if (_temAfazeres) ..._perguntaDosAfazeres(),
   ];
+
+  String get _diasQueSobram =>
+      _quando(diasQueSobram([for (final a in _afazeres) a.agenda]));
+
+  List<Widget> _perguntaDosAfazeres() => [
+    if (_ocupacao!.afazeres.quantos == 1) ...[
+      _titulo('O que mais ocupa os seus dias?'),
+      Text(
+        'Opcional, um só, em até dois dias da semana. Nesses dias, ele entra '
+        'no lugar ${_ocupacao == Ocupacao.casa ? 'da casa' : 'da procura'} e '
+        'rende o mesmo.',
+        style: _texto,
+      ),
+    ] else ...[
+      _titulo('O que ocupa os seus dias?'),
+      Text(
+        'Opcional, até dois, que somam até cinco dias da semana. Cada um vira '
+        'uma luta e rende o mesmo que um dia de trabalho.',
+        style: _texto,
+      ),
+    ],
+    if (_afazeres.length < _ocupacao!.afazeres.quantos && _diasLivres() > 0)
+      _CampoDeLista(
+        rotulo: _afazeres.isEmpty ? 'Afazer' : 'Adicionar outro afazer',
+        valor: null,
+        grupos: {
+          for (final MapEntry(:key, value: (_, nomes)) in afazeres.entries)
+            if (nomes.where((n) => !_afazeres.any((a) => a.nome == n)).toList()
+                case final faltam when faltam.isNotEmpty)
+              key: faltam,
+          if (!_afazeres.any((a) => a.nome == null))
+            'Não achei o meu': const [_outro],
+        },
+        aoEscolher: (valor) => setState(
+          () => _afazeres.add(
+            _Rascunho(
+              nome: valor == _outro ? null : valor,
+              atributo: atributoDoAfazer(valor),
+              agenda: _agendaDoNovo(),
+            ),
+          ),
+        ),
+      ),
+    for (final a in _afazeres)
+      _pratica(
+        a,
+        pergunta: 'O que você faz?',
+        dica: 'Ex.: cuidar dos cachorros',
+        maximo: _diasLivres(a),
+        atividade: Atividade.afazer,
+        exigencias: const [
+          (Atributo.forca, 'Força do corpo'),
+          (Atributo.destreza, 'Habilidade das mãos'),
+          (Atributo.estamina, 'Fôlego: em pé, na rua ou com gente'),
+          (Atributo.inteligencia, 'A cabeça'),
+        ],
+        aoRemover: () => setState(() => _afazeres.remove(a)),
+      ),
+  ];
+
+  /// Segunda, quarta e sexta para o primeiro e, para o segundo, os outros dias
+  /// úteis: os dois juntos ocupam os mesmos dias que um emprego. Quem procura
+  /// emprego ou cuida da casa começa pela terça e a quinta.
+  Agenda _agendaDoNovo() {
+    final livres = _diasLivres();
+    if (_afazeres.isEmpty) {
+      return livres < 3 ? const Agenda({2, 4}) : const Agenda({1, 3, 5});
+    }
+    final ocupados = _afazeres.first.agenda.dias;
+    return Agenda({...todosOsDias.difference(ocupados).take(livres)});
+  }
+
+  /// Um afazer ou esporte escolhido, com o que ele dá e os dias dele. Se a
+  /// pessoa escreveu o próprio, as [exigencias] perguntam o atributo.
+  Widget _pratica(
+    _Rascunho p, {
+    required String pergunta,
+    required String dica,
+    required Atividade atividade,
+    List<(Atributo, String)> exigencias = const [],
+    bool treino = false,
+    int maximo = 7,
+    required VoidCallback aoRemover,
+  }) => Padding(
+    key: ObjectKey(p),
+    padding: const EdgeInsets.only(top: 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        const Separador(),
+        if (p.nome case final nome?)
+          Text(nome, style: _rotulo)
+        else ...[
+          _CampoDeTexto(
+            rotulo: pergunta,
+            dica: dica,
+            campo: p.campo,
+            aoMudar: () => setState(() {}),
+          ),
+          if (exigencias.isNotEmpty) _exigencia(p, exigencias),
+        ],
+        if (p.atributo != null) _Ganho('Cada vez dá', atividade, p.atributo),
+        _EditorDeAgenda(
+          agenda: p.agenda,
+          treino: treino,
+          maximo: maximo,
+          aoMudar: (a) => setState(() => p.agenda = a),
+          aoRemover: aoRemover,
+        ),
+      ],
+    ),
+  );
+
+  Widget _exigencia(_Rascunho r, List<(Atributo, String)> opcoes) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      Text('Ele exige mais de você...', style: _rotulo),
+      for (final (atributo, texto) in opcoes)
+        _Opcao(
+          texto: texto,
+          marcada: r.atributo == atributo,
+          aoTocar: () => setState(() => r.atributo = atributo),
+        ),
+    ],
+  );
 
   /// Falso enquanto o segundo emprego não foi escolhido nem escrito.
   late bool _segundoEscolhido = _empregos.length == 2;
@@ -308,6 +477,7 @@ class _FormularioState extends State<Formulario> {
           if (i == 0 && situacao.isNotEmpty) {
             _ocupacao = situacao.first;
             _empregos.clear();
+            _apararAfazeres();
             return;
           }
           if (i == 0) {
@@ -332,22 +502,11 @@ class _FormularioState extends State<Formulario> {
           campo: e.campo,
           aoMudar: () => setState(() {}),
         ),
-        Text('Ele exige mais de você...', style: _rotulo),
-        Column(
-          spacing: 8,
-          children: [
-            for (final (atributo, texto) in const [
-              (Atributo.forca, 'Força do corpo'),
-              (Atributo.estamina, 'Fôlego: em pé, na rua ou com gente'),
-              (Atributo.inteligencia, 'A cabeça'),
-            ])
-              _Opcao(
-                texto: texto,
-                marcada: e.atributo == atributo,
-                aoTocar: () => setState(() => e.atributo = atributo),
-              ),
-          ],
-        ),
+        _exigencia(e, const [
+          (Atributo.forca, 'Força do corpo'),
+          (Atributo.estamina, 'Fôlego: em pé, na rua ou com gente'),
+          (Atributo.inteligencia, 'A cabeça'),
+        ]),
       ],
       if (escolhido && e.atributo != null) ...[
         _Ganho('Esse trabalho dá', Atividade.trabalho, e.atributo),
@@ -411,34 +570,16 @@ class _FormularioState extends State<Formulario> {
         ),
       ),
       for (final e in escolhidos)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              const Separador(),
-              if (e.nome case final nome?)
-                Text(nome, style: _rotulo)
-              else
-                _CampoDeTexto(
-                  rotulo: 'Qual esporte?',
-                  dica: 'Ex.: skate',
-                  campo: e.campo,
-                  aoMudar: () => setState(() {}),
-                ),
-              _Ganho('Cada vez dá', Atividade.esporte, e.atributo),
-              _EditorDeAgenda(
-                agenda: e.agenda,
-                treino: true,
-                aoMudar: (a) => setState(() => e.agenda = a),
-                aoRemover: () => setState(() {
-                  _esportes!.remove(e);
-                  if (_esportes!.isEmpty) _esportes = null;
-                }),
-              ),
-            ],
-          ),
+        _pratica(
+          e,
+          pergunta: 'Qual esporte?',
+          dica: 'Ex.: skate',
+          atividade: Atividade.esporte,
+          treino: true,
+          aoRemover: () => setState(() {
+            _esportes!.remove(e);
+            if (_esportes!.isEmpty) _esportes = null;
+          }),
         ),
       _Opcao(
         texto: 'Não pratico esporte',
@@ -452,7 +593,11 @@ class _FormularioState extends State<Formulario> {
 
   List<Widget> _perguntaDoEstudo() => [
     _titulo('Você estuda?'),
-    Text('Estudar rende 50% mais XP.\nPode marcar mais de um.', style: _texto),
+    Text(
+      'Estudar rende um pouco mais que trabalhar. Pode marcar mais de um, mas '
+      'só o primeiro estudo do dia rende tudo. Os outros rendem metade.',
+      style: _texto,
+    ),
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
@@ -490,8 +635,8 @@ class _FormularioState extends State<Formulario> {
     _titulo('O que mais você quer cultivar?'),
     Text(
       _podeSeguir
-          ? 'Opcional. Cada hábito vale uma vez por dia.'
-          : 'Marque pelo menos um, para o seu herói ter com o que lutar.',
+          ? 'Opcional. Escolha um só, que vale uma vez por dia.'
+          : 'Escolha um, para o seu herói ter com o que lutar.',
       style: _texto,
     ),
     Column(
@@ -501,11 +646,17 @@ class _FormularioState extends State<Formulario> {
           _Opcao(
             texto: h.nome,
             marcada: _habitos.contains(h),
-            varias: true,
             aoTocar: () => setState(
-              () => _habitos.contains(h) ? _habitos.remove(h) : _habitos.add(h),
+              () => _habitos
+                ..clear()
+                ..add(h),
             ),
           ),
+        _Opcao(
+          texto: 'Nenhum por enquanto',
+          marcada: _habitos.isEmpty,
+          aoTocar: () => setState(_habitos.clear),
+        ),
       ],
     ),
   ];
@@ -544,7 +695,7 @@ class _FormularioState extends State<Formulario> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Icone(
-                    desenhoDaAtividade(t.atividade),
+                    desenhoDaTarefa(t),
                     cor: Cores.de(t.pontos.keys.first),
                   ),
                 ),
@@ -843,6 +994,7 @@ class _EditorDeAgenda extends StatelessWidget {
     required this.agenda,
     required this.aoMudar,
     this.treino = false,
+    this.maximo = 7,
     this.aoRemover,
   });
 
@@ -851,11 +1003,18 @@ class _EditorDeAgenda extends StatelessWidget {
 
   /// Treinos e esportes com dias que variam têm descanso entre os registros.
   final bool treino;
+
+  /// Quantos dias da semana cabem.
+  final int maximo;
   final VoidCallback? aoRemover;
 
   void _alternar(int dia) {
     final dias = {...agenda.dias};
-    if (!dias.remove(dia)) dias.add(dia);
+    if (!dias.remove(dia)) {
+      // Com todos os dias já escolhidos, o novo entra no lugar do mais antigo.
+      if (dias.length >= maximo) dias.remove(dias.first);
+      dias.add(dia);
+    }
     // Sempre sobra pelo menos um dia.
     if (dias.isNotEmpty) aoMudar(Agenda(dias));
   }
@@ -908,10 +1067,9 @@ class _EditorDeAgenda extends StatelessWidget {
             _link(
               vezes == null ? 'Meus dias variam' : 'Tenho dias fixos',
               () => aoMudar(
-                Agenda(
-                  agenda.dias,
-                  vezes: vezes == null ? agenda.dias.length : null,
-                ),
+                vezes == null
+                    ? Agenda(agenda.dias, vezes: agenda.dias.length)
+                    : Agenda({...agenda.dias.take(maximo)}),
               ),
             ),
             if (aoRemover case final remover?) _link('Remover', remover),
@@ -949,7 +1107,7 @@ class _EditorDeAgenda extends StatelessWidget {
   Widget _passo(List<String> desenho, String rotulo, int novo) => BotaoDeIcone(
     rotulo: rotulo,
     desenho: desenho,
-    aoTocar: novo >= 1 && novo <= 7
+    aoTocar: novo >= 1 && novo <= maximo
         ? () => aoMudar(Agenda(agenda.dias, vezes: novo))
         : null,
   );

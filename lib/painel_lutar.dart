@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'atividades.dart';
 import 'pecas.dart';
+import 'progresso.dart';
 import 'rotina.dart';
 import 'som.dart';
 import 'visual.dart';
@@ -119,15 +120,23 @@ class _Dias extends StatelessWidget {
   );
 }
 
-/// O ícone de cada atividade, na lista de lutas e no resumo da rotina.
-List<String> desenhoDaAtividade(Atividade a) => switch (a) {
+/// O ícone de cada tarefa, na lista de lutas e no resumo da rotina.
+List<String> desenhoDaTarefa(Tarefa t) => switch (t.atividade) {
   Atividade.academia || Atividade.misto => Desenhos.halter,
   Atividade.corrida => Desenhos.bota,
   Atividade.esporte => Desenhos.taca,
   Atividade.trabalho => Desenhos.pergaminho,
   Atividade.procura => Desenhos.lupa,
   Atividade.casa => Desenhos.casa,
-  Atividade.estudo => Desenhos.capelo,
+  Atividade.afazer => switch (t.atributo) {
+    Atributo.forca => Desenhos.broto,
+    Atributo.destreza => Desenhos.novelo,
+    Atributo.inteligencia => Desenhos.peao,
+    _ => Desenhos.coracao,
+  },
+  Atividade.estudo ||
+  Atividade.estudoInteiro ||
+  Atividade.estudoMetade => Desenhos.capelo,
   Atividade.leitura => Desenhos.livro,
   Atividade.alimentacao => Desenhos.maca,
   Atividade.sono => Desenhos.lua,
@@ -166,7 +175,7 @@ class _Linha extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Icone(
-                      desenhoDaAtividade(t.atividade),
+                      desenhoDaTarefa(t),
                       cor: aberta
                           ? Cores.de(t.pontos.keys.first)
                           : Cores.apagado,

@@ -702,6 +702,7 @@ if __name__ == "__main__":
     for nome, cores in CHAMAS.items():
         folha(fogueira(cores), f"{nome}.png")
     import arte_abertura
+    import arte_afazeres
     import arte_bosses
     import arte_botoes
     import arte_logo
@@ -714,6 +715,7 @@ if __name__ == "__main__":
     import arte_sala
     import arte_trofeus
     arte_abertura.gerar()
+    arte_afazeres.gerar()
     arte_bosses.gerar()
     arte_botoes.gerar()
     arte_logo.gerar()

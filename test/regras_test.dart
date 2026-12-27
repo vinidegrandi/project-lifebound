@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -200,6 +201,138 @@ void main() {
     );
     expect(as(DateTime(2026, 12, 24, 23, 59)).situacao, Situacao.feita);
     expect(as(DateTime(2026, 12, 25, 0, 1)).situacao, Situacao.aberta);
+  });
+
+  test('quem não trabalha tem afazeres, que rendem como um emprego', () {
+    Rotina de(
+      Ocupacao o, {
+      List<Pratica> trabalho = const [],
+      List<Pratica> afazeres = const [],
+    }) => Rotina(
+      desde: dia(0),
+      ocupacao: o,
+      empregos: trabalho,
+      afazeres: afazeres,
+    );
+    int naSemana(Rotina r, int Function(Atividade) rende) => r.tarefas.fold(
+      0,
+      (soma, t) => soma + rende(t.atividade) * t.agenda.porSemana,
+    );
+    final escritorio = de(
+      Ocupacao.trabalho,
+      trabalho: const [
+        (
+          nome: 'Tecnologia',
+          atributo: Atributo.inteligencia,
+          agenda: Agenda(diasUteis),
+        ),
+      ],
+    );
+    final aposentado = de(
+      Ocupacao.aposentado,
+      afazeres: const [
+        (
+          nome: 'Tocar um instrumento',
+          atributo: Atributo.destreza,
+          agenda: Agenda({1, 3, 5}),
+        ),
+        (
+          nome: 'Trabalho voluntário',
+          atributo: Atributo.estamina,
+          agenda: Agenda({2, 4}),
+        ),
+      ],
+    );
+    expect(
+      naSemana(aposentado, (a) => a.xp),
+      naSemana(escritorio, (a) => a.xp),
+    );
+    expect(
+      naSemana(aposentado, (a) => a.moedas),
+      naSemana(escritorio, (a) => a.moedas),
+    );
+    // Um não fecha o dia do outro.
+    final [musica, voluntario] = aposentado.tarefas;
+    final p = const Progresso([]).comRegistro(musica, dia(0));
+    expect(
+      Semana(musica, p.registros, dia(0), dia(0)).situacao,
+      Situacao.feita,
+    );
+    expect(
+      Semana(voluntario, p.registros, dia(0), dia(1)).situacao,
+      Situacao.aberta,
+    );
+    expect(p.valor(Atributo.destreza), Progresso.valorInicial + 1);
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 1);
+    // Cada atributo tem o seu monstro, e nenhum deles é o de um trabalho.
+    final monstros = {
+      for (final a in Atributo.values)
+        Tarefa(
+          atividade: Atividade.afazer,
+          atributo: a,
+          agenda: const Agenda({1}),
+        ).monstro,
+    };
+    expect(monstros, {
+      Monstro.mandragora,
+      Monstro.aranha,
+      Monstro.rei,
+      Monstro.troll,
+    });
+    for (final a in Atributo.values) {
+      expect(afazeres.values.any((g) => g.$1 == a), isTrue);
+    }
+    // A rotina é salva com eles, e a de antes deles ainda abre.
+    final json = aposentado.paraJson();
+    Rotina ler() =>
+        Rotina.deJson(jsonDecode(jsonEncode(json)) as Map<String, dynamic>);
+    expect(ler().tarefas.map((t) => t.id), aposentado.tarefas.map((t) => t.id));
+    json.remove('afazeres');
+    expect(ler().tarefas, isEmpty);
+  });
+
+  test('procurar emprego e cuidar da casa não rendem mais que trabalhar', () {
+    Rotina de(Ocupacao ocupacao, List<Agenda> agendas) => Rotina(
+      desde: dia(0),
+      ocupacao: ocupacao,
+      afazeres: [
+        for (final a in agendas)
+          (nome: 'Horta ou jardim', atributo: Atributo.forca, agenda: a),
+      ],
+    );
+    const tercaEQuinta = Agenda({2, 4});
+    for (final (ocupacao, atividade) in [
+      (Ocupacao.desempregado, Atividade.procura),
+      (Ocupacao.casa, Atividade.casa),
+    ]) {
+      for (final agendas in const [
+        <Agenda>[],
+        [tercaEQuinta],
+        [
+          Agenda({6, 7}),
+        ],
+        [
+          Agenda({3}),
+        ],
+        [
+          Agenda({2, 4}, vezes: 2),
+        ],
+      ]) {
+        final tarefas = de(ocupacao, agendas).tarefas;
+        expect(tarefas.first.atividade, atividade);
+        expect(tarefas.fold(0, (soma, t) => soma + t.agenda.porSemana), 5);
+        // O afazer rende o mesmo, então a semana não muda.
+        expect(
+          tarefas.map((t) => (t.atividade.xp, t.atividade.moedas)).toSet(),
+          {(Atividade.trabalho.xp, Atividade.trabalho.moedas)},
+        );
+      }
+      // Um dia é de um ou do outro, nunca dos dois.
+      expect(de(ocupacao, [tercaEQuinta]).tarefas.map((t) => t.agenda.dias), [
+        {1, 3, 5},
+        {2, 4},
+      ]);
+    }
   });
 
   test('dois empregos são lutas separadas, cada uma com o seu atributo', () {
@@ -430,6 +563,135 @@ void main() {
           .valor(Atributo.inteligencia),
       9,
     );
+  });
+
+  test('só o primeiro estudo do dia rende tudo', () {
+    const util = Agenda(diasUteis);
+    Rotina de(Map<Estudo, Agenda> estudos) =>
+        Rotina(desde: dia(0), ocupacao: Ocupacao.estudante, estudos: estudos);
+    final rotina = de(const {
+      Estudo.faculdade: util,
+      Estudo.lingua: util,
+      Estudo.curso: util,
+    });
+    final [faculdade, lingua, curso] = rotina.tarefas;
+    var p = const Progresso([]).comRegistro(lingua, dia(0));
+    expect((p.xpTotal, p.moedas), (35, 9));
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 2);
+    // Os outros já aparecem valendo metade, com a mesma tarefa e o mesmo monstro.
+    final segundo = p.comoRende(faculdade, dia(0));
+    expect((segundo.id, segundo.nome), (faculdade.id, faculdade.nome));
+    expect(segundo.monstro, Monstro.necromante);
+    expect(segundo.atividade.xp, 17);
+    p = p.comRegistro(segundo, dia(0)).comRegistro(curso, dia(0));
+    expect((p.xpTotal, p.moedas), (69, 17));
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 4);
+    expect(
+      Semana(faculdade, p.registros, dia(0), dia(0)).situacao,
+      Situacao.feita,
+    );
+    // No dia seguinte, o primeiro volta a render tudo.
+    p = p.comRegistro(faculdade, dia(1));
+    expect(p.xpTotal, 104);
+    // A força do boss conta a mesma semana.
+    expect(rotina.xpDaSemana, 5 * 69);
+    expect(de(const {Estudo.curso: util}).xpDaSemana, 5 * 35);
+    expect(
+      de(const {
+        Estudo.curso: Agenda({1, 2}),
+        Estudo.lingua: Agenda({2, 3}),
+      }).xpDaSemana,
+      3 * 35 + 17,
+    );
+    expect(
+      de(const {
+        Estudo.curso: util,
+        Estudo.lingua: Agenda({1}, vezes: 4),
+      }).xpDaSemana,
+      7 * 35 + 2 * 17,
+    );
+  });
+
+  test('o estudo de antes continua rendendo o que rendeu', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    Future<Progresso> lido() async => (await Salvo.carregar()).progresso;
+    // Como o jogo gravava até 27/12/2026.
+    await SharedPreferencesAsync().setString(
+      'lifebound.v1',
+      jsonEncode({
+        'registros': [
+          for (final t in ['lingua', 'curso'])
+            {
+              'atividade': 'estudo',
+              'quando': dia(0).toIso8601String(),
+              'tarefa': 'estudo:$t',
+            },
+        ],
+        'diasPulados': 0,
+      }),
+    );
+    var p = await lido();
+    expect((p.xpTotal, p.moedas), (90, 24));
+    expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 4);
+    // Um novo, no mesmo dia, já não é o primeiro.
+    final faculdade = Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.estudante,
+      estudos: const {Estudo.faculdade: Agenda(diasUteis)},
+    ).tarefas.single;
+    p = p.comRegistro(faculdade, dia(0)).comRegistro(faculdade, dia(1));
+    await Salvo(progresso: p).salvar();
+    expect((await lido()).xpTotal, 90 + 17 + 35);
+  });
+
+  test('quem tinha vários hábitos fica com um na segunda-feira', () {
+    // A quinta-feira de uma semana que já começou.
+    final hoje = dia(3);
+    Rotina de(Set<Atividade> habitos) => Rotina(
+      desde: dia(0),
+      ocupacao: Ocupacao.trabalho,
+      empregos: const [
+        (nome: 'Luthier', atributo: Atributo.forca, agenda: Agenda(diasUteis)),
+      ],
+      habitos: habitos,
+    );
+    Tarefa habito(Atividade a) => tarefa(a);
+    final tres = de(habitos.toSet());
+    final p = const Progresso([])
+        .comRegistro(habito(Atividade.leitura), dia(0))
+        .comRegistro(habito(Atividade.sono), dia(0))
+        .comRegistro(habito(Atividade.sono), dia(1));
+    final antes = Salvo(progresso: p, rotina: tres);
+    final s = antes.comUmHabito(hoje);
+    // Nesta semana nada muda, e o que já foi ganho continua.
+    expect(s.rotinaEm(hoje)!.habitos, habitos.toSet());
+    expect(s.progresso.xpTotal, p.xpTotal);
+    final segunda = proximaSegunda(hoje);
+    expect(s.troca!.inicio, segunda);
+    // Fica o que a pessoa mais registrou, com o resto da rotina igual.
+    expect(s.rotinaEm(segunda)!.habitos, {Atividade.sono});
+    expect(s.rotinaEm(segunda)!.empregos, tres.empregos);
+    // Abrir o jogo de novo não adia nem repete a troca.
+    expect(s.comUmHabito(dia(4)).troca, s.troca);
+    expect(s.comUmHabito(segunda).troca, s.troca);
+    // Ela pode escolher outro antes disso.
+    final outra = s.comRotina(de({Atividade.leitura}), hoje);
+    expect(outra.comUmHabito(segunda).rotinaEm(segunda)!.habitos, {
+      Atividade.leitura,
+    });
+    // Uma troca marcada antes, com vários, também fica com um, na mesma data.
+    final marcada = Salvo(
+      progresso: p,
+      rotina: de(const {}),
+      troca: (rotina: tres, inicio: segunda),
+    ).comUmHabito(hoje);
+    expect(marcada.rotinaEm(hoje)!.habitos, isEmpty);
+    expect(marcada.troca!.inicio, segunda);
+    expect(marcada.troca!.rotina.habitos, {Atividade.sono});
+    // Quem só tem um, ou ainda não respondeu, não ganha troca nenhuma.
+    expect(Salvo(rotina: de({Atividade.sono})).comUmHabito(hoje).troca, isNull);
+    expect(const Salvo().comUmHabito(hoje).rotina, isNull);
   });
 
   test('o que foi salvo volta igual', () async {
@@ -726,7 +988,7 @@ void main() {
         .comPontos({Atributo.forca: 1})
         .comRegistro(tarefa(Atividade.sono), dia(0));
     expect(p.tem(Arma.maca), isTrue);
-    expect(p.moedas, 15);
+    expect(p.moedas, 18);
   });
 
   test('armas e roupas fortalecem o herói na luta', () {
@@ -1741,6 +2003,8 @@ void main() {
     await tocar('Continuar');
     await tocar('Outra língua');
     await tocar('Continuar');
+    // Só cabe um hábito: vale o último tocado.
+    await tocar('Ler um livro');
     await tocar('Dormir bem');
     await tocar('Ver minhas batalhas');
     expect(pronta, isNull);
@@ -1757,6 +2021,165 @@ void main() {
     expect(tarefas[0].agenda.dias, {1, 2, 3, 4});
     expect(tarefas[1].atributo, Atributo.inteligencia);
     expect(tarefas[2].agenda.vezes, 3);
+  });
+
+  testWidgets('quem se aposentou escolhe até dois afazeres', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Rotina? pronta;
+    Widget formulario(Rotina? atual) => MaterialApp(
+      home: Scaffold(
+        body: Formulario(
+          key: ValueKey(atual),
+          atual: atual,
+          jaJoga: false,
+          agora: dia(0),
+          aoTerminar: (r) => pronta = r,
+          aoCancelar: () {},
+          aoMudarDePasso: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpWidget(formulario(null));
+    Future<void> tocar(String rotulo) async {
+      final alvo = find.bySemanticsLabel(rotulo).last;
+      await tester.ensureVisible(alvo);
+      await tester.pumpAndSettle();
+      await tester.tap(alvo);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> escolher(String campo, String opcao) async {
+      await tocar(campo);
+      await tester.scrollUntilVisible(
+        find.text(opcao),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(opcao).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tocar('Começar');
+    await escolher('Trabalho principal: escolha na lista', 'Aposentado');
+    await escolher('Afazer: escolha na lista', 'Tocar um instrumento');
+    await escolher(
+      'Adicionar outro afazer: escolha na lista',
+      'Outro, quero escrever',
+    );
+    // Com dois, não cabe mais nenhum.
+    expect(find.text('Adicionar outro afazer'), findsNothing);
+    await tocar('Continuar');
+    // Falta escrever e dizer o que ele exige.
+    expect(find.text('O que ocupa os seus dias?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Passear com os cães');
+    await tester.pumpAndSettle();
+    await tocar('Fôlego: em pé, na rua ou com gente');
+    await tocar('Continuar');
+    await tocar('Não treino');
+    await tocar('Continuar');
+    await tocar('Não pratico esporte');
+    await tocar('Continuar');
+    await tocar('Não estou estudando');
+    await tocar('Continuar');
+    await tocar('Ver minhas batalhas');
+    await tocar('Entrar no refúgio');
+    expect(pronta!.tarefas.map((t) => (t.nome, t.atributo, t.monstro)), [
+      ('Tocar um instrumento', Atributo.destreza, Monstro.aranha),
+      ('Passear com os cães', Atributo.estamina, Monstro.troll),
+    ]);
+    expect(pronta!.tarefas.map((t) => t.agenda.dias), [
+      {1, 3, 5},
+      {2, 4},
+    ]);
+
+    // Ao rever, as respostas voltam. Quem passa a trabalhar deixa os afazeres.
+    final antes = pronta!;
+    await tester.pumpWidget(formulario(antes));
+    expect(find.text('Tocar um instrumento'), findsOneWidget);
+    expect(find.text('Passear com os cães'), findsOneWidget);
+    await escolher('Trabalho principal: Aposentado', 'Construção civil');
+    expect(find.text('O que ocupa os seus dias?'), findsNothing);
+    for (var i = 0; i < 4; i++) {
+      await tocar('Continuar');
+    }
+    await tocar('Ver minhas batalhas');
+    await tocar('Entrar no refúgio');
+    expect(pronta!.tarefas.map((t) => t.nome), ['Trabalhar']);
+  });
+
+  testWidgets('o afazer entra no lugar da procura de emprego', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Rotina? pronta;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Formulario(
+            // Alguém que tinha dois afazeres, um deles três vezes por semana.
+            atual: Rotina(
+              desde: dia(0),
+              ocupacao: Ocupacao.aposentado,
+              afazeres: const [
+                (
+                  nome: 'Horta ou jardim',
+                  atributo: Atributo.forca,
+                  agenda: Agenda({1, 3, 5}),
+                ),
+                (
+                  nome: 'Xadrez ou cartas',
+                  atributo: Atributo.inteligencia,
+                  agenda: Agenda({2, 4}),
+                ),
+              ],
+            ),
+            jaJoga: true,
+            agora: dia(0),
+            aoTerminar: (r) => pronta = r,
+            aoCancelar: () {},
+            aoMudarDePasso: (_) {},
+          ),
+        ),
+      ),
+    );
+    Future<void> tocar(String rotulo) async {
+      final alvo = find.bySemanticsLabel(rotulo).last;
+      await tester.ensureVisible(alvo);
+      await tester.pumpAndSettle();
+      await tester.tap(alvo);
+      await tester.pumpAndSettle();
+    }
+
+    // Com cinco dias ocupados, um dia novo toma o lugar de outro.
+    await tocar('sábado');
+    await tocar('Trabalho principal: Aposentado');
+    await tester.tap(find.text('Desempregado').last);
+    await tester.pumpAndSettle();
+    // Só cabe um afazer, em dois dias.
+    expect(find.text('Horta ou jardim'), findsOneWidget);
+    expect(find.text('Xadrez ou cartas'), findsNothing);
+    expect(find.text('Adicionar outro afazer'), findsNothing);
+    await tocar('terça');
+    await tocar('quinta');
+    expect(find.textContaining('Seg, Qua, Sex.'), findsOneWidget);
+    for (var i = 0; i < 4; i++) {
+      await tocar('Continuar');
+    }
+    await tocar('Ver minhas batalhas');
+    await tocar('Entrar no refúgio');
+    expect(pronta!.tarefas.map((t) => t.atividade), [
+      Atividade.procura,
+      Atividade.afazer,
+    ]);
+    expect(pronta!.tarefas.map((t) => t.agenda.dias), [
+      {1, 3, 5},
+      {2, 4},
+    ]);
   });
 
   testWidgets('a tela inicial cabe em qualquer celular e começa com um toque', (
