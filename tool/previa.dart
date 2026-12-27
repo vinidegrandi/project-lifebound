@@ -9,7 +9,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// O jogo de verdade, para mostrar antes de publicar: já passou do formulário e
 /// abre na versão de teste. Na final, tem três tochas, várias lutas abertas e o
-/// boss esperando hoje. Recomeça sempre do mesmo ponto.
+/// boss esperando hoje. A primeira luta sobe de nível, e a da leitura é contra um
+/// monstro raro. Recomeça sempre do mesmo ponto.
 ///
 ///     flutter build web --release -t tool/previa.dart --dart-define=teste=true
 ///
@@ -73,6 +74,7 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0}) {
       }
     }
   }
+  progresso = _quaseSubindo(progresso, rotina);
   final livres = progresso.pontosLivres;
   progresso = progresso.comPontos({
     Atributo.forca: livres ~/ 3,
@@ -113,4 +115,20 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0}) {
       ],
     ),
   );
+}
+
+/// Tira os registros mais antigos até a leitura chegar a um monstro raro e
+/// qualquer luta de hoje dar o nível seguinte.
+Progresso _quaseSubindo(Progresso p, Rotina rotina) {
+  final leitura = rotina.tarefas.firstWhere(
+    (t) => t.atividade == Atividade.leitura,
+  );
+  bool deLeitura(Registro r) => r.tarefa == leitura.id;
+  while (!leitura.encontro(p.registros.where(deLeitura).length).raro) {
+    p = p.semRegistro(p.registros.firstWhere(deLeitura));
+  }
+  while (p.comRegistro(leitura, DateTime.now()).nivel == p.nivel) {
+    p = p.semRegistro(p.registros.firstWhere((r) => !deLeitura(r)));
+  }
+  return p;
 }

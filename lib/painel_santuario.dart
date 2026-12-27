@@ -57,7 +57,9 @@ class PainelSantuario extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // O ouro fica no que a pessoa ainda tem para fazer hoje.
-    final lutar = temLuta || !expedicao.podeEntrar;
+    // A expedição pela metade vem antes: ela se perde quando o dia vira.
+    final lutar =
+        expedicao.emAndamento == null && (temLuta || !expedicao.podeEntrar);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

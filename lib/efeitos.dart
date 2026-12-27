@@ -1064,6 +1064,59 @@ class Lua extends Visual {
   }
 }
 
+/// Os raios de luz que giram atrás de quem subiu de nível.
+class Gloria extends Visual {
+  Gloria(this.onde, {double dura = 2.6}) : super(dura, atras: true);
+
+  final Ponto Function() onde;
+
+  @override
+  void desenhar(Quadro q) {
+    final (x, y) = onde();
+    final abre = 1 - pow(1 - min(1, idade / .3), 3).toDouble();
+    final vida = abre * (k < .7 ? 1 : pow(1 - (k - .7) / .3, 1.6).toDouble());
+    // Duas rodas de raios, em sentidos contrários.
+    for (final (quantos, raio, gira, cor, abertura) in [
+      (9, 92.0, .5, 0x5e3a1c, .11),
+      (9, 66.0, -.75, 0x8a5626, .09),
+      (6, 42.0, 1.1, 0xc98a34, .1),
+    ]) {
+      for (var i = 0; i < quantos; i++) {
+        final a = i / quantos * _volta + idade * gira;
+        final r = vida * raio * (i.isEven ? 1 : .8) + sin(idade * 9 + i) * 2;
+        if (r < 4) continue;
+        q.malha.poligono([
+          (x, y),
+          (x + cos(a - abertura) * r, y + sin(a - abertura) * r),
+          (x + cos(a + abertura) * r, y + sin(a + abertura) * r),
+        ], cor);
+      }
+    }
+    q.malha
+      ..anel((x, y), 25 * vida, 25 * vida, 0xdca03f)
+      ..anel((x, y), 21 * vida, 21 * vida, 0xffdf83)
+      ..anel((x, y), 15 * vida, 15 * vida, 0xfff4d0);
+    q.luz(x, y, 90 * vida, 0xdca03f, .5 * vida);
+  }
+}
+
+/// Um brilho de quatro pontas, que acende e apaga no lugar.
+class Cintila extends Visual {
+  Cintila(this.x, this.y, this.cor, {double dura = .55}) : super(dura);
+
+  final double x, y;
+  final int cor;
+
+  @override
+  void desenhar(Quadro q) {
+    final r = (sin(k * pi) * 4).round();
+    q.malha
+      ..retangulo(x - r, y, r * 2 + 1, 1, cor)
+      ..retangulo(x, y - r, 1, r * 2 + 1, cor);
+    if (r > 1) q.malha.retangulo(x - 1, y - 1, 3, 3, 0xfff4d0);
+  }
+}
+
 /// Um sol que cresce no alto e despenca.
 class Sol extends Visual {
   Sol(

@@ -68,6 +68,9 @@ enum Boss {
   /// Já com o artigo.
   final String nome;
 
+  /// Sem o artigo: na letra gótica dos títulos, o "O" sozinho parece um "D".
+  String get titulo => nome.substring(2);
+
   /// O golpe pesado, que sai a cada [golpesAtePesado].
   final String golpe;
 

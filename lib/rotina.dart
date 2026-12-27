@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'atividades.dart';
 import 'progresso.dart';
 
@@ -351,6 +353,20 @@ class Tarefa {
           Atributo.estamina => Monstro.andarilho,
           _ => Monstro.gargula,
         };
+
+  /// Quem aparece quando a tarefa já foi registrada [vezes] vezes.
+  ///
+  /// Os dois monstros dela se revezam, no máximo dois iguais seguidos, e um em
+  /// cada dez é raro. Sai sempre igual: desfazer e registrar de novo não troca o
+  /// monstro nem rende outro sorteio.
+  ({Monstro monstro, bool raro}) encontro(int vezes) {
+    final semente = id.codeUnits.fold(7, (n, c) => (n * 31 + c) % 1000003);
+    final primeiro = Random(semente + vezes ~/ 2).nextBool();
+    return (
+      monstro: primeiro == vezes.isEven ? monstro : monstro.par ?? monstro,
+      raro: vezes > 2 && Random(semente * 3 + vezes).nextInt(10) == 0,
+    );
+  }
 
   /// Com dias que variam, quantos dias seguidos dá para registrar antes de um
   /// descanso. Assim ninguém gasta os treinos da semana logo no começo.

@@ -495,10 +495,11 @@ class Ganhos extends StatelessWidget {
     required this.moedas,
   });
 
-  Ganhos.da(Tarefa t, {super.key})
+  /// Um monstro [raro] paga mais.
+  Ganhos.da(Tarefa t, {super.key, bool raro = false})
     : pontos = t.pontos,
       xp = t.atividade.xp,
-      moedas = t.atividade.moedas;
+      moedas = t.atividade.moedasDe(raro: raro);
 
   final Map<Atributo, int> pontos;
   final int xp;

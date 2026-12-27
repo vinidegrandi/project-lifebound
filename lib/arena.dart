@@ -622,6 +622,120 @@ class Arena extends Cena {
     }
   }
 
+  /// O herói sobe de nível: flutua no meio da cena, com os raios girando atrás
+  /// dele, e cai comemorando.
+  Future<void> celebrar(int nivel) async {
+    await loaded;
+    final luta = ++_lutas;
+    // A pessoa pode começar outra luta no meio da festa.
+    bool acabou() {
+      if (luta == _lutas) return false;
+      heroi.position.y = chaoY;
+      escurecer(0);
+      return true;
+    }
+
+    _lutando = true;
+    const ouro = [0xfff4d0, 0xffdf83, 0xdca03f, 0xa8692a];
+    final x = centroX;
+    escurecer(.6);
+    heroi.irPara(x, .4, Pose.correndo);
+    await espera(.4);
+    if (acabou()) return;
+
+    // A luz se junta em volta dele, e ele sai do chão.
+    Som.jogo.tocar(Efeito.carga, volume: .5);
+    heroi.pose(Pose.parado);
+    const sobe = 18.0;
+    if (!calma) {
+      for (var i = 0; i < 54; i++) {
+        final a = entre(0, 2 * pi), r = entre(50, 95);
+        fx.particula(
+          Particula(
+            x + cos(a) * r,
+            chaoY - 30 + sin(a) * r * .7,
+            dura: entre(.4, .7),
+            tamanho: 2,
+            cores: ouro,
+            alvo: () => (x, heroi.position.y - 26),
+            espera: entre(0, .2),
+            curva: 30,
+          ),
+        );
+      }
+      unawaited(
+        anima(.6, (k) {
+          if (luta != _lutas) return;
+          heroi.position.y = chaoY - sobe * (1 - cos(pi * k)) / 2;
+        }),
+      );
+    }
+    await espera(.6);
+    if (acabou()) return;
+
+    Som.jogo.tocar(Efeito.nivel);
+    heroi.pose(Pose.vitoria);
+    heroi.piscar(const Color(0xFFFFF4D0), .16);
+    clarao(.55, 0xffdf83);
+    fx
+      ..add(Gloria(() => (x, heroi.position.y - 27)))
+      ..add(Onda(x, chaoY - 40, 0xffdf83, raio: 80, dura: .5, atras: true))
+      ..faiscas(x, chaoY - 44, calma ? 0 : 34, ouro, forca: 170, dura: .8);
+    numero(
+      'Nível $nivel!',
+      x,
+      chaoY - sobe - heroi.alturaBarra - 10,
+      0xffdf83,
+      tamanho: 28,
+      fixo: true,
+    );
+    if (!calma) {
+      // Duas fitas de faíscas sobem em espiral, em volta do corpo.
+      fx.add(
+        Emissor(1.5, .02, (i) {
+          final a = i * .24 + (i.isEven ? 0 : pi);
+          fx.particula(
+            Particula(
+              x + cos(a) * 25,
+              chaoY + sin(a) * 5 - i % 38 * 1.9,
+              vy: -26,
+              dura: .5,
+              tamanho: 2,
+              cores: ouro,
+              encolhe: true,
+            ),
+          );
+        }),
+      );
+    }
+    fx.add(
+      Emissor(3, .11, (_) {
+        final a = entre(0, 2 * pi), r = entre(30, 78);
+        fx.add(
+          Cintila(x + cos(a) * r, chaoY - 42 + sin(a) * r * .55, 0xffdf83),
+        );
+      }),
+    );
+    await espera(1.15);
+    if (acabou()) return;
+
+    if (!calma) {
+      await anima(.2, (k) {
+        if (luta == _lutas) heroi.position.y = chaoY - sobe * (1 - k * k);
+      });
+      if (acabou()) return;
+      Som.jogo.tocar(Efeito.pancada, volume: .5, velocidade: .8);
+      tremer(.18, 1.4);
+      fx
+        ..add(Onda.rasteira(x, chaoY, 0xffdf83, raio: 70))
+        ..poeira(x, 16);
+    }
+    await espera(1.2);
+    if (acabou()) return;
+    escurecer(0);
+    unawaited(_descansar());
+  }
+
   /// O monstro cai e se desfaz nos próprios pixels, que sobem como experiência.
   Future<void> _desfazer() async {
     monstro
@@ -709,6 +823,18 @@ class Arena extends Cena {
     Monstro.carnical: (Efeito.mastigar, .8),
     Monstro.alma: (Efeito.fantasma, 1.2),
     Monstro.carcereiro: (Efeito.rugido, .6),
+    Monstro.minotauro: (Efeito.rugido, .8),
+    Monstro.arauto: (Efeito.madeira, 1.3),
+    Monstro.cavaleiro: (Efeito.pancada, .6),
+    Monstro.ferreiro: (Efeito.estrondo, 1.2),
+    Monstro.barqueiro: (Efeito.fantasma, .5),
+    Monstro.olho: (Efeito.gosma, .7),
+    Monstro.espantalho: (Efeito.vento, .8),
+    Monstro.lodo: (Efeito.gosma, .9),
+    Monstro.coruja: (Efeito.vento, 1.2),
+    Monstro.grimorio: (Efeito.papel, .7),
+    Monstro.javali: (Efeito.rugido, 1.25),
+    Monstro.mariposa: (Efeito.vento, 1.8),
   };
 }
 

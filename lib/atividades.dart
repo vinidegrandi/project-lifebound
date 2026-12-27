@@ -101,6 +101,9 @@ enum Atividade {
   final int moedas;
   final Monstro monstro;
 
+  /// Um monstro raro paga o dobro.
+  int moedasDe({required bool raro}) => raro ? 2 * moedas : moedas;
+
   /// Os mesmos pontos, todos em [atributo] quando ele depende da pessoa, como
   /// no trabalho e no esporte.
   Map<Atributo, int> pontosEm(Atributo? atributo) => atributo == null
@@ -164,6 +167,58 @@ enum Monstro {
     ataque: 100,
     velocidade: 75,
     pesado: (cada: 3, forca: 1.8),
+  ),
+
+  // Os que se revezam com os primeiros. Veja [par].
+  minotauro('Minotauro', altura: 87, vida: 125, ataque: 115, velocidade: 75),
+  arauto('Arauto dos Ossos', altura: 82, vida: 80, ataque: 95, velocidade: 135),
+  cavaleiro(
+    'Cavaleiro Negro',
+    altura: 86,
+    vida: 125,
+    ataque: 100,
+    velocidade: 85,
+  ),
+  ferreiro(
+    'Ferreiro Maldito',
+    altura: 82,
+    vida: 115,
+    ataque: 120,
+    velocidade: 75,
+  ),
+  barqueiro(
+    'Barqueiro dos Mortos',
+    altura: 81,
+    vida: 110,
+    ataque: 100,
+    velocidade: 90,
+  ),
+  olho('Olho Vigilante', altura: 83, vida: 95, ataque: 100, velocidade: 105),
+  espantalho('Espantalho', altura: 83, vida: 105, ataque: 90, velocidade: 100),
+  lodo('Lodo Voraz', altura: 78, vida: 150, ataque: 85, velocidade: 75),
+  coruja(
+    'Coruja Sombria',
+    altura: 80,
+    vida: 95,
+    ataque: 105,
+    velocidade: 115,
+    feminino: true,
+  ),
+  grimorio(
+    'Grimório Faminto',
+    altura: 84,
+    vida: 110,
+    ataque: 95,
+    velocidade: 95,
+  ),
+  javali('Javali Infernal', altura: 62, vida: 110, ataque: 85, velocidade: 80),
+  mariposa(
+    'Mariposa Lunar',
+    altura: 80,
+    vida: 80,
+    ataque: 75,
+    velocidade: 120,
+    feminino: true,
   );
 
   const Monstro(
@@ -180,6 +235,24 @@ enum Monstro {
   static final comuns = [...values]..remove(carcereiro);
 
   final String nome;
+  String get nomeRaro => '$nome ${feminino ? 'rara' : 'raro'}';
+
+  /// O outro monstro da mesma atividade. Nulo se ela só tem um.
+  Monstro? get par => switch (this) {
+    ogro => minotauro,
+    lobo => arauto,
+    campeao => cavaleiro,
+    golem => ferreiro,
+    andarilho => barqueiro,
+    gargula => olho,
+    mimico => espantalho,
+    bruxa => lodo,
+    necromante => coruja,
+    serpente => grimorio,
+    carnical => javali,
+    alma => mariposa,
+    _ => null,
+  };
 
   /// Em pixels da arte, dos pés até a barra de vida.
   final double altura;
@@ -195,7 +268,8 @@ enum Monstro {
   final ({int cada, double forca})? pesado;
 
   String get arquivo => '$name.png';
-  String chegou(int nivel) =>
-      '${feminino ? 'Uma' : 'Um'} $nome de nível $nivel apareceu!';
+  String chegou(int nivel, {bool raro = false}) =>
+      '${feminino ? 'Uma' : 'Um'} ${raro ? nomeRaro : nome} de nível $nivel '
+      'apareceu!';
   String get caiu => feminino ? 'A $nome caiu!' : 'O $nome caiu!';
 }

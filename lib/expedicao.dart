@@ -64,8 +64,7 @@ class PortaDeMonstro extends Porta {
 
   String get nome => switch ((porte, monstro.feminino)) {
     (Porte.comum || Porte.chefe, _) => monstro.nome,
-    (Porte.raro, false) => '${monstro.nome} raro',
-    (Porte.raro, true) => '${monstro.nome} rara',
+    (Porte.raro, _) => monstro.nomeRaro,
     (Porte.guardiao, false) => '${monstro.nome} guardião',
     (Porte.guardiao, true) => '${monstro.nome} guardiã',
   };
@@ -258,19 +257,30 @@ class AgendaDaExpedicao {
   static bool _mesmoDia(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  late final int tochas = () {
-    if (progresso.teste) return maximoDeTochas;
+  late final int tochas = progresso.teste
+      ? maximoDeTochas
+      : _contar(progresso).$1;
+
+  /// Quantas expedições de [p] começaram sem nenhuma tocha.
+  static int semTocha(Progresso p) => _contar(p).$2;
+
+  static (int tochas, int semTocha) _contar(Progresso p) {
     final fatos = [
-      for (final r in progresso.registros) (r.quando, 1),
-      for (final j in progresso.jornadas) (j.quando, -1),
+      for (final r in p.registros) (r.quando, 1),
+      for (final j in p.jornadas) (j.quando, -1),
     ];
     // Na mesma hora, o registro vem antes da entrada que ele permitiu.
     fatos.sort((a, b) {
       final ordem = a.$1.compareTo(b.$1);
       return ordem == 0 ? b.$2 - a.$2 : ordem;
     });
-    return fatos.fold(0, (total, f) => (total + f.$2).clamp(0, maximoDeTochas));
-  }();
+    var tochas = 0, semTocha = 0;
+    for (final (_, quanto) in fatos) {
+      if (tochas + quanto < 0) semTocha++;
+      tochas = (tochas + quanto).clamp(0, maximoDeTochas);
+    }
+    return (tochas, semTocha);
+  }
 
   /// Vencer deixa a masmorra um degrau mais funda, com monstros mais fortes, e
   /// cair a deixa um degrau mais rasa. Desistir na porta do guardião conta como

@@ -707,6 +707,8 @@ if __name__ == "__main__":
     import arte_logo
     import arte_masmorra
     import arte_monstros
+    import arte_pares
+    import arte_pares_casa
     import arte_refugios
     import arte_rotina
     import arte_sala
@@ -717,6 +719,8 @@ if __name__ == "__main__":
     arte_logo.gerar()
     arte_masmorra.gerar()
     arte_monstros.gerar()
+    arte_pares.gerar()
+    arte_pares_casa.gerar()
     arte_rotina.gerar()
     arte_refugios.gerar()
     arte_sala.gerar()

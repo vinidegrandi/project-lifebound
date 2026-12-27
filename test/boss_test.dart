@@ -542,6 +542,7 @@ void main() {
       int d, {
       double largura = 390,
       bool lutando = false,
+      int parados = 0,
     }) async {
       final agenda = AgendaDoBoss(s, dia(d));
       toques.clear();
@@ -558,8 +559,10 @@ void main() {
                   agenda: agenda,
                   boss: FichaDoBoss(agenda.boss, 1200),
                   heroi: Ficha.de(s.progresso, const Avatar()),
+                  pontosLivres: parados,
                   lutando: lutando,
                   resultado: agenda.feito,
+                  aoDistribuir: () => toques.add('distribuir'),
                   aoEnfrentar: () => toques.add('enfrentar'),
                   aoVoltar: () => toques.add('voltar'),
                 ),
@@ -585,6 +588,16 @@ void main() {
       expect(find.textContaining('Fica até domingo.'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Enfrentar'));
       expect(toques, ['enfrentar']);
+      // Com pontos parados, ele avisa antes da única tentativa.
+      for (final n in [1, 125]) {
+        await abrir(s, 5, largura: largura, parados: n);
+        expect(find.textContaining('Você tem $n ponto'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Distribuir'));
+        await tester.tap(find.bySemanticsLabel('Enfrentar'));
+        expect(toques, ['distribuir', 'enfrentar']);
+      }
+      await abrir(s, 3, largura: largura, parados: 5);
+      expect(find.text('Distribuir'), findsNothing);
       await abrir(s, 6, largura: largura);
       expect(find.textContaining('Só até hoje.'), findsOneWidget);
       await abrir(s, 6, largura: largura, lutando: true);
@@ -606,7 +619,7 @@ void main() {
         // Perdeu na semana anterior: agora é a revanche.
         final volta = comDuelo(s, -2, venceu: false, boss: boss);
         await abrir(volta, 3, largura: largura);
-        expect(find.text(boss.nome), findsOneWidget);
+        expect(find.text(boss.titulo), findsOneWidget);
         expect(find.textContaining(boss.dica), findsOneWidget);
         await abrir(
           comDuelo(volta, 5, venceu: true, boss: boss),
