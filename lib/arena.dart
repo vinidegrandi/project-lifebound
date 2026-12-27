@@ -342,7 +342,11 @@ class Arena extends Cena {
   Future<void> lutar(Luta luta, Monstro tipo, {List<double>? cores}) async {
     await loaded;
     // A pessoa não esperou o fim da festa do nível: os raios saem com ela.
-    if (_lutando) fx.limpar();
+    if (_lutando) {
+      fx.limpar();
+      heroi.position.y = chaoY;
+      escurecer(0);
+    }
     _lutando = true;
     _lutas++;
     this.tipo = tipo;
