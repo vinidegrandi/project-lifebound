@@ -366,7 +366,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 | Lendário | 320 | 160 | 255 | 130 |
 
 - **Quem é da classe bate mais forte com as armas dela:** 30% a mais no rogue com adagas, 25% no feiticeiro com cajados e 20% nas outras. Fora da classe, a adaga dá 12% a menos, e o cajado, 15%, porque o veneno e a magia ajudam qualquer um. Assim, a arma da classe é sempre a melhor, e as outras chegam a 75 a 95% dela, com os pontos no lugar certo. O cajado na mão do guerreiro ou do bárbaro fica perto de 60%.
-- **A pesada protege mais, e a leve deixa mais solto:** a pesada dá um quinto a mais no elmo e no peitoral e um quinto a menos na calça e nas botas. A leve é o contrário.
+- **A pesada protege mais, e a leve deixa mais solto:** a pesada dá um décimo a mais no elmo e no peitoral e um décimo a menos na calça e nas botas. A leve é o contrário. Na mesma classe, a peça de um nível é sempre melhor que a do nível abaixo, e `test/regras_test.dart` confere isso.
 - O que a pessoa já estava usando continua nela, mesmo sem os pontos. Para vestir de novo depois de tirar, precisa deles.
 
 **Cada lugar do corpo tem sempre o mesmo atributo** (pedido do autor em 26/12/2026): o elmo dá força, o peitoral dá vida, a calça dá inteligência e as botas dão destreza. Os números são sugestão do Claude.
