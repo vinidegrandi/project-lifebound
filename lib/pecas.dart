@@ -491,6 +491,7 @@ class Ganhos extends StatelessWidget {
   const Ganhos({
     super.key,
     required this.pontos,
+    this.livres = 0,
     required this.xp,
     required this.moedas,
   });
@@ -498,10 +499,14 @@ class Ganhos extends StatelessWidget {
   /// Um monstro [raro] paga mais.
   Ganhos.da(Tarefa t, {super.key, bool raro = false})
     : pontos = t.pontos,
+      livres = t.livres,
       xp = t.atividade.xp,
       moedas = t.atividade.moedasDe(raro: raro);
 
   final Map<Atributo, int> pontos;
+
+  /// Os que a pessoa põe onde quiser.
+  final int livres;
   final int xp;
   final int moedas;
 
@@ -515,6 +520,8 @@ class Ganhos extends StatelessWidget {
           '+$value ${key.nome}',
           style: Letras.texto.copyWith(color: Cores.de(key)),
         ),
+      if (livres > 0)
+        Text('+$livres livre', style: Letras.texto.copyWith(color: Cores.osso)),
       Text('+$xp XP', style: Letras.texto),
       Moedas(moedas),
     ],

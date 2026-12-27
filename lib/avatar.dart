@@ -99,13 +99,11 @@ enum Classe {
   feiticeiro(
     'Feiticeiro',
     'Manto, chapéu pontudo e cajado. Lança magia de longe.',
-    atributoDoDano: Atributo.inteligencia,
     bonus: {
       Atributo.inteligencia: 30,
       Atributo.destreza: -10,
       Atributo.estamina: -20,
     },
-    peso: {Atributo.inteligencia: 75},
   ),
   barbaro(
     'Bárbaro',
@@ -137,14 +135,9 @@ enum Classe {
     this.descricao, {
     required this.bonus,
     this.peso = const {},
-    this.atributoDoDano = Atributo.forca,
   });
   final String nome;
   final String descricao;
-
-  /// O que decide a força dos golpes.
-  final Atributo atributoDoDano;
-  bool get usaMagia => atributoDoDano == Atributo.inteligencia;
 
   /// Quanto a classe muda o que cada atributo dá, em porcento. É assim, e não em
   /// pontos, para não perder a importância quando os atributos crescem.

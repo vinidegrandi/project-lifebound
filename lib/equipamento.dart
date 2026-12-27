@@ -62,6 +62,11 @@ enum Raridade {
     precoDaRoupa: 900,
   );
 
+  /// Quanto pede do atributo quem não é da classe do item. As iniciais pedem
+  /// [requisitoInicial].
+  int get requisito => const [20, 40, 90, 180, 320][index];
+  static const requisitoInicial = 10;
+
   const Raridade(
     this.nome, {
     required this.dano,
@@ -99,27 +104,85 @@ enum Condicao {
   final String descricao;
 }
 
+/// O [atributo] é o que cada tipo pede para ser usado.
 enum TipoDeArma {
   /// Uma mão, com o escudo na outra.
-  espada(alcance: false),
-  adaga(alcance: false),
-  cajado(alcance: true),
+  espada('Espadas e maças', Atributo.forca, alcance: false),
+  adaga('Adagas', Atributo.destreza, alcance: false, jeito: 30, semJeito: -12),
+  cajado(
+    'Cajados',
+    Atributo.inteligencia,
+    alcance: true,
+    jeito: 25,
+    semJeito: -15,
+  ),
 
   /// Duas mãos.
-  machado(alcance: false),
-  arco(alcance: true),
+  machado('Machados e marretas', Atributo.forca, alcance: false),
+  arco('Arcos', Atributo.destreza, alcance: true),
 
   /// Duas mãos, menos no saque, quando a outra segura a bainha.
-  katana(alcance: false);
+  katana('Katanas', Atributo.destreza, alcance: false);
 
-  const TipoDeArma({required this.alcance});
+  const TipoDeArma(
+    this.plural,
+    this.atributo, {
+    required this.alcance,
+    this.jeito = 20,
+    this.semJeito = 0,
+  });
+
+  final String plural;
+  final Atributo atributo;
+
+  /// Quanto muda o dano nas mãos da classe que sabe usá-la e nas das outras, em
+  /// porcento. O veneno das adagas e a magia dos cajados ajudam qualquer um, e
+  /// por isso eles perdem mais fora da classe.
+  final int jeito, semJeito;
 
   /// Ataca de longe, com um projétil.
   final bool alcance;
 
+  /// Lança magia, em vez de bater.
+  bool get magia => this == cajado;
+
+  /// De onde sai a força dos golpes, em qualquer classe.
+  Atributo get atributoDoDano => magia ? Atributo.inteligencia : Atributo.forca;
+
   /// Na fogueira, passa um pano na arma em vez de afiá-la.
   bool get limpa => alcance || this == katana;
 }
+
+/// Quanto a roupa pesa. A pesada protege e bate melhor, e a leve deixa o herói
+/// mais solto: o que uma ganha de um lado, perde do outro.
+enum Peso {
+  leve('Leve', 20),
+  medio('Média', 50),
+  pesado('Pesada', 80);
+
+  const Peso(this.nome, this.requisito);
+
+  final String nome;
+
+  /// O que pede do [atributo], em porcento do que pediria uma arma.
+  final int requisito;
+
+  /// O que aguenta o peso. No Dark Souls é o vigor; aqui o autor preferiu a
+  /// força, porque a estamina já dá a vida.
+  static const atributo = Atributo.forca;
+
+  /// Quanto vale a peça da [vaga], em porcento.
+  int valor(Vaga vaga) => switch ((this, vaga)) {
+    (medio, _) => 100,
+    (pesado, Vaga.cabeca || Vaga.torso) => 120,
+    (pesado, _) => 80,
+    (leve, Vaga.cabeca || Vaga.torso) => 80,
+    (leve, _) => 120,
+  };
+}
+
+/// O que a pessoa precisa ter para usar um item.
+typedef Requisito = ({Atributo atributo, int valor});
 
 /// Lugar do corpo que cada item ocupa.
 enum Vaga {
@@ -148,6 +211,26 @@ abstract interface class Item {
 
   /// A pessoa já começa com ela.
   bool get inicial;
+
+  /// O que o item pede a um herói da [classe]. Os da própria classe pedem a
+  /// metade, e os iniciais dela, nada.
+  Requisito requisitoPara(Classe classe);
+}
+
+/// O que um item da [raridade] pede, já com o desconto de quem é [daClasse] e
+/// arredondado de cinco em cinco.
+int _exige(
+  Raridade raridade, {
+  required bool inicial,
+  required bool daClasse,
+  int parte = 100,
+}) {
+  if (inicial && daClasse) return 0;
+  final cheio = inicial ? Raridade.requisitoInicial : raridade.requisito;
+  final valor = cheio * parte / (daClasse ? 200 : 100);
+  final redondo = (valor / 5).round() * 5;
+  // O que todo mundo já tem não é um requisito.
+  return redondo > Progresso.valorInicial ? redondo : 0;
 }
 
 enum Arma implements Item {
@@ -396,6 +479,12 @@ enum Arma implements Item {
   final Condicao? condicao;
 
   @override
+  Requisito requisitoPara(Classe classe) => (
+    atributo: tipo.atributo,
+    valor: _exige(raridade, inicial: inicial, daClasse: classe == this.classe),
+  );
+
+  @override
   String get id => 'arma.$name';
   @override
   Vaga get vaga => Vaga.arma;
@@ -432,6 +521,16 @@ enum Arma implements Item {
       ? (raridade.dano * 4 / 3).round()
       : raridade.dano - 5;
 
+  /// O [dano] e o jeito que um herói da [classe] tem com ela, em porcento.
+  int danoPara(Classe? classe) {
+    final jeito = classe == null
+        ? 0
+        : classe == this.classe
+        ? tipo.jeito
+        : tipo.semJeito;
+    return ((100 + dano) * (100 + jeito) / 100).round() - 100;
+  }
+
   /// A condição encarece a arma em um quinto.
   @override
   int get preco => inicial
@@ -442,7 +541,7 @@ enum Arma implements Item {
 }
 
 /// Quatro peças com o mesmo tema. Cada uma é comprada separada, e a pessoa
-/// mistura as de todos os conjuntos da sua classe.
+/// mistura as de todos os conjuntos, também os das outras classes.
 enum Conjunto {
   // Guerreiro
   aco(
@@ -454,6 +553,7 @@ enum Conjunto {
     'Grevas de Aço',
     'Botas de Aço',
     inicial: true,
+    peso: Peso.pesado,
   ),
   recruta(
     'Recruta',
@@ -463,6 +563,7 @@ enum Conjunto {
     'Cota de Malha',
     'Calça Acolchoada',
     'Botas de Marcha',
+    peso: Peso.medio,
   ),
   templario(
     'Templário',
@@ -472,6 +573,7 @@ enum Conjunto {
     'Tabardo do Templário',
     'Calça de Malha',
     'Botas do Peregrino',
+    peso: Peso.pesado,
   ),
   leao(
     'Leão',
@@ -481,6 +583,7 @@ enum Conjunto {
     'Couraça do Leão',
     'Grevas do Leão',
     'Botas do Leão',
+    peso: Peso.pesado,
   ),
   obsidiana(
     'Obsidiana',
@@ -490,6 +593,7 @@ enum Conjunto {
     'Couraça de Obsidiana',
     'Grevas de Obsidiana',
     'Botas de Obsidiana',
+    peso: Peso.pesado,
   ),
   dragao(
     'Dragão',
@@ -499,6 +603,7 @@ enum Conjunto {
     'Escamas do Dragão',
     'Grevas do Dragão',
     'Garras do Dragão',
+    peso: Peso.pesado,
   ),
 
   // Rogue
@@ -538,6 +643,7 @@ enum Conjunto {
     'Sobretudo da Peste',
     'Calça Encerada',
     'Botas Enceradas',
+    peso: Peso.medio,
   ),
   assassino(
     'Assassino',
@@ -625,6 +731,7 @@ enum Conjunto {
     'Calça de Couro',
     'Botas de Pele',
     inicial: true,
+    peso: Peso.medio,
   ),
   guerra(
     'Pintura de Guerra',
@@ -643,6 +750,7 @@ enum Conjunto {
     'Manto do Lobo',
     'Calça do Lobo',
     'Patas do Lobo',
+    peso: Peso.medio,
   ),
   urso(
     'Urso',
@@ -652,6 +760,7 @@ enum Conjunto {
     'Couraça do Urso',
     'Calça do Urso',
     'Patas do Urso',
+    peso: Peso.pesado,
   ),
   xama(
     'Xamã',
@@ -661,6 +770,7 @@ enum Conjunto {
     'Ossos do Xamã',
     'Calça do Xamã',
     'Botas do Xamã',
+    peso: Peso.medio,
   ),
   rei(
     'Rei do Norte',
@@ -670,6 +780,7 @@ enum Conjunto {
     'Couraça do Norte',
     'Grevas do Norte',
     'Botas do Norte',
+    peso: Peso.pesado,
   ),
 
   // Arqueiro
@@ -700,6 +811,7 @@ enum Conjunto {
     'Capa do Patrulheiro',
     'Calça do Patrulheiro',
     'Botas do Patrulheiro',
+    peso: Peso.medio,
   ),
   deserto(
     'Deserto',
@@ -727,6 +839,7 @@ enum Conjunto {
     'Asas do Falcão',
     'Grevas do Falcão',
     'Garras do Falcão',
+    peso: Peso.medio,
   ),
 
   // Samurai
@@ -739,6 +852,7 @@ enum Conjunto {
     'Hakama de Guerra',
     'Sandálias de Palha',
     inicial: true,
+    peso: Peso.medio,
   ),
   ronin(
     'Ronin',
@@ -766,6 +880,7 @@ enum Conjunto {
     'Quimono da Raposa',
     'Hakama da Raposa',
     'Patas da Raposa',
+    peso: Peso.medio,
   ),
   oni(
     'Oni',
@@ -775,6 +890,7 @@ enum Conjunto {
     'Couraça do Oni',
     'Hakama do Oni',
     'Garras do Oni',
+    peso: Peso.pesado,
   ),
   xogum(
     'Xogum',
@@ -784,6 +900,7 @@ enum Conjunto {
     'Armadura do Xogum',
     'Hakama do Xogum',
     'Botas do Xogum',
+    peso: Peso.pesado,
   );
 
   const Conjunto(
@@ -794,12 +911,14 @@ enum Conjunto {
     this._torso,
     this._pernas,
     this._pes, {
+    this.peso = Peso.leve,
     this.inicial = false,
   });
 
   final String nome;
   final Classe classe;
   final Raridade raridade;
+  final Peso peso;
   final bool inicial;
   final String _cabeca, _torso, _pernas, _pes;
 }
@@ -829,28 +948,41 @@ class Peca implements Item {
   @override
   bool get inicial => conjunto.inicial;
 
-  /// Cada lugar do corpo fortalece sempre o mesmo atributo. No feiticeiro, que
-  /// não usa a força, o chapéu dá inteligência, que é a magia dele.
+  @override
+  Requisito requisitoPara(Classe classe) => (
+    atributo: Peso.atributo,
+    valor: _exige(
+      raridade,
+      inicial: inicial,
+      daClasse: classe == this.classe,
+      parte: conjunto.peso.requisito,
+    ),
+  );
+
+  /// Cada lugar do corpo fortalece sempre o mesmo atributo. Os chapéus do
+  /// feiticeiro são os únicos que dão inteligência, que é a magia dele.
   Atributo get atributo => switch (vaga) {
-    Vaga.cabeca => classe.atributoDoDano,
+    Vaga.cabeca when classe == Classe.feiticeiro => Atributo.inteligencia,
+    Vaga.cabeca => Atributo.forca,
     Vaga.pernas => Atributo.inteligencia,
     Vaga.pes => Atributo.destreza,
     _ => Atributo.estamina,
   };
 
-  /// Quanto aumenta o [atributo], em porcento.
-  int get valor => inicial
-      ? 0
-      : switch (vaga) {
-          // No feiticeiro a inteligência é dano e crítico ao mesmo tempo: cada
-          // porcento vale mais, e a peça dá menos.
-          Vaga.cabeca ||
-          Vaga.pernas when classe.usaMagia => raridade.roupa.magia,
-          Vaga.cabeca => raridade.roupa.golpe,
-          Vaga.pernas => raridade.roupa.critico,
-          Vaga.pes => raridade.roupa.velocidade,
-          _ => raridade.roupa.vida,
-        };
+  /// Quanto aumenta o [atributo], em porcento, nas mãos de quem usa [arma].
+  int valorCom(TipoDeArma arma) {
+    if (inicial) return 0;
+    final roupa = raridade.roupa;
+    final cheio = switch (atributo) {
+      // Com um cajado, a inteligência é dano e crítico ao mesmo tempo: cada
+      // porcento vale mais, e a peça dá menos.
+      Atributo.inteligencia => arma.magia ? roupa.magia : roupa.critico,
+      Atributo.forca => roupa.golpe,
+      Atributo.destreza => roupa.velocidade,
+      Atributo.estamina => roupa.vida,
+    };
+    return (cheio * conjunto.peso.valor(vaga) / 100).round();
+  }
 
   @override
   int get preco =>
@@ -862,7 +994,8 @@ class Peca implements Item {
   int get hashCode => id.hashCode;
 }
 
-/// Tudo o que a loja tem para [classe] na [vaga], do mais fraco ao mais forte.
+/// O que a loja tem de típico da [classe] na [vaga], do mais fraco ao mais
+/// forte. Quem é de outra classe também pode usar: ver [secoesDaLoja].
 List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
     ? [
         for (final a in Arma.values)
@@ -872,6 +1005,26 @@ List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
         for (final c in Conjunto.values)
           if (c.classe == classe) Peca(c, vaga),
       ];
+
+/// A loja inteira de uma [vaga], a mesma para todos: as armas por tipo e as
+/// roupas pela classe de onde vêm. Começa pelo que é da [classe] do herói.
+List<({String titulo, Classe classe, List<Item> itens})> secoesDaLoja(
+  Classe classe,
+  Vaga vaga,
+) => [
+  for (final c in [
+    classe,
+    for (final outra in Classe.values)
+      if (outra != classe) outra,
+  ])
+    (
+      titulo: vaga == Vaga.arma
+          ? (itensDaLoja(c, vaga).first as Arma).tipo.plural
+          : c.nome,
+      classe: c,
+      itens: itensDaLoja(c, vaga),
+    ),
+];
 
 /// O que o herói está usando.
 class Equipamento {
@@ -921,7 +1074,8 @@ class Equipamento {
   /// Quanto as roupas aumentam o atributo [a], em porcento.
   int bonus(Atributo a) => [
     for (final vaga in Vaga.values)
-      if (em(vaga) case final Peca p when p.atributo == a) p.valor,
+      if (em(vaga) case final Peca p when p.atributo == a)
+        p.valorCom(arma.tipo),
   ].fold(0, (soma, n) => soma + n);
 
   @override
@@ -939,21 +1093,16 @@ class Equipamento {
     'pes': pes.name,
   };
 
-  /// O que faltar, não existir mais ou for de outra classe volta ao inicial.
+  /// O que faltar ou não existir mais volta ao inicial da [classe].
   static Equipamento deJson(Map<String, dynamic> json, Classe classe) {
     final padrao = Equipamento.inicial(classe);
-    final arma = Arma.values.asNameMap()[json['arma']];
-    Conjunto peca(Vaga vaga, Conjunto inicial) {
-      final c = Conjunto.values.asNameMap()[json[vaga.name]];
-      return c?.classe == classe ? c! : inicial;
-    }
-
+    final conjuntos = Conjunto.values.asNameMap();
     return Equipamento(
-      arma: arma?.classe == classe ? arma! : padrao.arma,
-      cabeca: peca(Vaga.cabeca, padrao.cabeca),
-      torso: peca(Vaga.torso, padrao.torso),
-      pernas: peca(Vaga.pernas, padrao.pernas),
-      pes: peca(Vaga.pes, padrao.pes),
+      arma: Arma.values.asNameMap()[json['arma']] ?? padrao.arma,
+      cabeca: conjuntos[json['cabeca']] ?? padrao.cabeca,
+      torso: conjuntos[json['torso']] ?? padrao.torso,
+      pernas: conjuntos[json['pernas']] ?? padrao.pernas,
+      pes: conjuntos[json['pes']] ?? padrao.pes,
     );
   }
 }

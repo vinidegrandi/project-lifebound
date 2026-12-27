@@ -237,7 +237,7 @@ class Luta {
     var heroi = vida ?? cheia;
     var inimigo = rival.vida;
     final velocidade =
-        ficha.velocidade * (100 + vantagens.velocidade) ~/ rival.velocidade;
+        ficha.ritmo * (100 + vantagens.velocidade) ~/ rival.velocidade;
     // Cada ataque do herói gasta 100 de fôlego, e cada vez do monstro devolve a
     // velocidade. O começo é sorteado para que qualquer ponto de destreza valha,
     // mesmo numa luta curta, mas o primeiro golpe é sempre do herói.

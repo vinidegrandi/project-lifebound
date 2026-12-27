@@ -148,7 +148,7 @@ void main() {
     expect(s.rotinaEm(DateTime(2026, 12, 28))!.treino, Treino.cardio);
     expect(treino(s, 8), Situacao.aberta);
     // O que já foi ganho fica, e o resto do que estava salvo também.
-    expect(s.progresso.valor(Atributo.forca), 7);
+    expect(s.progresso.valor(Atributo.forca), 6);
     expect((s.nome, s.diasPulados), ('Artur', 1));
 
     // Depois que a mudança vale, a próxima também espera a segunda.
@@ -227,14 +227,16 @@ void main() {
         Semana(t, p.registros, dia(0), dia(0)).situacao;
     expect(depois(obra), Situacao.feita);
     expect(depois(volante), Situacao.aberta);
-    expect(p.valor(Atributo.forca), 7);
+    expect(p.valor(Atributo.forca), 6);
     expect(p.valor(Atributo.estamina), 5);
+    expect(p.pontosLivres, 1);
   });
 
   test('o treino misto dá um ponto inteiro em cada atributo', () {
     final p = const Progresso([]).comRegistro(tarefa(Atividade.misto), dia(0));
     expect(p.valor(Atributo.forca), 6);
     expect(p.valor(Atributo.estamina), 6);
+    expect(p.pontosLivres, 0);
     expect(p.xp, 40);
   });
 
@@ -253,12 +255,25 @@ void main() {
     expect(as(23, 59), Momento.noite);
   });
 
-  test('cada atividade fortalece o próprio atributo', () {
+  test('cada atividade fortalece o próprio atributo e deixa um livre', () {
     final p = const Progresso([])
         .comRegistro(tarefa(Atividade.leitura), DateTime(2026, 1, 1));
-    expect(p.valor(Atributo.inteligencia), 7);
+    expect(p.valor(Atributo.inteligencia), 6);
     expect(p.valor(Atributo.forca), 5);
+    expect(p.pontosLivres, 1);
     expect(p.xp, Atividade.leitura.xp);
+    // Nenhuma rende mais nem menos do que diz a tabela.
+    for (final a in Atividade.values) {
+      for (final atributo in [null, ...Atributo.values]) {
+        final fixos = a.pontosEm(atributo).values;
+        expect(fixos, everyElement(1), reason: a.name);
+        expect(
+          fixos.length + a.livresEm(atributo),
+          a.pontos.values.reduce((x, y) => x + y),
+          reason: a.name,
+        );
+      }
+    }
   });
 
   test('os refúgios se abrem com o nível', () {
@@ -366,14 +381,27 @@ void main() {
 
   test('no refúgio, cada classe se ocupa do seu jeito', () {
     for (final c in Classe.values) {
-      final ocupacoes = descansosDe(c);
+      final ocupacoes = descansosDe(Avatar(classe: c));
       expect(ocupacoes.first, Descanso.descansar);
       expect(ocupacoes.toSet(), hasLength(ocupacoes.length));
       expect(ocupacoes.length, greaterThan(4));
     }
     expect(
-      descansosDe(Classe.feiticeiro),
+      descansosDe(const Avatar(classe: Classe.feiticeiro)),
       isNot(contains(Descanso.cuidarDaArma)),
+    );
+    // Com a arma de outra classe, some só o que não combina com ela.
+    List<Descanso> com(Classe c, Arma arma) => descansosDe(
+      Avatar(classe: c).vestindo(Equipamento.inicial(c).com(arma)),
+    );
+    expect(
+      com(Classe.rogue, Arma.machado),
+      isNot(contains(Descanso.envenenar)),
+    );
+    expect(com(Classe.rogue, Arma.machado), contains(Descanso.jogarMoeda));
+    expect(
+      com(Classe.arqueiro, Arma.katana),
+      isNot(contains(Descanso.emplumarFlecha)),
     );
   });
 
@@ -384,18 +412,18 @@ void main() {
     }
 
     expect(resumo(0), (1, 0, 5, 0));
-    expect(resumo(1), (1, 40, 7, 0));
+    expect(resumo(1), (1, 40, 6, 1));
     // 160 XP: 150 para o nível 2, sobram 10.
-    expect(resumo(4), (2, 10, 13, 5));
+    expect(resumo(4), (2, 10, 9, 9));
   });
 
   test('pontos livres vão para o atributo escolhido e continuam lá', () {
     final p = comTreinos(4).comPontos({Atributo.inteligencia: 4});
     expect(p.valor(Atributo.inteligencia), 9);
-    expect(p.valor(Atributo.forca), 13);
-    expect(p.pontosLivres, 1);
+    expect(p.valor(Atributo.forca), 9);
+    expect(p.pontosLivres, 5);
     // Não dá para gastar mais do que tem.
-    expect(p.comPontos({Atributo.estamina: 2}).valor(Atributo.estamina), 5);
+    expect(p.comPontos({Atributo.estamina: 6}).valor(Atributo.estamina), 5);
     expect(
       p
           .comRegistro(tarefa(Atividade.academia), DateTime(2026, 2))
@@ -449,7 +477,7 @@ void main() {
     final lido = await Salvo.carregar();
     expect(lido.progresso.registros, progresso.registros);
     expect(lido.progresso.valor(Atributo.estamina), 6);
-    expect(lido.progresso.valor(Atributo.forca), 15);
+    expect(lido.progresso.valor(Atributo.forca), 10);
     expect(lido.progresso.compras, [(item: 'pes.cacador', preco: 20)]);
     expect(lido.progresso.moedas, 28);
     expect(lido.diasPulados, 2);
@@ -480,7 +508,8 @@ void main() {
     expect(lido.progresso.nivel, 1);
     // Os treinos de antes da loja também rendem moedas.
     expect(lido.progresso.moedas, 20);
-    expect(lido.progresso.pontosLivres, 0);
+    // Cada treino de antes também deixa um ponto livre.
+    expect(lido.progresso.pontosLivres, 2);
     expect(lido.progresso.valor(Atributo.destreza), 5);
     expect(lido.diasPulados, 1);
     expect(lido.nome, isNull);
@@ -495,7 +524,7 @@ void main() {
     );
     final gasto = (await Salvo.carregar()).progresso;
     expect(gasto.valor(Atributo.estamina), 7);
-    expect(gasto.valor(Atributo.forca), 10);
+    expect(gasto.valor(Atributo.forca), 8);
     expect(gasto.pontosLivres, 0);
     // Falta responder o formulário, e os treinos antigos contam na semana.
     expect(lido.rotina, isNull);
@@ -548,7 +577,7 @@ void main() {
               '${classe.name} ${altura.name} ${cabelo.name} luta $i',
             );
           }
-          for (final d in descansosDe(classe)) {
+          for (final d in descansosDe(v)) {
             for (var i = 0; i < quadrosDoDescanso; i++) {
               conferir(
                 desenharDescanso(v, em(d.index + cabelo.index), d, i),
@@ -580,13 +609,61 @@ void main() {
               '${v.equipamento.paraJson()} luta $i',
             );
           }
-          for (final d in descansosDe(classe)) {
+          for (final d in descansosDe(v)) {
             for (var i = 0; i < quadrosDoDescanso; i++) {
               conferir(
                 desenharDescanso(v, em(d.index + n), d, i),
                 origemDoDescanso.$2,
                 '${v.equipamento.paraJson()} ${d.name} $i',
               );
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test('as armas e as roupas das outras classes também cabem no quadro', () {
+    for (final classe in Classe.values) {
+      for (final outra in Classe.values.where((c) => c != classe)) {
+        final itens = [
+          for (final vaga in Vaga.values) itensDaLoja(outra, vaga),
+        ];
+        for (var n = 0; n < itens.first.length; n++) {
+          final v =
+              Avatar(
+                classe: classe,
+                altura: n.isEven ? Altura.alta : Altura.baixa,
+                largura: n.isEven ? Largura.larga : Largura.magra,
+              ).vestindo(
+                itens.fold(
+                  Equipamento.inicial(classe),
+                  (e, opcoes) => e.com(opcoes[n % opcoes.length]),
+                ),
+              );
+          final onde = '${classe.name}, ${v.equipamento.paraJson()}';
+          void conferir(Tela t, String quadro) {
+            bool cheio(int x, int y) => t.px[(y * t.largura + x) * 4 + 3] > 0;
+            final corta =
+                [for (var x = 0; x < t.largura; x++) cheio(x, 0)]
+                    .any((c) => c) ||
+                [
+                  for (var y = 0; y < t.altura; y++)
+                    cheio(0, y) || cheio(t.largura - 1, y),
+                ].any((c) => c);
+            expect(corta, isFalse, reason: '$onde, $quadro');
+          }
+
+          for (final i in [0, quadrosDaLuta ~/ 2, quadrosDaLuta - 1]) {
+            conferir(desenharLuta(v, i), 'luta $i');
+          }
+          final ocupacoes = descansosDe(v);
+          expect(ocupacoes.length, greaterThan(3));
+          final refugios = Refugio.da(classe).toList();
+          for (final d in ocupacoes) {
+            for (var i = 0; i < quadrosDoDescanso; i += 2) {
+              final refugio = refugios[(d.index + n) % refugios.length];
+              conferir(desenharDescanso(v, refugio, d, i), '${d.name} $i');
             }
           }
         }
@@ -669,11 +746,12 @@ void main() {
       expect(efeitos.isNotEmpty, aparece, reason: arma.name);
       expect(efeitos.every((g) => g.condicao == arma.condicao), isTrue);
     }
-    // 25% a mais de dano, e 18% a mais de vida.
+    // 25% a mais de dano, e 18% a mais de vida, mais um quinto disso porque a
+    // couraça é pesada.
     expect(com(Arma.espada).dano, 25);
     expect(com(Arma.montante).dano, 31);
     expect(com(Arma.espada).vida, 210);
-    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 248);
+    expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 256);
   });
 
   test('cada lugar do corpo fortalece sempre o mesmo atributo', () {
@@ -687,16 +765,19 @@ void main() {
         var ultimo = 0;
         for (final item in itensDaLoja(classe, vaga).cast<Peca>()) {
           final atributo = switch (vaga) {
-            // A força não muda nada no feiticeiro.
-            Vaga.cabeca when classe.usaMagia => Atributo.inteligencia,
+            // A força não muda a magia.
+            Vaga.cabeca when classe == Classe.feiticeiro =>
+              Atributo.inteligencia,
             Vaga.cabeca => Atributo.forca,
             Vaga.pernas => Atributo.inteligencia,
             Vaga.pes => Atributo.destreza,
             _ => Atributo.estamina,
           };
           expect(item.atributo, atributo, reason: item.nome);
-          expect(item.valor, item.inicial ? 0 : greaterThan(ultimo));
-          ultimo = item.valor;
+          final valor = item.valorCom(inicial.arma.tipo);
+          // Uma peça que troca de peso pode empatar com a do nível abaixo.
+          expect(valor, item.inicial ? 0 : greaterThanOrEqualTo(ultimo));
+          ultimo = valor;
           if (item.inicial) continue;
           // E muda na luta só o que é dele.
           final f = com(inicial.com(item));
@@ -710,7 +791,7 @@ void main() {
             Atributo.forca => {'dano'},
             // Na primeira peça do feiticeiro, o crítico pode ficar só no
             // arredondamento.
-            Atributo.inteligencia when classe.usaMagia => {
+            Atributo.inteligencia when f.usaMagia => {
               'dano',
               if (f.critico > antes.critico) 'crítico',
             },
@@ -730,7 +811,7 @@ void main() {
       classe: classe,
       equipamento: Equipamento.inicial(classe),
     );
-    int porMinuto(Ficha f) => f.dano * f.velocidade;
+    int porMinuto(Ficha f) => f.dano * f.ritmo;
     final antes = porMinuto(com(Classe.rogue));
     final forca = porMinuto(com(Classe.rogue, Atributo.forca)) - antes;
     final destreza = porMinuto(com(Classe.rogue, Atributo.destreza)) - antes;
@@ -772,43 +853,52 @@ void main() {
     expect(lido.equipamento.arma, Arma.devoradora);
     expect(lido.equipamento.pes, Conjunto.leao);
     expect(lido.equipamento.torso, Conjunto.aco);
-    // Uma peça que não existe mais, ou de outra classe, volta à inicial.
+    // Uma peça que não existe mais volta à inicial. As de outra classe ficam.
     final torto = Equipamento.deJson({
       'arma': 'arco',
       'torso': 'papelao',
       'pes': 'leao',
     }, Classe.guerreiro);
-    expect(torto.arma, Arma.espada);
+    expect(torto.arma, Arma.arco);
+    final sumiu = Equipamento.deJson({'arma': 'colher'}, Classe.guerreiro);
+    expect(sumiu.arma, Arma.espada);
     expect(torto.torso, Conjunto.aco);
     expect(torto.pes, Conjunto.leao);
   });
 
-  testWidgets('a loja deixa provar tudo e só vende com moedas', (tester) async {
+  testWidgets('a loja deixa provar tudo e só vende com pontos e moedas', (
+    tester,
+  ) async {
     tester.view
       ..physicalSize = const Size(390, 560)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var avatar = const Avatar();
     var progresso = comTreinos(7);
+    expect(progresso.valor(Atributo.forca), 12);
     Avatar? provado, mostrado;
+    late StateSetter mudar;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, mudar) => PainelLoja(
-              avatar: avatar,
-              progresso: progresso,
-              aoProvar: (v, {required atacar}) => provado = v,
-              aoVerEspecial: (v) => mostrado = v,
-              aoComprar: (item) => mudar(() {
-                progresso = progresso.comCompra(item);
-                avatar = avatar.vestindo(avatar.equipamento.com(item));
-              }),
-              aoUsar: (item) => mudar(
-                () => avatar = avatar.vestindo(avatar.equipamento.com(item)),
-              ),
-              aoVoltar: () {},
-            ),
+            builder: (context, muda) {
+              mudar = muda;
+              return PainelLoja(
+                avatar: avatar,
+                progresso: progresso,
+                aoProvar: (v, {required atacar}) => provado = v,
+                aoVerEspecial: (v) => mostrado = v,
+                aoComprar: (item) => mudar(() {
+                  progresso = progresso.comCompra(item);
+                  avatar = avatar.vestindo(avatar.equipamento.com(item));
+                }),
+                aoUsar: (item) => mudar(
+                  () => avatar = avatar.vestindo(avatar.equipamento.com(item)),
+                ),
+                aoVoltar: () {},
+              );
+            },
           ),
         ),
       ),
@@ -821,8 +911,30 @@ void main() {
     }
 
     expect(find.text('Em uso'), findsNWidgets(2));
+    // As das outras classes estão mais embaixo, e as iniciais são de graça.
+    Future<void> rolarAte(Pattern rotulo) => tester.scrollUntilVisible(
+      find.bySemanticsLabel(rotulo),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await rolarAte(RegExp('Machado Duplo'));
+    await tocar(RegExp('Machado Duplo'));
+    expect(provado!.equipamento.arma, Arma.machado);
+    expect(find.text('Usar'), findsOneWidget);
+    await tocar(RegExp('Marreta de Pedra, .*pede 40 de força'));
+    expect(find.text('Faltam 28 de força'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 5000));
+    await tester.pumpAndSettle();
     await tocar(RegExp('Cimitarra'));
     expect(provado!.equipamento.arma, Arma.cimitarra);
+    // Pede 20 de força, e o herói tem 12.
+    expect(find.text('Faltam 8 de força'), findsOneWidget);
+    expect(find.textContaining('você tem 12 e 12 pontos'), findsOneWidget);
+    mudar(() => progresso = progresso.comPontos({Atributo.forca: 8}));
+    await tester.pump();
+    await tocar(RegExp('Maça de Ferro'));
+    expect(find.text('Comprar por 60'), findsOneWidget);
+    await tocar(RegExp('Cimitarra'));
     expect(find.text('Faltam 110 moedas'), findsOneWidget);
     await tocar('Ver Dança do Deserto');
     expect(mostrado, provado);
@@ -1173,8 +1285,10 @@ void main() {
     expect(p.pontosLivres, jogo.pontosLivres);
     for (final n in const [1, 2, 6, 20, Progresso.nivelMaximoDeTeste]) {
       final t = p.comNivel(n, r);
-      final livres = Progresso.pontosPorNivel * (n - 1);
-      expect(t.pontosLivres, livres);
+      // Os dos níveis e metade dos que as atividades renderiam.
+      final livres = t.pontosLivres;
+      final dosNiveis = Progresso.pontosPorNivel * (n - 1);
+      expect(livres - dosNiveis, closeTo(t.xpTotal * 8 / 270, 4));
       // Mais que isso não entra, e dá para tirar e pôr em outro lugar.
       expect(t.comPontos({Atributo.forca: livres + 1}).distribuidos, isEmpty);
       final cheio = t.comPontos({Atributo.forca: livres});
@@ -1191,7 +1305,7 @@ void main() {
         for (final a in Atributo.values)
           a: t.valor(a) - Progresso.valorInicial, //
       });
-      expect(deAtividades, closeTo(t.xpTotal * 16 / 270, t.xpTotal * .001 + 4));
+      expect(deAtividades, closeTo(t.xpTotal * 8 / 270, t.xpTotal * .001 + 4));
       // Descer de nível leva embora os pontos que passam da conta.
       final desceu = cheio.comNivel(1, r);
       expect((soma(desceu.distribuidos), desceu.pontosLivres), (0, 0));
@@ -1205,9 +1319,10 @@ void main() {
       distribuidos: const {Atributo.forca: 900, Atributo.estamina: 100},
       xpDeTeste: const Progresso([]).paraTeste.comNivel(5, r).xpDeTeste,
     ).comPontosDoNivel(r);
-    expect(antigo.distribuidos[Atributo.forca], 18);
-    expect(antigo.distribuidos[Atributo.estamina], 2);
-    expect(antigo.valor(Atributo.inteligencia), greaterThan(40));
+    final certo = const Progresso([]).paraTeste.comNivel(5, r).pontosLivres;
+    expect(antigo.distribuidos[Atributo.forca], certo * 9 ~/ 10);
+    expect(antigo.distribuidos[Atributo.estamina], certo ~/ 10);
+    expect(antigo.valor(Atributo.inteligencia), greaterThan(20));
   });
 
   test('a versão de teste fica salva à parte, sem mexer na final', () async {
@@ -1459,7 +1574,7 @@ void main() {
       ),
     );
     final por = find.bySemanticsLabel('Pôr ponto em Inteligência');
-    expect(find.textContaining('Magia 27'), findsOneWidget);
+    expect(find.textContaining('Magia 34'), findsOneWidget);
     expect(find.textContaining('Não muda a magia'), findsOneWidget);
     for (var i = 0; i < 7; i++) {
       await tester.tap(por);
@@ -1467,12 +1582,12 @@ void main() {
     }
     await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
     await tester.pump();
-    // 16 de base e 5 de inteligência, mais 3 pelos 4 pontos, com 30% a mais.
-    expect(find.textContaining('Magia 31'), findsOneWidget);
-    expect(find.text('1 ponto livre'), findsOneWidget);
+    // 21 de base, mais 4,5 pelos 6 pontos, com 30% da classe e 25% do cajado.
+    expect(find.textContaining('Magia 41'), findsOneWidget);
+    expect(find.text('3 pontos livres'), findsOneWidget);
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));
-    expect(confirmado![Atributo.inteligencia], 4);
+    expect(confirmado![Atributo.inteligencia], 6);
   });
 
   testWidgets('na versão de teste, os pontos voltam, e nada passa do limite', (

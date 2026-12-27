@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'progresso.dart';
 
 /// O que a pessoa faz na vida real e o monstro que isso enfrenta.
@@ -93,7 +95,7 @@ enum Atividade {
 
   final String nome;
 
-  /// O que cada registro soma, sempre em pontos inteiros.
+  /// O que cada registro soma, sempre em pontos inteiros, contando os livres.
   final Map<Atributo, int> pontos;
   final int xp;
 
@@ -104,9 +106,17 @@ enum Atividade {
   /// Um monstro raro paga o dobro.
   int moedasDe({required bool raro}) => raro ? 2 * moedas : moedas;
 
-  /// Os mesmos pontos, todos em [atributo] quando ele depende da pessoa, como
-  /// no trabalho e no esporte.
-  Map<Atributo, int> pontosEm(Atributo? atributo) => atributo == null
+  /// O que cada registro põe em um atributo: no máximo um ponto em cada. O resto
+  /// são os [livresEm], que a pessoa distribui.
+  Map<Atributo, int> pontosEm(Atributo? atributo) =>
+      _todosEm(atributo).map((a, n) => MapEntry(a, min(1, n)));
+
+  int livresEm(Atributo? atributo) =>
+      _todosEm(atributo).values.fold(0, (soma, n) => soma + max(0, n - 1));
+
+  /// Os [pontos], todos em [atributo] quando ele depende da pessoa, como no
+  /// trabalho e no esporte.
+  Map<Atributo, int> _todosEm(Atributo? atributo) => atributo == null
       ? pontos
       : {atributo: pontos.values.fold(0, (soma, n) => soma + n)};
 }

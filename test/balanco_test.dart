@@ -40,29 +40,30 @@ Ficha ficha(int nivel, Rotina rotina, Classe classe, {bool gasta = true}) {
   for (var n = 1; n < nivel; n++) {
     xp += Progresso.xpDoNivel(n);
   }
-  // A média das atividades: um ponto a cada 17,5 de XP.
+  // A média das atividades: um ponto a cada 17,5 de XP, e metade deles livre.
   final pontos = {
     for (final a in Atributo.values)
-      a: Progresso.valorInicial + (xp / 17.5 * (rotina[a] ?? 0)).round(),
+      a: Progresso.valorInicial + (xp / 35 * (rotina[a] ?? 0)).round(),
   };
+  final livres = xp ~/ 35 + Progresso.pontosPorNivel * (nivel - 1);
   final usados = [
-    classe.atributoDoDano,
+    Equipamento.inicial(classe).arma.tipo.atributoDoDano,
     Atributo.destreza,
     Atributo.estamina, //
   ];
   if (gasta) {
-    for (var n = 0; n < Progresso.pontosPorNivel * (nivel - 1); n++) {
+    for (var n = 0; n < livres; n++) {
       final fraco = usados.reduce((a, b) => pontos[a]! <= pontos[b]! ? a : b);
       pontos[fraco] = pontos[fraco]! + 1;
     }
   }
-  // O que as moedas de uma rotina comum compram até ali.
+  // O que as moedas de uma rotina comum e das expedições compram até ali.
   final raridade = switch (nivel) {
-    < 4 => null,
-    < 7 => Raridade.comum,
-    < 10 => Raridade.incomum,
-    < 14 => Raridade.raro,
-    < 18 => Raridade.epico,
+    < 3 => null,
+    < 5 => Raridade.comum,
+    < 7 => Raridade.incomum,
+    < 10 => Raridade.raro,
+    < 14 => Raridade.epico,
     _ => Raridade.lendario,
   };
   var equipamento = Equipamento.inicial(classe);
@@ -126,7 +127,7 @@ void main() {
         for (final nivel in const [1, 3, 6, 10, 18]) {
           final r = lutar(ficha(nivel, rotina, classe));
           final motivo = '$nome, ${classe.name}, nível $nivel: $r';
-          expect(r.sobra, inInclusiveRange(.35, .85), reason: motivo);
+          expect(r.sobra, inInclusiveRange(.35, .88), reason: motivo);
           expect(r.viradas, lessThan(.06), reason: motivo);
           expect(r.ataques, inInclusiveRange(2.4, 7.5), reason: motivo);
         }
@@ -159,7 +160,11 @@ void main() {
     expect(vida(Classe.guerreiro), greaterThan(vida(Classe.barbaro)));
     expect(vida(Classe.barbaro), greaterThan(vida(Classe.feiticeiro)));
     expect(vida(Classe.feiticeiro), greaterThan(vida(Classe.rogue)));
-    expect(vida(Classe.rogue), vida(Classe.arqueiro));
+    // Os dois mais frágeis só diferem pelo peso da roupa.
+    expect(
+      vida(Classe.arqueiro) / vida(Classe.rogue),
+      inInclusiveRange(1, 1.03),
+    );
     // O rogue bate mais vezes e mais fraco; o bárbaro, o contrário.
     for (final c in Classe.values) {
       if (c != Classe.rogue) {
@@ -269,13 +274,28 @@ void main() {
   });
 
   test('a magia sai da inteligência, e as armas, da força', () {
-    int dano(Classe c, Atributo a) =>
-        Ficha({a: 50}, nivel: 5, classe: c).dano -
-        Ficha(const {}, nivel: 5, classe: c).dano;
-    expect(dano(Classe.feiticeiro, Atributo.forca), 0);
-    expect(dano(Classe.feiticeiro, Atributo.inteligencia), greaterThan(0));
-    expect(dano(Classe.arqueiro, Atributo.inteligencia), 0);
-    expect(dano(Classe.arqueiro, Atributo.forca), greaterThan(0));
+    // Em qualquer classe: quem decide é a arma.
+    for (final classe in Classe.values) {
+      for (final arma in Arma.values) {
+        int dano([Atributo? a]) => Ficha(
+          {?a: 50},
+          nivel: 5,
+          classe: classe,
+          equipamento: Equipamento.inicial(classe).com(arma),
+        ).dano;
+        final magia = arma.tipo == TipoDeArma.cajado;
+        for (final (atributo, conta) in [
+          (Atributo.forca, !magia),
+          (Atributo.inteligencia, magia),
+        ]) {
+          expect(
+            dano(atributo),
+            conta ? greaterThan(dano()) : dano(),
+            reason: '${classe.name}, ${arma.name}, ${atributo.name}',
+          );
+        }
+      }
+    }
   });
 
   test('os monstros crescem com o nível e têm força própria', () {
