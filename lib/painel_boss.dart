@@ -20,7 +20,21 @@ String quandoChega(Visita visita, DateTime hoje) {
             '${'${visita.inicio.month}'.padLeft(2, '0')}';
 }
 
-/// O rosto do boss, no alto do refúgio. Aceso quando ele está esperando.
+/// Em uma ou duas palavras, quando o próximo boss chega, e o que o leitor de
+/// tela diz disso.
+(String, String) prazoDoBoss(AgendaDoBoss agenda) {
+  if (agenda.aberta != null) return ('Boss!', 'está esperando você');
+  final proxima = agenda.proxima;
+  if (proxima == null) return ('', '');
+  if (!proxima.certa) return ('até dom', 'chega até domingo');
+  final faltam = diasAte(agenda.hoje, proxima.inicio);
+  return faltam == 1
+      ? ('amanhã', 'chega amanhã')
+      : ('$faltam dias', 'chega em $faltam dias');
+}
+
+/// O rosto do boss, no alto do refúgio. Só existe enquanto ele está esperando:
+/// antes de chegar e depois da luta, ele fica no menu.
 class BotaoDoBoss extends StatelessWidget {
   const BotaoDoBoss({super.key, required this.agenda, required this.aoTocar});
 
@@ -34,34 +48,26 @@ class BotaoDoBoss extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (agenda.aberta == null) return const SizedBox.shrink();
     final rosto = _rostoEm(MediaQuery.sizeOf(context).width);
-    final aberto = agenda.aberta != null;
-    final proxima = agenda.proxima;
-    final faltam = proxima == null ? 0 : diasAte(agenda.hoje, proxima.inicio);
-    final (legenda, leitura) = aberto
-        ? ('Boss!', 'está esperando você')
-        : proxima == null
-        ? ('Boss', '')
-        : !proxima.certa
-        ? ('até dom', 'chega até domingo')
-        : faltam == 1
-        ? ('amanhã', 'chega amanhã')
-        : ('$faltam dias', 'chega em $faltam dias');
-    final borda = aberto ? Cores.bronze : Cores.borda;
+    final (legenda, leitura) = prazoDoBoss(agenda);
     return Apertavel(
       rotulo: 'Boss da semana: ${agenda.boss.nome}, $leitura',
       aoTocar: aoTocar,
       construir: (apertado) => Transform.translate(
         offset: Offset(0, apertado ? umPixel : 0),
         child: Container(
-          decoration: ShapeDecoration(shape: const BordaPixel(), color: borda),
+          decoration: const ShapeDecoration(
+            shape: BordaPixel(),
+            color: Cores.bronze,
+          ),
           padding: const EdgeInsets.all(umPixel),
           child: Container(
             width: rosto.width,
             clipBehavior: Clip.hardEdge,
-            decoration: ShapeDecoration(
-              shape: const BordaPixel(),
-              color: aberto ? const Color(0xFF6E2432) : Cores.painel,
+            decoration: const ShapeDecoration(
+              shape: BordaPixel(),
+              color: Color(0xFF6E2432),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -72,21 +78,13 @@ class BotaoDoBoss extends StatelessWidget {
                   height: rosto.height,
                   fit: BoxFit.fill,
                   filterQuality: FilterQuality.none,
-                  // Longe, ele ainda está na sombra.
-                  color: aberto ? null : const Color(0x731D1830),
-                  colorBlendMode: BlendMode.srcATop,
                 ),
                 Container(
                   height: 25,
                   width: double.infinity,
                   alignment: Alignment.center,
-                  color: aberto ? Cores.brasa : const Color(0xFF292340),
-                  child: Text(
-                    legenda,
-                    style: (aberto ? Letras.nome : Letras.texto).copyWith(
-                      height: 1,
-                    ),
-                  ),
+                  color: Cores.brasa,
+                  child: Text(legenda, style: Letras.nome.copyWith(height: 1)),
                 ),
               ],
             ),

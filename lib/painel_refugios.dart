@@ -10,45 +10,6 @@ import 'pecas.dart';
 import 'refugios.dart';
 import 'visual.dart';
 
-/// Abre a escolha do cenário. Fica no alto do refúgio, embaixo dos troféus.
-class BotaoDosRefugios extends StatelessWidget {
-  const BotaoDosRefugios({super.key, required this.aoTocar});
-
-  final VoidCallback aoTocar;
-
-  @override
-  Widget build(BuildContext context) => Apertavel(
-    rotulo: 'Trocar de refúgio',
-    aoTocar: aoTocar,
-    construir: (apertado) => Transform.translate(
-      offset: Offset(0, apertado ? umPixel : 0),
-      child: Container(
-        decoration: const ShapeDecoration(
-          shape: BordaPixel(),
-          color: Cores.borda,
-        ),
-        padding: const EdgeInsets.all(umPixel),
-        child: Container(
-          width: 72,
-          height: 44,
-          decoration: const ShapeDecoration(
-            shape: BordaPixel(),
-            color: Cores.painel,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 3,
-            children: [
-              const Icone(Desenhos.paisagem, cor: Cores.osso),
-              Text('Cenário', style: Letras.texto.copyWith(height: 1)),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 /// Os quatro refúgios da classe. Tocar em um que já se abriu leva o herói para
 /// lá na hora, e os outros dizem em que nível se abrem.
 class PainelRefugios extends StatelessWidget {

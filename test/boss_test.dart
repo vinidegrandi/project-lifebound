@@ -618,7 +618,7 @@ void main() {
     }
   });
 
-  testWidgets('o rosto do boss, no refúgio, diz quando ele chega', (
+  testWidgets('o rosto do boss só aparece no refúgio quando ele está lá', (
     tester,
   ) async {
     Future<void> abrir(Salvo s, int d) => tester.pumpWidget(
@@ -629,16 +629,28 @@ void main() {
       ),
     );
     final s = Salvo(rotina: rotina());
-    await abrir(s, 0);
-    expect(find.text('5 dias'), findsOneWidget);
-    await abrir(s, 4);
-    expect(find.text('amanhã'), findsOneWidget);
-    await abrir(s, 5);
-    expect(find.text('Boss!'), findsOneWidget);
-    await abrir(comDuelo(s, 5, venceu: true), 5);
-    expect(find.text('7 dias'), findsOneWidget);
-    await abrir(Salvo(rotina: rotina(trabalho: const Agenda({}, vezes: 5))), 1);
-    expect(find.text('até dom'), findsOneWidget);
+    for (var d = 0; d < 14; d++) {
+      await abrir(s, d);
+      final aqui = d % 7 >= 5;
+      expect(find.text('Boss!'), aqui ? findsOneWidget : findsNothing);
+      expect(find.byType(Image), aqui ? findsOneWidget : findsNothing);
+    }
+    // Depois da luta, vencida ou perdida, ele vai embora.
+    for (final venceu in [true, false]) {
+      await abrir(comDuelo(s, 5, venceu: venceu), 5);
+      expect(find.byType(Image), findsNothing);
+    }
+  });
+
+  test('o menu diz quando o boss chega', () {
+    String prazo(Salvo s, int d) => prazoDoBoss(AgendaDoBoss(s, dia(d))).$1;
+    final s = Salvo(rotina: rotina());
+    expect(prazo(s, 0), '5 dias');
+    expect(prazo(s, 4), 'amanhã');
+    expect(prazo(s, 5), 'Boss!');
+    expect(prazo(comDuelo(s, 5, venceu: true), 5), '7 dias');
+    final variam = Salvo(rotina: rotina(trabalho: const Agenda({}, vezes: 5)));
+    expect(prazo(variam, 1), 'até dom');
   });
 
   test('na versão de teste, o boss escolhido espera sempre, no nível dela', () {

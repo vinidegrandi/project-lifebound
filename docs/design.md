@@ -46,12 +46,14 @@ Pedido do autor em 24/12/2026: um hub principal, a área segura do jogo, com o c
 - Um botão "2x", durante a luta, faz ela passar em dobro, e a escolha fica salva. Ele também vale na expedição, mas não no boss (pedido do autor em 26/12/2026).
 - Os outros botões entram aos poucos.
 
-Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. O arranjo é proposta do Claude:
+Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado para a loja e mais destaque para "Meu herói" e "Minha rotina", ou um menu à parte. Em 27/12/2026, por voz, ele achou que a tela ia ficar "muito poluída" com os troféus, o cenário e o que ainda vem, e aprovou a ideia de mostrar só o essencial e o que é temporário. O arranjo é proposta do Claude:
 
-- "Lutar" e "Expedição" ficam lado a lado, no alto. O ouro vai para o que ainda falta fazer no dia: primeiro as lutas e, com tudo registrado, a expedição.
+- **Na tela, só o que se usa todo dia:** "Lutar", "Expedição", a loja e o "Menu". O ouro vai para o que ainda falta fazer no dia: primeiro as lutas e, com tudo registrado, a expedição.
 - A loja é uma barraca com toldo listrado, e o vendedor joga uma moeda para o alto. O desenho inteiro é o botão, com o nome no balcão. Se o celular pede menos movimento, ela fica parada.
-- Ao lado, um menu com ícones: "Atributos", com o número de pontos livres, "Meu herói", com o rosto do herói da pessoa, e "Minha rotina".
-- A engrenagem no alto abre os "Ajustes". Hoje eles só têm a troca entre a versão final e a de teste, e por isso ela não vai aparecer no jogo das lojas. As próximas configurações entram ali.
+- **O que é temporário aparece sobre o cenário e depois some,** como o rosto do boss.
+- **O menu guarda o resto,** em botões com desenho: "Meu herói", "Atributos", "Minha rotina", "Cenário", "Troféus" e "Boss", com os dias que faltam para ele chegar. O que o jogo ganhar entra ali, em mais uma fileira, e o cenário continua limpo. A seta de cada tela volta para o menu, e tocar no cenário o fecha.
+- O número de pontos livres aparece no botão "Menu" e, dentro dele, em "Atributos".
+- A engrenagem, no alto do menu, abre os "Ajustes". Hoje eles só têm a troca entre a versão final e a de teste, e por isso ela não vai aparecer no jogo das lojas. As próximas configurações entram ali.
 - A frase do refúgio diz quantas lutas ainda esperam hoje, ou que está tudo feito.
 
 #### Refúgios de cada classe
@@ -81,7 +83,7 @@ O que o herói faz sentado também depende da classe, porque ninguém afia um ca
 Níveis e escolha, pedido do autor em 27/12/2026: o primeiro refúgio, o mais básico, já vem aberto, e os outros precisam ser "bem espaçados". Antes eles se abriam nos níveis 4, 8 e 13. A pessoa pode alternar entre os que já desbloqueou. Os números e o arranjo são sugestão do Claude:
 
 - Com uma rotina comum, o nível 8 vem em uns dois meses, o 16, em uns oito meses, e o 25, em um ano e meio.
-- O botão "Cenário", no alto do refúgio, embaixo dos troféus, abre os quatro refúgios da classe. Tocar em um já aberto leva o herói para lá na hora. Os outros aparecem no escuro, com o nível em que se abrem.
+- O botão "Cenário", no menu, abre os quatro refúgios da classe. Tocar em um já aberto leva o herói para lá na hora. Os outros aparecem no escuro, com o nível em que se abrem.
 - Cada classe guarda a sua escolha. Quando um refúgio novo se abre, o herói vai para ele, e dá para voltar ao anterior.
 - Trocar de classe troca o refúgio na hora.
 
@@ -295,7 +297,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
 - **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. O boss não rende XP.
 - **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
-- No refúgio, o rosto do boss fica no alto, à direita, com os dias que faltam. Aceso, com moldura de bronze, ele está esperando.
+- No refúgio, o rosto do boss aparece no alto, à direita, só enquanto ele está esperando (pedido do autor em 27/12/2026). Antes de ele chegar e depois da luta, ele fica no menu, com os dias que faltam.
 
 O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 10, ela soma uns 7% aos atributos.
 
@@ -328,7 +330,7 @@ Milestones e eventos ficam para depois.
 
 Pedido do autor em 26/12/2026: os troféus saem do refúgio, onde não ficavam bonitos, e ganham uma página própria. Também pediu troféus mais genéricos, no lugar dos que lembravam cada boss, e avisou: "Genérico não quer dizer feio". O resto é sugestão do Claude.
 
-- A sala se abre pelo botão com a taça, no alto do refúgio, à esquerda, do outro lado do boss.
+- A sala se abre pelo botão com a taça, no menu.
 - É um armário de madeira com um nicho por boss. O troféu ganho fica com o nicho aceso, e o que falta aparece só na sombra.
 - Tocar em um nicho mostra de qual boss ele é, o dia da primeira vitória e quantas já foram. Se falta, mostra em que meses o boss aparece. O escolhido tem moldura de bronze, e um brilho passa por ele de tempos em tempos.
 - São quatro: taça de ouro, cálice de prata, coroa de louros e estrela alada. Nenhum tem algo do boss, então eles continuam servindo se os bosses mudarem.

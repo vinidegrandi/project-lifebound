@@ -20,6 +20,7 @@ import 'package:lifebound/painel_ajustes.dart';
 import 'package:lifebound/painel_atributos.dart';
 import 'package:lifebound/painel_heroi.dart';
 import 'package:lifebound/painel_loja.dart';
+import 'package:lifebound/painel_menu.dart';
 import 'package:lifebound/painel_refugios.dart';
 import 'package:lifebound/painel_santuario.dart';
 import 'package:lifebound/progresso.dart';
@@ -934,7 +935,6 @@ void main() {
                 width: largura - 40,
                 height: PainelSantuario.altura - 20,
                 child: PainelSantuario(
-                  avatar: const Avatar(),
                   pontosLivres: pontos,
                   recado:
                       'O que você fez hoje? Registre e veja seu herói lutar. '
@@ -944,9 +944,7 @@ void main() {
                   aoLutar: () => toques.add('lutar'),
                   aoAbrirExpedicao: () => toques.add('expedição'),
                   aoAbrirLoja: () => toques.add('loja'),
-                  aoAbrirAtributos: () => toques.add('atributos'),
-                  aoAbrirHeroi: () => toques.add('herói'),
-                  aoAbrirRotina: () => toques.add('rotina'),
+                  aoAbrirMenu: () => toques.add('menu'),
                 ),
               ),
             ),
@@ -965,21 +963,86 @@ void main() {
         'Lutar',
         pontos == 0 ? 'Expedição' : 'Expedição, 3 tochas',
         'Loja',
-        pontos == 0 ? 'Atributos' : 'Atributos, 3 para distribuir',
-        'Meu herói',
-        'Minha rotina',
+        pontos == 0 ? 'Menu' : 'Menu, 3 pontos para distribuir',
       ]) {
         await tester.tap(find.bySemanticsLabel(rotulo));
         await tester.pump();
       }
-      expect(toques, [
-        'lutar',
-        'expedição',
-        'loja',
-        'atributos',
-        'herói',
-        'rotina',
-      ]);
+      expect(toques, ['lutar', 'expedição', 'loja', 'menu']);
+    }
+  });
+
+  testWidgets('cada botão do menu abre o seu lugar', (tester) async {
+    addTearDown(tester.view.reset);
+    final salvo = Salvo(
+      rotina: Rotina(
+        desde: dia(0),
+        ocupacao: Ocupacao.trabalho,
+        empregos: const [
+          (
+            nome: 'Escritório',
+            atributo: Atributo.inteligencia,
+            agenda: Agenda({1, 2, 3, 4, 5}),
+          ),
+        ],
+      ),
+    );
+    for (final largura in [320.0, 390.0, 480.0]) {
+      for (final (pontos, ajustes) in [(0, false), (3, true)]) {
+        final toques = <String>[];
+        VoidCallback abre(String nome) =>
+            () => toques.add(nome);
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = Size(largura, 667);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _comALetraDoJogo,
+            home: Material(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(
+                  width: largura - 40,
+                  height: PainelMenu.altura - 20,
+                  child: PainelMenu(
+                    avatar: const Avatar(),
+                    pontosLivres: pontos,
+                    boss: AgendaDoBoss(salvo, dia(0)),
+                    aoAbrirHeroi: abre('Meu herói'),
+                    aoAbrirAtributos: abre('Atributos'),
+                    aoAbrirRotina: abre('Minha rotina'),
+                    aoAbrirCenario: abre('Cenário'),
+                    aoAbrirTrofeus: abre('Troféus'),
+                    aoAbrirBoss: abre('Boss'),
+                    aoAbrirAjustes: ajustes ? abre('Ajustes') : null,
+                    aoVoltar: abre('Voltar'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final nomes = [
+          'Meu herói',
+          'Atributos',
+          'Minha rotina',
+          'Cenário',
+          'Troféus',
+          'Boss',
+          if (ajustes) 'Ajustes',
+          'Voltar',
+        ];
+        for (final nome in nomes) {
+          await tester.tap(find.bySemanticsLabel(RegExp('^$nome')));
+          await tester.pump();
+        }
+        expect(toques, nomes);
+        expect(
+          find.bySemanticsLabel('Atributos, 3 para distribuir'),
+          pontos == 3 ? findsOneWidget : findsNothing,
+        );
+      }
     }
   });
 
