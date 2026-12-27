@@ -5,6 +5,7 @@
 library;
 
 import 'avatar.dart';
+import 'boss.dart';
 import 'progresso.dart';
 
 /// O nível de poder. Decide o preço e o quanto a peça fortalece.
@@ -97,9 +98,25 @@ enum Condicao {
   fogo('Fogo', 'todo golpe também queima'),
   gelo('Gelo', 'às vezes congela o monstro, que perde a vez'),
   raio('Raio', 'mais chance de golpe crítico'),
-  dreno('Dreno', 'rouba vida do monstro a cada golpe');
+  dreno('Dreno', 'rouba vida do monstro a cada golpe'),
+
+  /// Só nas armas do Carcereiro.
+  corrente('Corrente', 'o monstro bate cada vez mais fraco');
 
   const Condicao(this.nome, this.descricao);
+  final String nome;
+  final String descricao;
+}
+
+/// O que a armadura de um boss faz por quem veste as quatro peças dela. É o
+/// jeito de lutar dele, do lado do herói. As regras estão em luta.dart.
+enum Dom {
+  hibernacao('Hibernação', 'por um fio, recupera a vida'),
+  tresCabecas('Três Cabeças', 'morde a cada três ataques'),
+  cinzas('Cinzas Vivas', 'cada ataque sai mais forte'),
+  badalada('Badalada Final', 'derruba quem tem pouca vida');
+
+  const Dom(this.nome, this.descricao);
   final String nome;
   final String descricao;
 }
@@ -204,13 +221,18 @@ abstract interface class Item {
   /// Como fica gravado nas compras.
   String get id;
   String get nome;
-  Classe get classe;
+
+  /// Nula nas armaduras dos bosses, que não são de classe nenhuma.
+  Classe? get classe;
   Raridade get raridade;
   Vaga get vaga;
   int get preco;
 
   /// A pessoa já começa com ela.
   bool get inicial;
+
+  /// Não se compra com moedas: só vem do boss ou da expedição.
+  bool get reliquia;
 
   /// O que o item pede a um herói da [classe]. Os da própria classe pedem a
   /// metade, e os iniciais dela, nada.
@@ -458,6 +480,39 @@ enum Arma implements Item {
     Classe.samurai,
     Raridade.lendario,
     condicao: Condicao.sangramento,
+  ),
+
+  // Do Carcereiro, da expedição
+  chaveMestra(
+    'Chave-Mestra',
+    Classe.guerreiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  gazua('Gazua', Classe.rogue, Raridade.lendario, condicao: Condicao.corrente),
+  lanternaDaCela(
+    'Lanterna da Cela',
+    Classe.feiticeiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  bolaDeFerro(
+    'Bola de Ferro',
+    Classe.barbaro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  arcoDosGrilhoes(
+    'Arco dos Grilhões',
+    Classe.arqueiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  rompeGrades(
+    'Rompe-Grades',
+    Classe.samurai,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
   );
 
   const Arma(
@@ -477,6 +532,13 @@ enum Arma implements Item {
   @override
   final bool inicial;
   final Condicao? condicao;
+
+  /// As do Carcereiro, que se trocam pelas chaves da expedição.
+  @override
+  bool get reliquia => condicao == Condicao.corrente;
+
+  /// Quantas chaves custa uma delas.
+  static const chaves = 20;
 
   @override
   Requisito requisitoPara(Classe classe) => (
@@ -533,7 +595,7 @@ enum Arma implements Item {
 
   /// A condição encarece a arma em um quinto.
   @override
-  int get preco => inicial
+  int get preco => inicial || reliquia
       ? 0
       : _condicaoAMais
       ? raridade.precoDaArma * 6 ~/ 5
@@ -901,6 +963,55 @@ enum Conjunto {
     'Hakama do Xogum',
     'Botas do Xogum',
     peso: Peso.pesado,
+  ),
+
+  // Dos bosses, para qualquer classe
+  ursoAncestral(
+    'Urso Ancestral',
+    null,
+    Raridade.lendario,
+    'Cabeça do Ancestral',
+    'Couraça do Ancestral',
+    'Grevas do Ancestral',
+    'Garras do Ancestral',
+    peso: Peso.pesado,
+    boss: Boss.preguica,
+    dom: Dom.hibernacao,
+  ),
+  hidraNegra(
+    'Hidra Negra',
+    null,
+    Raridade.lendario,
+    'Capuz da Hidra',
+    'Escamas da Hidra',
+    'Calça da Hidra',
+    'Botas da Hidra',
+    peso: Peso.medio,
+    boss: Boss.hidra,
+    dom: Dom.tresCabecas,
+  ),
+  dragaoDasCinzas(
+    'Dragão das Cinzas',
+    null,
+    Raridade.lendario,
+    'Elmo das Cinzas',
+    'Couraça das Cinzas',
+    'Grevas das Cinzas',
+    'Garras das Cinzas',
+    peso: Peso.pesado,
+    boss: Boss.dragao,
+    dom: Dom.cinzas,
+  ),
+  ceifador(
+    'Ceifador',
+    null,
+    Raridade.lendario,
+    'Capuz do Ceifador',
+    'Manto do Ceifador',
+    'Calça do Ceifador',
+    'Passos do Ceifador',
+    boss: Boss.relogio,
+    dom: Dom.badalada,
   );
 
   const Conjunto(
@@ -913,13 +1024,21 @@ enum Conjunto {
     this._pes, {
     this.peso = Peso.leve,
     this.inicial = false,
+    this.boss,
+    this.dom,
   });
 
   final String nome;
-  final Classe classe;
+  final Classe? classe;
   final Raridade raridade;
   final Peso peso;
   final bool inicial;
+
+  /// De quem é a armadura. Cada vitória contra ele dá uma peça.
+  final Boss? boss;
+
+  /// O que ela faz com as quatro peças vestidas.
+  final Dom? dom;
   final String _cabeca, _torso, _pernas, _pes;
 }
 
@@ -942,11 +1061,22 @@ class Peca implements Item {
     Vaga.arma => throw StateError('Arma não é peça de roupa'),
   };
   @override
-  Classe get classe => conjunto.classe;
+  Classe? get classe => conjunto.classe;
   @override
   Raridade get raridade => conjunto.raridade;
   @override
   bool get inicial => conjunto.inicial;
+  @override
+  bool get reliquia => conjunto.boss != null;
+
+  /// As de um boss, na ordem em que as vitórias as dão.
+  static List<Peca> doBoss(Boss boss) {
+    final conjunto = Conjunto.values.firstWhere((c) => c.boss == boss);
+    return [
+      for (final vaga in const [Vaga.pes, Vaga.pernas, Vaga.cabeca, Vaga.torso])
+        Peca(conjunto, vaga),
+    ];
+  }
 
   @override
   Requisito requisitoPara(Classe classe) => (
@@ -954,7 +1084,8 @@ class Peca implements Item {
     valor: _exige(
       raridade,
       inicial: inicial,
-      daClasse: classe == this.classe,
+      // Quem venceu o boss usa a armadura dele como se fosse da sua classe.
+      daClasse: reliquia || classe == this.classe,
       parte: conjunto.peso.requisito,
     ),
   );
@@ -985,8 +1116,9 @@ class Peca implements Item {
   }
 
   @override
-  int get preco =>
-      inicial ? 0 : (conjunto.raridade.precoDaRoupa * vaga.peso).round();
+  int get preco => inicial || reliquia
+      ? 0
+      : (conjunto.raridade.precoDaRoupa * vaga.peso).round();
 
   @override
   bool operator ==(Object other) => other is Peca && other.id == id;
@@ -999,7 +1131,7 @@ class Peca implements Item {
 List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
     ? [
         for (final a in Arma.values)
-          if (a.classe == classe) a,
+          if (a.classe == classe && !a.reliquia) a,
       ]
     : [
         for (final c in Conjunto.values)
@@ -1007,24 +1139,45 @@ List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
       ];
 
 /// A loja inteira de uma [vaga], a mesma para todos: as armas por tipo e as
-/// roupas pela classe de onde vêm. Começa pelo que é da [classe] do herói.
-List<({String titulo, Classe classe, List<Item> itens})> secoesDaLoja(
+/// roupas pela classe de onde vêm. Começa pelo que é da [classe] do herói, e
+/// depois vêm as [reliquias], que não são de classe nenhuma.
+List<({String titulo, Classe? classe, List<Item> itens})> secoesDaLoja(
   Classe classe,
   Vaga vaga,
 ) => [
-  for (final c in [
-    classe,
-    for (final outra in Classe.values)
-      if (outra != classe) outra,
-  ])
-    (
-      titulo: vaga == Vaga.arma
-          ? (itensDaLoja(c, vaga).first as Arma).tipo.plural
-          : c.nome,
-      classe: c,
-      itens: itensDaLoja(c, vaga),
-    ),
+  _secao(classe, vaga),
+  (titulo: 'Relíquias', classe: null, itens: reliquias(classe, vaga)),
+  for (final outra in Classe.values)
+    if (outra != classe) _secao(outra, vaga),
 ];
+
+({String titulo, Classe? classe, List<Item> itens}) _secao(
+  Classe classe,
+  Vaga vaga,
+) {
+  final itens = itensDaLoja(classe, vaga);
+  return (
+    titulo: switch (itens.first) {
+      Arma(:final tipo) => tipo.plural,
+      _ => classe.nome,
+    },
+    classe: classe,
+    itens: itens,
+  );
+}
+
+/// O que não se compra com moedas: as armas do Carcereiro, com a do tipo da
+/// [classe] primeiro, e as armaduras dos bosses.
+List<Item> reliquias(Classe classe, Vaga vaga) => vaga == Vaga.arma
+    ? [
+        for (final daClasse in const [true, false])
+          for (final a in Arma.values)
+            if (a.reliquia && (a.classe == classe) == daClasse) a,
+      ]
+    : [
+        for (final c in Conjunto.values)
+          if (c.boss != null) Peca(c, vaga),
+      ];
 
 /// O que o herói está usando.
 class Equipamento {
@@ -1061,6 +1214,10 @@ class Equipamento {
     Vaga.pernas => Peca(pernas, vaga),
     Vaga.pes => Peca(pes, vaga),
   };
+
+  /// O da armadura do boss, só com as quatro peças dela.
+  Dom? get dom =>
+      cabeca == torso && torso == pernas && pernas == pes ? torso.dom : null;
 
   /// Troca o que estava no lugar do [item].
   Equipamento com(Item item) => Equipamento(

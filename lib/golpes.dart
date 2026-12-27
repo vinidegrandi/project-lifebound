@@ -67,4 +67,11 @@ String nomeDoEspecial(Arma a) => switch (a) {
   Arma.nodachiDoDragao => 'Dragão Ascendente',
   Arma.muramasa => 'Cem Demônios',
   Arma.cerejeira => 'Última Primavera',
+  // Do Carcereiro
+  Arma.chaveMestra => 'Trancafiar',
+  Arma.gazua => 'Arrombamento',
+  Arma.lanternaDaCela => 'Luz da Masmorra',
+  Arma.bolaDeFerro => 'Pena Perpétua',
+  Arma.arcoDosGrilhoes => 'Mil Elos',
+  Arma.rompeGrades => 'Grande Fuga',
 };

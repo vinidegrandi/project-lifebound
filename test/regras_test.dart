@@ -733,7 +733,7 @@ void main() {
     Ficha com(Item item) => Ficha(
       const {Atributo.forca: 9},
       nivel: 2,
-      equipamento: Equipamento.inicial(item.classe).com(item),
+      equipamento: Equipamento.inicial(item.classe!).com(item),
     );
     for (final arma in Arma.values) {
       final efeitos = <Golpe>[];

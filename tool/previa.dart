@@ -2,6 +2,7 @@ import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/main.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/rotina.dart';
@@ -17,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// Para abrir com outra classe, some `--dart-define=classe=samurai`, e para
 /// abrir na versão final, `--dart-define=final=true`. O endereço também escolhe:
 /// `?classe=samurai&nivel=25` abre a versão de teste no último refúgio dele.
+/// `--dart-define=nivel=25` faz o mesmo sem depender do endereço.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final jogo = progressoDaPrevia(tempoDoJogo(DateTime.now()));
@@ -38,7 +40,9 @@ final _classe =
     const String.fromEnvironment('classe', defaultValue: 'guerreiro');
 
 /// Só na versão de teste. Sem ele, vale o das três semanas de jogo.
-final _nivel = int.tryParse(Uri.base.queryParameters['nivel'] ?? '');
+final _nivel = int.tryParse(
+  Uri.base.queryParameters['nivel'] ?? const String.fromEnvironment('nivel'),
+);
 
 /// Três semanas de jogo, a última sem nenhuma falta. Hoje é a revanche contra o
 /// boss do mês. Os outros já foram vencidos.
@@ -109,9 +113,17 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0}) {
       distribuidos: progresso.distribuidos,
       compras: [for (final item in compras) (item: item.id, preco: item.preco)],
       duelos: [
-        for (final b in Boss.values)
-          if (b != boss) duelo(b, -60 + b.index * 7, venceu: true),
+        // Uma armadura completa, uma pela metade e uma com só uma peça.
+        for (final (i, b) in Boss.values.where((b) => b != boss).indexed)
+          for (var n = 0; n < const [4, 2, 1][i]; n++)
+            duelo(b, -90 + 4 * n + i, venceu: true),
         duelo(boss, bossEm - 7, venceu: false),
+      ],
+      // Falta uma chave para a primeira arma do Carcereiro.
+      jornadas: [
+        for (var n = 1; n < Arma.chaves; n++)
+          for (final fim in const [Fim.venceu, Fim.caiu])
+            Jornada(quando: dia(-60 + n), sala: 10, fim: fim),
       ],
     ),
   );

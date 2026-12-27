@@ -1,8 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'avatar.dart';
 import 'boss.dart';
+import 'equipamento.dart';
 import 'ficha.dart';
+import 'figura.dart';
 import 'pecas.dart';
+import 'progresso.dart';
 import 'rotina.dart';
 import 'visual.dart';
 
@@ -107,10 +111,11 @@ class PainelBoss extends StatelessWidget {
     required this.resultado,
     required this.aoDistribuir,
     required this.aoEnfrentar,
+    required this.aoVestir,
     required this.aoVoltar,
   });
 
-  static const altura = 364.0;
+  static const altura = 388.0;
 
   /// Enquanto ele não chega, não há botão embaixo.
   static const alturaDaEspera = altura - Botao.altura;
@@ -130,6 +135,7 @@ class PainelBoss extends StatelessWidget {
   final Duelo? resultado;
   final VoidCallback aoDistribuir;
   final VoidCallback aoEnfrentar;
+  final ValueChanged<Item> aoVestir;
   final VoidCallback aoVoltar;
 
   @override
@@ -172,6 +178,20 @@ class PainelBoss extends StatelessWidget {
             : 'Chega ao fechar a semana, ou no domingo.',
         style: Letras.texto,
       ),
+      if (_pecaNaVez(_progresso.vitoriasContra(boss.boss)) case final peca?
+          when !agenda.salvo.teste)
+        Text.rich(
+          TextSpan(
+            text: 'Se você vencer: ',
+            children: [
+              TextSpan(
+                text: peca.nome,
+                style: const TextStyle(color: Cores.osso),
+              ),
+            ],
+          ),
+          style: Letras.texto,
+        ),
       const SizedBox(height: 8),
       _Comparacao(boss: boss, heroi: heroi),
       Expanded(
@@ -221,7 +241,14 @@ class PainelBoss extends StatelessWidget {
     ];
   }
 
-  bool get _jaLutou => agenda.salvo.progresso.duelos.isNotEmpty;
+  Progresso get _progresso => agenda.salvo.progresso;
+
+  bool get _jaLutou => _progresso.duelos.isNotEmpty;
+
+  /// A peça da armadura que vem depois de tantas [vitorias] contra o boss. Nula
+  /// se ela já está completa.
+  Peca? _pecaNaVez(int vitorias) =>
+      Peca.doBoss(resultado?.boss ?? boss.boss).elementAtOrNull(vitorias);
 
   String _ate(Visita v) => diasAte(agenda.hoje, v.fim) == 0
       ? 'Só até hoje.'
@@ -244,6 +271,15 @@ class PainelBoss extends StatelessWidget {
                 .length ==
             1;
     final ela = d.boss.feminino ? 'Ela' : 'Ele';
+    final avatar = agenda.salvo.avatar ?? const Avatar();
+    // Na versão de teste, todas já são da pessoa.
+    final peca = d.venceu && !agenda.salvo.teste
+        ? _pecaNaVez(_progresso.vitoriasContra(d.boss) - 1)
+        : null;
+    final vestir =
+        peca != null &&
+        _progresso.podeUsar(peca, avatar.classe) &&
+        avatar.equipamento.em(peca.vaga) != peca;
     return [
       _Titulo(
         d.venceu ? 'Vitória!' : 'Desta vez não deu',
@@ -264,6 +300,26 @@ class PainelBoss extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: Letras.nome,
               ),
+              if (peca != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 10,
+                  children: [
+                    SizedBox(
+                      width: 84,
+                      child: FiguraDoItem(peca, avatar: avatar),
+                    ),
+                    Flexible(
+                      child: Text(
+                        '${peca.nome}\n'
+                        'Peça ${Peca.doBoss(d.boss).indexOf(peca) + 1} de 4',
+                        style: Letras.nome.copyWith(
+                          color: Cores.daRaridade(peca.raridade),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               if (d.venceu)
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -295,7 +351,24 @@ class PainelBoss extends StatelessWidget {
           ),
         ),
       ),
-      Botao(rotulo: 'Voltar ao refúgio', principal: true, aoTocar: aoVoltar),
+      if (vestir)
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Botao(rotulo: 'Refúgio', aoTocar: aoVoltar),
+            ),
+            Expanded(
+              child: Botao(
+                rotulo: 'Vestir',
+                principal: true,
+                aoTocar: () => aoVestir(peca),
+              ),
+            ),
+          ],
+        )
+      else
+        Botao(rotulo: 'Voltar ao refúgio', principal: true, aoTocar: aoVoltar),
       const SizedBox(height: 14),
     ];
   }

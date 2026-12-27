@@ -790,6 +790,41 @@ class Relampago extends Visual {
   }
 }
 
+/// Uma corrente que se estica de um ponto a outro, treme e some.
+class Grilhao extends Visual {
+  Grilhao(this.a, this.b, this.cor, {double dura = .8}) : super(dura);
+
+  final Ponto a, b;
+  final Rampa cor;
+
+  @override
+  void desenhar(Quadro q) {
+    final (dx, dy) = (b.$1 - a.$1, b.$2 - a.$2);
+    final l = max(1, sqrt(dx * dx + dy * dy));
+    final n = (l * min(1, idade / .1) / 5).floor();
+    // Ela chega folgada e fica reta.
+    final folga = 6 * max(0, 1 - idade / .22);
+    Ponto em(double d) {
+      final f = sin(d / l * pi) * folga + sin(idade * 70 + d) * .5;
+      return (a.$1 + dx * d / l - dy / l * f, a.$2 + dy * d / l + dx / l * f);
+    }
+
+    q.malha.opacidade = _limita((1 - k) / .2);
+    for (var i = 0; i < n; i++) {
+      final (de, ate) = (em(i * 5), em(i * 5 + 5));
+      if (i.isEven) {
+        q.malha
+          ..linha(de, ate, cor[0], 4)
+          ..linha(de, ate, cor[2], 2);
+      } else {
+        q.malha.linha(de, ate, cor[3]);
+      }
+    }
+    q.malha.opacidade = 1;
+    if (n > 0) q.luz(em(n * 5).$1, em(n * 5).$2, 16, cor[1], .4 * (1 - k));
+  }
+}
+
 /// Coluna de luz, do alto da tela até o chão.
 class Coluna extends Visual {
   Coluna(this.x, this.y, this.cor, {this.largura = 26, double dura = .5})

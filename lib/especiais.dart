@@ -21,6 +21,7 @@ part 'especiais/feiticeiro.dart';
 part 'especiais/barbaro.dart';
 part 'especiais/arqueiro.dart';
 part 'especiais/samurai.dart';
+part 'especiais/carcereiro.dart';
 
 /// O golpe especial da arma: um por arma, com a cena que a condição dela pede.
 /// Quanto mais rara a arma, maior o preparo, o cenário e o estrago.
@@ -187,6 +188,13 @@ class Especial extends Coreografia {
     Arma.nodachiDoDragao => _dragaoAscendente(),
     Arma.muramasa => _cemDemonios(),
     Arma.cerejeira => _ultimaPrimavera(),
+    // Do Carcereiro
+    Arma.chaveMestra => _trancafiar(),
+    Arma.gazua => _arrombamento(),
+    Arma.lanternaDaCela => _luzDaMasmorra(),
+    Arma.bolaDeFerro => _penaPerpetua(),
+    Arma.arcoDosGrilhoes => _milElos(),
+    Arma.rompeGrades => _grandeFuga(),
   };
 
   Future<void> _encerrar() async {
@@ -222,6 +230,11 @@ class Especial extends Coreografia {
           fx
             ..chamas(mx, chao - 6, 2, largura: 15)
             ..chamas(mx, my + 4, 1, largura: 16);
+        });
+      case Condicao.corrente:
+        monstro.tinta = Color(cor[1] | 0xFF000000).withValues(alpha: .25);
+        fx.marcas.add(() {
+          if (entre(0, 1) < .12) fx.faiscas(mx, my, 1, cor, forca: 50);
         });
       case _:
         break;

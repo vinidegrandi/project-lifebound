@@ -577,6 +577,7 @@ void main() {
                   resultado: agenda.feito,
                   aoDistribuir: () => toques.add('distribuir'),
                   aoEnfrentar: () => toques.add('enfrentar'),
+                  aoVestir: (item) => toques.add('vestir ${item.nome}'),
                   aoVoltar: () => toques.add('voltar'),
                 ),
               ),
@@ -640,7 +641,30 @@ void main() {
           largura: largura,
         );
         expect(find.textContaining('${boss.nome} caiu!'), findsOneWidget);
+        // E deixa a primeira peça da armadura dele.
+        expect(find.textContaining('Peça 1 de 4'), findsOneWidget);
+        // Falta força para vestir.
+        expect(find.text('Vestir'), findsNothing);
+        final p = Progresso(
+          volta.progresso.registros,
+          distribuidos: const {Atributo.forca: 160},
+          duelos: volta.progresso.duelos,
+        );
+        await abrir(
+          comDuelo(volta.com(progresso: p), 5, venceu: true, boss: boss),
+          5,
+          largura: largura,
+        );
+        await tester.tap(find.bySemanticsLabel('Vestir'));
+        expect(toques, ['vestir ${Peca.doBoss(boss).first.nome}']);
       }
+      // Com a armadura completa, só as moedas.
+      var completo = s;
+      for (var i = 0; i < 4; i++) {
+        completo = comDuelo(completo, -7 * (i + 1), venceu: true);
+      }
+      await abrir(comDuelo(completo, 5, venceu: true), 5, largura: largura);
+      expect(find.textContaining('de 4'), findsNothing);
     }
   });
 
