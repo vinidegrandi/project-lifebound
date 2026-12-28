@@ -1000,7 +1000,7 @@ void main() {
     Ficha com(Item item) => Ficha(
       const {Atributo.forca: 9},
       nivel: 2,
-      equipamento: Equipamento.inicial(item.classe!).com(item),
+      equipamento: Equipamento.inicial(item.classe).com(item),
     );
     for (final arma in Arma.values) {
       final efeitos = <Golpe>[];
@@ -1795,7 +1795,6 @@ void main() {
         forca: 500 + d,
         venceu: true,
         sobra: 0,
-        peca: null,
       ));
     }
     final antes = Salvo(progresso: p, diasPulados: 10, rotina: rotina);

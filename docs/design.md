@@ -390,7 +390,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
 - **Pontos parados:** se ainda há pontos para distribuir, a tela do boss avisa antes da luta, e o botão em ouro passa a ser "Distribuir". Dá para enfrentar assim mesmo (sugestão do Claude, aceita pelo autor em 27/12/2026).
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
-- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. Cada uma das quatro primeiras vitórias contra ele também dá uma peça da sua armadura: ver "Itens exclusivos". O boss não rende XP.
+- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. O boss não rende XP.
 - **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
 - No refúgio, o rosto do boss aparece no alto, à direita, só enquanto ele está esperando (pedido do autor em 27/12/2026). Antes de ele chegar e depois da luta, ele fica no menu, com os dias que faltam.
 
@@ -440,7 +440,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
 - **Mistura:** as peças de todos os conjuntos combinam entre si, também as de classes diferentes. As armas e as roupas iniciais das outras classes também são de graça.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
-- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri e a Foice Rubra cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24/12/2026).
+- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri, a Foice Rubra e a Gazua cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24 e 28/12/2026).
 
 **Requisitos** (pedido do autor em 27/12/2026): cada arma e cada roupa pede um tanto de um atributo, como no Dark Souls, e em troca toda classe pode usar todas. A ideia é diversificar: um mago de machado é possível, mas precisa dos pontos para isso. Os números são sugestão do Claude:
 
@@ -508,7 +508,7 @@ Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é 
 
 Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de meio ano, a loja acaba, e faltava um motivo para lutar. São as "relíquias", que não se compram com moedas. Os nomes, os desenhos, os números e o jeito de ganhar são sugestão do Claude.
 
-**Armas do Carcereiro.** Cada guardião da expedição vencido deixa uma chave, também os de antes. Na loja, 20 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
+**Armas do Carcereiro.** Cada guardião da expedição vencido, na décima sala, deixa uma chave, também os de antes. Na loja, 80 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
 
 - A condição delas é a **Corrente**: cada golpe do herói tira 10% da força dos golpes do monstro, até 50%. O especial prende de uma vez.
 
@@ -521,7 +521,17 @@ Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de m
 | Arqueiro | Arco dos Grilhões | Mil Elos |
 | Samurai | Rompe-Grades | Grande Fuga |
 
-**Armaduras dos bosses.** Cada vitória contra um boss dá uma peça da armadura dele, nesta ordem: botas, calça, cabeça e torso. As vitórias antigas também contam. Elas são lendárias, servem para qualquer classe e pedem metade da força, como as da própria classe. Com as quatro peças do mesmo boss, o herói luta um pouco como ele:
+- Na loja, elas têm uma seção própria, logo depois das armas da classe do herói. Têm perto da força das lendárias, e `test/reliquias_test.dart` confere isso.
+- **Quantas chaves se ganha** (medido em 28/12/2026, a pedido do autor, em um ano simulado com as seis classes): 86% das expedições passam do Carcereiro, 75% chegam à última sala e metade vence o guardião. No primeiro mês, são 44%. É quase igual em toda classe e em todo nível, porque a profundidade acompanha cada pessoa. São umas 3 chaves por semana para quem cumpre 70% da rotina.
+- **O preço era de 20 chaves,** que se juntavam em 7 semanas, muito antes de a pessoa ter os pontos para usar a arma. Com 80, as chaves e os pontos ficam prontos quase juntos: perto da semana 47, 33 ou 23 para quem cumpre 50%, 70% ou toda a rotina. Se o ritmo dos níveis mudar, confira este preço de novo.
+
+#### Guardadas para a torre: as armaduras dos bosses
+
+Decisão do autor em 28/12/2026: elas só entram no jogo junto com a torre de bosses. Estão prontas, com desenhos, efeitos e testes, mas fora do jogo. Para trazer de volta, desfaça com `git revert` o commit "Guarda as armaduras dos bosses para a torre".
+
+- **Cada peça é um drop bem raro,** de 1 a 2% por vitória contra o boss, e nunca garantida: "é para elas serem um recurso raro de endgame". O que está guardado usa 2%, sem peça repetida, e as vitórias antigas não contam (sugestão do Claude).
+- **Na torre,** os bosses de hoje voltam em vários andares, como inimigos de passagem, porque virão outros mais fortes. Ela terá uma tocha ou chave própria, e com isso as peças ficam "um pouco mais farmáveis". Só com o boss da semana, 2% daria menos de uma peça por ano.
+- São lendárias, servem para qualquer classe e pedem metade da força, como as da própria classe. Com a mesma arma, deixam o herói até 16% mais forte que o conjunto lendário da classe. Com as quatro peças do mesmo boss, ele luta um pouco como ele:
 
 | Armadura | Peso | Efeito com as quatro peças |
 |---|---|---|
@@ -530,10 +540,6 @@ Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de m
 | Dragão das Cinzas | Pesada | Cinzas Vivas: cada ataque sai 4% mais forte que o anterior, até 32% |
 | Ceifador | Leve | Badalada Final: derruba na hora quem tem até 30% da vida. Nas lutas comuns, espera o especial |
 
-- Na loja, as relíquias têm uma seção própria, logo depois da classe do herói. A tela do boss diz qual peça vem se a pessoa vencer, e a da vitória tem o botão "Vestir".
-- **Força:** com a mesma arma, uma armadura de boss deixa o herói até 16% mais forte que o conjunto lendário da classe. As armas ficam perto das lendárias. `test/reliquias_test.dart` confere isso.
-- **Em um ano simulado,** com 70% da rotina, a primeira arma do Carcereiro vem perto da semana 33, porque pede tantos pontos quanto uma lendária, e as armaduras se completam em uns oito meses. O boss passa a ser vencido até 9 pontos a mais: antes, de 57 a 68% das vezes, conforme o trimestre, e agora, de 58 a 72%. As semanas sem novidade caem de 56% para 39% no segundo trimestre e de 70% para 61% no terceiro. No quarto, quase nada muda: faltam mais bosses.
-
 ### Golpes e golpes especiais
 
 Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atual: lutas com golpes animados em todas as classes e um golpe especial para cada arma.
@@ -541,7 +547,7 @@ Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atua
 - O especial é da arma, e não da roupa nem do nível. Ele segue a condição dela: arma de gelo, golpe de gelo; lâmina que sangra, sai sangue; adaga envenenada, "tem que envenenar garantido".
 - Quanto mais rara a arma, "melhor e mais legal": o golpe é mais forte, mais longo e muda mais o cenário. A partir das raras, uma faixa com o rosto do herói mostra o nome do golpe.
 - No Lua Crescente, a lua é mesmo crescente. A lua cheia do cenário some enquanto isso (pedido do autor).
-- Kukri e Foice Rubra cortam sempre de cima para baixo, com o lado de dentro da curva.
+- Kukri, Foice Rubra e Gazua cortam sempre de cima para baixo, com o lado de dentro da curva.
 - Os nomes, os números e as cenas são sugestão do Claude: o especial sai uma vez por luta, no terceiro ataque ou antes, quando o monstro está fraco. O jogo guarda um terço da vida do monstro para ele.
 
 | Raridade | Força, em golpes comuns | Sem condição |
@@ -616,7 +622,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 **Ideias do autor em 25/12/2026, ainda sem data:**
 
-- Uma torre ou dungeon no estilo boss rush, para o fim do jogo: um boss por andar, cada vez mais difícil.
+- Uma torre ou dungeon no estilo boss rush, para o fim do jogo: um boss por andar, cada vez mais difícil. Em 28/12/2026, o autor completou: os bosses de hoje se repetem em vários andares, a entrada pede uma tocha ou chave própria, e é ali que caem as peças das armaduras dos bosses (ver "Itens exclusivos").
 - Um ranking geral e, talvez, PvP. O autor não tem certeza do PvP. Os dois precisam de servidor e login, que a primeira versão não tem.
 - A loja deve crescer sempre, com mais armas.
 - O dia a dia precisa de algo além de registrar e assistir a uma luta que sempre se vence. Virou a "Expedição do dia".
@@ -635,7 +641,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
-- Os itens exclusivos, com as chaves, os nomes, os efeitos e os números: são sugestão do Claude, falta o autor jogar e confirmar.
+- As armas do Carcereiro, com o preço em chaves, os nomes e os números: o autor gostou da ideia, mas o preço de 80 chaves é sugestão do Claude, falta o autor jogar e confirmar.
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.

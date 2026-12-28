@@ -72,7 +72,6 @@ Salvo comDuelo(
   required bool venceu,
   int forca = 1000,
   Boss boss = Boss.preguica,
-  Vaga? peca,
 }) => s.com(
   progresso: s.progresso.comDuelo((
     boss: boss,
@@ -80,12 +79,8 @@ Salvo comDuelo(
     forca: forca,
     venceu: venceu,
     sobra: venceu ? 0 : 30,
-    peca: peca,
   )),
 );
-
-Peca armadura(Boss boss, Vaga vaga) =>
-    Peca.doBoss(boss).firstWhere((p) => p.vaga == vaga);
 
 /// Uma conta rápida de quanto um herói vale na luta, para escolher compras.
 double poder(Ficha f) =>
@@ -554,7 +549,6 @@ void main() {
             forca: forca,
             venceu: luta.venceu,
             sobra: luta.sobra,
-            peca: null,
           )),
         );
       }
@@ -628,7 +622,6 @@ void main() {
                   resultado: agenda.feito,
                   aoDistribuir: () => toques.add('distribuir'),
                   aoEnfrentar: () => toques.add('enfrentar'),
-                  aoVestir: (item) => toques.add('vestir ${item.nome}'),
                   aoVoltar: () => toques.add('voltar'),
                 ),
               ),
@@ -692,49 +685,7 @@ void main() {
           largura: largura,
         );
         expect(find.textContaining('${boss.nome} caiu!'), findsOneWidget);
-        // Quase sempre, sem peça nenhuma.
-        expect(find.textContaining('Drop raro'), findsNothing);
-        await abrir(
-          comDuelo(volta, 5, venceu: true, boss: boss, peca: Vaga.torso),
-          5,
-          largura: largura,
-        );
-        expect(find.textContaining('Drop raro: 1 de 4'), findsOneWidget);
-        // Falta força para vestir.
-        expect(find.text('Vestir'), findsNothing);
-        final p = Progresso(
-          volta.progresso.registros,
-          distribuidos: const {Atributo.forca: 160},
-          duelos: volta.progresso.duelos,
-        );
-        await abrir(
-          comDuelo(
-            volta.com(progresso: p),
-            5,
-            venceu: true,
-            boss: boss,
-            peca: Vaga.torso,
-          ),
-          5,
-          largura: largura,
-        );
-        await tester.tap(find.bySemanticsLabel('Vestir'));
-        expect(toques, ['vestir ${armadura(boss, Vaga.torso).nome}']);
       }
-      // A chance some quando não falta mais nada.
-      await abrir(s, 5, largura: largura);
-      expect(find.textContaining('2% de chance'), findsOneWidget);
-      var completo = s;
-      for (final (i, peca) in Peca.doBoss(Boss.preguica).indexed) {
-        completo = comDuelo(
-          completo,
-          -7 * (i + 1),
-          venceu: true,
-          peca: peca.vaga,
-        );
-      }
-      await abrir(completo, 5, largura: largura);
-      expect(find.textContaining('de chance'), findsNothing);
     }
   });
 
@@ -795,7 +746,6 @@ void main() {
             forca: forca,
             venceu: false,
             sobra: 10,
-            peca: null,
           )),
         ),
         dia(d),

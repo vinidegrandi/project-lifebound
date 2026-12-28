@@ -381,12 +381,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     );
   }
 
-  /// A peça que o boss acabou de deixar.
-  void _vestirDoBoss(Item item) {
-    _usar(item);
-    if (_cena case final Arena arena) unawaited(arena.vestir(_avatar));
-  }
-
   void _fecharHeroi() => setState(() {
     _cena = _refugio(_cena.alturaPainel);
     _lugar = _origem;
@@ -541,9 +535,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       forca: boss.forca,
       venceu: luta.venceu,
       sobra: luta.sobra,
-      peca: luta.venceu
-          ? _salvo.progresso.pecaQueCai(boss.boss, Random())
-          : null,
     );
     final depois = _salvo.progresso.comDuelo(duelo);
     _lutando = true;
@@ -1000,7 +991,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       resultado: _duelo,
       aoDistribuir: _distribuirAntes,
       aoEnfrentar: _enfrentar,
-      aoVestir: _vestirDoBoss,
       aoVoltar: _voltar,
     );
   }

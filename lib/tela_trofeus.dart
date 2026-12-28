@@ -71,7 +71,6 @@ class _TelaTrofeusState extends State<TelaTrofeus>
           forca: 0,
           venceu: false,
           sobra: 0,
-          peca: null,
         ),
       )
       .boss;

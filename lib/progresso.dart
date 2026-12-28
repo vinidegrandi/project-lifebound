@@ -219,35 +219,7 @@ class Progresso {
   );
 
   bool tem(Item item) =>
-      teste ||
-      item.inicial ||
-      compras.any((c) => c.item == item.id) ||
-      switch (item) {
-        Peca(conjunto: Conjunto(:final boss?)) => pecasDo(boss).contains(item),
-        _ => false,
-      };
-
-  /// As peças da armadura do [boss] que já caíram para a pessoa.
-  List<Peca> pecasDo(Boss boss) => [
-    for (final peca in Peca.doBoss(boss))
-      if (duelos.any((d) => d.boss == boss && d.peca == peca.vaga)) peca,
-  ];
-
-  /// A chance de cair uma peça a cada vitória contra um boss, em porcento. É
-  /// para ser raro (decisão do autor).
-  static const chanceDaPeca = 2;
-
-  /// O que cai de uma vitória contra o [boss]: quase sempre nada. Nunca vem uma
-  /// peça repetida.
-  Vaga? pecaQueCai(Boss boss, Random sorte) {
-    final faltam = [
-      for (final peca in Peca.doBoss(boss))
-        if (!tem(peca)) peca.vaga,
-    ];
-    return faltam.isEmpty || sorte.nextInt(100) >= chanceDaPeca
-        ? null
-        : faltam[sorte.nextInt(faltam.length)];
-  }
+      teste || item.inicial || compras.any((c) => c.item == item.id);
 
   /// Cada guardião da expedição vencido deixa uma, e elas se trocam pelas armas
   /// do Carcereiro.
@@ -260,12 +232,9 @@ class Progresso {
               )
               .length;
 
-  /// Se o que a pessoa tem paga o [item]. As armaduras dos bosses não têm preço.
-  bool podeComprar(Item item) => switch (item) {
-    Arma(reliquia: true) => chaves >= Arma.chaves,
-    Item(reliquia: true) => false,
-    _ => item.preco <= moedas,
-  };
+  /// Se o que a pessoa tem paga o [item].
+  bool podeComprar(Item item) =>
+      item.reliquia ? chaves >= Arma.chaves : item.preco <= moedas;
 
   /// Compra o [item], ou não muda nada se já for da pessoa ou se faltar moeda
   /// ou chave.
@@ -322,7 +291,6 @@ class Progresso {
           forca: d.forca,
           venceu: d.venceu,
           sobra: d.sobra,
-          peca: d.peca,
         ),
     ],
     jornadas: [for (final j in jornadas) j.em(data(j.quando))],
@@ -681,7 +649,6 @@ class Salvo {
                 forca: d['forca'] as int,
                 venceu: d['venceu'] as bool,
                 sobra: d['sobra'] as int,
-                peca: Vaga.values.asNameMap()[d['peca']],
               ),
         ],
         jornadas: [
@@ -746,7 +713,6 @@ class Salvo {
             'forca': d.forca,
             'venceu': d.venceu,
             'sobra': d.sobra,
-            if (d.peca != null) 'peca': d.peca!.name,
           },
       ],
       'expedicoes': [for (final j in progresso.jornadas) j.paraJson()],

@@ -107,13 +107,12 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
   }
   final semBoss = Salvo(rotina: rotina, progresso: progresso);
   final forca = forcaDoBoss(semBoss, Visita(dia(bossEm), dia(bossEm + 1)));
-  Duelo duelo(Boss b, int n, {required bool venceu, Vaga? peca}) => (
+  Duelo duelo(Boss b, int n, {required bool venceu}) => (
     boss: b,
     quando: dia(n),
     forca: forca,
     venceu: venceu,
     sobra: venceu ? 0 : 25,
-    peca: peca,
   );
   return Salvo(
     nome: 'Herói',
@@ -124,12 +123,8 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
       distribuidos: progresso.distribuidos,
       compras: [for (final item in compras) (item: item.id, preco: item.preco)],
       duelos: [
-        // Uma armadura completa, uma pela metade e uma com só uma peça.
-        for (final (i, b) in Boss.values.where((b) => b != boss).indexed)
-          for (final (n, peca) in Peca.doBoss(
-            b,
-          ).take(const [4, 2, 1][i]).indexed)
-            duelo(b, -90 + 4 * n + i, venceu: true, peca: peca.vaga),
+        for (final b in Boss.values)
+          if (b != boss) duelo(b, -60 + b.index * 7, venceu: true),
         duelo(boss, bossEm - 7, venceu: false),
       ],
       // Falta uma chave para a primeira arma do Carcereiro.

@@ -50,7 +50,6 @@ abstract final class Tintas {
 
   /// O fogo azul das tochas do Carcereiro.
   static const elo = [0x1f4a6e, 0x3f86a8, 0x8fd0dc, 0xecffff];
-  static const cinzas = [0x2f2c33, 0x504b52, 0x7d767a, 0xb3aaa6];
 }
 
 typedef Rampa = List<int>;
@@ -328,80 +327,6 @@ const Map<Conjunto, VisualDoConjunto> _visuais = {
   ),
 
   // Rogue
-  // Dos bosses
-  Conjunto.ursoAncestral: (
-    torso: VisualDoTorso(
-      tronco: Tintas.marrom,
-      manga: Tintas.couro,
-      punho: Tintas.verdeEscuro,
-      luva: Tintas.osso,
-      capa: Tintas.verdeEscuro,
-      capaRasgada: true,
-      ombreira: Tintas.verde,
-      tipoDeOmbreira: Ombreira.pelo,
-      saia: Tintas.marrom,
-      cinto: Tintas.madeira,
-      gola: Tintas.verde,
-      marca: Marca.folhas,
-      corDaMarca: Tintas.verde,
-      brasao: Tintas.verde,
-    ),
-    pernas: VisualDasPernas(Tintas.marrom, joelheira: Tintas.verde),
-    pes: VisualDosPes(Tintas.marrom, cano: Tintas.verde, garras: true),
-  ),
-  Conjunto.hidraNegra: (
-    torso: VisualDoTorso(
-      tronco: Tintas.breu,
-      manga: Tintas.breu,
-      punho: Tintas.petroleo,
-      luva: Tintas.petroleo,
-      capa: Tintas.petroleoEscuro,
-      ombreira: Tintas.breu,
-      tipoDeOmbreira: Ombreira.espinhos,
-      saia: Tintas.breu,
-      cinto: Tintas.sangue,
-      marca: Marca.escamas,
-      corDaMarca: Tintas.sangue,
-      brasao: Tintas.breu,
-    ),
-    pernas: VisualDasPernas(Tintas.breu, joelheira: Tintas.sangue),
-    pes: VisualDosPes(Tintas.petroleo, cano: Tintas.breu, garras: true),
-  ),
-  Conjunto.dragaoDasCinzas: (
-    torso: VisualDoTorso(
-      tronco: Tintas.cinzas,
-      manga: Tintas.cinzas,
-      luva: Tintas.lava,
-      capa: Tintas.lava,
-      capaRasgada: true,
-      ombreira: Tintas.cinzas,
-      tipoDeOmbreira: Ombreira.espinhos,
-      cinto: Tintas.ouro,
-      marca: Marca.escamas,
-      corDaMarca: Tintas.fogo,
-      brasao: Tintas.fogo,
-    ),
-    pernas: VisualDasPernas(Tintas.cinzas, joelheira: Tintas.lava),
-    pes: VisualDosPes(Tintas.cinzas, cano: Tintas.lava, garras: true),
-  ),
-  Conjunto.ceifador: (
-    torso: VisualDoTorso(
-      tronco: Tintas.breu,
-      manga: Tintas.breu,
-      pulsoLargo: true,
-      luva: Tintas.osso,
-      capa: Tintas.purpura,
-      capaRasgada: true,
-      saia: Tintas.breu,
-      cinto: Tintas.ouro,
-      gola: Tintas.purpura,
-      marca: Marca.sol,
-      brasao: Tintas.breu,
-    ),
-    pernas: VisualDasPernas(Tintas.breu, longa: Tintas.breu),
-    pes: VisualDosPes(Tintas.ferro, cano: Tintas.ouro),
-  ),
-
   Conjunto.sombra: (
     torso: VisualDoTorso(
       tronco: Tintas.petroleo,
@@ -862,8 +787,6 @@ bool elmoFechado(Conjunto c) => const {
   Conjunto.monge,
   Conjunto.oni,
   Conjunto.xogum,
-  Conjunto.dragaoDasCinzas,
-  Conjunto.ceifador,
 }.contains(c);
 
 /// Chapéu, capuz ou elmo do [conjunto] na cabeça de centro [h].
@@ -1367,84 +1290,6 @@ void desenharChapeu(
         p(5, -1, Tintas.ouro[2]);
         m(2, 4, 6, 4.4, .7, .7, Tintas.ouro);
         kabuto(Tintas.breu, Tintas.ouro, abas: false);
-      }
-
-    // Dos bosses
-    case Conjunto.ursoAncestral:
-      rostoDeBicho(Tintas.marrom, redondo: true);
-      // A floresta que cresceu nele: musgo, um galho e folhas
-      m(-6, -4, -7.6 - vento * .4, 5, 2.6, 1.6, Tintas.verdeEscuro);
-      m(-4.6, -9.6, 1, -10.4, 1.9, 1.5, Tintas.verde);
-      m(-3, -10, -5, -16, .9, .6, Tintas.madeira);
-      m(-4.2, -13.4, -1.4, -16, .7, .4, Tintas.madeira);
-      bola(-5.4 - vento * .2, -16, 2, 1.6, Tintas.verde);
-      bola(-1 - vento * .2, -16.4, 1.6, 1.4, Tintas.verde);
-    case Conjunto.hidraNegra:
-      // Duas cabeças de cobra saem de trás do capuz, e a terceira é a dele
-      for (final (x0, x1, y1) in const [
-        (-4.0, -7.0, -13.0),
-        (-1.0, .6, -15.0),
-      ]) {
-        final v = vento * .3;
-        m(x0, -5, x1 - v, y1, 1.9, 1.5, Tintas.breu);
-        m(x1 - v, y1, x1 + 4 - v, y1 + .8, 1.9, 1, Tintas.breu);
-        p(x1 + 1.4 - v, y1 - .6, Tintas.sangue[3]);
-        p(x1 + 6 - v, y1 + 1.6, Tintas.sangue[2]);
-      }
-      capuz(Tintas.breu);
-      m(3, -6.4, 7.4, -4.6, 2, .9, Tintas.breu);
-      p(3.4, -6, Tintas.sangue[3]);
-      p(4.4, -6, Tintas.sangue[2]);
-      for (final (x, y) in const [(-4.0, 0.0), (-5.0, 3.0), (-2.6, -4.0)]) {
-        p(x, y, Tintas.petroleo[3]);
-      }
-    case Conjunto.dragaoDasCinzas:
-      for (final (x, y) in const [(-6.0, 1.0), (-5.6, -3.4)]) {
-        m(x, y, x * 1.7, y * 1.5 - 2, 1.9, .4, Tintas.lava);
-      }
-      m(-1.6, -5.6, -7, -11, 1.8, 1.1, Tintas.lava);
-      m(-7, -11, -5.4, -16, 1.1, .4, Tintas.lava);
-      bola(0, 0, 5.4, 6, Tintas.cinzas);
-      m(3, -3, 8, -1.6, 2.5, 1.3, Tintas.cinzas);
-      m(2.4, 4, 6.6, 4, 1.7, 1, Tintas.cinzas);
-      m(2, -5.6, -1, -12.6, 1.6, .4, Tintas.lava);
-      p(3, -3.4, Tintas.fogo[2]);
-      p(4, -3.4, Tintas.fogo[3]);
-      // A brasa na boca e as rachaduras
-      for (var x = 3.0; x < 8; x++) {
-        p(x, 1.8, Tintas.fogo[x.toInt().isOdd ? 2 : 1]);
-      }
-      for (final (x, y) in const [(-2.0, 1.0), (-1.0, 2.0), (-1.0, 3.0)]) {
-        p(x, y, Tintas.fogo[1]);
-      }
-    case Conjunto.ceifador:
-      // O mostrador do relógio, como uma auréola
-      if (!noChao) {
-        for (var i = 0; i < 12; i++) {
-          final a = i * pi / 6;
-          p(
-            -1.6 + cos(a) * 11,
-            -3 + sin(a) * 11,
-            Tintas.ouro[i % 3 == 0 ? 3 : 2],
-          );
-          p(
-            -1.6 + cos(a) * 12,
-            -3 + sin(a) * 12,
-            Tintas.ouro[i % 3 == 0 ? 2 : 1],
-          );
-        }
-      }
-      m(-6, -4, -9.6 - vento * .5, -1, 2.6, .8, Tintas.breu);
-      capuz(Tintas.breu);
-      bola(2.4, .6, 3.8, 5, Tintas.osso);
-      m(-1.4, -4.4, 5.6, -4.8, 1.8, 1.4, Tintas.breu);
-      for (final (x, y) in const [(2.0, -1.0), (2.0, 0.0), (5.0, -1.0)]) {
-        p(x, y, contorno);
-      }
-      p(5, 0, Tintas.sangue[3]);
-      p(4, 2, contorno);
-      for (final x in const [2.0, 4.0]) {
-        p(x, 4, Tintas.osso[0]);
       }
   }
 }
