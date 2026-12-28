@@ -9,12 +9,11 @@ import 'expedicao.dart';
 import 'pecas.dart';
 import 'visual.dart';
 
-/// Os raros são violeta e os guardiões, vermelhos: o mesmo desenho do monstro,
-/// com outra luz. O chefe tem o seu próprio desenho.
+/// Os raros são violeta: o mesmo desenho do monstro, com outra luz. Os chefes têm
+/// o seu próprio desenho.
 List<double>? coresDoPorte(Porte porte) => switch (porte) {
   Porte.comum || Porte.chefe => null,
   Porte.raro => _luz(.72, .95, .72, 1.75),
-  Porte.guardiao => _luz(.74, 1.85, .5, .52),
 };
 
 /// Troca [quanto] da cor de cada ponto por um tom só, conforme o brilho dele.
@@ -36,7 +35,7 @@ List<double> _luz(double quanto, double r, double g, double b) {
 Color corDoPorte(Porte porte) => switch (porte) {
   Porte.raro => const Color(0xFFB79BFF),
   Porte.chefe => Cores.bronze,
-  _ => const Color(0xFFFF5F5F),
+  Porte.comum => Cores.osso,
 };
 
 List<String> desenhoDaBencao(Bencao b) => switch (b) {
@@ -121,6 +120,12 @@ class _VaoState extends State<_Vao> {
   Rect get _recorte => switch (widget.porta) {
     PortaDeMonstro(monstro: Monstro.carcereiro) => const Rect.fromLTWH(
       50,
+      31,
+      92,
+      42,
+    ),
+    PortaDeMonstro(monstro: Monstro.condenado) => const Rect.fromLTWH(
+      42,
       31,
       92,
       42,
@@ -250,7 +255,7 @@ class PainelDasPortas extends StatelessWidget {
       children: [
         Cabecalho.recado(
           e.noFim
-              ? 'Três guardiões. Vença um.'
+              ? 'Falta só o Carcereiro.'
               : e.noChefe
               ? 'Só há um caminho.'
               : 'Por qual porta você vai?',
@@ -437,12 +442,14 @@ class _Detalhe extends StatelessWidget {
                 Text(switch ((p.porte, p.monstro.feminino)) {
                   (Porte.raro, true) => 'Rara',
                   (Porte.raro, false) => 'Raro',
-                  (Porte.chefe, _) => 'Chefe da quinta sala',
-                  (_, true) => 'Guardiã',
-                  _ => 'Guardião',
+                  _ =>
+                    expedicao.noFim
+                        ? 'Chefe da última sala'
+                        : 'Chefe da quinta sala',
                 }, style: Letras.texto.copyWith(color: corDoPorte(p.porte))),
               if (p.porte != Porte.chefe) Text(_jeito(p), style: Letras.texto),
               Moedas(p.premio),
+              if (expedicao.noFim) const Chaves(1),
             ],
           ),
           Text(

@@ -674,3 +674,5 @@ def gerar():
         folha(quadros(desenho), f"{nome}.png")
     import arte_carcereiro
     arte_carcereiro.gerar()
+    import arte_condenado
+    arte_condenado.gerar()

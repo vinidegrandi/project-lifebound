@@ -349,15 +349,17 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 17 bases de vida e
 O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividade e assistir a uma luta que a gente sabe que sempre ganha". Aprovou o modelo e pediu para incluir no jogo em 26/12/2026: "Eu adorei, inclui isso no jogo". As regras e os números são sugestão do Claude.
 
 - **A masmorra tem dez salas.** Eram cinco, e o autor achou rápido demais, uns 3 minutos por tocha (26/12/2026, por voz). Agora uma tocha dura perto do dobro. Em cada sala, a pessoa escolhe uma de três portas, vendo antes o que há atrás e o risco. A vida não volta entre as lutas, e aqui o herói pode cair.
-- **O que há nas portas:** monstros comuns e raros (os raros, violeta, pagam mais), fogueira, baú, altar e mercador. Na última, três guardiões, em vermelho. A fogueira aparece nas salas 3, 4, 6, 8 e 9. Depois de uma sala sem luta, a seguinte só tem monstros: senão, o melhor caminho seria sempre fugir das lutas.
-- **O Carcereiro guarda a quinta sala.** É o mini-boss pedido na mesma conversa, e a única porta dela: ou a pessoa o enfrenta, ou vai para casa. Ele é maior que os outros monstros, usa uma chave gigante como arma e, a cada três golpes, dá a "Trancada", que vale 1,8 golpe comum. O nome, o desenho e o golpe são sugestão do Claude.
-- **Depois dele, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
+- **O que há nas portas:** monstros comuns e raros (os raros, violeta, pagam mais), fogueira, baú, altar e mercador. A fogueira aparece nas salas 3, 4, 6, 8 e 9. Depois de uma sala sem luta, a seguinte só tem monstros: senão, o melhor caminho seria sempre fugir das lutas.
+- **Dois chefes, cada um na única porta da sala dele:** ou a pessoa o enfrenta, ou vai para casa. Eles são maiores que os outros monstros e, de tantos em tantos golpes, dão um bem mais forte.
+  - **O Condenado, na quinta sala:** um prisioneiro gigante que quebrou metade da canga e usa como arma a bola de ferro que o prendia. A cada quatro golpes, dá o "Peso da Culpa", que vale 2 golpes comuns. É proposta do Claude, falta o autor confirmar.
+  - **O Carcereiro, na última** (decisão do autor em 28/12/2026; antes, ele ficava na quinta, e a última tinha três guardiões à escolha). Usa uma chave gigante como arma e, a cada três golpes, dá a "Trancada", que vale 1,8 golpe comum. É dele que saem as chaves. O nome, o desenho e o golpe são sugestão do Claude.
+- **Depois do Condenado, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
 - **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 15, para sobrar escolha até a última sala.
 - **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
-- **Chaves:** cada guardião vencido deixa uma, e 80 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
+- **Chaves:** o Carcereiro deixa uma cada vez que cai, e 80 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
 - **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
-- **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
+- **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o Carcereiro paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do Carcereiro conta como vencer, para ninguém ficar para sempre na parte fácil.
 - **O refúgio avisa** quando ela ficou pela metade: em que sala parou e que espera só até as 4h.
 - **Fechar o jogo no meio** não perde nada nem sorteia de novo: a expedição continua da mesma sala até o dia virar. Depois disso, o herói volta para casa com o que achou.
 
@@ -367,14 +369,14 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 | 2 | 68%, 1 | 91%, 2 |
 | 3 | 77%, 1 | 101%, 2 |
 | 4 | 86%, 1 | 112%, 2 |
-| 5 | Carcereiro: 98%, 3 moedas | |
+| 5 | Condenado: 100%, 3 moedas | |
 | 6 | 98%, 1 | 127%, 2 |
 | 7 | 110%, 1 | 141%, 3 |
 | 8 | 122%, 2 | 155%, 3 |
 | 9 | 134%, 2 | 170%, 3 |
-| 10 | guardião: 178%, 7 moedas | |
+| 10 | Carcereiro: 133%, 7 moedas e 1 chave | |
 
-A força é em relação ao monstro comum do nível do herói, na profundidade 1. O Carcereiro tem 170% da vida de um monstro comum e ataca a 75% da velocidade. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
+A força é em relação ao monstro comum do nível do herói, na profundidade 1. O Condenado tem 150% da vida, 85% do ataque e 95% da velocidade de um monstro comum. O Carcereiro tem 170% da vida e 75% da velocidade. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
 
 - No primeiro mês, quem escolhe com atenção vence um pouco mais da metade das vezes ou, com poucas expedições por semana, perto de 80%. Depois, a profundidade leva todo mundo para perto da metade. Quem abre portas ao acaso vence bem menos.
 - Uma expedição rende em média 13 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar tudo o que é da própria classe leva 33 semanas no primeiro caso e 23 no segundo.
@@ -508,7 +510,7 @@ Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é 
 
 Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de meio ano, a loja acaba, e faltava um motivo para lutar. São as "relíquias", que não se compram com moedas. Os nomes, os desenhos, os números e o jeito de ganhar são sugestão do Claude.
 
-**Armas do Carcereiro.** Cada guardião da expedição vencido, na décima sala, deixa uma chave, também os de antes. Na loja, 80 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
+**Armas do Carcereiro.** O Carcereiro, na última sala da expedição, deixa uma chave cada vez que cai. As expedições vencidas antes de ele ir para lá também contam. Na loja, 80 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
 
 - A condição delas é a **Corrente**: cada golpe do herói tira 10% da força dos golpes do monstro, até 50%. O especial prende de uma vez.
 
@@ -522,7 +524,7 @@ Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de m
 | Samurai | Rompe-Grades | Grande Fuga |
 
 - Na loja, elas têm uma seção própria, logo depois das armas da classe do herói. Têm perto da força das lendárias, e `test/reliquias_test.dart` confere isso.
-- **Quantas chaves se ganha** (medido em 28/12/2026, a pedido do autor, em um ano simulado com as seis classes): 86% das expedições passam do Carcereiro, 75% chegam à última sala e metade vence o guardião. No primeiro mês, são 44%. É quase igual em toda classe e em todo nível, porque a profundidade acompanha cada pessoa. São umas 3 chaves por semana para quem cumpre 70% da rotina.
+- **Quantas chaves se ganha** (medido em 28/12/2026, a pedido do autor, em um ano simulado com as seis classes): 86% das expedições passam da quinta sala, 75% chegam à última e metade vence. Com o Carcereiro no fim e o Condenado no meio, os números ficaram iguais. No primeiro mês, são 44%. É quase igual em toda classe e em todo nível, porque a profundidade acompanha cada pessoa. São umas 3 chaves por semana para quem cumpre 70% da rotina.
 - **O preço era de 20 chaves,** que se juntavam em 7 semanas, muito antes de a pessoa ter os pontos para usar a arma. Com 80, as chaves e os pontos ficam prontos quase juntos: perto da semana 47, 33 ou 23 para quem cumpre 50%, 70% ou toda a rotina. Se o ritmo dos níveis mudar, confira este preço de novo.
 
 #### Guardadas para a torre: as armaduras dos bosses
@@ -651,7 +653,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
-- As tochas, a profundidade, os prêmios da expedição e o Carcereiro: são sugestão do Claude, falta o autor jogar e confirmar.
+- As tochas, a profundidade, os prêmios da expedição, o Condenado e os números do Carcereiro: são sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso, mesmo com a cópia. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
 - Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.

@@ -75,7 +75,7 @@ Expedicao jogar(
     e.avancar();
     // O chefe é a única porta da sala dele.
     expect(e.portas.length, e.noChefe ? 1 : 3);
-    // Ninguém chega ao guardião sem lutar.
+    // Ninguém chega ao Carcereiro sem lutar.
     if (aberta is! PortaDeMonstro) {
       expect(e.portas, everyElement(isA<PortaDeMonstro>()));
     }
@@ -140,7 +140,7 @@ void main() {
     }
   });
 
-  test('são dez salas, com o Carcereiro na quinta e a fogueira depois', () {
+  test('são dez salas, com um chefe na quinta e o Carcereiro na última', () {
     for (var n = 0; n < 60; n++) {
       final e = Expedicao(heroi(Classe.arqueiro), quando: _hoje, semente: n);
       final comum = <int>[];
@@ -148,19 +148,16 @@ void main() {
         final monstros = e.portas.whereType<PortaDeMonstro>();
         if (e.noChefe) {
           final p = e.portas.single as PortaDeMonstro;
-          expect((p.monstro, p.porte), (Monstro.carcereiro, Porte.chefe));
+          expect(p.porte, Porte.chefe);
+          expect(p.monstro, e.noFim ? Monstro.carcereiro : Monstro.condenado);
         } else {
           expect(monstros.map((p) => p.monstro.grande), everyElement(isFalse));
           expect(monstros.length, greaterThan(0));
         }
-        if (e.sala == Expedicao.salaDoChefe + 1) {
+        if (e.sala == Expedicao.salaDoMeio + 1) {
           expect(e.portas.whereType<PortaDaFogueira>(), hasLength(1));
         }
-        if (e.noFim) {
-          expect(monstros.map((p) => p.porte), List.filled(3, Porte.guardiao));
-          comum.add(monstros.first.forca);
-          break;
-        }
+        if (e.noFim) break;
         // Luta em todas, com a vida sempre cheia.
         e
           ..vida = e.vidaMaxima
@@ -184,7 +181,7 @@ void main() {
       }
       expect(e.sala, 10);
       // Os monstros são mais fortes a cada sala.
-      expect(comum, hasLength(9));
+      expect(comum, hasLength(8));
       expect(comum, [...comum]..sort());
     }
   });
@@ -337,12 +334,12 @@ void main() {
         p = p.comJornada(fim(f, em(d)));
         expect(funda(), esperado);
       }
-      // Fugir sempre do guardião não a deixa fácil para sempre.
+      // Fugir sempre do Carcereiro não a deixa fácil para sempre.
       p = p.comJornada(
         Jornada(quando: em(5), sala: Expedicao.salas, fim: Fim.voltou),
       );
       expect(funda(), 3);
-      // Ir para casa na porta do Carcereiro é só voltar.
+      // Ir para casa na porta do Condenado é só voltar.
       p = p.comJornada(Jornada(quando: em(6), sala: 5, fim: Fim.voltou));
       expect(funda(), 3);
     });

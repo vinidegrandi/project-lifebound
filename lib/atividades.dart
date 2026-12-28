@@ -209,14 +209,14 @@ enum Monstro {
     feminino: true,
   ),
 
-  /// Não vem de nenhuma atividade: guarda o meio da masmorra.
+  /// Não vem de nenhuma atividade: guarda a última sala da masmorra.
   carcereiro(
     'Carcereiro',
     altura: 104,
     vida: 170,
     ataque: 100,
     velocidade: 75,
-    pesado: (cada: 3, forca: 1.8),
+    pesado: (nome: 'Trancada', cada: 3, forca: 1.8),
   ),
 
   // Os que se revezam com os primeiros. Veja [par].
@@ -290,7 +290,17 @@ enum Monstro {
     feminino: true,
   ),
   troll('Troll da Ponte', altura: 84, vida: 140, ataque: 105, velocidade: 70),
-  rei('Rei Esquecido', altura: 90, vida: 100, ataque: 115, velocidade: 90);
+  rei('Rei Esquecido', altura: 90, vida: 100, ataque: 115, velocidade: 90),
+
+  /// Também não vem de nenhuma atividade: guarda o meio da masmorra.
+  condenado(
+    'Condenado',
+    altura: 104,
+    vida: 150,
+    ataque: 85,
+    velocidade: 95,
+    pesado: (nome: 'Peso da Culpa', cada: 4, forca: 2),
+  );
 
   const Monstro(
     this.nome, {
@@ -303,7 +313,10 @@ enum Monstro {
   });
 
   /// Os que lutam com quem registra uma atividade.
-  static final comuns = [...values]..remove(carcereiro);
+  static final comuns = [
+    for (final m in values)
+      if (!m.grande) m,
+  ];
 
   final String nome;
   String get nomeRaro => '$nome ${feminino ? 'rara' : 'raro'}';
@@ -332,11 +345,11 @@ enum Monstro {
   final int vida, ataque, velocidade;
   final bool feminino;
 
-  /// Tem uma folha de quadros maior.
-  bool get grande => this == carcereiro;
+  /// Os dois chefes da masmorra, que têm uma folha de quadros maior.
+  bool get grande => this == carcereiro || this == condenado;
 
   /// De quantos em quantos golpes sai um mais forte, e quanto, em golpes comuns.
-  final ({int cada, double forca})? pesado;
+  final ({String nome, int cada, double forca})? pesado;
 
   String get arquivo => '$name.png';
   String chegou(int nivel, {bool raro = false}) =>

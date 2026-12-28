@@ -206,7 +206,7 @@ void main() {
     );
   }
 
-  test('na masmorra, a luta contra o Carcereiro chega ao fim', () async {
+  test('na masmorra, a luta contra os chefes chega ao fim', () async {
     for (final classe in Classe.values) {
       final avatar = Avatar(classe: classe);
       final arena = Arena(alturaPainel: 110, avatar: avatar, masmorra: true)
@@ -225,8 +225,13 @@ void main() {
         expect(fim, isTrue, reason: motivo);
       }
 
-      for (final forca in const [40, 900]) {
-        final motivo = '${classe.name}, força $forca';
+      for (final (chefe, forca) in const [
+        (Monstro.condenado, 40),
+        (Monstro.condenado, 900),
+        (Monstro.carcereiro, 40),
+        (Monstro.carcereiro, 900),
+      ]) {
+        final motivo = '${classe.name}, ${chefe.nome}, força $forca';
         final ficha = Ficha(
           const {},
           nivel: 6,
@@ -235,7 +240,7 @@ void main() {
         );
         final luta = Luta.daExpedicao(
           ficha,
-          Monstro.carcereiro,
+          chefe,
           forca: forca,
           vida: ficha.vida,
           vidaMaxima: ficha.vida,
@@ -245,7 +250,7 @@ void main() {
         expect(luta.venceu, forca == 40, reason: motivo);
         // Entra no salão de baixo e volta, para trocar o cenário nos dois.
         await ate(arena.passarPelaPorta(1, funda: forca == 900), motivo);
-        await ate(arena.lutar(luta, Monstro.carcereiro), motivo);
+        await ate(arena.lutar(luta, chefe), motivo);
         expect(arena.heroi.position.y, arena.chaoY, reason: motivo);
         expect((arena.zoom, arena.ritmo), (1, 1), reason: motivo);
         if (!luta.venceu) {

@@ -360,7 +360,7 @@ class Arena extends Cena {
       alturaBarra: tipo.altura,
       larguraDaSombra: tipo.grande ? 66 : 40,
       poses: const {
-        // Só o chefe da masmorra usa: segura a arma no alto e a solta.
+        // Só os chefes da masmorra usam: seguram a arma no alto e a soltam.
         PoseDoBoss.prepara: (de: 11, ate: 11, tempo: 1, repete: false),
         PoseDoBoss.lanca: (de: 12, ate: 15, tempo: .13, repete: false),
         Pose.parado: (de: 0, ate: 3, tempo: .22, repete: true),
@@ -845,6 +845,7 @@ class Arena extends Cena {
     Monstro.aranha: (Efeito.gosma, 1.5),
     Monstro.troll: (Efeito.rugido, .75),
     Monstro.rei: (Efeito.sino, .8),
+    Monstro.condenado: (Efeito.rugido, .85),
   };
 }
 

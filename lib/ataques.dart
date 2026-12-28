@@ -522,7 +522,7 @@ class Ataques extends Coreografia {
   /// O monstro avança, bate no herói e volta.
   Future<void> doMonstro(Golpe g) async {
     if (monstro.congelado) monstro.congelado = false;
-    if (g.especial) return _trancada(g);
+    if (g.especial) return _pesado(g);
     final braco = arena.tipo.grande ? 66.0 : 48.0;
     final casa = heroi.position.x;
     monstro.irPara(casa + braco, (mx - casa - braco) / 200, Pose.correndo);
@@ -553,8 +553,9 @@ class Ataques extends Coreografia {
     heroi.position.x = casa;
   }
 
-  /// O golpe pesado do Carcereiro: a chave desce com todo o peso dele.
-  Future<void> _trancada(Golpe g) async {
+  /// O golpe pesado dos chefes da masmorra: a chave ou a bola de ferro desce com
+  /// todo o peso deles.
+  Future<void> _pesado(Golpe g) async {
     final casa = heroi.position.x, de = monstro.position.x, ate = casa + 66;
     monstro
       // Passa na frente do herói.
@@ -565,7 +566,7 @@ class Ataques extends Coreografia {
     arena
       ..escurecer(.45)
       ..numero(
-        'Trancada!',
+        '${arena.tipo.pesado!.nome}!',
         arena.vista.center.dx,
         chao - 140,
         0xf2ab5c,

@@ -229,7 +229,7 @@ class Luta {
     int? vidaMaxima,
     Vantagens vantagens = const Vantagens(),
     bool? temVirada,
-    ({int cada, double forca})? pesado,
+    ({String nome, int cada, double forca})? pesado,
   }) {
     final noBoss = boss != null;
     final podeVirar = temVirada ?? !noBoss;
