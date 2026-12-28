@@ -499,6 +499,13 @@ O equipamento também é em porcento, para uma arma boa continuar boa em qualque
 | Raio | 15% a mais de chance de crítico | É crítico |
 | Dreno | Tira um sexto do dano a mais e cura o herói com isso | Drena metade do dano |
 
+**Um ícone no lugar do aviso escrito** (pedido do autor em 28/12/2026, por voz): em vez de "Sangrando!" no meio da tela, um ícone pequeno embaixo do nome do boss. A gota verde é o veneno, a gota vermelha, o sangramento, e o floco de neve, o congelamento. O resto é sugestão do Claude:
+
+- O fogo segue a mesma regra, com uma chama. Raio e dreno não deixam nada no monstro e não têm ícone.
+- No boss, ele fica embaixo da barra de vida, à esquerda, porque o meio é do nome do golpe pesado. Nos outros monstros, que não têm nome na tela, em cima da barra.
+- O ícone fica enquanto o efeito durar e salta a cada vez que ele age. O sangramento, antes do golpe especial, abre e fecha em seguida, e o floco sai quando o monstro perde a vez.
+- As duas gotas também têm formas diferentes, para quem não distingue verde de vermelho: a verde solta uma bolha, e a vermelha pinga.
+
 | Classe | Conjuntos, do inicial ao lendário |
 |---|---|
 | Guerreiro | Aço, Recruta, Templário, Leão, Obsidiana, Dragão |

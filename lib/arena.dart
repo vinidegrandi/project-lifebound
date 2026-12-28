@@ -411,6 +411,7 @@ class Arena extends Cena {
     final barra = BarraDoBoss(
       nome: '${boss!.nome}, nível $nivel',
       vida: () => monstro.fracaoDaVida,
+      estado: monstro.estado,
       cena: this,
     );
     camera.viewport.add(barra);
@@ -443,6 +444,7 @@ class Arena extends Cena {
       ..position.y = chaoY
       ..pose(Gesto.derrota);
     monstro
+      ..estado.limpar()
       ..tinta = null
       ..treme = 0;
     escurecer(.45);
@@ -594,9 +596,11 @@ class Arena extends Cena {
     final doBoss = boss == null ? null : GolpesDoBoss(this);
     // Quem tem mais destreza também se mexe mais depressa.
     final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
-    // No primeiro golpe, aparece se o monstro resiste à arma ou é fraco a ela.
-    var avisou = luta.contra == 0;
+    // Fica à vista a luta toda, para o dano menor não parecer um erro.
+    monstro.estado.contra = luta.contra;
     for (final g in luta.golpes) {
+      // No golpe extra, o monstro ainda não perdeu a vez.
+      if (g.condicao == null && !g.extra) monstro.estado.descongelar();
       if (g.virada || g.extra) {
         numero(
           g.virada ? 'Última força!' : 'Golpe extra!',
@@ -623,12 +627,6 @@ class Arena extends Cena {
         ritmo = agilidade;
         await ataques.doHeroi(g);
         ritmo = 1;
-      }
-      if (!avisou) {
-        avisou = true;
-        luta.contra < 0
-            ? ataques.avisar('Resistiu', 0xb9b2cc)
-            : ataques.avisar('Ponto fraco!', 0x9be08a);
       }
       if (!g.doHeroi || g.cura > 0) aoMudarVida?.call(heroi.vida);
       if (g.vidaRestante == 0) break;
