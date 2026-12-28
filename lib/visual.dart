@@ -376,10 +376,17 @@ class _ApertavelState extends State<Apertavel> {
 
   void _segurar() {
     setState(() => _apertado = true);
-    _tocar();
-    _repeticao = Timer.periodic(
-      const Duration(milliseconds: 90),
-      (_) => _tocar(),
+    _repetir(1);
+  }
+
+  /// Começa devagar, para dar para acertar um número, e depois dispara: quem
+  /// volta ao jogo pode ter centenas de pontos para distribuir.
+  void _repetir(int vez) {
+    final rapido = vez > 20;
+    _tocar(comSom: !rapido || vez % 4 == 0);
+    _repeticao = Timer(
+      Duration(milliseconds: rapido ? 20 : 90),
+      () => _repetir(vez + 1),
     );
   }
 
@@ -393,12 +400,14 @@ class _ApertavelState extends State<Apertavel> {
     _repeticao = null;
   }
 
-  void _tocar() {
-    Som.jogo.tocar(
-      widget.som,
-      volume: widget.volume,
-      velocidade: widget.velocidade,
-    );
+  void _tocar({bool comSom = true}) {
+    if (comSom) {
+      Som.jogo.tocar(
+        widget.som,
+        volume: widget.volume,
+        velocidade: widget.velocidade,
+      );
+    }
     widget.aoTocar?.call();
   }
 

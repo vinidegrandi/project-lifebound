@@ -47,12 +47,20 @@ class _PainelAtributosState extends State<PainelAtributos> {
 
   int get _gastos => _rascunho.values.fold(0, (soma, n) => soma + n);
 
-  void _mudar(Atributo a, int quanto) =>
-      setState(() => _rascunho[a] = _rascunho[a]! + quanto);
+  int get _restam => widget.progresso.pontosLivres - _gastos;
+
+  /// O limite é conferido aqui, e não só ao desenhar: com o botão seguro, dois
+  /// toques podem cair no mesmo quadro.
+  void _por(Atributo a) =>
+      setState(() => _rascunho[a] = _rascunho[a]! + min(_passo, _restam));
+
+  void _tirar(Atributo a) => setState(
+    () => _rascunho[a] = _rascunho[a]! - min(_passo, _daParaTirar(a)),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final restam = widget.progresso.pontosLivres - _gastos;
+    final restam = _restam;
     final mudou = _rascunho.values.any((n) => n != 0);
     final antes = Ficha.de(widget.progresso, widget.avatar);
     final ficha = Ficha.de(widget.progresso, widget.avatar, mais: _rascunho);
@@ -94,12 +102,8 @@ class _PainelAtributosState extends State<PainelAtributos> {
                         letraDoEfeito: letraDoEfeito,
                         ficha: ficha,
                         mudou: _rascunho[a] != 0,
-                        aoTirar: _daParaTirar(a) > 0
-                            ? () => _mudar(a, -min(_passo, _daParaTirar(a)))
-                            : null,
-                        aoPor: restam > 0
-                            ? () => _mudar(a, min(_passo, restam))
-                            : null,
+                        aoTirar: _daParaTirar(a) > 0 ? () => _tirar(a) : null,
+                        aoPor: restam > 0 ? () => _por(a) : null,
                       ),
                     ),
                   ],

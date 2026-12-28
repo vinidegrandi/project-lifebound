@@ -562,8 +562,8 @@ Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de m
 | Samurai | Rompe-Grades | Grande Fuga |
 
 - Na loja, elas têm uma seção própria, logo depois das armas da classe do herói. Têm perto da força das lendárias, e `test/reliquias_test.dart` confere isso.
-- **Quantas chaves se ganha** (medido em 28/12/2026, a pedido do autor, em um ano simulado com as seis classes): 86% das expedições passam da quinta sala, 75% chegam à última e metade vence. Com o Carcereiro no fim e o Condenado no meio, os números ficaram iguais. No primeiro mês, são 44%. É quase igual em toda classe e em todo nível, porque a profundidade acompanha cada pessoa. São umas 3 chaves por semana para quem cumpre 70% da rotina.
-- **O preço era de 20 chaves,** que se juntavam em 7 semanas, muito antes de a pessoa ter os pontos para usar a arma. Com 70, as chaves e os pontos ficam prontos quase juntos: perto da semana 29 para quem cumpre 70% da rotina. Eram 80 antes de os níveis ficarem mais rápidos. Se o ritmo dos níveis mudar, confira este preço de novo.
+- **Quantas chaves se ganha** (medido em 28/12/2026, a pedido do autor, em um ano simulado com as seis classes): 86% das expedições passam da quinta sala, 75% chegam à última e metade vence. Com o Carcereiro no fim e o Condenado no meio, os números ficaram iguais. No primeiro mês, são 44%. É quase igual em toda classe e em todo nível, porque a profundidade acompanha cada pessoa. Na rotina comum, de 480 XP por semana, quem gasta todas as tochas ganha umas 5 chaves por semana cumprindo 70% dela, 7 cumprindo tudo e 4 cumprindo metade. Quem registra menos atividades, ou esquece tochas, ganha menos.
+- **O preço era de 20 chaves,** que se juntavam em 7 semanas, muito antes de a pessoa ter os pontos para usar a arma. Com 70, elas se juntam perto da semana 14 para quem cumpre 70% da rotina comum e gasta todas as tochas. É quando quem põe quase tudo no atributo da arma já tem os pontos que ela pede. Quem divide os pontos por igual só chega neles perto da semana 26. Eram 80 antes de os níveis ficarem mais rápidos. (Conta refeita no teste de 28/12/2026: a anterior supunha menos tochas.) Se o ritmo dos níveis mudar, confira este preço de novo.
 
 #### Guardadas para a torre: as armaduras dos bosses
 
@@ -648,7 +648,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 - Cada registro dá os pontos da tabela, metade deles livre. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
 - Os cinco atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é o dano das armas mágicas, estamina é a vida e sorte é a chance de golpe crítico.
 - Velocidade de ataque: sem pontos em destreza, um herói sem bônus de classe e um monstro comum se alternam. Com 50% a mais, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo disso, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
-- Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez.
+- Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez. Depois de uns dois segundos ele dispara, para centenas de pontos não levarem um minuto.
 - Na versão de teste, um botão dos ajustes pula para o dia seguinte. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
 - **Versão de teste e versão final:** pular um dia, voltar para hoje e recomeçar existem só na de teste (decisão do autor em 25/12/2026). Na final, o que foi feito no dia está feito, e o dia perdido não volta. A página do GitHub deixa alternar entre as duas.
 - **A troca fica nos ajustes** (pedido do autor em 26/12/2026). Na versão de teste, o nível é à escolha, de 1 a 99, todas as classes e tudo da loja estão liberados, e as tochas não acabam.
