@@ -1986,7 +1986,9 @@ void main() {
     );
     final por = find.bySemanticsLabel('Pôr ponto em Inteligência');
     expect(find.textContaining('Dano Mágico 34'), findsOneWidget);
-    expect(find.text('Dano Físico'), findsOneWidget);
+    // A arma inicial usa o maior dos dois, e os treinos deram força.
+    expect(find.textContaining('Dano Físico 41'), findsOneWidget);
+    expect(find.textContaining('o maior dos dois danos'), findsOneWidget);
     for (var i = 0; i < 7; i++) {
       await tester.tap(por);
       await tester.pump();

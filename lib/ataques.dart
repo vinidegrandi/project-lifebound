@@ -122,7 +122,7 @@ abstract class Coreografia {
         y - 12 - 4 * forca,
         critico
             ? 0xffdf83
-            : arena.avatar.equipamento.arma.magica
+            : arena.causa == TipoDeDano.magico
             ? 0xa8d4ff
             : 0xffffff,
         tamanho: (critico ? 21 : 16) + (forca - 1) * 4,

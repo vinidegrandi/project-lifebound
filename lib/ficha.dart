@@ -76,18 +76,13 @@ class Ficha {
 
   /// O que a classe soma ao atributo [a], em porcento.
   ///
-  /// Com uma arma mágica da própria classe, a inteligência leva o bônus que a
-  /// força teria: o guerreiro bate tão bem com uma espada mágica quanto com uma
-  /// comum, e só muda de onde vêm os pontos.
+  /// Com uma arma da própria classe, o atributo que dá o dano leva o bônus que a
+  /// classe tem com as armas dela: o guerreiro bate tão bem com uma espada
+  /// mágica quanto com uma comum, e só muda de onde vêm os pontos.
   int bonusDaClasse(Atributo a) {
     final arma = equipamento?.arma;
-    final deQuem =
-        a == Atributo.inteligencia &&
-            arma != null &&
-            arma.magica &&
-            !arma.tipo.magia &&
-            arma.classe == classe
-        ? Atributo.forca
+    final deQuem = arma != null && arma.classe == classe && daODano(a)
+        ? (arma.tipo.magia ? Atributo.inteligencia : Atributo.forca)
         : a;
     return classe?.bonus[deQuem] ?? 0;
   }
@@ -95,20 +90,36 @@ class Ficha {
   /// Quanto vale cada ponto da pessoa, em porcento.
   int _peso(Atributo a) => classe?.peso[a] ?? 100;
 
-  /// O que os golpes causam, conforme a arma.
-  TipoDeDano get causa => equipamento?.arma.causa ?? TipoDeDano.fisico;
+  /// O que os golpes causam. A arma inicial segue o atributo que ela usa.
+  TipoDeDano get causa => atributoDoDano == Atributo.inteligencia
+      ? TipoDeDano.magico
+      : TipoDeDano.fisico;
 
-  /// De onde sai a força dos golpes.
-  Atributo get atributoDoDano =>
-      equipamento?.arma.atributoDoDano ?? Atributo.forca;
+  /// Se a arma aceita o atributo [a] como fonte do dano.
+  ///
+  /// A inicial aceita a força e a inteligência, para ninguém começar atrás por
+  /// escolher um caminho. As outras, só a delas.
+  bool daODano(Atributo a) => (equipamento?.arma.inicial ?? false)
+      ? a == Atributo.forca || a == Atributo.inteligencia
+      : a == (equipamento?.arma.atributoDoDano ?? Atributo.forca);
+
+  /// De onde sai a força dos golpes. Com a arma inicial, do que estiver mais
+  /// alto. No empate, do que a classe costuma usar.
+  Atributo get atributoDoDano {
+    final daArma = equipamento?.arma.atributoDoDano ?? Atributo.forca;
+    final outro = daArma == Atributo.forca
+        ? Atributo.inteligencia
+        : Atributo.forca;
+    return daODano(outro) && _valor(outro) > _valor(daArma) ? outro : daArma;
+  }
 
   /// Quanto muda o dano contra um monstro que resiste ao que a arma causa, ou
   /// que resiste ao outro tipo e por isso é fraco a ela, em porcento.
   static const resistido = -30, vantagem = 15;
 
-  /// O mesmo contra o boss da semana. Pesa menos, porque ali não há outra porta
-  /// para escolher, e pesa igual para os dois lados.
-  static const resistidoNoBoss = -5, vantagemNoBoss = 10;
+  /// O mesmo contra o boss da semana. Ali não há outra porta para escolher, e
+  /// por isso só existe a vantagem, e ela é pequena.
+  static const vantagemNoBoss = 5;
 
   /// Quanto muda o dano contra o [monstro], em porcento.
   int contra(Monstro monstro) => switch (monstro.resiste) {
@@ -117,14 +128,14 @@ class Ficha {
   };
 
   /// Quanto muda o dano contra o [boss], em porcento.
-  int contraBoss(Boss boss) =>
-      boss.resiste == causa ? resistidoNoBoss : vantagemNoBoss;
+  int contraBoss(Boss boss) => boss.fraqueza == causa ? vantagemNoBoss : 0;
 
   /// De cada golpe comum.
-  int get dano =>
-      (_valor(atributoDoDano) *
-              (100 + (equipamento?.arma.danoPara(classe) ?? 0)) /
-              100)
+  int get dano => danoDe(atributoDoDano);
+
+  /// Quanto cada golpe tiraria, se o dano saísse de [a].
+  int danoDe(Atributo a) =>
+      (_valor(a) * (100 + (equipamento?.arma.danoPara(classe) ?? 0)) / 100)
           .round();
 
   int get vida => (10 * _valor(Atributo.estamina)).round();

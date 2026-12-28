@@ -166,7 +166,8 @@ Decisão do autor em 28/12/2026, por voz: a inteligência vira dano mágico, e o
 
 - **Armas mágicas:** todo cajado e toda arma de fogo, gelo, raio ou dreno. As outras causam dano físico: sem condição, com veneno, com sangramento e as do Carcereiro, menos a Lanterna da Cela, que é um cajado.
 - **De onde sai o dano:** o físico, da força. O mágico, sempre da inteligência, em qualquer tipo de arma (decisão do autor em 28/12/2026). "Uma espada mágica não pode ser adaptativa": a ideia é haver samurais e guerreiros mágicos, "onde não focam em força". A arma mágica também pede só inteligência para ser usada.
-- **O bônus de classe acompanha a arma:** com uma arma mágica da própria classe, a inteligência leva o bônus que a força teria. Sem isso, o guerreiro e o bárbaro mágicos bateriam um terço mais fraco. Com uma de outra classe, vale o bônus de inteligência mesmo.
+- **A arma inicial aceita os dois** (pedido do autor em 28/12/2026): "a partir dali, a pessoa tem o direito de escolher o caminho que ela vai seguir sem perder nada no início". Antes, quem ia para a magia começava com um cajado emprestado, e uma em cada quatro lutas do primeiro mês só acabava na "Última força!". Ela usa o maior entre força e inteligência, sem somar os dois, e o golpe é físico ou mágico conforme o atributo. Somados, ela bateria mais que as armas da loja. A conta é sugestão do Claude.
+- **O bônus de classe acompanha a arma:** com uma arma da própria classe, o atributo que dá o dano leva o bônus que ela tem com as suas armas. No guerreiro com uma espada mágica, a inteligência leva o da força. Sem isso, o guerreiro e o bárbaro mágicos bateriam um terço mais fraco. Com uma de outra classe, vale o bônus de inteligência mesmo.
 - O elmo dá força, então quem luta com magia usa um chapéu de feiticeiro, que dá inteligência e serve a qualquer classe. Dá para esconder o chapéu.
 - **Sorte:** a chance de crítico começa em 15% para todos, e a sorte soma até 60%. Os primeiros pontos rendem quase como os de força, e cada um rende menos que o anterior.
 - A sorte vem da calça, de "Dormir bem" e dos pontos livres. Nenhum afazer nem trabalho dá sorte.
@@ -187,15 +188,15 @@ Decisão do autor em 28/12/2026, por voz: a inteligência vira dano mágico, e o
 
 **Fraqueza dos bosses da semana** (aprovada pelo autor em 28/12/2026). Os tipos e os números são sugestão do Claude:
 
-| Boss | Fraco a | Resiste a |
-|---|---|---|
-| O Urso Ancestral | Dano mágico | Dano físico |
-| A Hidra Negra | Dano físico | Dano mágico |
-| O Dragão das Cinzas | Dano mágico | Dano físico |
-| O Ceifador | Dano físico | Dano mágico |
+| Boss | Fraco a |
+|---|---|
+| O Urso Ancestral | Dano mágico |
+| A Hidra Negra | Dano físico |
+| O Dragão das Cinzas | Dano mágico |
+| O Ceifador | Dano físico |
 
-- A arma do tipo certo tira 10% mais, e a do errado, 5% menos. É pouco de propósito: cada 5% muda uns 15 pontos na chance de vencer, e quem só tem um tipo de arma não pode ficar sem saída.
-- A tela do boss diz a fraqueza desde a semana de espera, e já compara com a arma que o herói está usando. Na luta, o escudo ou o alvo fica ao lado da barra de vida.
+- A arma do tipo certo tira 5% mais, e a outra não perde nada. Até 28/12/2026 eram 10% a mais e 5% a menos, e o autor achou muito: quer "incentivar a diversidade de build", e perder para um boss que resiste à sua magia, depois de cumprir quase toda a rotina, "é frustrante".
+- A tela do boss diz a fraqueza desde a semana de espera e, se a arma do herói tem a vantagem, mostra quanto. Na luta, o alvo fica ao lado da barra de vida.
 
 ### Formulário inicial
 
@@ -447,7 +448,7 @@ O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria p
 | O que aconteceu | Força do próximo boss |
 |---|---|
 | Primeiro boss | A de um herói que fez a semana inteira, sem faltas |
-| Vitória | Sobe 1,2 semana inteira de XP |
+| Vitória | Sobe 0,9 semana inteira de XP |
 | Derrota | A mesma |
 | Terceira derrota seguida em diante | Desce uma semana inteira de XP |
 
@@ -465,7 +466,16 @@ Cada boss luta do seu jeito. Os números são em relação a 18 bases de vida e 
 - O veneno para de crescer em oito doses, e não existe "Última força!".
 - Uma luta tem uns dez ataques do herói e dura de 25 a 50 segundos.
 
-Refeito em 27/12/2026, com os requisitos, metade dos pontos livre e as moedas da expedição, que antes ficavam de fora e deixavam o boss fácil demais com o tempo. Em dois anos simulados, quem gasta as tochas e cumpre toda a rotina vence perto de 85% das vezes, quem cumpre 70%, perto de 60%, e quem cumpre metade, perto da metade. Quase sem expedições, cai uns 5 a 8 pontos. Fica assim do começo ao fim, em toda classe, e a diferença entre os bosses é de menos de 5 pontos. `test/boss_test.dart` confere isso e as regras de quando ele vem.
+**Quem cumpre a rotina quase nunca perde** (28/12/2026). O autor achou frustrante perder com "70, 80, 100%" da rotina feita. O que decidia isso não era a fraqueza, e sim o quanto o boss cresce a cada vitória: com 1,2 semana inteira, nem a rotina toda bastava para acompanhá-lo. Com 0,9, basta. O número é sugestão do Claude, falta o autor confirmar. Em um ano simulado, com 176 heróis de todas as classes, de força e de magia:
+
+| Rotina cumprida | Vencia antes | Com a arma errada, antes | Vence agora | Com a outra arma, agora |
+|---|---:|---:|---:|---:|
+| 50% | 52% | 43% | 63% | 61% |
+| 70% | 64% | 53% | 77% | 74% |
+| 80% | 69% | 60% | 86% | 85% |
+| 100% | 83% | 75% | 95% | 95% |
+
+Força e magia ficam, em média, a menos de 6 pontos uma da outra. `test/boss_test.dart` confere isso e as regras de quando ele vem. Os números de vitórias em outras partes deste documento são de antes desse ajuste.
 
 Milestones e eventos ficam para depois.
 
@@ -720,7 +730,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 - Os números dos requisitos, a metade para a própria classe, a vantagem da classe com as armas dela, o que muda entre roupa pesada e leve e a força nova dos monstros e dos bosses (27/12/2026): são sugestão do Claude, falta o autor jogar e confirmar.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
-- O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
+- O nível próprio do boss, que sobe 0,9 semana a cada vitória, e a vantagem de 5% da fraqueza: são sugestão do Claude, falta o autor jogar e confirmar.
 - As tochas, a profundidade, os prêmios da expedição e os números dos dois chefes: são sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso, mesmo com a cópia. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.

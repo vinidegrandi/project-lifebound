@@ -212,7 +212,10 @@ class _PainelLojaState extends State<PainelLoja> {
                 item,
                 poder: _poder(item),
                 classe: classe,
-                arma: _prova.arma,
+                causa: Ficha.de(
+                  widget.progresso,
+                  widget.avatar.vestindo(_prova),
+                ).causa,
                 progresso: widget.progresso,
               ),
               if (_vaga == Vaga.cabeca && !widget.avatar.cobreCabeca)
@@ -582,18 +585,22 @@ String _pede(Item item, Classe classe) {
 }
 
 /// O atributo que a peça sempre fortalece, e o que ele faz na luta.
-(String, String) _paraQue(Peca peca, Arma arma) => switch (peca.atributo) {
-  Atributo.forca when arma.magica => ('Força', 'não muda arma mágica'),
-  Atributo.forca => ('Força', 'aumenta o dano'),
-  Atributo.destreza => ('Destreza', 'ataca mais vezes'),
-  Atributo.inteligencia when arma.magica => (
-    'Inteligência',
-    'aumenta o dano mágico',
-  ),
-  Atributo.inteligencia => ('Inteligência', 'só muda arma mágica'),
-  Atributo.sorte => ('Sorte', 'mais golpes críticos'),
-  Atributo.estamina => ('Vida', 'aguenta mais golpes'),
-};
+(String, String) _paraQue(Peca peca, TipoDeDano causa) =>
+    switch (peca.atributo) {
+      Atributo.forca when causa == TipoDeDano.magico => (
+        'Força',
+        'não muda o dano mágico',
+      ),
+      Atributo.forca => ('Força', 'aumenta o dano'),
+      Atributo.destreza => ('Destreza', 'ataca mais vezes'),
+      Atributo.inteligencia when causa == TipoDeDano.magico => (
+        'Inteligência',
+        'aumenta o dano mágico',
+      ),
+      Atributo.inteligencia => ('Inteligência', 'só muda o dano mágico'),
+      Atributo.sorte => ('Sorte', 'mais golpes críticos'),
+      Atributo.estamina => ('Vida', 'aguenta mais golpes'),
+    };
 
 /// O item que está sendo provado: nome, raridade, poder, o que ele faz e o que
 /// pede.
@@ -602,7 +609,7 @@ class _Descricao extends StatelessWidget {
     this.item, {
     required this.poder,
     required this.classe,
-    required this.arma,
+    required this.causa,
     required this.progresso,
   });
 
@@ -610,8 +617,8 @@ class _Descricao extends StatelessWidget {
   final String poder;
   final Classe classe;
 
-  /// A que está na mão do herói.
-  final Arma arma;
+  /// O tipo do dano com a arma que está na mão do herói.
+  final TipoDeDano causa;
   final Progresso progresso;
 
   @override
@@ -624,9 +631,9 @@ class _Descricao extends StatelessWidget {
         condicao.descricao,
       ),
       final Peca p => (
-        _paraQue(p, arma).$1,
+        _paraQue(p, causa).$1,
         Cores.de(p.atributo),
-        _paraQue(p, arma).$2,
+        _paraQue(p, causa).$2,
       ),
       _ => null,
     };
@@ -644,7 +651,8 @@ class _Descricao extends StatelessWidget {
                 style: TextStyle(color: Cores.daRaridade(item.raridade)),
               ),
               TextSpan(text: '   $poder'),
-              if (item case Arma(magica: true))
+              // A inicial aceita os dois lados, e diz isso embaixo.
+              if (item case Arma(magica: true, inicial: false))
                 const TextSpan(
                   text: '   Mágica',
                   style: TextStyle(color: Cores.inteligencia),
@@ -668,6 +676,8 @@ class _Descricao extends StatelessWidget {
             ),
             style: Letras.texto,
           ),
+        if (item case Arma(inicial: true))
+          Text('Usa a maior: força ou inteligência', style: Letras.texto),
         if (pedido > 0)
           Text.rich(
             TextSpan(

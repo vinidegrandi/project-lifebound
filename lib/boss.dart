@@ -21,7 +21,7 @@ enum Boss {
     'O Urso Ancestral',
     golpe: 'Queda do Gigante',
     dica: 'Bate devagar, mas cai com todo o peso.',
-    resiste: TipoDeDano.fisico,
+    fraqueza: TipoDeDano.magico,
     vida: 340,
     ataque: 68,
     velocidade: 80,
@@ -30,7 +30,7 @@ enum Boss {
     'A Hidra Negra',
     golpe: 'Três Presas',
     dica: 'Morde fraco, mas não para nunca.',
-    resiste: TipoDeDano.magico,
+    fraqueza: TipoDeDano.fisico,
     vida: 335,
     ataque: 48,
     velocidade: 110,
@@ -40,7 +40,7 @@ enum Boss {
     'O Dragão das Cinzas',
     golpe: 'Sopro de Cinzas',
     dica: 'O fogo dele fica mais forte a cada vez.',
-    resiste: TipoDeDano.fisico,
+    fraqueza: TipoDeDano.magico,
     vida: 350,
     ataque: 72,
     velocidade: 72,
@@ -52,7 +52,7 @@ enum Boss {
     'O Ceifador',
     golpe: 'Última Badalada',
     dica: 'Tem muita vida e cansa você aos poucos.',
-    resiste: TipoDeDano.magico,
+    fraqueza: TipoDeDano.fisico,
     vida: 410,
     ataque: 53,
     velocidade: 80,
@@ -62,7 +62,7 @@ enum Boss {
     this.nome, {
     required this.golpe,
     required this.dica,
-    required this.resiste,
+    required this.fraqueza,
     required this.vida,
     required this.ataque,
     required this.velocidade,
@@ -84,9 +84,9 @@ enum Boss {
   /// Como ele luta, para a pessoa se preparar durante a semana.
   final String dica;
 
-  /// O tipo de dano que tira menos dele. O outro tira mais. A tela dele avisa
-  /// antes, para a pessoa escolher a arma.
-  final TipoDeDano resiste;
+  /// O tipo de dano que tira um pouco mais dele. O outro não perde nada, para
+  /// nenhum jeito de jogar ser punido pelo boss do mês. A tela dele avisa antes.
+  final TipoDeDano fraqueza;
 
   /// Em relação a um monstro comum do mesmo nível, em porcento.
   final int vida, ataque, velocidade;
@@ -373,9 +373,13 @@ int xpDaSemana(Rotina rotina) => rotina.xpDaSemana;
 /// acumulado.
 ///
 /// O primeiro equivale ao herói depois de uma semana sem nenhuma falta. Cada
-/// vitória traz outro com 1,2 semana a mais. Quem perde encontra o mesmo, e a
-/// partir da terceira derrota seguida ele volta mais fraco. Assim, o que a
-/// pessoa faz na semana decide a luta em qualquer nível.
+/// vitória traz outro com 0,9 semana a mais. É esse passo que decide quanto se
+/// vence: quem faz mais que ele por semana deixa o boss para trás, e quem faz
+/// menos perde até alcançá-lo. Com 1,2, nem a rotina toda bastava.
+///
+/// Quem perde encontra o mesmo, e a partir da terceira derrota seguida ele volta
+/// mais fraco. Assim, o que a pessoa faz na semana decide a luta em qualquer
+/// nível.
 ///
 /// Na versão de teste, ele acompanha o nível escolhido.
 int forcaDoBoss(Salvo salvo, Visita visita) {
@@ -392,7 +396,7 @@ int forcaDoBoss(Salvo salvo, Visita visita) {
             .fold(0, (soma, r) => soma + r.atividade.xp);
   }
   final ultimo = duelos.last;
-  if (ultimo.venceu) return ultimo.forca + semana * 6 ~/ 5;
+  if (ultimo.venceu) return ultimo.forca + semana * 9 ~/ 10;
   final derrotas = duelos.reversed.takeWhile((d) => !d.venceu).length;
   return derrotas < 3 ? ultimo.forca : max(0, ultimo.forca - semana);
 }
