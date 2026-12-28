@@ -1,4 +1,4 @@
-"""O Carcereiro, o chefe do meio da masmorra: capuz de couro, máscara de grade e
+"""O Carcereiro, o chefe da última sala da masmorra: capuz de couro, máscara de grade e
 uma chave do tamanho de um machado. É maior que os outros monstros, mas a folha
 tem os mesmos 23 quadros deles.
 """

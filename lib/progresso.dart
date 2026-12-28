@@ -231,8 +231,9 @@ class Progresso {
   bool tem(Item item) =>
       teste || item.inicial || compras.any((c) => c.item == item.id);
 
-  /// Cada guardião da expedição vencido deixa uma, e elas se trocam pelas armas
-  /// do Carcereiro.
+  /// Cada vez que o Carcereiro cai, na última sala da expedição, deixa uma, e
+  /// elas se trocam pelas armas dele. As expedições vencidas quando a última sala
+  /// tinha outros guardiões também contam.
   int get chaves =>
       jornadas.where((j) => j.fim == Fim.venceu).length -
       Arma.chaves *

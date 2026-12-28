@@ -239,7 +239,7 @@ class Luta {
     Vantagens vantagens = const Vantagens(),
     int contra = 0,
     bool? temVirada,
-    ({int cada, double forca})? pesado,
+    ({String nome, int cada, double forca})? pesado,
   }) {
     final noBoss = boss != null;
     final podeVirar = temVirada ?? !noBoss;

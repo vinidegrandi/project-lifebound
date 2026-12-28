@@ -821,6 +821,39 @@ void main() {
     ]);
   });
 
+  test('os pontos postos na inteligência antes da sorte voltam', () async {
+    String salvo(String pontos) =>
+        '{"registros":[${[for (var i = 10; i < 30; i++) '{"atividade":"academia","quando":"2026-12-${i}T07:00:00.000"}'].join(',')}],"diasPulados":0,"pontos":{$pontos}}';
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'lifebound.v1': salvo('"forca":3,"inteligencia":7,"estamina":2'),
+        });
+    final lido = await Salvo.carregar();
+    final p = lido.progresso;
+    expect(lido.devolvidos, 7);
+    expect(p.distribuidos[Atributo.inteligencia], 0);
+    expect(p.distribuidos[Atributo.forca], 3);
+    expect(p.distribuidos[Atributo.estamina], 2);
+    // Nenhum ponto se perde, e dá para pôr de volta no mesmo lugar.
+    final total = p.pontosLivres;
+    expect(total, greaterThanOrEqualTo(7));
+    final deNovo = p.comPontos({Atributo.inteligencia: 4});
+    expect(deNovo.pontosLivres, total - 4);
+    await lido.com(progresso: deNovo).salvar();
+    // Depois de salvo, não volta nem avisa outra vez.
+    final depois = await Salvo.carregar();
+    expect(depois.devolvidos, 0);
+    expect(depois.progresso.distribuidos[Atributo.inteligencia], 4);
+    expect(depois.progresso.pontosLivres, total - 4);
+
+    // Quem não tinha nada lá não recebe aviso.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'lifebound.v1': salvo('"forca":3'),
+        });
+    expect((await Salvo.carregar()).devolvidos, 0);
+  });
+
   test('o progresso da primeira versão continua valendo', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
