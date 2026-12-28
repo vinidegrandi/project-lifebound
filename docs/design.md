@@ -354,6 +354,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 - **Depois dele, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
 - **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 15, para sobrar escolha até a última sala.
 - **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
+- **Chaves:** cada guardião vencido deixa uma, e 20 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
 - **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
 - **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
@@ -389,7 +390,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Uma tentativa por visita.** O resultado fica salvo quando a luta começa: fechar o jogo no meio não dá outra.
 - **Pontos parados:** se ainda há pontos para distribuir, a tela do boss avisa antes da luta, e o botão em ouro passa a ser "Distribuir". Dá para enfrentar assim mesmo (sugestão do Claude, aceita pelo autor em 27/12/2026).
 - **Quem perde** não perde nada do que ganhou e encontra o mesmo boss na folga seguinte, mesmo que o mês já tenha virado: é a revanche.
-- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. O boss não rende XP.
+- **Quem vence** ganha 50 moedas e, na primeira vez, um troféu para a sala de troféus. Cada uma das quatro primeiras vitórias contra ele também dá uma peça da sua armadura: ver "Itens exclusivos". O boss não rende XP.
 - **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
 - No refúgio, o rosto do boss aparece no alto, à direita, só enquanto ele está esperando (pedido do autor em 27/12/2026). Antes de ele chegar e depois da luta, ele fica no menu, com os dias que faltam.
 
@@ -503,6 +504,36 @@ Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é 
 - **Pontos livres:** pôr tudo em destreza é a melhor escolha, ou quase, em toda classe, mas só uns 5% acima de dividir entre os que a classe usa (no rogue, uns 10%). A pior é inteligência em quem não é feiticeiro.
 - **Moedas:** a arma rende bem mais que a roupa pelo mesmo preço, então vale comprar a arma primeiro.
 
+### Itens exclusivos
+
+Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de meio ano, a loja acaba, e faltava um motivo para lutar. São as "relíquias", que não se compram com moedas. Os nomes, os desenhos, os números e o jeito de ganhar são sugestão do Claude.
+
+**Armas do Carcereiro.** Cada guardião da expedição vencido deixa uma chave, também os de antes. Na loja, 20 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
+
+- A condição delas é a **Corrente**: cada golpe do herói tira 10% da força dos golpes do monstro, até 50%. O especial prende de uma vez.
+
+| Classe | Arma | Especial |
+|---|---|---|
+| Guerreiro | Chave-Mestra | Trancafiar |
+| Rogue | Gazua | Arrombamento |
+| Feiticeiro | Lanterna da Cela | Luz da Masmorra |
+| Bárbaro | Bola de Ferro | Pena Perpétua |
+| Arqueiro | Arco dos Grilhões | Mil Elos |
+| Samurai | Rompe-Grades | Grande Fuga |
+
+**Armaduras dos bosses.** Cada vitória contra um boss dá uma peça da armadura dele, nesta ordem: botas, calça, cabeça e torso. As vitórias antigas também contam. Elas são lendárias, servem para qualquer classe e pedem metade da força, como as da própria classe. Com as quatro peças do mesmo boss, o herói luta um pouco como ele:
+
+| Armadura | Peso | Efeito com as quatro peças |
+|---|---|---|
+| Urso Ancestral | Pesada | Hibernação: uma vez por luta, abaixo de 30% da vida, recupera 35% |
+| Hidra Negra | Média | Três Cabeças: a cada três ataques, uma mordida que vale um golpe comum |
+| Dragão das Cinzas | Pesada | Cinzas Vivas: cada ataque sai 4% mais forte que o anterior, até 32% |
+| Ceifador | Leve | Badalada Final: derruba na hora quem tem até 30% da vida. Nas lutas comuns, espera o especial |
+
+- Na loja, as relíquias têm uma seção própria, logo depois da classe do herói. A tela do boss diz qual peça vem se a pessoa vencer, e a da vitória tem o botão "Vestir".
+- **Força:** com a mesma arma, uma armadura de boss deixa o herói até 16% mais forte que o conjunto lendário da classe. As armas ficam perto das lendárias. `test/reliquias_test.dart` confere isso.
+- **Em um ano simulado,** com 70% da rotina, a primeira arma do Carcereiro vem perto da semana 33, porque pede tantos pontos quanto uma lendária, e as armaduras se completam em uns oito meses. O boss passa a ser vencido até 9 pontos a mais: antes, de 57 a 68% das vezes, conforme o trimestre, e agora, de 58 a 72%. As semanas sem novidade caem de 56% para 39% no segundo trimestre e de 70% para 61% no terceiro. No quarto, quase nada muda: faltam mais bosses.
+
 ### Golpes e golpes especiais
 
 Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atual: lutas com golpes animados em todas as classes e um golpe especial para cada arma.
@@ -604,6 +635,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
+- Os itens exclusivos, com as chaves, os nomes, os efeitos e os números: são sugestão do Claude, falta o autor jogar e confirmar.
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
