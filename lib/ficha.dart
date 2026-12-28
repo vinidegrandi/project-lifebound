@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'atividades.dart';
 import 'avatar.dart';
+import 'boss.dart' show Boss;
 import 'equipamento.dart';
 import 'progresso.dart';
 
@@ -67,10 +68,28 @@ class Ficha {
     final ganhos =
         (pontos[a] ?? Progresso.valorInicial) - Progresso.valorInicial;
     return (_base + ganhos * _peso(a) / 100) *
-        (100 + (classe?.bonus[a] ?? 0)) /
+        (100 + bonusDaClasse(a)) /
         100 *
         (100 + (equipamento?.bonus(a) ?? 0)) /
         100;
+  }
+
+  /// O que a classe soma ao atributo [a], em porcento.
+  ///
+  /// Com uma arma mágica da própria classe, a inteligência leva o bônus que a
+  /// força teria: o guerreiro bate tão bem com uma espada mágica quanto com uma
+  /// comum, e só muda de onde vêm os pontos.
+  int bonusDaClasse(Atributo a) {
+    final arma = equipamento?.arma;
+    final deQuem =
+        a == Atributo.inteligencia &&
+            arma != null &&
+            arma.magica &&
+            !arma.tipo.magia &&
+            arma.classe == classe
+        ? Atributo.forca
+        : a;
+    return classe?.bonus[deQuem] ?? 0;
   }
 
   /// Quanto vale cada ponto da pessoa, em porcento.
@@ -79,22 +98,27 @@ class Ficha {
   /// O que os golpes causam, conforme a arma.
   TipoDeDano get causa => equipamento?.arma.causa ?? TipoDeDano.fisico;
 
-  /// De onde sai a força dos golpes: entre os que servem para a arma, o atributo
-  /// mais forte do herói.
+  /// De onde sai a força dos golpes.
   Atributo get atributoDoDano =>
-      (equipamento?.arma.atributosDoDano ?? const [Atributo.forca]).reduce(
-        (a, b) => _valor(b) > _valor(a) ? b : a,
-      );
+      equipamento?.arma.atributoDoDano ?? Atributo.forca;
 
   /// Quanto muda o dano contra um monstro que resiste ao que a arma causa, ou
   /// que resiste ao outro tipo e por isso é fraco a ela, em porcento.
   static const resistido = -30, vantagem = 15;
+
+  /// O mesmo contra o boss da semana. Pesa menos, porque ali não há outra porta
+  /// para escolher, e pesa igual para os dois lados.
+  static const resistidoNoBoss = -5, vantagemNoBoss = 10;
 
   /// Quanto muda o dano contra o [monstro], em porcento.
   int contra(Monstro monstro) => switch (monstro.resiste) {
     null => 0,
     final r => r == causa ? resistido : vantagem,
   };
+
+  /// Quanto muda o dano contra o [boss], em porcento.
+  int contraBoss(Boss boss) =>
+      boss.resiste == causa ? resistidoNoBoss : vantagemNoBoss;
 
   /// De cada golpe comum.
   int get dano =>

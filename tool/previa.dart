@@ -142,7 +142,7 @@ Progresso _distribuido(Progresso p) {
   final arma = Equipamento.inicial(Classe.values.byName(_classe)).arma;
   final parte = p.pontosLivres ~/ 4;
   return p.comPontos({
-    arma.atributosDoDano.first: p.pontosLivres - 3 * parte,
+    arma.atributoDoDano: p.pontosLivres - 3 * parte,
     Atributo.destreza: parte,
     Atributo.estamina: parte,
     Atributo.sorte: parte,

@@ -846,6 +846,31 @@ void main() {
     expect(depois.progresso.distribuidos[Atributo.inteligencia], 4);
     expect(depois.progresso.pontosLivres, total - 4);
 
+    // Quem tem uma arma mágica também recebe de volta os da força, que ela não
+    // usa mais, e o que pagou por ela. O cajado já era de inteligência.
+    for (final (arma, volta) in [
+      (Arma.espadaFlamejante, 10),
+      (Arma.cimitarra, 7),
+      (Arma.cajadoDeFogo, 7),
+    ]) {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'lifebound.v1': salvo('"forca":3,"inteligencia":7,"estamina":2')
+                .replaceFirst(
+                  '"pontos"',
+                  '"compras":[{"item":"${arma.id}","preco":60}],"pontos"',
+                ),
+          });
+      final dela = await Salvo.carregar();
+      expect(dela.devolvidos, volta, reason: arma.nome);
+      final magica = arma == Arma.espadaFlamejante;
+      expect(dela.moedasDevolvidas, magica ? 60 : 0);
+      expect(dela.progresso.tem(arma), isTrue);
+      expect(dela.progresso.moedas, p.moedas - (magica ? 0 : 60));
+      expect(dela.progresso.distribuidos[Atributo.forca], 10 - volta);
+      expect(dela.progresso.distribuidos[Atributo.estamina], 2);
+    }
+
     // Quem não tinha nada lá não recebe aviso.
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.withData({
@@ -1953,8 +1978,8 @@ void main() {
       ),
     );
     final por = find.bySemanticsLabel('Pôr ponto em Inteligência');
-    expect(find.textContaining('Dano mágico 34'), findsOneWidget);
-    expect(find.textContaining('Não muda o cajado'), findsOneWidget);
+    expect(find.textContaining('Dano Mágico 34'), findsOneWidget);
+    expect(find.text('Dano Físico'), findsOneWidget);
     for (var i = 0; i < 7; i++) {
       await tester.tap(por);
       await tester.pump();
@@ -1962,7 +1987,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
     await tester.pump();
     // 21 de base, mais os 6 pontos, com 30% da classe e 25% do cajado.
-    expect(find.textContaining('Dano mágico 44'), findsOneWidget);
+    expect(find.textContaining('Dano Mágico 44'), findsOneWidget);
     expect(find.text('3 pontos livres'), findsOneWidget);
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));

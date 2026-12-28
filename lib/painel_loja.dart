@@ -290,7 +290,7 @@ class _PainelLojaState extends State<PainelLoja> {
     }
     final semPontos = widget.progresso.faltaPara(item, widget.avatar.classe);
     if (semPontos > 0) {
-      final atributo = widget.progresso.maisPertoDe(item, widget.avatar.classe);
+      final atributo = item.requisitoPara(widget.avatar.classe).atributo;
       return Botao(
         rotulo:
             '${semPontos == 1 ? 'Falta' : 'Faltam'} $semPontos '
@@ -577,15 +577,13 @@ class _Vitrine extends StatelessWidget {
 
 /// Vazio, se o item não pede nada.
 String _pede(Item item, Classe classe) {
-  final (:atributos, :valor) = item.requisitoPara(classe);
-  return valor == 0
-      ? ''
-      : 'pede $valor de ${atributos.map((a) => a.nome).join(' ou ')}';
+  final (:atributo, :valor) = item.requisitoPara(classe);
+  return valor == 0 ? '' : 'pede $valor de ${atributo.nome}';
 }
 
 /// O atributo que a peça sempre fortalece, e o que ele faz na luta.
 (String, String) _paraQue(Peca peca, Arma arma) => switch (peca.atributo) {
-  Atributo.forca when arma.tipo.magia => ('Força', 'não muda o cajado'),
+  Atributo.forca when arma.magica => ('Força', 'não muda arma mágica'),
   Atributo.forca => ('Força', 'aumenta o dano'),
   Atributo.destreza => ('Destreza', 'ataca mais vezes'),
   Atributo.inteligencia when arma.magica => (
@@ -632,7 +630,7 @@ class _Descricao extends StatelessWidget {
       ),
       _ => null,
     };
-    final (:atributos, valor: pedido) = item.requisitoPara(classe);
+    final (:atributo, valor: pedido) = item.requisitoPara(classe);
     final falta = progresso.faltaPara(item, classe);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -675,18 +673,14 @@ class _Descricao extends StatelessWidget {
             TextSpan(
               children: [
                 const TextSpan(text: 'Pede '),
-                for (final (i, a) in atributos.indexed) ...[
-                  if (i > 0) const TextSpan(text: ' ou '),
-                  TextSpan(
-                    text: i == 0 ? '$pedido de ${a.nome}' : a.nome,
-                    style: TextStyle(color: Cores.de(a)),
-                  ),
-                ],
+                TextSpan(
+                  text: '$pedido de ${atributo.nome}',
+                  style: TextStyle(color: Cores.de(atributo)),
+                ),
                 if (falta > 0) ...[
                   const TextSpan(text: ': você tem '),
                   TextSpan(
-                    text:
-                        '${progresso.valor(progresso.maisPertoDe(item, classe))}',
+                    text: '${progresso.valor(atributo)}',
                     style: const TextStyle(color: Cores.perigo),
                   ),
                   if (progresso.pontosLivres > 0)

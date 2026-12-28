@@ -197,11 +197,11 @@ class Luta {
         (vida: boss.vida, dano: boss.dano, velocidade: boss.boss.velocidade),
         sorte ?? Random(),
         boss: boss.boss,
+        contra: ficha.contraBoss(boss.boss),
       );
 
   /// Uma luta da expedição, contra um [monstro] com [forca] porcento da força
-  /// comum. O herói entra com a [vida] que tem, e aqui também pode perder. Só
-  /// aqui valem as resistências, porque só aqui a pessoa escolhe com quem luta.
+  /// comum. O herói entra com a [vida] que tem, e aqui também pode perder.
   factory Luta.daExpedicao(
     Ficha ficha,
     Monstro monstro, {

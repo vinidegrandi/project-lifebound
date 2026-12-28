@@ -206,17 +206,11 @@ class Progresso {
   /// Se o herói da [classe] tem o que o [item] pede.
   bool podeUsar(Item item, Classe classe) => faltaPara(item, classe) == 0;
 
-  /// Quantos pontos faltam em [maisPertoDe] para usar o [item].
-  int faltaPara(Item item, Classe classe) => max(
-    0,
-    item.requisitoPara(classe).valor - valor(maisPertoDe(item, classe)),
-  );
-
-  /// Dos atributos que servem para o [item], aquele em que a pessoa tem mais.
-  Atributo maisPertoDe(Item item, Classe classe) => item
-      .requisitoPara(classe)
-      .atributos
-      .reduce((a, b) => valor(b) > valor(a) ? b : a);
+  /// Quantos pontos faltam para usar o [item].
+  int faltaPara(Item item, Classe classe) {
+    final (:atributo, valor: pedido) = item.requisitoPara(classe);
+    return max(0, pedido - valor(atributo));
+  }
 
   /// Moedas de todos os registros, também os de antes de a loja existir, dos
   /// bosses vencidos e das expedições, menos o que já foi gasto.
@@ -369,6 +363,7 @@ class Salvo {
     this.avatar,
     this.recuperado = false,
     this.devolvidos = 0,
+    this.moedasDevolvidas = 0,
     this.bossDeTeste,
     this.refugios = const {},
     this.refugiosDeAntes = 1,
@@ -400,9 +395,15 @@ class Salvo {
   /// serve para avisar a pessoa e não é gravado.
   final bool recuperado;
 
-  /// Os pontos que a pessoa tinha posto na inteligência quando ela dava golpe
-  /// crítico, e que voltaram a ser livres. Só serve para avisar, e não é gravado.
+  /// Os pontos que a pessoa tinha posto na inteligência, quando ela dava golpe
+  /// crítico, e que voltaram a ser livres. Os da força também voltam para quem
+  /// tem uma arma mágica, que antes a usava. Só serve para avisar, e não é
+  /// gravado.
   final int devolvidos;
+
+  /// O que a pessoa tinha pagado pelas armas que eram de força e viraram
+  /// mágicas. Só serve para avisar, e não é gravado.
+  final int moedasDevolvidas;
 
   /// Só na versão de teste: o boss que espera o herói. Nulo é o de sempre.
   final Boss? bossDeTeste;
@@ -645,6 +646,12 @@ class Salvo {
     throw const ProgressoDanificado();
   }
 
+  /// As armas que eram de força e passaram a usar a inteligência.
+  static final _magicas = {
+    for (final a in Arma.values)
+      if (a.magica && !a.tipo.magia) a.id,
+  };
+
   static Salvo _ler(String texto, {bool recuperado = false}) {
     final json = jsonDecode(texto) as Map<String, dynamic>;
     // 'pontos', 'nome', 'som', 'rapido', 'rotina', 'troca', 'avatar',
@@ -652,15 +659,29 @@ class Salvo {
     // existem no que as primeiras versões salvaram, nem 'tarefa' e 'atributo'
     // nos registros delas. A destreza veio depois dos outros atributos e pode
     // faltar em 'pontos'. A sorte também, e a falta dela diz que a inteligência
-    // ainda era o golpe crítico: o que a pessoa pôs lá volta a ser livre.
+    // ainda era o golpe crítico: o que a pessoa pôs lá volta a ser livre. O que
+    // pôs na força também, se ela tem uma arma que agora usa a inteligência.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final bosses = Boss.values.asNameMap();
     final refugios = Refugio.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
-    final devolvidos = pontos.containsKey(Atributo.sorte.name)
-        ? 0
-        : pontos[Atributo.inteligencia.name] as int? ?? 0;
+    final deAntes = !pontos.containsKey(Atributo.sorte.name);
+    // As armas de força que viraram mágicas continuam com a pessoa, mas o que ela
+    // pagou volta, para poder comprar outra que use a força.
+    final reembolsos = {
+      if (deAntes)
+        for (final c in json['compras'] as List? ?? const [])
+          if (_magicas.contains(c['item'])) c['item']: c['preco'] as int,
+    };
+    final devolve = {
+      if (deAntes) Atributo.inteligencia,
+      if (reembolsos.isNotEmpty) Atributo.forca,
+    };
+    final devolvidos = devolve.fold(
+      0,
+      (soma, a) => soma + (pontos[a.name] as int? ?? 0),
+    );
     final progresso = Progresso(
       [
         for (final r in json['registros'] as List)
@@ -675,13 +696,14 @@ class Salvo {
       ],
       distribuidos: {
         for (final a in Atributo.values)
-          a: a == Atributo.inteligencia && devolvidos > 0
-              ? 0
-              : pontos[a.name] as int? ?? 0,
+          a: devolve.contains(a) ? 0 : pontos[a.name] as int? ?? 0,
       },
       compras: [
         for (final c in json['compras'] as List? ?? const [])
-          (item: c['item'] as String, preco: c['preco'] as int),
+          (
+            item: c['item'] as String,
+            preco: reembolsos.containsKey(c['item']) ? 0 : c['preco'] as int,
+          ),
       ],
       duelos: [
         for (final d in json['duelos'] as List? ?? const [])
@@ -711,6 +733,7 @@ class Salvo {
       },
       recuperado: recuperado,
       devolvidos: devolvidos,
+      moedasDevolvidas: reembolsos.values.fold(0, (a, b) => a + b),
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
       rotina: switch (json['rotina']) {

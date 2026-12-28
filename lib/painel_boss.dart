@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'boss.dart';
+import 'equipamento.dart' show TipoDeDano;
 import 'ficha.dart';
 import 'pecas.dart';
 import 'rotina.dart';
@@ -110,7 +111,7 @@ class PainelBoss extends StatelessWidget {
     required this.aoVoltar,
   });
 
-  static const altura = 364.0;
+  static const altura = 408.0;
 
   /// Enquanto ele não chega, não há botão embaixo.
   static const alturaDaEspera = altura - Botao.altura;
@@ -172,7 +173,9 @@ class PainelBoss extends StatelessWidget {
             : 'Chega ao fechar a semana, ou no domingo.',
         style: Letras.texto,
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 6),
+      _Resistencia(boss.boss, heroi),
+      const SizedBox(height: 6),
       _Comparacao(boss: boss, heroi: heroi),
       Expanded(
         child: _Cabe(
@@ -336,6 +339,54 @@ class _Titulo extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A que o boss resiste, ou a que é fraco, conforme a arma do herói. Aparece
+/// desde a espera, para dar tempo de escolher outra.
+class _Resistencia extends StatelessWidget {
+  const _Resistencia(this.boss, this.heroi);
+
+  final Boss boss;
+  final Ficha heroi;
+
+  @override
+  Widget build(BuildContext context) {
+    final muda = heroi.contraBoss(boss);
+    final resiste = muda < 0;
+    final cor = resiste ? Cores.perigo : Cores.bom;
+    final fraqueza = boss.resiste.outro;
+    return Row(
+      children: [
+        Icone(resiste ? Desenhos.escudo : Desenhos.alvo, cor: cor),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Fraqueza: ${fraqueza.nome}. ',
+                  style: const TextStyle(color: Cores.osso),
+                ),
+                TextSpan(
+                  text: resiste
+                      ? 'Sua arma é ${_genero(boss.resiste)} e tira '
+                            '${-muda}% menos.'
+                      : 'Sua arma tira $muda% mais.',
+                  style: TextStyle(color: cor),
+                ),
+              ],
+            ),
+            style: Letras.texto,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static String _genero(TipoDeDano t) => switch (t) {
+    TipoDeDano.fisico => 'física',
+    TipoDeDano.magico => 'mágica',
+  };
 }
 
 /// O herói e o boss lado a lado.

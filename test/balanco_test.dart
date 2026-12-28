@@ -53,7 +53,7 @@ Ficha ficha(int nivel, Rotina rotina, Classe classe, {bool gasta = true}) {
   };
   final livres = xp ~/ 35 + Progresso.pontosPorNivel * (nivel - 1);
   final usados = [
-    Equipamento.inicial(classe).arma.atributosDoDano.single,
+    Equipamento.inicial(classe).arma.atributoDoDano,
     Atributo.destreza,
     Atributo.estamina, //
   ];
@@ -82,6 +82,14 @@ Ficha ficha(int nivel, Rotina rotina, Classe classe, {bool gasta = true}) {
     }
   }
   return Ficha(pontos, nivel: nivel, classe: classe, equipamento: equipamento);
+}
+
+/// Os mesmos [pontos], com os do dano no atributo que a [arma] usa: quem escolhe
+/// uma arma mágica distribui os seus na inteligência, e não na força.
+Map<Atributo, int> para(Arma arma, Map<Atributo, int> pontos, Classe classe) {
+  final antes = Equipamento.inicial(classe).arma.atributoDoDano;
+  final agora = arma.atributoDoDano;
+  return {...pontos, agora: pontos[antes]!, antes: pontos[agora]!};
 }
 
 typedef Resumo = ({
@@ -199,7 +207,7 @@ void main() {
       // A força do boss que a arma vence metade das vezes.
       int alcance(Arma arma) {
         final armado = Ficha(
-          f.pontos,
+          para(arma, f.pontos, classe),
           nivel: 17,
           classe: classe,
           equipamento: Equipamento.inicial(classe).com(arma),
@@ -246,7 +254,7 @@ void main() {
         final f = ficha(nivel, igual, classe);
         double vitorias(Arma arma, int forca) {
           final armado = Ficha(
-            f.pontos,
+            para(arma, f.pontos, classe),
             nivel: nivel,
             classe: classe,
             equipamento: Equipamento.inicial(classe).com(arma),
@@ -291,18 +299,14 @@ void main() {
     // Em qualquer classe: quem decide é a arma.
     for (final classe in Classe.values) {
       for (final arma in Arma.values) {
-        final cajado = arma.tipo == TipoDeArma.cajado;
         final antes = com(classe, arma);
         expect(antes.causa, arma.causa);
-        // Fora os cajados, a arma mágica usa também a força.
         for (final (atributo, conta) in [
-          (Atributo.forca, !cajado),
+          (Atributo.forca, !arma.magica),
           (Atributo.inteligencia, arma.magica),
           (Atributo.destreza, false),
           (Atributo.sorte, false),
         ]) {
-          // Se as classes têm bônus diferentes, vale o atributo mais forte, e
-          // o outro pode não ganhar de quem já o tem.
           final depois = com(classe, arma, atributo);
           expect(
             depois.dano,
@@ -326,10 +330,15 @@ void main() {
           }.contains(arma.condicao);
       expect(arma.magica, magica, reason: arma.nome);
       expect(arma.causa, magica ? TipoDeDano.magico : TipoDeDano.fisico);
-      expect(arma.atributosDoDano, switch (arma) {
-        _ when !magica => [Atributo.forca],
-        _ when arma.tipo == TipoDeArma.cajado => [Atributo.inteligencia],
-        _ => [Atributo.forca, Atributo.inteligencia],
+      final dano = magica ? Atributo.inteligencia : Atributo.forca;
+      expect(arma.atributoDoDano, dano);
+      // E pede só o que ela usa, ou a destreza das armas físicas leves.
+      expect(arma.requisitoPara(arma.classe).atributo, switch (arma.tipo) {
+        _ when magica => Atributo.inteligencia,
+        TipoDeArma.adaga ||
+        TipoDeArma.arco ||
+        TipoDeArma.katana => Atributo.destreza,
+        _ => Atributo.forca,
       });
     }
     // Toda classe tem com o que bater dos dois jeitos.
@@ -339,20 +348,41 @@ void main() {
     }
   });
 
-  test('a arma mágica usa o atributo mais forte, e não a soma', () {
-    int dano(Map<Atributo, int> pontos) => Ficha(
+  test('o guerreiro mágico bate tanto quanto o comum', () {
+    int dano(Classe classe, Arma arma, Map<Atributo, int> pontos) => Ficha(
       pontos,
-      nivel: 5,
-      classe: Classe.barbaro,
-      equipamento: Equipamento.inicial(Classe.barbaro).com(Arma.furiaDoTrovao),
+      nivel: 17,
+      classe: classe,
+      equipamento: Equipamento.inicial(classe).com(arma),
     ).dano;
+    for (final arma in Arma.values) {
+      if (!arma.magica || arma.tipo.magia) continue;
+      final fisica = Arma.values.firstWhere(
+        (a) => a.classe == arma.classe && !a.magica && !a.inicial,
+      );
+      double vale(Arma a, Atributo onde) =>
+          dano(arma.classe, a, {onde: 150}) / (100 + a.danoPara(arma.classe));
+      // Só muda de onde vêm os pontos.
+      expect(
+        vale(arma, Atributo.inteligencia) / vale(fisica, Atributo.forca),
+        closeTo(1, .02),
+        reason: arma.nome,
+      );
+      // A força não ajuda a arma mágica em nada.
+      expect(
+        dano(arma.classe, arma, {Atributo.forca: 900}),
+        dano(arma.classe, arma, const {}),
+      );
+    }
+    // Com a de outra classe, vale o bônus de inteligência da pessoa.
     expect(
-      dano({Atributo.forca: 90, Atributo.inteligencia: 60}),
-      dano({Atributo.forca: 90}),
-    );
-    expect(
-      dano({Atributo.forca: 5, Atributo.inteligencia: 300}),
-      greaterThan(dano({Atributo.forca: 90})),
+      dano(Classe.barbaro, Arma.muramasa, {Atributo.inteligencia: 150}),
+      lessThan(
+        dano(Classe.barbaro, Arma.marretaVulcanica, {
+              Atributo.inteligencia: 150,
+            }) *
+            .7,
+      ),
     );
   });
 

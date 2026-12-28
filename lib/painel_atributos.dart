@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'avatar.dart';
-import 'equipamento.dart';
 import 'ficha.dart';
 import 'pecas.dart';
 import 'progresso.dart';
@@ -86,7 +85,7 @@ class _PainelAtributosState extends State<PainelAtributos> {
             ocupado: _Linha.ocupado,
             construir: (letraDoNome) => LetraIgual(
               textos: Atributo.values.map(
-                (a) => _texto(a, _efeitos(a, antes, ficha), ficha),
+                (a) => _texto(a, _efeitos(a, antes, ficha)),
               ),
               estilo: Letras.texto,
               ocupado: _Linha.ocupado,
@@ -151,12 +150,7 @@ typedef _Efeito = ({String nome, int era, int vale, String unidade});
 List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
   return [
     if (a == ficha.atributoDoDano)
-      (
-        nome: ficha.causa == TipoDeDano.magico ? 'Dano mágico' : 'Dano',
-        era: antes.dano,
-        vale: ficha.dano,
-        unidade: '',
-      ),
+      (nome: _dano(a), era: antes.dano, vale: ficha.dano, unidade: ''),
     ...switch (a) {
       Atributo.forca || Atributo.inteligencia => const [],
       Atributo.destreza => [
@@ -183,22 +177,17 @@ List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
 }
 
 /// Os mesmos efeitos em texto corrido, para medir.
-String _texto(Atributo a, List<_Efeito> efeitos, Ficha ficha) => efeitos.isEmpty
-    ? _semEfeito(a, ficha)
+String _texto(Atributo a, List<_Efeito> efeitos) => efeitos.isEmpty
+    ? _dano(a)
     : [
         for (final e in efeitos)
           '${e.nome} ${e.vale}${e.unidade}'
               '${e.vale > e.era ? ' +${e.vale - e.era}' : ''}',
       ].join('  ');
 
-/// Por que a força ou a inteligência não muda nada com a arma de agora. Na arma
-/// mágica que aceita as duas, vale a maior.
-String _semEfeito(Atributo a, Ficha ficha) =>
-    ficha.equipamento!.arma.atributosDoDano.contains(a)
-    ? 'Sua ${_nome(ficha.atributoDoDano).toLowerCase()} vale mais'
-    : a == Atributo.forca
-    ? 'Não muda o cajado'
-    : 'Só com arma mágica';
+/// O dano que sai da força ou da inteligência. Sem número, é o da outra arma: a
+/// de agora não o usa.
+String _dano(Atributo a) => a == Atributo.forca ? 'Dano Físico' : 'Dano Mágico';
 
 /// Um atributo: o que ele muda na luta, os pontos e o bônus da classe.
 class _Linha extends StatelessWidget {
@@ -231,7 +220,7 @@ class _Linha extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nome = _nome(atributo);
-    final bonus = ficha.classe!.bonus[atributo] ?? 0;
+    final bonus = ficha.bonusDaClasse(atributo);
     return Row(
       children: [
         SizedBox(
@@ -256,8 +245,7 @@ class _Linha extends StatelessWidget {
               Text.rich(
                 TextSpan(
                   children: [
-                    if (efeitos.isEmpty)
-                      TextSpan(text: _semEfeito(atributo, ficha)),
+                    if (efeitos.isEmpty) TextSpan(text: _dano(atributo)),
                     for (final (i, e) in efeitos.indexed) ...[
                       TextSpan(text: '${i > 0 ? '  ' : ''}${e.nome} '),
                       TextSpan(

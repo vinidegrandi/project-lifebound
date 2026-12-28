@@ -199,8 +199,8 @@ enum Peso {
   };
 }
 
-/// O que a pessoa precisa ter para usar um item, em um dos atributos.
-typedef Requisito = ({List<Atributo> atributos, int valor});
+/// O que a pessoa precisa ter para usar um item.
+typedef Requisito = ({Atributo atributo, int valor});
 
 /// Lugar do corpo que cada item ocupa.
 enum Vaga {
@@ -541,11 +541,9 @@ enum Arma implements Item {
 
   @override
   Requisito requisitoPara(Classe classe) => (
-    // Uma arma mágica também se abre para quem tem inteligência.
-    atributos: [
-      tipo.atributo,
-      if (magica && !tipo.magia) Atributo.inteligencia,
-    ],
+    // A arma mágica pede só inteligência, seja de que tipo for: o samurai e o
+    // guerreiro mágicos não precisam de força.
+    atributo: magica ? Atributo.inteligencia : tipo.atributo,
     valor: _exige(raridade, inicial: inicial, daClasse: classe == this.classe),
   );
 
@@ -575,13 +573,9 @@ enum Arma implements Item {
 
   TipoDeDano get causa => magica ? TipoDeDano.magico : TipoDeDano.fisico;
 
-  /// De onde pode sair a força dos golpes, em qualquer classe: vale o atributo
-  /// mais forte do herói. Assim, a arma mágica serve a quem tem inteligência sem
-  /// deixar para trás quem tem força.
-  List<Atributo> get atributosDoDano => [
-    if (!tipo.magia) Atributo.forca,
-    if (magica) Atributo.inteligencia,
-  ];
+  /// De onde sai a força dos golpes, em qualquer classe.
+  Atributo get atributoDoDano =>
+      magica ? Atributo.inteligencia : Atributo.forca;
 
   /// Se a condição é uma vantagem sobre a arma inicial da classe. No rogue, o
   /// veneno não é: a adaga inicial já é envenenada.
@@ -1030,7 +1024,7 @@ class Peca implements Item {
 
   @override
   Requisito requisitoPara(Classe classe) => (
-    atributos: const [Peso.atributo],
+    atributo: Peso.atributo,
     valor: _exige(
       raridade,
       inicial: inicial,

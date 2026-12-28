@@ -165,14 +165,16 @@ As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e 
 Decisão do autor em 28/12/2026, por voz: a inteligência vira dano mágico, e o golpe crítico passa para um atributo novo, a sorte. Antes, a inteligência era crítico para todos e magia só com cajado, e para quem não usava cajado ela valia bem menos que os outros atributos. A magia é de qualquer arma, e não só dos cajados. O resto é sugestão do Claude:
 
 - **Armas mágicas:** todo cajado e toda arma de fogo, gelo, raio ou dreno. As outras causam dano físico: sem condição, com veneno, com sangramento e as do Carcereiro, menos a Lanterna da Cela, que é um cajado.
-- **De onde sai o dano:** o físico, da força. O mágico, da inteligência. Fora os cajados, a arma mágica usa o que o herói tiver de mais forte entre os dois, e pede "força ou inteligência" (ou "destreza ou inteligência"). Assim, quem não tem jeito para a magia usa uma espada de fogo como antes, e quem trabalha com a cabeça luta bem de espada.
+- **De onde sai o dano:** o físico, da força. O mágico, sempre da inteligência, em qualquer tipo de arma (decisão do autor em 28/12/2026). "Uma espada mágica não pode ser adaptativa": a ideia é haver samurais e guerreiros mágicos, "onde não focam em força". A arma mágica também pede só inteligência para ser usada.
+- **O bônus de classe acompanha a arma:** com uma arma mágica da própria classe, a inteligência leva o bônus que a força teria. Sem isso, o guerreiro e o bárbaro mágicos bateriam um terço mais fraco. Com uma de outra classe, vale o bônus de inteligência mesmo.
+- O elmo dá força, então quem luta com magia usa um chapéu de feiticeiro, que dá inteligência e serve a qualquer classe. Dá para esconder o chapéu.
 - **Sorte:** a chance de crítico começa em 15% para todos, e a sorte soma até 60%. Os primeiros pontos rendem quase como os de força, e cada um rende menos que o anterior.
 - A sorte vem da calça, de "Dormir bem" e dos pontos livres. Nenhum afazer nem trabalho dá sorte.
-- **Quem já jogava:** os pontos que a pessoa tinha posto na inteligência voltam a ser livres, e um aviso conta isso uma vez, com o botão "Distribuir". O que veio do sono vira sorte, e o que veio do trabalho e do estudo continua na inteligência.
+- **Quem já jogava:** os pontos que a pessoa tinha posto na inteligência voltam a ser livres, e um aviso conta isso uma vez, com o botão "Distribuir". Quem tinha comprado uma arma que era de força e virou mágica recebe de volta também os pontos postos na força e as moedas que pagou, e fica com a arma. Sem mexer em nada, um guerreiro de força perderia de 4% a 54% do dano com ela, conforme a rotina. O que veio do sono vira sorte, e o que veio do trabalho e do estudo continua na inteligência.
 - O número do dano mágico sai azul-claro na luta.
 - As classes ficaram a menos de 3% do que eram, na média de cinco rotinas em três níveis.
 
-**Resistências, só na expedição,** porque só ali a pessoa escolhe com quem luta. Cinco monstros resistem ao dano físico, cinco ao mágico, e os outros não ligam. Quem resiste a um é fraco ao outro:
+**Resistências na expedição,** onde a pessoa escolhe com quem luta. Cinco monstros resistem ao dano físico, cinco ao mágico, e os outros não ligam. Quem resiste a um é fraco ao outro:
 
 | Resiste a | Monstros |
 |---|---|
@@ -181,7 +183,19 @@ Decisão do autor em 28/12/2026, por voz: a inteligência vira dano mágico, e o
 
 - Contra quem resiste, a arma tira 30% menos, e a porta paga metade a mais, para cima. Contra o fraco, tira 15% mais. Ninguém é imune.
 - A porta mostra um escudo vermelho ou um alvo verde, e o risco já conta a resistência. Na luta, o mesmo desenho fica em cima da barra de vida.
-- O Condenado e o Carcereiro não resistem a nada, porque não há outra porta para escolher. Os bosses da semana também não.
+- O Condenado e o Carcereiro não resistem a nada, porque não há outra porta para escolher. As lutas das atividades também ignoram as resistências.
+
+**Fraqueza dos bosses da semana** (aprovada pelo autor em 28/12/2026). Os tipos e os números são sugestão do Claude:
+
+| Boss | Fraco a | Resiste a |
+|---|---|---|
+| O Urso Ancestral | Dano mágico | Dano físico |
+| A Hidra Negra | Dano físico | Dano mágico |
+| O Dragão das Cinzas | Dano mágico | Dano físico |
+| O Ceifador | Dano físico | Dano mágico |
+
+- A arma do tipo certo tira 10% mais, e a do errado, 5% menos. É pouco de propósito: cada 5% muda uns 15 pontos na chance de vencer, e quem só tem um tipo de arma não pode ficar sem saída.
+- A tela do boss diz a fraqueza desde a semana de espera, e já compara com a arma que o herói está usando. Na luta, o escudo ou o alvo fica ao lado da barra de vida.
 
 ### Formulário inicial
 
@@ -383,7 +397,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 - **A masmorra tem dez salas.** Eram cinco, e o autor achou rápido demais, uns 3 minutos por tocha (26/12/2026, por voz). Agora uma tocha dura perto do dobro. Em cada sala, a pessoa escolhe uma de três portas, vendo antes o que há atrás e o risco. A vida não volta entre as lutas, e aqui o herói pode cair.
 - **O que há nas portas:** monstros comuns e raros (os raros, violeta, pagam mais), fogueira, baú, altar e mercador. A fogueira aparece nas salas 3, 4, 6, 8 e 9. Depois de uma sala sem luta, a seguinte só tem monstros: senão, o melhor caminho seria sempre fugir das lutas.
 - **Dois chefes, cada um na única porta da sala dele:** ou a pessoa o enfrenta, ou vai para casa. Eles são maiores que os outros monstros e, de tantos em tantos golpes, dão um bem mais forte.
-  - **O Condenado, na quinta sala:** um prisioneiro gigante que quebrou metade da canga e usa como arma a bola de ferro que o prendia. A cada quatro golpes, dá o "Peso da Culpa", que vale 2 golpes comuns. É proposta do Claude, falta o autor confirmar.
+  - **O Condenado, na quinta sala:** um prisioneiro gigante que quebrou metade da canga e usa como arma a bola de ferro que o prendia. A cada quatro golpes, dá o "Peso da Culpa", que vale 2 golpes comuns. Proposta do Claude, aprovada pelo autor em 28/12/2026.
   - **O Carcereiro, na última** (decisão do autor em 28/12/2026; antes, ele ficava na quinta, e a última tinha três guardiões à escolha). Usa uma chave gigante como arma e, a cada três golpes, dá a "Trancada", que vale 1,8 golpe comum. É dele que saem as chaves. O nome, o desenho e o golpe são sugestão do Claude.
 - **Depois do Condenado, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
 - **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 15, para sobrar escolha até a última sala.
@@ -478,7 +492,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 
 **Requisitos** (pedido do autor em 27/12/2026): cada arma e cada roupa pede um tanto de um atributo, como no Dark Souls, e em troca toda classe pode usar todas. A ideia é diversificar: um mago de machado é possível, mas precisa dos pontos para isso. Os números são sugestão do Claude:
 
-- Espadas, maças, machados e marretas pedem força. Adagas, arcos e katanas, destreza. Cajados, inteligência. As outras armas mágicas aceitam também a inteligência no lugar.
+- Espadas, maças, machados e marretas pedem força. Adagas, arcos e katanas, destreza. Toda arma mágica, inteligência.
 - As roupas pedem força, conforme o peso: as pesadas (armaduras de metal), 80% do que pede uma arma do mesmo nível, as médias, 50%, e as leves (mantos e tecidos), 20%.
 - As da própria classe pedem metade, e as iniciais dela, nada.
 
@@ -681,7 +695,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
-- Dano mágico e sorte: quais armas são mágicas, o uso do atributo mais forte entre força e inteligência, de onde vem a sorte, os limites dela e quais monstros resistem são sugestão do Claude, falta o autor jogar e confirmar. Uma pergunta para depois: os bosses da semana também devem resistir a um tipo de dano, avisando antes?
+- Dano mágico e sorte: quais armas são mágicas, o bônus de classe com elas, de onde vem a sorte, os limites dela, quais monstros resistem e a que cada boss é fraco são sugestão do Claude, falta o autor jogar e confirmar.
 - As armas do Carcereiro, com o preço em chaves, os nomes e os números: o autor gostou da ideia, mas o preço de 70 chaves é sugestão do Claude, falta o autor jogar e confirmar.
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
@@ -692,7 +706,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?
 - O que acontece ao trocar de classe: os atributos ficam iguais, se adaptam ou zeram? Há um limite, ou nasce um personagem novo? Por enquanto a troca é livre e os pontos ficam onde estavam.
 - O nível próprio do boss, que sobe com as vitórias: é sugestão do Claude, falta o autor jogar e confirmar.
-- As tochas, a profundidade, os prêmios da expedição, o Condenado e os números do Carcereiro: são sugestão do Claude, falta o autor jogar e confirmar.
+- As tochas, a profundidade, os prêmios da expedição e os números dos dois chefes: são sugestão do Claude, falta o autor jogar e confirmar.
 - Spotify: a política deles proíbe jogos (ver `pesquisa.md`). Sugestão do Claude: tirar do plano.
 - Backup: com tudo só no celular, perder o aparelho apaga o progresso, mesmo com a cópia. Sugestão do Claude: exportar e importar um arquivo já na primeira versão.
 - Mais para frente, como gerar a versão de iPhone: compilar para iOS exige macOS, e o computador do projeto é Windows. Um serviço de build na nuvem pode resolver.

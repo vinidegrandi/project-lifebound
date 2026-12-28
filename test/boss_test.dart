@@ -83,6 +83,9 @@ Salvo comDuelo(
 );
 
 /// Uma conta rápida de quanto um herói vale na luta, para escolher compras.
+/// A classe e o tipo de dano que a pessoa escolheu para ela.
+typedef Jeito = (Classe, TipoDeDano);
+
 double poder(Ficha f) =>
     f.dano * f.vida * f.ritmo * (100 + f.critico).toDouble();
 
@@ -424,6 +427,41 @@ void main() {
     expect(Boss.values.where((b) => b.aumento > 0), [Boss.dragao]);
   });
 
+  test('cada boss resiste a um tipo de dano e é fraco ao outro', () {
+    for (final tipo in TipoDeDano.values) {
+      expect(Boss.values.where((b) => b.resiste == tipo), hasLength(2));
+    }
+    // A mesma pessoa, com uma arma física e uma mágica de força igual.
+    Ficha com(Arma arma) => Ficha(
+      const {Atributo.forca: 60, Atributo.inteligencia: 60},
+      nivel: 5,
+      classe: Classe.feiticeiro,
+      equipamento: Equipamento.inicial(Classe.feiticeiro).com(arma),
+    );
+    for (final boss in Boss.values) {
+      for (final arma in [Arma.montante, Arma.cajadoDoVazio]) {
+        final f = com(arma);
+        final muda = arma.causa == boss.resiste
+            ? Ficha.resistidoNoBoss
+            : Ficha.vantagemNoBoss;
+        expect(f.contraBoss(boss), muda);
+        var (soma, n) = (0, 0);
+        for (var i = 0; i < 300; i++) {
+          final luta = Luta.contraBoss(
+            f,
+            FichaDoBoss(boss, 60000),
+            sorte: Random(i),
+          );
+          expect(luta.contra, muda);
+          final g = luta.golpes.first;
+          soma += g.critico ? g.dano ~/ 2 : g.dano;
+          n++;
+        }
+        expect(soma / n / f.dano, closeTo(1 + muda / 100, .03));
+      }
+    }
+  });
+
   test('a semana da pessoa decide a luta, em toda classe', () {
     const util = Agenda(diasUteis);
     final rotinas = [
@@ -460,16 +498,17 @@ void main() {
         parte: {for (final b in Boss.values) b: <bool>[]},
     };
 
-    /// Uma pessoa que cumpre a [parte] da rotina, gasta os pontos no que a
-    /// classe usa, compra o que mais ajuda e enfrenta todos os bosses.
-    List<bool> jogar(Rotina r, Classe classe, double parte, int semente) {
+    /// Uma pessoa que cumpre a [parte] da rotina, gasta os pontos no que o seu
+    /// jeito de lutar usa, compra o que mais ajuda e enfrenta todos os bosses.
+    List<bool> jogar(Rotina r, Jeito jeito, double parte, int semente) {
+      final (classe, causa) = jeito;
       final sorte = Random(semente);
       var s = Salvo(
         rotina: r,
         avatar: Avatar(classe: classe),
       );
       final usados = [
-        Equipamento.inicial(classe).arma.atributosDoDano.single,
+        causa == TipoDeDano.magico ? Atributo.inteligencia : Atributo.forca,
         Atributo.destreza,
         Atributo.estamina, //
       ];
@@ -503,8 +542,14 @@ void main() {
         while (true) {
           (double, Item)? melhor;
           for (final vaga in Vaga.values) {
-            for (final item in itensDaLoja(classe, vaga)) {
+            for (final item in [
+              ...itensDaLoja(classe, vaga),
+              // O chapéu do feiticeiro serve a qualquer classe.
+              if (vaga == Vaga.cabeca && causa == TipoDeDano.magico)
+                ...itensDaLoja(Classe.feiticeiro, vaga),
+            ]) {
               if (p.tem(item) ||
+                  (item is Arma && item.causa != causa) ||
                   item.preco > p.moedas ||
                   !p.podeUsar(item, classe)) {
                 continue;
@@ -557,14 +602,21 @@ void main() {
     }
 
     double media(Iterable<bool> l) => l.where((v) => v).length / l.length;
-    final vitorias = <double, Map<Classe, double>>{
+    // Toda classe pode lutar com força ou com magia, menos o feiticeiro.
+    final jeitos = <Jeito>[
+      for (final causa in TipoDeDano.values)
+        for (final classe in Classe.values)
+          if (classe != Classe.feiticeiro || causa == TipoDeDano.magico)
+            (classe, causa),
+    ];
+    final vitorias = <double, Map<Jeito, double>>{
       for (final parte in const [.5, 1.0])
         parte: {
-          for (final classe in Classe.values)
-            classe: media([
+          for (final jeito in jeitos)
+            jeito: media([
               for (final (i, r) in rotinas.indexed)
                 for (var n = 0; n < 8; n++)
-                  ...jogar(r, classe, parte, n * 100 + i),
+                  ...jogar(r, jeito, parte, n * 100 + i),
             ]),
         },
     };

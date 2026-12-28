@@ -195,7 +195,10 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       unawaited(_nomear());
     }
     if (widget.salvo.recuperado) unawaited(_avisarDaCopia());
-    if (widget.salvo.devolvidos > 0) unawaited(_avisarDaSorte());
+    if (widget.salvo case Salvo(:final devolvidos, :final moedasDevolvidas)
+        when devolvidos + moedasDevolvidas > 0) {
+      unawaited(_avisarDaSorte());
+    }
   }
 
   @override
@@ -307,15 +310,17 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   /// Uma vez só, para quem tinha posto pontos na inteligência: ela mudou.
   Future<void> _avisarDaSorte() async {
     final n = widget.salvo.devolvidos;
+    final moedas = widget.salvo.moedasDevolvidas;
     final distribuir = await showDialog<bool>(
       context: context,
       builder: (context) => Janela(
         titulo: 'Há um atributo novo: a sorte',
         conteudo: Text(
-          'O golpe crítico agora vem da sorte. A inteligência virou dano '
-          'mágico, em qualquer arma mágica.\n\n'
-          '${n == 1 ? 'O ponto que você tinha posto na inteligência voltou' : 'Os $n pontos que você tinha posto na inteligência voltaram'} '
-          'para você escolher de novo.',
+          'O golpe crítico agora vem da sorte, e a inteligência virou dano '
+          'mágico. As armas de fogo, gelo, raio e dreno e os cajados usam só '
+          'ela, e as outras, a força.'
+          '${n == 0 ? '' : '\n\n${n == 1 ? '1 ponto que você já tinha distribuído voltou' : '$n pontos que você já tinha distribuído voltaram'} para você escolher de novo.'}'
+          '${moedas == 0 ? '' : '\n\nSua arma mágica continua sua, e as $moedas moedas dela voltaram. Se preferir a força, dá para comprar uma física.'}',
           style: Letras.texto,
         ),
         botoes: [
