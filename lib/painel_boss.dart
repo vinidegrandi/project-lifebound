@@ -173,7 +173,7 @@ class PainelBoss extends StatelessWidget {
         style: Letras.texto,
       ),
       const SizedBox(height: 6),
-      _Resistencia(boss.boss, heroi),
+      _Fraqueza(boss.boss, heroi),
       const SizedBox(height: 6),
       _Comparacao(boss: boss, heroi: heroi),
       Expanded(
@@ -340,10 +340,10 @@ class _Titulo extends StatelessWidget {
   );
 }
 
-/// A que o boss resiste, ou a que é fraco, conforme a arma do herói. Aparece
-/// desde a espera, para dar tempo de escolher outra.
-class _Resistencia extends StatelessWidget {
-  const _Resistencia(this.boss, this.heroi);
+/// A que o boss é fraco e, se o herói tem essa vantagem, de quanto ela é. Aparece
+/// desde a espera.
+class _Fraqueza extends StatelessWidget {
+  const _Fraqueza(this.boss, this.heroi);
 
   final Boss boss;
   final Ficha heroi;
@@ -351,25 +351,23 @@ class _Resistencia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muda = heroi.contraBoss(boss);
-    final resiste = muda < 0;
-    final cor = resiste ? Cores.perigo : Cores.bom;
-    final fraqueza = boss.resiste.outro;
     return Row(
       children: [
-        Icone(resiste ? Desenhos.escudo : Desenhos.alvo, cor: cor),
+        Icone(Desenhos.alvo, cor: muda > 0 ? Cores.bom : Cores.texto),
         const SizedBox(width: 8),
         Expanded(
           child: Text.rich(
             TextSpan(
               children: [
                 TextSpan(
-                  text: 'Fraqueza: ${fraqueza.nome}. ',
+                  text: 'Fraqueza: ${boss.fraqueza.nome}. ',
                   style: const TextStyle(color: Cores.osso),
                 ),
-                TextSpan(
-                  text: 'Sua arma: ${resiste ? '−' : '+'}${muda.abs()}%.',
-                  style: TextStyle(color: cor),
-                ),
+                if (muda > 0)
+                  TextSpan(
+                    text: 'Sua arma: +$muda%.',
+                    style: const TextStyle(color: Cores.bom),
+                  ),
               ],
             ),
             style: Letras.texto,

@@ -613,7 +613,8 @@ enum Arma implements Item {
 
   TipoDeDano get causa => magica ? TipoDeDano.magico : TipoDeDano.fisico;
 
-  /// De onde sai a força dos golpes, em qualquer classe.
+  /// De onde sai a força dos golpes, em qualquer classe. A inicial aceita os
+  /// dois atributos: ver [Ficha.atributoDoDano].
   Atributo get atributoDoDano =>
       magica ? Atributo.inteligencia : Atributo.forca;
 

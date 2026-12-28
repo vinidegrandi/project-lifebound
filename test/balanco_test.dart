@@ -92,6 +92,43 @@ Map<Atributo, int> para(Arma arma, Map<Atributo, int> pontos, Classe classe) {
   return {...pontos, agora: pontos[antes]!, antes: pontos[agora]!};
 }
 
+/// Cada classe começa com os mesmos números, seja qual for o caminho.
+void _comecaIgual(Classe classe, int nivel, int pontos) {
+  final inicial = Equipamento.inicial(classe);
+  Ficha com(Atributo a) => Ficha(
+    {a: Progresso.valorInicial + pontos},
+    nivel: nivel,
+    classe: classe,
+    equipamento: inicial,
+  );
+  final forca = com(Atributo.forca), magia = com(Atributo.inteligencia);
+  expect(magia.dano, forca.dano, reason: '${classe.name}, nível $nivel');
+  expect(forca.causa, TipoDeDano.fisico);
+  expect(magia.causa, TipoDeDano.magico);
+  // Vale o maior, e o outro não soma.
+  final dos2 = Ficha(
+    {
+      Atributo.forca: Progresso.valorInicial + pontos,
+      Atributo.inteligencia: Progresso.valorInicial + pontos ~/ 2,
+    },
+    nivel: nivel,
+    classe: classe,
+    equipamento: inicial,
+  );
+  expect(dos2.dano, forca.dano);
+  // Só a inicial aceita os dois.
+  for (final arma in Arma.values.where((a) => !a.inicial)) {
+    final f = Ficha(
+      {Atributo.forca: 500, Atributo.inteligencia: 500},
+      nivel: nivel,
+      classe: classe,
+      equipamento: inicial.com(arma),
+    );
+    expect(Atributo.values.where(f.daODano), [arma.atributoDoDano]);
+    expect(f.causa, arma.causa);
+  }
+}
+
 typedef Resumo = ({
   double ataques,
   double revides,
@@ -296,9 +333,9 @@ void main() {
   );
 
   test('o dano mágico sai da inteligência, e o físico, da força', () {
-    // Em qualquer classe: quem decide é a arma.
+    // Em qualquer classe: quem decide é a arma. A inicial aceita os dois.
     for (final classe in Classe.values) {
-      for (final arma in Arma.values) {
+      for (final arma in Arma.values.where((a) => !a.inicial)) {
         final antes = com(classe, arma);
         expect(antes.causa, arma.causa);
         for (final (atributo, conta) in [
@@ -352,6 +389,14 @@ void main() {
           isNotEmpty,
           reason: '${classe.name}, ${raridade.name}',
         );
+      }
+    }
+  });
+
+  test('com a arma inicial, força e inteligência valem o mesmo', () {
+    for (final classe in Classe.values) {
+      for (final (nivel, pontos) in [(1, 4), (3, 14), (8, 60)]) {
+        _comecaIgual(classe, nivel, pontos);
       }
     }
   });

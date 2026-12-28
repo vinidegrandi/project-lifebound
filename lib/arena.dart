@@ -97,6 +97,10 @@ class Arena extends Cena {
   final _esperas = <({double fim, Completer<void> pronto})>[];
   final _animacoes = <_Animacao>[];
   double _proximoTreino = 4;
+
+  /// O tipo do dano do herói na luta, que muda a cor dos números.
+  TipoDeDano causa = TipoDeDano.fisico;
+
   bool _lutando = false;
 
   /// Conta as lutas: o descanso de uma não atrapalha a seguinte.
@@ -598,6 +602,7 @@ class Arena extends Cena {
     final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
     // Fica à vista a luta toda, para o dano menor não parecer um erro.
     monstro.estado.contra = luta.contra;
+    causa = luta.causa;
     for (final g in luta.golpes) {
       // No golpe extra, o monstro ainda não perdeu a vez.
       if (g.condicao == null && !g.extra) monstro.estado.descongelar();

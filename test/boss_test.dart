@@ -290,7 +290,7 @@ void main() {
 
     test('sobe com a vitória, fica na derrota e cai na terceira seguida', () {
       var s = comDuelo(Salvo(rotina: r), 5, venceu: true);
-      expect(forcaDoBoss(s, sabado(1)), 1000 + semana * 6 ~/ 5);
+      expect(forcaDoBoss(s, sabado(1)), 1000 + semana * 9 ~/ 10);
       s = comDuelo(s, 12, venceu: false);
       expect(forcaDoBoss(s, sabado(2)), 1000);
       s = comDuelo(s, 19, venceu: false);
@@ -427,9 +427,9 @@ void main() {
     expect(Boss.values.where((b) => b.aumento > 0), [Boss.dragao]);
   });
 
-  test('cada boss resiste a um tipo de dano e é fraco ao outro', () {
+  test('cada boss é um pouco fraco a um tipo de dano e não pune o outro', () {
     for (final tipo in TipoDeDano.values) {
-      expect(Boss.values.where((b) => b.resiste == tipo), hasLength(2));
+      expect(Boss.values.where((b) => b.fraqueza == tipo), hasLength(2));
     }
     // A mesma pessoa, com uma arma física e uma mágica de força igual.
     Ficha com(Arma arma) => Ficha(
@@ -441,9 +441,7 @@ void main() {
     for (final boss in Boss.values) {
       for (final arma in [Arma.montante, Arma.cajadoDoVazio]) {
         final f = com(arma);
-        final muda = arma.causa == boss.resiste
-            ? Ficha.resistidoNoBoss
-            : Ficha.vantagemNoBoss;
+        final muda = arma.causa == boss.fraqueza ? Ficha.vantagemNoBoss : 0;
         expect(f.contraBoss(boss), muda);
         var (soma, n) = (0, 0);
         for (var i = 0; i < 300; i++) {
@@ -622,10 +620,11 @@ void main() {
     };
     final motivo = '$vitorias';
     for (final v in vitorias[1.0]!.values) {
-      expect(v, inInclusiveRange(.7, .95), reason: motivo);
+      // Quem cumpre a rotina quase nunca perde, seja qual for a build.
+      expect(v, greaterThan(.8), reason: motivo);
     }
     for (final v in vitorias[.5]!.values) {
-      expect(v, inInclusiveRange(.35, .62), reason: motivo);
+      expect(v, inInclusiveRange(.4, .75), reason: motivo);
     }
     // Nenhum boss é muito mais fácil que os outros.
     for (final MapEntry(key: parte, value: bosses) in contra.entries) {

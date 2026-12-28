@@ -87,6 +87,7 @@ class Luta {
     this.golpes, {
     this.velocidade = 100,
     this.contra = 0,
+    this.causa = TipoDeDano.fisico,
     int? vidaNoComeco,
   }) : vidaNoComeco = vidaNoComeco ?? vidaHeroi;
 
@@ -103,6 +104,9 @@ class Luta {
 
   /// Quanto o monstro muda o dano do herói, em porcento: ver [Ficha.contra].
   final int contra;
+
+  /// O tipo do dano do herói, que muda a cor dos números.
+  final TipoDeDano causa;
 
   /// Só o boss e os monstros da expedição podem derrotar o herói.
   bool get venceu => golpes.last.doHeroi;
@@ -275,6 +279,7 @@ class Luta {
       golpes,
       velocidade: velocidade,
       contra: contra,
+      causa: ficha.causa,
       vidaNoComeco: heroi,
     );
     // A cada ataque. Quem ataca mais vezes não congela mais vezes, e o boss é

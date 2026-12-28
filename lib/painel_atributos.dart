@@ -115,8 +115,11 @@ class _PainelAtributosState extends State<PainelAtributos> {
         FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            'As porcentagens são o bônus de '
-            '${widget.avatar.classe.nome.toLowerCase()}.',
+            // Com dois danos à vista, o que falta saber é qual deles vale.
+            widget.avatar.equipamento.arma.inicial
+                ? 'Sua arma inicial usa o maior dos dois danos.'
+                : 'As porcentagens são o bônus de '
+                      '${widget.avatar.classe.nome.toLowerCase()}.',
             style: Letras.texto,
           ),
         ),
@@ -149,8 +152,13 @@ typedef _Efeito = ({String nome, int era, int vale, String unidade});
 /// O que o atributo faz pela classe do herói.
 List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
   return [
-    if (a == ficha.atributoDoDano)
-      (nome: _dano(a), era: antes.dano, vale: ficha.dano, unidade: ''),
+    if (ficha.daODano(a))
+      (
+        nome: _dano(a),
+        era: antes.danoDe(a),
+        vale: ficha.danoDe(a),
+        unidade: '',
+      ),
     ...switch (a) {
       Atributo.forca || Atributo.inteligencia => const [],
       Atributo.destreza => [
