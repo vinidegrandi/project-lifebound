@@ -747,6 +747,38 @@ Postura _corpoACorpo(
         4 => solta.com(capa: 4),
         _ => volta(solta, .55),
       };
+    case Gesto.golpe2 when arma.curva:
+      // Outro corte de cima para baixo, com o gancho sempre para o monstro: ela
+      // estica o braço e puxa.
+      final armado = _p(28, -4, (30, 4), (-22, -32), (140, 166), (20, 70), 172);
+      final bate = _p(
+        39,
+        26,
+        (68, 4),
+        (-54, -54),
+        (92, 98),
+        (-36, -6),
+        116,
+        capa: 8,
+      );
+      final solta = _p(
+        37,
+        20,
+        (60, 6),
+        (-52, -50),
+        (56, 76),
+        (-30, 0),
+        92,
+        capa: 6,
+      );
+      return switch (i) {
+        0 => armado.com(tronco: 0),
+        1 => armado,
+        2 => bate,
+        3 => solta,
+        4 => solta.com(capa: 4),
+        _ => volta(solta, .5),
+      };
     case Gesto.golpe2:
       // De baixo para cima, com o fio virado.
       final armado = machado
@@ -851,6 +883,18 @@ Postura _corpoACorpo(
         6 => volta(bate, .4),
         _ => volta(bate, .75),
       };
+    case Gesto.investida when arma.curva:
+      // Na frente do corpo: para trás, o gancho apontaria para o herói.
+      return _p(
+        33,
+        44,
+        (84, 0),
+        const (-60, -78),
+        const (64, 104),
+        const (40, 112),
+        128,
+        capa: 12 + tremula,
+      );
     case Gesto.investida:
       return _p(
         33,
@@ -919,7 +963,16 @@ Postura _corpoACorpo(
       );
     case Gesto.pouso:
       final baixo = adaga
-          ? _p(30, 40, (94, -6), (-64, -78), (-64, -84), (42, 22), -92, capa: 6)
+          ? _p(
+              30,
+              40,
+              (94, -6),
+              (-64, -78),
+              arma.curva ? const (58, 96) : const (-64, -84),
+              (42, 22),
+              arma.curva ? 124 : -92,
+              capa: 6,
+            )
           : _p(30, 42, (94, -6), (-74, -56), (52, 46), (52, 40), 50, capa: 6);
       return i < 3
           ? baixo.com(capa: 6.0 - 2 * i)

@@ -235,6 +235,8 @@ abstract class Coreografia {
         );
       case Gesto.golpe1:
         fx.add(Corte(x, y, c, raio: raio, largura: largura, de: -150, ate: 66));
+      case Gesto.golpe2 when arma.curva:
+        fx.add(Corte(x, y, c, raio: raio, largura: largura, de: -120, ate: 40));
       case Gesto.golpe2:
         fx.add(Corte(x, y, c, raio: raio, largura: largura, de: 80, ate: -128));
       case Gesto.golpe3 when tipo == TipoDeArma.espada:

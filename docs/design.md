@@ -354,7 +354,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 - **Depois dele, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
 - **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 15, para sobrar escolha até a última sala.
 - **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
-- **Chaves:** cada guardião vencido deixa uma, e 20 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
+- **Chaves:** cada guardião vencido deixa uma, e 80 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
 - **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
 - **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
@@ -474,7 +474,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - A calça tem números maiores porque a inteligência só dá golpe crítico. Na luta, cada peça ajuda perto do que custa.
 - **Os chapéus do feiticeiro dão inteligência,** e não força, que não muda a magia (sugestão do Claude, falta o autor confirmar). Com um cajado na mão, a inteligência é dano e crítico, e por isso o chapéu e as calças dão menos: 2, 3, 4, 6 e 8%.
 - A tabela é a da roupa de peso médio.
-- A loja mostra o atributo de cada peça e o que ele faz na luta.
+- A loja mostra o atributo de cada peça e o que ele faz na luta. Nas armas, mostra o dano que o herói teria com ela e o de agora, como "Dano 312 (agora 264)". Antes era uma porcentagem, e o autor não sabia em relação a quê (28/12/2026, sugestão do Claude).
 
 O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. No rogue, o veneno é o normal, porque a adaga inicial já é envenenada: ele não tira dano nem encarece, e as armas com outra condição têm um terço de dano a mais, para compensar o veneno que perdem. O Punhal de Ferro e o Florete também são envenenados, senão deixariam o herói mais fraco (corrigido em 25/12/2026). Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
 
@@ -547,7 +547,7 @@ Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atua
 - O especial é da arma, e não da roupa nem do nível. Ele segue a condição dela: arma de gelo, golpe de gelo; lâmina que sangra, sai sangue; adaga envenenada, "tem que envenenar garantido".
 - Quanto mais rara a arma, "melhor e mais legal": o golpe é mais forte, mais longo e muda mais o cenário. A partir das raras, uma faixa com o rosto do herói mostra o nome do golpe.
 - No Lua Crescente, a lua é mesmo crescente. A lua cheia do cenário some enquanto isso (pedido do autor).
-- Kukri, Foice Rubra e Gazua cortam sempre de cima para baixo, com o lado de dentro da curva.
+- Kukri, Foice Rubra e Gazua cortam sempre de cima para baixo, com o lado de dentro da curva, em todos os golpes, também no segundo da sequência. Na corrida, elas vão na frente do corpo (corrigido em 28/12/2026, a pedido do autor).
 - Os nomes, os números e as cenas são sugestão do Claude: o especial sai uma vez por luta, no terceiro ataque ou antes, quando o monstro está fraco. O jogo guarda um terço da vida do monstro para ele.
 
 | Raridade | Força, em golpes comuns | Sem condição |

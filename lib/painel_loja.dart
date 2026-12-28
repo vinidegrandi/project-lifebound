@@ -6,6 +6,7 @@ import 'arte_itens.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'equipamento.dart';
+import 'ficha.dart';
 import 'golpes.dart';
 import 'miniatura.dart';
 import 'pecas.dart';
@@ -171,7 +172,7 @@ class _PainelLojaState extends State<PainelLoja> {
                             Expanded(
                               child: _Vitrine(
                                 item: item,
-                                poder: _poder(item, classe, _prova.arma),
+                                poder: _poder(item),
                                 avatar: widget.avatar,
                                 provando: item == _escolhido,
                                 usando:
@@ -209,6 +210,7 @@ class _PainelLojaState extends State<PainelLoja> {
             children: [
               _Descricao(
                 item,
+                poder: _poder(item),
                 classe: classe,
                 arma: _prova.arma,
                 progresso: widget.progresso,
@@ -242,6 +244,26 @@ class _PainelLojaState extends State<PainelLoja> {
       ],
     );
   }
+
+  /// O que o item faz pelo herói. Nas armas, é o dano com ela e o de agora: só a
+  /// porcentagem não diria em relação a quê.
+  String _poder(Item item) => switch (item) {
+    final Arma a when a == widget.avatar.equipamento.arma =>
+      'Dano ${_danoCom(a)}',
+    final Arma a =>
+      'Dano ${_danoCom(a)} '
+          '(agora ${_danoCom(widget.avatar.equipamento.arma)})',
+    Peca(inicial: true) => 'Sem bônus',
+    final Peca p =>
+      '+${p.valorCom(_prova.arma.tipo)}% '
+          '${p.atributo == Atributo.estamina ? 'vida' : p.atributo.nome}',
+    _ => '',
+  };
+
+  int _danoCom(Arma arma) => Ficha.de(
+    widget.progresso,
+    widget.avatar.vestindo(widget.avatar.equipamento.com(arma)),
+  ).dano;
 
   /// As chaves da expedição, que pagam as relíquias.
   String get _chaves => switch (widget.progresso.chaves) {
@@ -553,17 +575,6 @@ class _Vitrine extends StatelessWidget {
   );
 }
 
-/// Quanto o item soma para um herói da [classe], com a [arma] que está usando.
-String _poder(Item item, Classe classe, Arma arma) => switch (item) {
-  final Arma a when a.danoPara(classe) == 0 => 'Sem bônus',
-  final Arma a => '${comSinal(a.danoPara(classe))}% dano',
-  Peca(inicial: true) => 'Sem bônus',
-  final Peca p =>
-    '+${p.valorCom(arma.tipo)}% '
-        '${p.atributo == Atributo.estamina ? 'vida' : p.atributo.nome}',
-  _ => '',
-};
-
 /// Vazio, se o item não pede nada.
 String _pede(Item item, Classe classe) {
   final (:atributo, :valor) = item.requisitoPara(classe);
@@ -588,12 +599,14 @@ String _pede(Item item, Classe classe) {
 class _Descricao extends StatelessWidget {
   const _Descricao(
     this.item, {
+    required this.poder,
     required this.classe,
     required this.arma,
     required this.progresso,
   });
 
   final Item item;
+  final String poder;
   final Classe classe;
 
   /// A que está na mão do herói.
@@ -629,7 +642,7 @@ class _Descricao extends StatelessWidget {
                 text: item.raridade.nome,
                 style: TextStyle(color: Cores.daRaridade(item.raridade)),
               ),
-              TextSpan(text: '   ${_poder(item, classe, arma)}'),
+              TextSpan(text: '   $poder'),
               if (item case Peca(:final conjunto))
                 TextSpan(text: '   ${conjunto.peso.nome}'),
             ],
