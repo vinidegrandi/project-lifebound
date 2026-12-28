@@ -244,7 +244,7 @@ class _PainelLojaState extends State<PainelLoja> {
 
   /// Como se ganha uma relíquia e, nas armas, quantas chaves a pessoa tem.
   String get _deOnde => _vaga != Vaga.arma
-      ? 'Vença os bosses'
+      ? 'Drop raro dos bosses'
       : switch (widget.progresso.chaves) {
           1 => 'Você tem 1 chave',
           final n => 'Você tem $n chaves',
@@ -254,15 +254,9 @@ class _PainelLojaState extends State<PainelLoja> {
   String? _faltaPara(Item item) {
     final p = widget.progresso;
     if (!item.reliquia || p.tem(item) || p.podeComprar(item)) return null;
-    final (n, um, varios) = switch (item) {
-      Peca(conjunto: Conjunto(:final boss!)) => (
-        Peca.doBoss(boss).indexOf(item) + 1 - p.vitoriasContra(boss),
-        'vitória',
-        'vitórias',
-      ),
-      _ => (Arma.chaves - p.chaves, 'chave', 'chaves'),
-    };
-    return n == 1 ? 'Falta 1 $um' : 'Faltam $n $varios';
+    if (item is Peca) return 'Só dos bosses';
+    final n = Arma.chaves - p.chaves;
+    return n == 1 ? 'Falta 1 chave' : 'Faltam $n chaves';
   }
 
   Widget _acao() {

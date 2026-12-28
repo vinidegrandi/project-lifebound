@@ -541,6 +541,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       forca: boss.forca,
       venceu: luta.venceu,
       sobra: luta.sobra,
+      peca: luta.venceu
+          ? _salvo.progresso.pecaQueCai(boss.boss, Random())
+          : null,
     );
     final depois = _salvo.progresso.comDuelo(duelo);
     _lutando = true;

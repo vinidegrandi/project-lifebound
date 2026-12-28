@@ -7,7 +7,7 @@ import 'package:lifebound/tela_trofeus.dart';
 import 'package:material_ui/material_ui.dart';
 
 Duelo _duelo(Boss b, DateTime quando, {bool venceu = true}) =>
-    (boss: b, quando: quando, forca: 100, venceu: venceu, sobra: 0);
+    (boss: b, quando: quando, forca: 100, venceu: venceu, sobra: 0, peca: null);
 
 void main() {
   test('cada boss diz os meses em que aparece', () {

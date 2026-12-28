@@ -30,8 +30,22 @@ Progresso com({Map<Boss, int> vitorias = const {}, int chaves = 0}) {
     duelos: [
       for (final MapEntry(key: boss, value: n) in vitorias.entries)
         for (var i = 0; i < n; i++)
-          (boss: boss, quando: dia, forca: 0, venceu: true, sobra: 0),
-      (boss: Boss.hidra, quando: dia, forca: 0, venceu: false, sobra: 40),
+          (
+            boss: boss,
+            quando: dia,
+            forca: 0,
+            venceu: true,
+            sobra: 0,
+            peca: null,
+          ),
+      (
+        boss: Boss.hidra,
+        quando: dia,
+        forca: 0,
+        venceu: false,
+        sobra: 40,
+        peca: null,
+      ),
     ],
     jornadas: [
       for (var i = 0; i < chaves; i++)
@@ -43,24 +57,51 @@ Progresso com({Map<Boss, int> vitorias = const {}, int chaves = 0}) {
 }
 
 void main() {
-  test('cada vitória contra um boss dá uma peça da armadura dele', () {
+  test('as peças dos bosses são raras e nunca se repetem', () {
+    final sorte = Random(3);
+    var quedas = 0;
     for (final boss in Boss.values) {
-      final pecas = Peca.doBoss(boss);
-      expect(pecas.map((p) => p.vaga).toSet(), hasLength(4));
-      for (var n = 0; n <= 6; n++) {
-        final p = com(vitorias: {boss: n});
-        expect(p.pecasDo(boss), pecas.take(n));
-        for (final (i, peca) in pecas.indexed) {
-          expect(p.tem(peca), i < n, reason: '${peca.nome}, $n vitórias');
-          expect(p.podeComprar(peca), isFalse);
-          expect(p.comCompra(peca).compras, isEmpty);
-        }
-        // Uma derrota não dá nada, nem uma vitória contra outro.
-        for (final outro in Boss.values.where((b) => b != boss)) {
-          expect(p.pecasDo(outro), isEmpty);
-        }
+      const p = Progresso([]);
+      expect(p.pecasDo(boss), isEmpty);
+      for (final peca in Peca.doBoss(boss)) {
+        expect(p.tem(peca), isFalse);
+        expect(p.podeComprar(peca), isFalse);
+        expect(p.comCompra(peca).compras, isEmpty);
+      }
+      for (var i = 0; i < 5000; i++) {
+        if (p.pecaQueCai(boss, sorte) != null) quedas++;
+      }
+
+      // Uma pessoa que nunca para de vencer completa a armadura, sem repetir.
+      var dela = p;
+      for (var i = 0; i < 2000; i++) {
+        final peca = dela.pecaQueCai(boss, sorte);
+        if (peca == null) continue;
+        expect(dela.pecasDo(boss).map((p) => p.vaga), isNot(contains(peca)));
+        dela = dela.comDuelo((
+          boss: boss,
+          quando: DateTime(2027),
+          forca: 0,
+          venceu: true,
+          sobra: 0,
+          peca: peca,
+        ));
+      }
+      expect(dela.pecasDo(boss), Peca.doBoss(boss));
+      expect(dela.pecaQueCai(boss, sorte), isNull);
+      for (final outro in Boss.values.where((b) => b != boss)) {
+        expect(dela.pecasDo(outro), isEmpty);
       }
     }
+    expect(quedas / 20000, closeTo(Progresso.chanceDaPeca / 100, .004));
+    // Na versão de teste, todas já são da pessoa.
+    final teste = const Progresso([]).paraTeste;
+    expect(teste.pecaQueCai(Boss.hidra, sorte), isNull);
+  });
+
+  test('uma vitória de antes do sorteio não dá peça', () {
+    final p = com(vitorias: {Boss.hidra: 6});
+    expect(p.pecasDo(Boss.hidra), isEmpty);
   });
 
   test('as chaves da expedição se trocam pelas armas do Carcereiro', () {

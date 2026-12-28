@@ -70,7 +70,7 @@ Rampa rampaDaCondicao(Condicao c) => switch (c) {
 double comprimentoDaArma(Arma a) => switch (a) {
   Arma.varinha => 13,
   Arma.chaveMestra => 23,
-  Arma.gazua => 15,
+  Arma.gazua => 17,
   Arma.montante => 27,
   Arma.nodachiDoDragao => 27,
   Arma.naginata => 28,
@@ -2037,15 +2037,17 @@ void desenharArma(
     case Arma.gazua:
       lamina(const [
         (2, 0, 1.2),
-        (10, .4, 1.1),
-        (13, -.6, 1),
-        (14.6, -3.4, .5),
+        (10, 1, 1.2),
+        (14, .2, 1.2),
+        (16.4, -3, 1),
+        (16.6, -5.6, .5),
       ], Tintas.aco);
-      barra(6, -.4, 6, -2.8, .8, .5, Tintas.aco);
+      // O dente, do mesmo lado do gancho: é o lado que acerta
+      barra(7, -.4, 7, -3.4, .9, .5, Tintas.aco);
       barra(1, 0, -3, 0, 1.2, 1.4, Tintas.ferro);
       barra(1.6, 2, 1.6, -2, .9, .9, Tintas.ouro);
-      p(14, -3, Tintas.elo[3]);
-      p(12, -1, Tintas.elo[2]);
+      p(16, -4, Tintas.elo[3]);
+      p(15, -1, Tintas.elo[2]);
     case Arma.lanternaDaCela:
       haste(cor: Tintas.ferro, ate: 13);
       // O teto, as grades e o fundo da lanterna, com o fogo azul dentro
@@ -2078,7 +2080,7 @@ void desenharArma(
       katana(24, 1.7, Tintas.ferro);
       barra(5, -1.2, 22, -.6, .5, .4, Tintas.elo);
       for (final d in const [9.0, 14.0, 19.0]) {
-        barra(d, .8, d + 1, 2.8, .8, .4, Tintas.ferro);
+        barra(d, -.8, d + 1, -3, .8, .4, Tintas.ferro);
       }
       cabo(Tintas.aco, Tintas.breu, largura: 2.8);
       // O elo que sobrou, preso no cabo

@@ -539,7 +539,7 @@ enum Arma implements Item {
   bool get reliquia => condicao == Condicao.corrente;
 
   /// Quantas chaves custa uma delas.
-  static const chaves = 20;
+  static const chaves = 80;
 
   @override
   Requisito requisitoPara(Classe classe) => (
@@ -554,7 +554,7 @@ enum Arma implements Item {
 
   /// Lâmina curva, com o fio do lado de dentro. Golpeia de cima para baixo: de
   /// estocada, acertaria com as costas.
-  bool get curva => this == kukri || this == foiceRubra;
+  bool get curva => this == kukri || this == foiceRubra || this == gazua;
 
   /// Fica presa na cintura, e o samurai começa o golpe sacando.
   bool get saca => tipo == TipoDeArma.katana && this != naginata;
@@ -1035,7 +1035,7 @@ enum Conjunto {
   final Peso peso;
   final bool inicial;
 
-  /// De quem é a armadura. Cada vitória contra ele dá uma peça.
+  /// De quem é a armadura. Às vezes, uma vitória contra ele dá uma peça.
   final Boss? boss;
 
   /// O que ela faz com as quatro peças vestidas.
@@ -1070,7 +1070,7 @@ class Peca implements Item {
   @override
   bool get reliquia => conjunto.boss != null;
 
-  /// As de um boss, na ordem em que as vitórias as dão.
+  /// As de um boss. Elas caem dele, raramente: ver [Progresso.pecaQueCai].
   static List<Peca> doBoss(Boss boss) {
     final conjunto = Conjunto.values.firstWhere((c) => c.boss == boss);
     return [

@@ -1795,6 +1795,7 @@ void main() {
         forca: 500 + d,
         venceu: true,
         sobra: 0,
+        peca: null,
       ));
     }
     final antes = Salvo(progresso: p, diasPulados: 10, rotina: rotina);

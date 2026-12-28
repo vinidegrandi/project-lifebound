@@ -7,6 +7,7 @@ library;
 import 'dart:math';
 
 import 'atividades.dart';
+import 'equipamento.dart';
 import 'ficha.dart';
 import 'progresso.dart';
 import 'rotina.dart';
@@ -113,6 +114,10 @@ typedef Duelo = ({
 
   /// O que sobrou da vida do boss, em porcento.
   int sobra,
+
+  /// De que lugar do corpo é a peça da armadura dele que caiu. Quase sempre
+  /// nenhuma: ver [Progresso.pecaQueCai].
+  Vaga? peca,
 });
 
 /// O [boss] com a [forca] desta semana.

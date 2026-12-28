@@ -178,18 +178,10 @@ class PainelBoss extends StatelessWidget {
             : 'Chega ao fechar a semana, ou no domingo.',
         style: Letras.texto,
       ),
-      if (_pecaNaVez(_progresso.vitoriasContra(boss.boss)) case final peca?
-          when !agenda.salvo.teste)
-        Text.rich(
-          TextSpan(
-            text: 'Se você vencer: ',
-            children: [
-              TextSpan(
-                text: peca.nome,
-                style: const TextStyle(color: Cores.osso),
-              ),
-            ],
-          ),
+      if (!_completa)
+        Text(
+          'Se cair, há ${Progresso.chanceDaPeca}% de chance de deixar uma peça '
+          'da armadura.',
           style: Letras.texto,
         ),
       const SizedBox(height: 8),
@@ -245,10 +237,8 @@ class PainelBoss extends StatelessWidget {
 
   bool get _jaLutou => _progresso.duelos.isNotEmpty;
 
-  /// A peça da armadura que vem depois de tantas [vitorias] contra o boss. Nula
-  /// se ela já está completa.
-  Peca? _pecaNaVez(int vitorias) =>
-      Peca.doBoss(resultado?.boss ?? boss.boss).elementAtOrNull(vitorias);
+  /// Se a pessoa já tem a armadura inteira do boss, como na versão de teste.
+  bool get _completa => Peca.doBoss(boss.boss).every(_progresso.tem);
 
   String _ate(Visita v) => diasAte(agenda.hoje, v.fim) == 0
       ? 'Só até hoje.'
@@ -272,10 +262,9 @@ class PainelBoss extends StatelessWidget {
             1;
     final ela = d.boss.feminino ? 'Ela' : 'Ele';
     final avatar = agenda.salvo.avatar ?? const Avatar();
-    // Na versão de teste, todas já são da pessoa.
-    final peca = d.venceu && !agenda.salvo.teste
-        ? _pecaNaVez(_progresso.vitoriasContra(d.boss) - 1)
-        : null;
+    final peca = Peca.doBoss(d.boss)
+        .where((peca) => peca.vaga == d.peca)
+        .firstOrNull;
     final vestir =
         peca != null &&
         _progresso.podeUsar(peca, avatar.classe) &&
@@ -312,7 +301,7 @@ class PainelBoss extends StatelessWidget {
                     Flexible(
                       child: Text(
                         '${peca.nome}\n'
-                        'Peça ${Peca.doBoss(d.boss).indexOf(peca) + 1} de 4',
+                        'Drop raro: ${_progresso.pecasDo(d.boss).length} de 4',
                         style: Letras.nome.copyWith(
                           color: Cores.daRaridade(peca.raridade),
                         ),
