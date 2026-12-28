@@ -132,15 +132,6 @@ abstract class Coreografia {
     if (empurra && forca >= 1) empurrar(2 + 2 * forca);
   }
 
-  /// Um aviso acima da barra de vida do monstro.
-  void avisar(String texto, int cor) => arena.numero(
-    texto,
-    mx,
-    monstro.position.y - arena.alturaDoMonstro - 12,
-    cor,
-    fixo: true,
-  );
-
   /// O monstro escorrega para trás e volta depois.
   void empurrar(double quanto) {
     final x = monstro.position.x, volta = arena.casaDoMonstro;
@@ -578,6 +569,11 @@ class Ataques extends Coreografia {
     final condicao = g.condicao!;
     final cor = rampaDaCondicao(condicao);
     monstro.vida = g.vidaRestante;
+    // Antes do golpe especial, cada ferida abre e logo fecha.
+    monstro.estado.mostrar(
+      condicao,
+      dura: condicao == Condicao.sangramento ? 1.6 : double.infinity,
+    );
     switch (condicao) {
       case Condicao.veneno:
         som(Efeito.gosma, .4, 1.4);
@@ -616,9 +612,7 @@ class Ataques extends Coreografia {
           );
         }
     }
-    if (condicao == Condicao.gelo) {
-      avisar('Congelado!', cor[2]);
-    } else {
+    if (condicao != Condicao.gelo) {
       arena.numero('${g.dano}', mx + 4, my - 10, cor[2]);
     }
     if (g.cura > 0) {

@@ -7,6 +7,8 @@ import 'package:flutter/painting.dart' show Shadow, TextStyle;
 import 'avatar_arte.dart';
 import 'cena.dart';
 import 'efeitos.dart';
+import 'estados.dart';
+import 'visual.dart' show umPixel;
 
 const _contorno = Color(0xFF0F0B18);
 
@@ -110,12 +112,20 @@ class Veu extends Component {
 /// O nome e a vida do boss, no alto da tela. Fica presa à tela, sem zoom nem
 /// tremor.
 class BarraDoBoss extends Component {
-  BarraDoBoss({required this.nome, required this.vida, required this.cena});
+  BarraDoBoss({
+    required this.nome,
+    required this.vida,
+    required this.estado,
+    required this.cena,
+  });
 
   final String nome;
 
   /// De 0 a 1.
   final double Function() vida;
+
+  /// O ícone fica embaixo da barra, à esquerda: o meio é do nome dos golpes.
+  final Estado estado;
   final Cena cena;
   double _idade = 0;
 
@@ -150,6 +160,11 @@ class BarraDoBoss extends Component {
     final cheia = largura * vida();
     barra(0, cheia, p * 6, 0xFFC83438);
     barra(0, cheia, p * 2, 0xFFE8705A);
+    estado.render(
+      canvas,
+      Offset(20 - p, topo + 33 + p * 7 + 5 + 14 * umPixel),
+      umPixel,
+    );
   }
 }
 

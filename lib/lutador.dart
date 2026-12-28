@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/sprite.dart';
 
+import 'estados.dart';
 import 'poses.dart';
 
 /// Os movimentos que o herói e os monstros têm em comum. O herói também usa os
@@ -56,6 +57,9 @@ class Lutador extends PositionComponent {
 
   /// Mostra a barra de vida, se [mostrarVida] já a ligou.
   bool comBarra = true;
+
+  /// O ícone de envenenado, sangrando, em chamas ou congelado. Aparece com a barra.
+  final estado = Estado();
 
   /// Some da cena, como no golpe do rogue.
   bool visivel = true;
@@ -135,12 +139,16 @@ class Lutador extends PositionComponent {
     _vidaNaBarra = vida.toDouble();
   }
 
-  void esconderVida() => _vidaMaxima = 0;
+  void esconderVida() {
+    _vidaMaxima = 0;
+    estado.limpar();
+  }
 
   @override
   void update(double dt) {
     if (!congelado) _ticker.update(dt);
     if (_depois != null && _ticker.done()) pose(_depois!);
+    estado.update(dt);
     _brilho = max(0, _brilho - dt);
     _vidaNaBarra += (vida - _vidaNaBarra) * min(1, dt * 9);
     if (rastro != null && visivel && (_proximaSombra -= dt) <= 0) {
@@ -261,6 +269,7 @@ class Lutador extends PositionComponent {
       barra(-largura / 2, topo, largura, 4, 0xFF3A2036);
       barra(-largura / 2, topo, cheio, 4, 0xFFAD2C36);
       barra(-largura / 2, topo, cheio, 1, 0xFFE8705A);
+      estado.render(canvas, Offset(-largura / 2 - 1, topo - 2), 1);
     }
   }
 }

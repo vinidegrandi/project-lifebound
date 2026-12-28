@@ -411,6 +411,7 @@ class Arena extends Cena {
     final barra = BarraDoBoss(
       nome: '${boss!.nome}, nível $nivel',
       vida: () => monstro.fracaoDaVida,
+      estado: monstro.estado,
       cena: this,
     );
     camera.viewport.add(barra);
@@ -443,6 +444,7 @@ class Arena extends Cena {
       ..position.y = chaoY
       ..pose(Gesto.derrota);
     monstro
+      ..estado.limpar()
       ..tinta = null
       ..treme = 0;
     escurecer(.45);
@@ -595,6 +597,8 @@ class Arena extends Cena {
     // Quem tem mais destreza também se mexe mais depressa.
     final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
     for (final g in luta.golpes) {
+      // No golpe extra, o monstro ainda não perdeu a vez.
+      if (g.condicao == null && !g.extra) monstro.estado.descongelar();
       if (g.virada || g.extra) {
         numero(
           g.virada ? 'Última força!' : 'Golpe extra!',

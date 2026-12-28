@@ -206,18 +206,17 @@ class Especial extends Coreografia {
   void _marcar() {
     // Contra o boss, o especial sai duas vezes.
     fx.marcas.clear();
-    switch (arma.condicao) {
+    final condicao = arma.condicao;
+    if (condicao != null) monstro.estado.mostrar(condicao);
+    switch (condicao) {
       case Condicao.veneno:
-        avisar('Envenenado!', cor[2]);
         monstro.tinta = Color(cor[1] | 0xFF000000).withValues(alpha: .3);
         fx.marcas.add(() {
           if (entre(0, 1) < .3) fx.bolhas(mx, my + 8, 1, cor);
         });
       case Condicao.sangramento:
-        avisar('Sangrando!', cor[2]);
         fx.marcas.add(() => fx.sangue(mx - 4, my, 1, forca: 40));
       case Condicao.fogo:
-        avisar('Em chamas!', cor[2]);
         fx.marcas.add(() {
           fx
             ..chamas(mx, chao - 6, 2, largura: 15)
@@ -423,6 +422,7 @@ class Especial extends Coreografia {
   /// Prende o monstro no gelo por [dura] segundos.
   void _congelar(double dura) {
     monstro
+      ..estado.mostrar(Condicao.gelo)
       ..congelado = true
       ..tinta = const Color(0x885CADE3);
     fx.add(
@@ -436,7 +436,6 @@ class Especial extends Coreografia {
       ),
     );
     som(Efeito.gelo, .6);
-    avisar('Congelado!', Tintas.gelo[2]);
   }
 
   /// O gelo se parte em volta do monstro.
