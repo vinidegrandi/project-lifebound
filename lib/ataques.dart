@@ -141,6 +141,24 @@ abstract class Coreografia {
     fixo: true,
   );
 
+  /// Correntes que saem do chão e seguram o monstro.
+  void acorrentar({double dura = .8, int quantas = 4}) {
+    som(Efeito.faca, .5, .6);
+    final cor = Tintas.elo;
+    for (var i = 0; i < quantas; i++) {
+      final lado = i.isEven ? -1 : 1;
+      fx.add(
+        Grilhao(
+          (mx + lado * (26 + i * 7), chao),
+          (mx - lado * 4, my + 10 - i * 8),
+          cor,
+          dura: dura,
+        ),
+      );
+    }
+    fx.faiscas(mx, my, 8, cor, forca: 90);
+  }
+
   /// O monstro escorrega para trás e volta depois.
   void empurrar(double quanto) {
     final x = monstro.position.x, volta = arena.casaDoMonstro;
@@ -573,6 +591,75 @@ class Ataques extends Coreografia {
     if (g.vidaRestante > 0) heroi.position.x = casa;
   }
 
+  /// A armadura do boss, com as quatro peças vestidas.
+  Future<void> dom(Golpe g) async {
+    final dom = g.dom!;
+    final (x, alto) = (heroi.position.x, chao - heroi.alturaBarra - 12);
+    void nome(int cor) => arena.numero(
+      dom.nome,
+      max(x, arena.vista.left + 66),
+      alto,
+      cor,
+      tamanho: 16,
+      fixo: true,
+    );
+    switch (dom) {
+      case Dom.hibernacao:
+        final cor = Tintas.verde;
+        nome(cor[3]);
+        som(Efeito.rugido, .4, .7);
+        fx
+          ..add(Onda.rasteira(x, chao, cor[3], raio: 40))
+          ..petalas(x, chao - 30, 18, cor, largura: 22, forca: 60);
+        heroi
+          ..vida += g.cura
+          ..piscar(Color(cor[3] | 0xFF000000), .25);
+        arena.numero('+${g.cura}', x, chao - 48, cor[3]);
+        await espera(.55);
+      case Dom.tresCabecas:
+        final cor = Tintas.sangue;
+        nome(cor[3]);
+        final boca = Mandibula(mx, my, Tintas.sangue, largura: 26, dura: .4);
+        fx.add(boca);
+        await espera(boca.dura * Mandibula.fecha);
+        som(Efeito.mastigar, .7);
+        monstro.vida = g.vidaRestante;
+        _piscarMonstro(cor[2], .12);
+        fx.sangue(mx, my, 14);
+        arena.numero('${g.dano}', mx + 4, my - 10, cor[3]);
+        await espera(.3);
+      case Dom.badalada:
+        final cor = Tintas.ouro;
+        nome(cor[3]);
+        som(Efeito.sino, .9, .6);
+        arena.escurecer(.6);
+        fx.add(Onda(mx, my, cor[3], raio: 50, dura: .5));
+        await espera(.4);
+        som(Efeito.corteForte, .8);
+        fx
+          ..add(Risco(mx, my, -35, cor, comprimento: 90, largura: 7, dura: .4))
+          ..faiscas(mx, my, 24, cor, forca: 200);
+        monstro.vida = g.vidaRestante;
+        _piscarMonstro(cor[3], .15);
+        arena
+          ..numero('${g.dano}', mx + 4, my - 10, cor[3], tamanho: 20)
+          ..tremer(.2, 2)
+          ..escurecer(0);
+        await espera(.35);
+      case Dom.cinzas:
+        // Não é um golpe à parte: ver [brasas].
+        break;
+    }
+  }
+
+  /// O calor da [Dom.cinzas], que cresce a cada ataque [n].
+  void brasas(int n) => fx.chamas(
+    heroi.position.x,
+    chao - 6,
+    2 * min(n, Luta.brasaNoMaximo ~/ Luta.brasa),
+    largura: 12,
+  );
+
   /// Veneno, fogo, gelo e os outros, logo depois do golpe.
   Future<void> condicao(Golpe g) async {
     final condicao = g.condicao!;
@@ -615,9 +702,13 @@ class Ataques extends Coreografia {
             ),
           );
         }
+      case Condicao.corrente:
+        acorrentar(dura: .55);
     }
     if (condicao == Condicao.gelo) {
       avisar('Congelado!', cor[2]);
+    } else if (condicao == Condicao.corrente) {
+      avisar('Preso!', cor[2]);
     } else {
       arena.numero('${g.dano}', mx + 4, my - 10, cor[2]);
     }

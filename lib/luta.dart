@@ -16,6 +16,7 @@ class Golpe {
     this.extra = false,
     this.virada = false,
     this.condicao,
+    this.dom,
     this.cura = 0,
   });
 
@@ -40,7 +41,10 @@ class Golpe {
   /// Preenchida quando não é um golpe, e sim o efeito da arma logo depois dele.
   final Condicao? condicao;
 
-  /// Vida que o herói recupera com o [Condicao.dreno].
+  /// Preenchido quando é a armadura do boss que age, e não um golpe.
+  final Dom? dom;
+
+  /// Vida que o herói recupera com o [Condicao.dreno] ou a [Dom.hibernacao].
   final int cura;
 }
 
@@ -132,6 +136,22 @@ class Luta {
   /// veneno a ganharia sozinho.
   static const dosesNoBoss = 8;
 
+  /// Quanto cada golpe com [Condicao.corrente] enfraquece os do monstro, e até
+  /// onde, em porcento. O especial prende de uma vez.
+  static const elo = 10, elosNoMaximo = 50;
+
+  /// [Dom.hibernacao]: abaixo de que vida o herói se recupera, e quanto.
+  static const fio = 30, hibernacao = 35;
+
+  /// [Dom.tresCabecas]: a força da mordida.
+  static const mordida = 100;
+
+  /// [Dom.cinzas]: o que cada ataque soma ao seguinte, e até onde.
+  static const brasa = 4, brasaNoMaximo = 32;
+
+  /// [Dom.badalada]: a vida com que o monstro cai na hora.
+  static const badalada = 30;
+
   /// Uma luta só com o golpe especial da arma, para mostrar como ele é.
   factory Luta.amostra(Equipamento equipamento) {
     final arma = equipamento.arma;
@@ -150,7 +170,9 @@ class Luta {
         doHeroi: true,
         dano: condicao == Condicao.gelo ? 0 : dano ~/ 2,
         vidaRestante: 0,
-        condicao: condicao == Condicao.raio ? null : condicao,
+        condicao: const {Condicao.raio, Condicao.corrente}.contains(condicao)
+            ? null
+            : condicao,
       ),
     ]);
   }
@@ -230,6 +252,7 @@ class Luta {
     final cheia = vidaMaxima ?? ficha.vida;
     final arma = ficha.equipamento?.arma;
     final condicao = arma?.condicao;
+    final dom = ficha.equipamento?.dom;
     final comum = ficha.dano * (100 + vantagens.dano) ~/ 100;
     // Os golpes de uma luta não saem todos iguais.
     int varia(int dano) =>
@@ -252,6 +275,7 @@ class Luta {
     var golpesDele = 0;
     var virada = false;
     var turnosCongelado = 0;
+    var hibernou = false;
     final golpes = <Golpe>[];
     final luta = Luta._(
       cheia,
@@ -274,9 +298,12 @@ class Luta {
 
     while (true) {
       rodada++;
-      final poder = heroi * 2 < cheia
-          ? comum * (100 + vantagens.furia) ~/ 100
+      final aquecido = dom == Dom.cinzas
+          ? comum * (100 + min(brasa * (rodada - 1), brasaNoMaximo)) ~/ 100
           : comum;
+      final poder = heroi * 2 < cheia
+          ? aquecido * (100 + vantagens.furia) ~/ 100
+          : aquecido;
       final especial =
           arma != null &&
           switch (especiais) {
@@ -365,6 +392,35 @@ class Luta {
           );
         }
       }
+      // A primeira vez e a do especial aparecem; as outras só pesam na conta.
+      if (condicao == Condicao.corrente && (rodada == 1 || especial)) {
+        golpes.add(
+          Golpe(
+            doHeroi: true,
+            dano: 0,
+            vidaRestante: inimigo,
+            condicao: condicao,
+          ),
+        );
+      }
+      final int tirou = switch (dom) {
+        Dom.tresCabecas when rodada % 3 == 0 => min(
+          varia(poder * mordida ~/ 100),
+          inimigo - guarda(),
+        ),
+        // Espera o especial, que é a melhor parte da luta.
+        Dom.badalada
+            when guarda() == 0 && inimigo * 100 <= rival.vida * badalada =>
+          inimigo,
+        _ => 0,
+      };
+      if (tirou > 0) {
+        inimigo -= tirou;
+        golpes.add(
+          Golpe(doHeroi: true, dano: tirou, vidaRestante: inimigo, dom: dom),
+        );
+        if (inimigo == 0) return luta;
+      }
       folego -= 100;
       deNovo = folego >= 100;
       while (folego < 100 && !virada) {
@@ -379,10 +435,21 @@ class Luta {
         final forca = !forte
             ? 1.0
             : boss?.forcaDoPesado(golpesDele ~/ cada) ?? pesado!.forca;
+        final preso = condicao != Condicao.corrente
+            ? 0
+            : marcado
+            ? elosNoMaximo
+            : min(elo * rodada, elosNoMaximo);
         final contra = golpesDele == 1 && vantagens.casca
             ? 0
             : varia(
-                (rival.dano * forca * (100 - vantagens.escudo) / 100).round(),
+                (rival.dano *
+                        forca *
+                        (100 - vantagens.escudo) /
+                        100 *
+                        (100 - preso) /
+                        100)
+                    .round(),
               );
         // Por um fio, o herói junta as últimas forças e encerra a luta. Contra
         // o boss e na expedição, não: ali ele cai.
@@ -397,6 +464,23 @@ class Luta {
           ),
         );
         if (heroi == 0) return luta;
+        if (dom == Dom.hibernacao &&
+            !hibernou &&
+            !virada &&
+            heroi * 100 < cheia * fio) {
+          hibernou = true;
+          final cura = cheia * hibernacao ~/ 100;
+          heroi += cura;
+          golpes.add(
+            Golpe(
+              doHeroi: true,
+              dano: 0,
+              vidaRestante: inimigo,
+              dom: dom,
+              cura: cura,
+            ),
+          );
+        }
       }
     }
   }

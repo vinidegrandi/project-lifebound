@@ -219,10 +219,43 @@ class Progresso {
   );
 
   bool tem(Item item) =>
-      teste || item.inicial || compras.any((c) => c.item == item.id);
+      teste ||
+      item.inicial ||
+      compras.any((c) => c.item == item.id) ||
+      switch (item) {
+        Peca(conjunto: Conjunto(:final boss?)) => pecasDo(boss).contains(item),
+        _ => false,
+      };
 
-  /// Compra o [item], ou não muda nada se já for da pessoa ou faltar moeda.
-  Progresso comCompra(Item item) => tem(item) || item.preco > moedas
+  int vitoriasContra(Boss boss) =>
+      duelos.where((d) => d.venceu && d.boss == boss).length;
+
+  /// As peças da armadura do [boss] que a pessoa já ganhou: uma por vitória.
+  /// Não são salvas, porque saem dos duelos.
+  List<Peca> pecasDo(Boss boss) =>
+      Peca.doBoss(boss).take(vitoriasContra(boss)).toList();
+
+  /// Cada guardião da expedição vencido deixa uma, e elas se trocam pelas armas
+  /// do Carcereiro.
+  int get chaves =>
+      jornadas.where((j) => j.fim == Fim.venceu).length -
+      Arma.chaves *
+          compras
+              .where(
+                (c) => Arma.values.any((a) => a.reliquia && a.id == c.item),
+              )
+              .length;
+
+  /// Se o que a pessoa tem paga o [item]. As armaduras dos bosses não têm preço.
+  bool podeComprar(Item item) => switch (item) {
+    Arma(reliquia: true) => chaves >= Arma.chaves,
+    Item(reliquia: true) => false,
+    _ => item.preco <= moedas,
+  };
+
+  /// Compra o [item], ou não muda nada se já for da pessoa ou se faltar moeda
+  /// ou chave.
+  Progresso comCompra(Item item) => tem(item) || !podeComprar(item)
       ? this
       : _com(compras: [...compras, (item: item.id, preco: item.preco)]);
 

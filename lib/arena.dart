@@ -594,7 +594,12 @@ class Arena extends Cena {
     final doBoss = boss == null ? null : GolpesDoBoss(this);
     // Quem tem mais destreza também se mexe mais depressa.
     final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
+    final emBrasa = _avatar.equipamento.dom == Dom.cinzas;
+    var ataquesDele = 0;
     for (final g in luta.golpes) {
+      if (emBrasa && g.doHeroi && g.condicao == null) {
+        ataques.brasas(ataquesDele++);
+      }
       if (g.virada || g.extra) {
         numero(
           g.virada ? 'Última força!' : 'Golpe extra!',
@@ -613,6 +618,8 @@ class Arena extends Cena {
       }
       if (g.condicao != null) {
         await ataques.condicao(g);
+      } else if (g.dom != null) {
+        await ataques.dom(g);
       } else if (!g.doHeroi) {
         await (doBoss?.executar(g) ?? ataques.doMonstro(g));
       } else if (g.especial) {

@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'arte_itens.dart';
 import 'avatar.dart';
-import 'avatar_arte.dart';
 import 'equipamento.dart';
+import 'figura.dart';
 import 'golpes.dart';
-import 'miniatura.dart';
 import 'pecas.dart';
 import 'progresso.dart';
 import 'visual.dart';
@@ -153,7 +152,12 @@ class _PainelLojaState extends State<PainelLoja> {
                 for (final secao in secoesDaLoja(classe, _vaga)) ...[
                   _Titulo(
                     secao.titulo,
-                    _jeito(secao.itens.first, daClasse: secao.classe == classe),
+                    secao.classe == null
+                        ? _deOnde
+                        : _jeito(
+                            secao.itens.first,
+                            daClasse: secao.classe == classe,
+                          ),
                     daClasse: secao.classe == classe,
                   ),
                   for (var i = 0; i < secao.itens.length; i += _colunas)
@@ -176,11 +180,17 @@ class _PainelLojaState extends State<PainelLoja> {
                                   item,
                                   classe,
                                 ),
-                                cabeNoBolso:
-                                    item.preco <= widget.progresso.moedas,
+                                cabeNoBolso: widget.progresso.podeComprar(item),
                                 aoTocar: () => _provar(item),
                               ),
                             ),
+                          // Os da última fileira ficam do tamanho dos outros.
+                          for (
+                            var n = secao.itens.length;
+                            n < i + _colunas;
+                            n++
+                          )
+                            const Spacer(),
                         ],
                       ),
                     ),
@@ -232,11 +242,37 @@ class _PainelLojaState extends State<PainelLoja> {
     );
   }
 
+  /// Como se ganha uma relíquia e, nas armas, quantas chaves a pessoa tem.
+  String get _deOnde => _vaga != Vaga.arma
+      ? 'Vença os bosses'
+      : switch (widget.progresso.chaves) {
+          1 => 'Você tem 1 chave',
+          final n => 'Você tem $n chaves',
+        };
+
+  /// O que falta para ganhar uma relíquia, ou nulo se não falta nada.
+  String? _faltaPara(Item item) {
+    final p = widget.progresso;
+    if (!item.reliquia || p.tem(item) || p.podeComprar(item)) return null;
+    final (n, um, varios) = switch (item) {
+      Peca(conjunto: Conjunto(:final boss!)) => (
+        Peca.doBoss(boss).indexOf(item) + 1 - p.vitoriasContra(boss),
+        'vitória',
+        'vitórias',
+      ),
+      _ => (Arma.chaves - p.chaves, 'chave', 'chaves'),
+    };
+    return n == 1 ? 'Falta 1 $um' : 'Faltam $n $varios';
+  }
+
   Widget _acao() {
     final item = _escolhido;
     final falta = item.preco - widget.progresso.moedas;
     if (item == widget.avatar.equipamento.em(_vaga)) {
       return const Botao(rotulo: 'Em uso', aoTocar: null);
+    }
+    if (_faltaPara(item) case final falta?) {
+      return Botao(rotulo: falta, aoTocar: null);
     }
     final semPontos = widget.progresso.faltaPara(item, widget.avatar.classe);
     if (semPontos > 0) {
@@ -262,7 +298,9 @@ class _PainelLojaState extends State<PainelLoja> {
       );
     }
     return Botao(
-      rotulo: 'Comprar por ${item.preco}',
+      rotulo: item.reliquia
+          ? 'Trocar por ${Arma.chaves} chaves'
+          : 'Comprar por ${item.preco}',
       principal: true,
       aoTocar: () => widget.aoComprar(item),
     );
@@ -393,41 +431,6 @@ class _Vitrine extends StatelessWidget {
   final bool provando, usando, dela, podeUsar, cabeNoBolso;
   final VoidCallback aoTocar;
 
-  Widget _desenho() {
-    if (item case final Arma arma) {
-      return Recorte(
-        () => desenharIcone(arma),
-        chave: arma,
-        recorte: Rect.fromLTWH(
-          0,
-          0,
-          ladoDoIcone.toDouble(),
-          ladoDoIcone.toDouble(),
-        ),
-      );
-    }
-    // Sempre no mesmo corpo, para as peças ficarem no lugar do recorte.
-    final manequim = Avatar(
-      classe: item.classe,
-      sexo: avatar.sexo,
-      pele: avatar.pele,
-      cabelo: Cabelo.raspado,
-      corDoCabelo: avatar.corDoCabelo,
-      barba: false,
-    ).vestindo(avatar.equipamento.com(item));
-    return Recorte(
-      () => desenharLuta(manequim, 0, soRoupa: true),
-      chave: manequim,
-      pontos: 3,
-      recorte: switch (item.vaga) {
-        Vaga.cabeca => const Rect.fromLTWH(37, 35, 30, 24),
-        Vaga.torso => const Rect.fromLTWH(34, 56, 30, 24),
-        Vaga.pernas => const Rect.fromLTWH(35, 69, 30, 24),
-        _ => const Rect.fromLTWH(35, 71, 30, 24),
-      },
-    );
-  }
-
   /// Traz para a vista um item que estava cortado pela borda da vitrine.
   void _tocar(BuildContext context) {
     aoTocar();
@@ -447,7 +450,17 @@ class _Vitrine extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Ladrilho(
+  Widget build(BuildContext context) {
+    final cor = cabeNoBolso
+        ? null
+        // Em cima da brasa, o cinza precisa de mais luz.
+        : provando
+        ? Cores.texto
+        : Cores.apagado;
+    return _ladrilho(context, cor);
+  }
+
+  Widget _ladrilho(BuildContext context, Color? cor) => Ladrilho(
     rotulo:
         '${item.nome}, ${item.raridade.nome}, $poder, '
         '${podeUsar || usando ? '' : '${_pede(item, avatar.classe)}, '}'
@@ -455,7 +468,11 @@ class _Vitrine extends StatelessWidget {
             ? 'Em uso'
             : dela
             ? 'Já é sua'
-            : '${item.preco} moedas'}',
+            : switch (item) {
+                Peca(conjunto: Conjunto(:final boss?)) => 'vem de ${boss.nome}',
+                Arma(reliquia: true) => '${Arma.chaves} chaves',
+                _ => '${item.preco} moedas',
+              }}',
     marcado: provando,
     halo: _figura / 2,
     aoTocar: () => _tocar(context),
@@ -466,7 +483,7 @@ class _Vitrine extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              _desenho(),
+              FiguraDoItem(item, avatar: avatar),
               Positioned(
                 left: 7,
                 top: 7,
@@ -500,15 +517,17 @@ class _Vitrine extends StatelessWidget {
                   )
                 : FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Moedas(
-                      item.preco,
-                      cor: cabeNoBolso
-                          ? null
-                          // Em cima da brasa, o cinza precisa de mais luz.
-                          : provando
-                          ? Cores.texto
-                          : Cores.apagado,
-                    ),
+                    child: switch (item) {
+                      Peca(conjunto: Conjunto(:final boss?)) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text(
+                          boss.titulo,
+                          style: Letras.texto.copyWith(height: 1, color: cor),
+                        ),
+                      ),
+                      Arma(reliquia: true) => Chaves(Arma.chaves, cor: cor),
+                      _ => Moedas(item.preco, cor: cor),
+                    },
                   ),
           ),
         ),
@@ -572,6 +591,11 @@ class _Descricao extends StatelessWidget {
         condicao.nome,
         Color(0xFF000000 | rampaDaCondicao(condicao)[2]),
         condicao.descricao,
+      ),
+      Peca(conjunto: Conjunto(:final dom?)) => (
+        '${dom.nome} (4 peças)',
+        Cores.osso,
+        dom.descricao,
       ),
       final Peca p => (
         _paraQue(p, arma).$1,
