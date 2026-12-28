@@ -412,16 +412,16 @@ void main() {
   test('os refúgios se abrem com o nível', () {
     const guerreiro = Classe.guerreiro;
     expect(Refugio.doNivel(guerreiro, 1), Refugio.ruinas);
-    expect(Refugio.doNivel(guerreiro, 7), Refugio.ruinas);
-    expect(Refugio.doNivel(guerreiro, 8), Refugio.clareira);
+    expect(Refugio.doNivel(guerreiro, 24), Refugio.ruinas);
+    expect(Refugio.doNivel(guerreiro, 25), Refugio.clareira);
     expect(Refugio.doNivel(guerreiro, 99), Refugio.castelo);
-    expect(Refugio.depoisDoNivel(guerreiro, 8), Refugio.taverna);
-    expect(Refugio.depoisDoNivel(guerreiro, 25), isNull);
+    expect(Refugio.depoisDoNivel(guerreiro, 25), Refugio.taverna);
+    expect(Refugio.depoisDoNivel(guerreiro, 75), isNull);
   });
 
   test('cada classe tem quatro refúgios, nos mesmos níveis e com arte', () {
     for (final c in Classe.values) {
-      expect([for (final r in Refugio.da(c)) r.nivel], [1, 8, 16, 25]);
+      expect([for (final r in Refugio.da(c)) r.nivel], [1, 25, 50, 75]);
     }
     expect(Refugio.doNivel(Classe.rogue, 1), Refugio.gruta);
     expect(Refugio.doNivel(Classe.feiticeiro, 1), Refugio.biblioteca);
@@ -438,22 +438,22 @@ void main() {
     Salvo no(int nivel, [Salvo antes = const Salvo()]) =>
         antes.comProgresso(antes.progresso.paraTeste.comNivel(nivel, null));
     // Sem escolha, vale o mais novo. O que ainda não se abriu não muda nada.
-    var s = no(16);
+    var s = no(50);
     expect(s.refugio, Refugio.taverna);
     expect(s.comRefugio(Refugio.castelo).refugio, Refugio.taverna);
 
     s = s.comRefugio(Refugio.ruinas);
     expect(s.refugio, Refugio.ruinas);
-    expect(no(17, s).refugio, Refugio.ruinas);
+    expect(no(51, s).refugio, Refugio.ruinas);
     expect(s.comRefugio(Refugio.clareira).refugios, {Refugio.clareira});
     expect(s.comRefugio(Refugio.taverna).refugios, isEmpty);
 
     // Um refúgio novo leva o herói para lá, e dá para voltar.
-    final subiu = no(25, s);
+    final subiu = no(75, s);
     expect(subiu.refugio, Refugio.castelo);
     expect(subiu.comRefugio(Refugio.ruinas).refugio, Refugio.ruinas);
     // Na versão de teste dá para descer: o que se fechou deixa de valer.
-    expect(no(8, s.comRefugio(Refugio.clareira)).refugio, Refugio.clareira);
+    expect(no(25, s.comRefugio(Refugio.clareira)).refugio, Refugio.clareira);
     expect(no(1, s.comRefugio(Refugio.clareira)).refugio, Refugio.ruinas);
 
     // Cada classe guarda a sua escolha.
@@ -466,6 +466,65 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
     await dois.salvar();
     expect((await Salvo.carregarTeste())!.refugios, dois.refugios);
+  });
+
+  test('ninguém fica meses sem subir de nível', () {
+    // O XP de cada semana, de quem só treina três vezes a quem cumpre tudo.
+    for (final (semana, maisLonga) in [(120, 28), (336, 10), (480, 7)]) {
+      var (nivel, subiu) = (1, 0);
+      for (var d = 1; d <= 3 * 365; d++) {
+        final agora = Progresso.nivelComXp(semana * d ~/ 7).$1;
+        if (agora == nivel) continue;
+        expect(d - subiu, lessThanOrEqualTo(maisLonga), reason: '$semana, $d');
+        (nivel, subiu) = (agora, d);
+      }
+    }
+  });
+
+  test(
+    'os refúgios abertos com os níveis de antes continuam abertos',
+    () async {
+      // 105 treinos dão 4200 de XP: era o nível 8, e a Clareira se abria nele.
+      final antes = Salvo(progresso: comTreinos(105));
+      expect(antes.progresso.nivel, lessThan(25));
+      expect(antes.refugio, Refugio.ruinas);
+      for (final (treinos, refugio) in [
+        (104, Refugio.ruinas),
+        (105, Refugio.clareira),
+        (450, Refugio.taverna),
+      ]) {
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.empty();
+        final guardado = SharedPreferencesAsync();
+        await Salvo(progresso: comTreinos(treinos)).salvar();
+        final json = jsonDecode((await guardado.getString('lifebound.v1'))!);
+        (json as Map).remove('refugiosDeAntes');
+        await guardado.setString('lifebound.v1', jsonEncode(json));
+        final lido = await Salvo.carregar();
+        expect(lido.refugio, refugio);
+        expect(lido.comRefugio(Refugio.ruinas).refugio, Refugio.ruinas);
+        // Continua assim depois de salvar no formato novo, e em outra classe.
+        await lido.salvar();
+        final outro = (await Salvo.carregar()).com(
+          avatar: const Avatar(classe: Classe.rogue),
+        );
+        expect(outro.nivelDosRefugios, lido.nivelDosRefugios);
+        expect(lido.abreCom(comTreinos(treinos + 12)), isNull);
+      }
+      // Quem começou depois abre pelo nível novo.
+      await antes.salvar();
+      expect((await Salvo.carregar()).refugio, Refugio.ruinas);
+    },
+  );
+
+  test('o nível de teste de antes não passa do máximo', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    // O nível 99 custava isto.
+    const p = Progresso([], xpDeTeste: 727650);
+    await const Salvo(progresso: p).salvar();
+    final lido = (await Salvo.carregarTeste())!.progresso;
+    expect((lido.nivel, lido.xp), (Progresso.nivelMaximoDeTeste, 0));
   });
 
   testWidgets('o painel dos refúgios só leva aos que já se abriram', (
@@ -490,7 +549,7 @@ void main() {
                   height: PainelRefugios.altura - 20,
                   child: PainelRefugios(
                     classe: classe,
-                    nivel: 8,
+                    nivel: 25,
                     atual: segundo,
                     aoEscolher: escolhas.add,
                     aoVoltar: () {},
@@ -502,12 +561,12 @@ void main() {
         );
         await tester.tap(find.bySemanticsLabel(primeiro.nome));
         await tester.tap(
-          find.bySemanticsLabel('${terceiro.nome}, abre no nível 16'),
+          find.bySemanticsLabel('${terceiro.nome}, abre no nível 50'),
         );
         await tester.pump();
         expect(escolhas, [primeiro]);
-        expect(find.text('Nível 16'), findsOneWidget);
-        expect(find.text('Nível 25'), findsOneWidget);
+        expect(find.text('Nível 50'), findsOneWidget);
+        expect(find.text('Nível 75'), findsOneWidget);
       }
     }
   });

@@ -131,7 +131,7 @@ class FichaDoBoss {
     final (nivel, xp) = Progresso.nivelComXp(forca);
     final parte = xp / Progresso.xpDoNivel(nivel);
     final meio = nivel == 1 ? 1 + parte / 2 : nivel + parte - .5;
-    return (meio * meio + 4) * folegoDoInimigo(meio);
+    return baseDoNivel(meio) * folegoDoInimigo(meio);
   }
 
   int get vida => (_porte * 18 * boss.vida / 100).round();

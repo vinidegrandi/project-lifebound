@@ -17,7 +17,7 @@ import 'balanco_test.dart' as balanco;
 
 final _hoje = DateTime(2027, 1, 4, 12);
 
-Ficha heroi(Classe classe, [int nivel = 6]) =>
+Ficha heroi(Classe classe, [int nivel = 7]) =>
     balanco.ficha(nivel, balanco.rotinas.values.elementAt(1), classe);
 
 /// Joga até o fim. [porta] escolhe qual, e as bênçãos são sorteadas. Com

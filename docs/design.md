@@ -60,7 +60,7 @@ Botões do refúgio, pedido do autor em 24/12/2026: um ícone de lojinha animado
 
 Pedido do autor em 24/12/2026: cada classe tem o seu refúgio, que continua evoluindo com o nível. O guerreiro fica com os que já existiam, o rogue começa em uma caverna, e o feiticeiro, em um lugar de estudo, cheio de livros. Em 26/12/2026, completou: a fogueira e o tronco aparecerem até no castelo "não faz o menor sentido". O assento, o fogo e o que há em volta precisam combinar com o cenário. Os refúgios do bárbaro, do arqueiro e do samurai, os outros níveis do rogue e do feiticeiro e todos os nomes são sugestão do Claude.
 
-| Classe | Nível 1 | Nível 8 | Nível 16 | Nível 25 |
+| Classe | Nível 1 | Nível 25 | Nível 50 | Nível 75 |
 |---|---|---|---|---|
 | Guerreiro | Santuário em Ruínas: coluna caída, fogueira | Clareira: tronco, fogueira | Taverna: banco, lareira | Salão do Castelo: cadeira do rei, lareira |
 | Rogue | Gruta do Mar: rocha, fogueira | Telhados da Cidade: caixote, braseiro | Cais dos Contrabandistas: barril, braseiro | Salão da Guilda: poltrona, lareira |
@@ -80,9 +80,17 @@ O que o herói faz sentado também depende da classe, porque ninguém afia um ca
 | Arqueiro | Põe penas em uma flecha, dá comida a um passarinho, limpa o arco, atiça o fogo |
 | Samurai | Medita, toma chá, toca flauta, limpa a lâmina com um pano |
 
-Níveis e escolha, pedido do autor em 27/12/2026: o primeiro refúgio, o mais básico, já vem aberto, e os outros precisam ser "bem espaçados". Antes eles se abriam nos níveis 4, 8 e 13. A pessoa pode alternar entre os que já desbloqueou. Os números e o arranjo são sugestão do Claude:
+Níveis e escolha, pedido do autor em 27/12/2026: o primeiro refúgio, o mais básico, já vem aberto, e os outros precisam ser "bem espaçados". A pessoa pode alternar entre os que já desbloqueou. Em 28/12/2026, por voz, ele escolheu os níveis: 1, 25, 50 e 75. O arranjo é sugestão do Claude:
 
-- Com uma rotina comum, o nível 8 vem em uns dois meses, o 16, em uns oito meses, e o 25, em um ano e meio.
+- Quanto demora depende da rotina e do quanto ela é cumprida. A conta é do Claude:
+
+| Rotina | XP por semana | Nível 25 | Nível 50 | Nível 75 |
+|---|---:|---:|---:|---:|
+| Trabalho, três treinos e leitura, tudo cumprido | 480 | 5 meses | 10 meses | 1 ano e 4 meses |
+| A mesma, com 70% cumprido | 336 | 7 meses | 1 ano e 3 meses | 1 ano e 10 meses |
+| Trabalho e três treinos, com 70% cumprido | 190 | 1 ano | 2 anos e 2 meses | 3 anos e 4 meses |
+
+- Até 28/12/2026, eles se abriam nos níveis 8, 16 e 25 da conta antiga. O que já estava aberto continua aberto, em toda classe.
 - O botão "Cenário", no menu, abre os quatro refúgios da classe. Tocar em um já aberto leva o herói para lá na hora. Os outros aparecem no escuro, com o nível em que se abrem.
 - Cada classe guarda a sua escolha. Quando um refúgio novo se abre, o herói vai para ele, e dá para voltar ao anterior.
 - Trocar de classe troca o refúgio na hora.
@@ -296,7 +304,7 @@ Pedido do autor em 24/12/2026: os bichos não podem ser "incrivelmente fáceis d
 
 - **O herói sempre vence a luta de um registro.** Quem fez a atividade já ganhou aquela batalha na vida real (decisão do autor em 24/12/2026). A força do monstro aparece em quanto a luta é apertada: quanto dura, quanta vida sobra. Perder só é possível no boss.
 - Se o monstro deixa o herói por um fio, ele dá a "Última força!", um golpe que encerra a luta. Com uma rotina comum isso quase não acontece. Com os pontos mal distribuídos, acontece bastante.
-- **Base do nível:** nível × nível + 4. É perto do que cada atributo teria se os pontos fossem repartidos por igual. O herói e os monstros crescem com ela.
+- **Base do nível:** porte × porte + 4. O porte é o nível que a pessoa teria se subir custasse sempre 150 XP vezes o nível, sem teto: até o nível 3, os dois são iguais, e no nível 53, por exemplo, o porte é 18. Assim, os níveis vêm no mesmo ritmo e a dificuldade não muda. É perto do que cada atributo teria se os pontos fossem repartidos por igual. O herói e os monstros crescem com ela.
 - **Valor de cada atributo na luta:** duas vezes a base, mais os pontos da pessoa, tudo com a porcentagem da classe e a das roupas. Assim, ninguém fica sem chance por ter pouco de um atributo, e cada ponto vale sempre o mesmo.
 
 | Na luta | Conta |
@@ -306,7 +314,7 @@ Pedido do autor em 24/12/2026: os bichos não podem ser "incrivelmente fáceis d
 | Velocidade | O valor da destreza. O monstro comum do nível tem o que todo herói tem sem pontos |
 | Crítico | 15% para quem tem só a base da inteligência, e mais na mesma proporção, até 90% |
 
-O monstro tem sempre o nível do herói. Um monstro comum tem 17 bases de vida e tira 4,7 bases por golpe, tudo vezes 1,25 no nível 1 e mais 0,09 a cada nível, até o 16. É o que os pontos e o equipamento de uma rotina comum somam ao herói. Cada um tem o seu jeito:
+O monstro tem sempre o nível do herói. Um monstro comum tem 17 bases de vida e tira 4,7 bases por golpe, tudo vezes 1,25 no nível 1 e mais 0,1 a cada ponto de porte, até o 16. É o que os pontos e o equipamento de uma rotina comum somam ao herói. Cada um tem o seu jeito:
 
 | Monstro | Vida | Ataque | Velocidade |
 |---|---:|---:|---:|
@@ -340,8 +348,10 @@ O monstro tem sempre o nível do herói. Um monstro comum tem 17 bases de vida e
 | Mariposa Lunar | 80% | 75% | 120% |
 
 - **Subida de nível:** tem uma animação própria (pedido do autor em 27/12/2026). O herói vai para o meio da cena, flutua com raios dourados girando atrás dele e cai comemorando. Embaixo, a vida e o dano sobem até o valor novo, e "Distribuir" leva direto aos pontos. O desenho é proposta do Claude.
-- **Níveis:** subir custa 150 XP vezes o nível atual, o triplo de antes, e dá 5 pontos livres, em vez de 3. Com uma rotina comum, a pessoa chega ao nível 3 na primeira semana, ao 5 em três semanas, ao 10 em três meses e perto do 20 em um ano.
-- O nível é recalculado para quem já jogava, e por isso desce, e o refúgio pode voltar ao anterior. Atividades, pontos já distribuídos, moedas e compras ficam. Quem já distribuiu mais pontos do que o nível novo dá só recebe outros depois de passar dessa conta.
+- **Níveis:** o primeiro custa 150 XP, o segundo, 300, e todos os outros, 450. Cada um dá 5 pontos livres. Quem cumpre toda uma rotina comum sobe a cada 7 dias, e com 70% dela, a cada 10. Em um ano, chega perto do nível 57 no primeiro caso e do 40 no segundo.
+- Antes, cada nível custava 150 XP a mais que o anterior, e no fim do primeiro ano a pessoa passava quase dois meses no mesmo nível. O autor pediu, em 28/12/2026, por voz: "Isso não pode acontecer". O começo ficou igual, porque em 24/12/2026 ele tinha achado a subida rápida demais. Os números são sugestão do Claude.
+- O nível é recalculado para quem já jogava, e nunca desce. Os pontos livres dos níveis a mais vêm juntos.
+- Com mais níveis, há mais pontos livres, e os inimigos crescem um pouco mais para compensar (de 0,09 para 0,1).
 - `test/balanco_test.dart` simula milhares de lutas, com várias rotinas, classes e níveis. Rode ao mexer em qualquer número daqui.
 
 ### Expedição do dia
@@ -393,7 +403,7 @@ Pedido do autor em 24/12/2026: um boss no fim do ciclo de atividades de cada pes
 - **Um por mês,** igual para todas as classes: o Urso Ancestral em janeiro, a Hidra Negra em fevereiro, o Dragão das Cinzas em março e o Ceifador em abril. Em maio, a lista recomeça, até haver outros. Até 26/12/2026, eles eram a Grande Preguiça, a Hidra das Notificações, o Dragão dos Boletos e o Devorador de Horas, com os mesmos números.
 - No refúgio, o rosto do boss aparece no alto, à direita, só enquanto ele está esperando (pedido do autor em 27/12/2026). Antes de ele chegar e depois da luta, ele fica no menu, com os dias que faltam.
 
-O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 10, ela soma uns 7% aos atributos.
+O boss tem nível próprio. Sem isso, uma semana inteira de atividades mudaria pouco a luta: no nível 17, depois de uns três meses, ela soma uns 7% aos atributos.
 
 | O que aconteceu | Força do próximo boss |
 |---|---|
@@ -607,7 +617,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
-- Os níveis 8, 16 e 25 dos refúgios: são sugestão do Claude, falta o autor confirmar.
+- O custo de cada nível, 450 XP a partir do terceiro: é sugestão do Claude, falta o autor confirmar.
 - Os refúgios do bárbaro, do arqueiro e do samurai, os níveis seguintes do rogue e do feiticeiro e o que cada classe faz sentada: são sugestão do Claude, falta o autor confirmar.
 - Os números dos requisitos, a metade para a própria classe, a vantagem da classe com as armas dela, o que muda entre roupa pesada e leve e a força nova dos monstros e dos bosses (27/12/2026): são sugestão do Claude, falta o autor jogar e confirmar.
 - Preços e poder da loja: são a primeira proposta. Vestir o conjunto inteiro deve dar um bônus?

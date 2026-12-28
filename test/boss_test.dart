@@ -368,7 +368,7 @@ void main() {
       var vitorias = 0;
       for (final c in Classe.values) {
         for (var i = 0; i < 200; i++) {
-          final boss = FichaDoBoss(Boss.values[i % Boss.values.length], 1350);
+          final boss = FichaDoBoss(Boss.values[i % Boss.values.length], 1200);
           final luta = Luta.contraBoss(heroi(c), boss, sorte: Random(i));
           final golpes = luta.golpes;
           final doBoss = golpes.where((g) => !g.doHeroi).toList();

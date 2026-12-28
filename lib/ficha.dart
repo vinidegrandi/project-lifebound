@@ -8,14 +8,27 @@ import 'avatar.dart';
 import 'equipamento.dart';
 import 'progresso.dart';
 
+/// O tamanho de quem está no [nivel], medido pelo XP que ele custou.
+///
+/// É o nível de quem tivesse esse XP se o custo nunca parasse de crescer. Até o
+/// [Progresso.nivelDoTeto], os dois são iguais. Depois, os níveis vêm no mesmo
+/// ritmo, mas o herói e os inimigos crescem menos em cada um.
+double porteDoNivel(num nivel) {
+  const teto = Progresso.nivelDoTeto;
+  return nivel <= teto
+      ? nivel.toDouble()
+      : .5 + sqrt(.25 + teto * (teto - 1) + 2 * teto * (nivel - teto));
+}
+
 /// A medida de tudo na luta. É perto do que cada atributo teria, no [nivel], se
 /// os pontos fossem repartidos por igual. Os monstros crescem com ela.
-int baseDoNivel(int nivel) => nivel * nivel + 4;
+double baseDoNivel(num nivel) => pow(porteDoNivel(nivel), 2) + 4;
 
 /// Quanto um inimigo cresce além da [baseDoNivel], para acompanhar o que o herói
 /// compra e os pontos que distribui. Para de crescer no nível em que uma rotina
 /// comum já comprou a loja toda.
-double folegoDoInimigo(double nivel) => 1.25 + .09 * min(nivel - 1, 15);
+double folegoDoInimigo(num nivel) =>
+    1.25 + .1 * min(porteDoNivel(nivel) - 1, 15);
 
 /// Junta a base do nível, os pontos da pessoa, a classe e o equipamento.
 ///
@@ -45,7 +58,7 @@ class Ficha {
   final Equipamento? equipamento;
 
   /// O que todo herói do [nivel] tem em cada atributo, sem nenhum ponto.
-  int get _base => 2 * baseDoNivel(nivel) + Progresso.valorInicial;
+  int get _base => (2 * baseDoNivel(nivel)).round() + Progresso.valorInicial;
 
   /// A base mais os pontos, tudo com o bônus da classe e o das roupas. Assim
   /// cada ponto vale sempre o mesmo, e quem tem pouco de um atributo não fica
@@ -106,7 +119,7 @@ class FichaDoMonstro {
   final Monstro monstro;
   final int nivel;
 
-  double get _porte => baseDoNivel(nivel) * folegoDoInimigo(nivel.toDouble());
+  double get _porte => baseDoNivel(nivel) * folegoDoInimigo(nivel);
 
   int get vida => (_porte * 17 * monstro.vida / 100).round();
 

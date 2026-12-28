@@ -67,9 +67,9 @@ Ficha ficha(int nivel, Rotina rotina, Classe classe, {bool gasta = true}) {
   final raridade = switch (nivel) {
     < 3 => null,
     < 5 => Raridade.comum,
-    < 7 => Raridade.incomum,
-    < 10 => Raridade.raro,
-    < 14 => Raridade.epico,
+    < 9 => Raridade.incomum,
+    < 17 => Raridade.raro,
+    < 32 => Raridade.epico,
     _ => Raridade.lendario,
   };
   var equipamento = Equipamento.inicial(classe);
@@ -130,7 +130,7 @@ void main() {
   test('em toda rotina e classe, a luta aperta sem virar sufoco', () {
     for (final MapEntry(key: nome, value: rotina) in rotinas.entries) {
       for (final classe in Classe.values) {
-        for (final nivel in const [1, 3, 6, 10, 18]) {
+        for (final nivel in const [1, 3, 7, 17, 53]) {
           final r = lutar(ficha(nivel, rotina, classe));
           final motivo = '$nome, ${classe.name}, nível $nivel: $r';
           expect(r.sobra, inInclusiveRange(.35, .88), reason: motivo);
@@ -144,9 +144,9 @@ void main() {
   test('pontos mal distribuídos fazem o herói apanhar muito mais', () {
     // Só estuda, luta de guerreiro e nunca gastou os pontos livres.
     const estudo = {Atributo.inteligencia: .9, Atributo.forca: .1};
-    final mal = lutar(ficha(6, estudo, Classe.guerreiro, gasta: false));
-    final gastou = lutar(ficha(6, estudo, Classe.guerreiro));
-    final mago = lutar(ficha(6, estudo, Classe.feiticeiro));
+    final mal = lutar(ficha(7, estudo, Classe.guerreiro, gasta: false));
+    final gastou = lutar(ficha(7, estudo, Classe.guerreiro));
+    final mago = lutar(ficha(7, estudo, Classe.feiticeiro));
     expect(mal.viradas, greaterThan(.3));
     expect(gastou.sobra, greaterThan(mal.sobra + .1));
     expect(mago.sobra, greaterThan(gastou.sobra + .1));
@@ -159,7 +159,7 @@ void main() {
       Atributo.inteligencia: .25,
       Atributo.estamina: .25,
     };
-    final f = {for (final c in Classe.values) c: ficha(6, igual, c)};
+    final f = {for (final c in Classe.values) c: ficha(7, igual, c)};
     final r = {for (final c in Classe.values) c: lutar(f[c]!)};
     // Do mais resistente ao mais frágil, como o autor pediu.
     int vida(Classe c) => f[c]!.vida;
@@ -195,12 +195,12 @@ void main() {
 
   test('a arma de um nível é melhor que todas as do nível abaixo', () {
     for (final classe in Classe.values) {
-      final f = ficha(10, rotinas['escritório e treino misto']!, classe);
+      final f = ficha(17, rotinas['escritório e treino misto']!, classe);
       // A força do boss que a arma vence metade das vezes.
       int alcance(Arma arma) {
         final armado = Ficha(
           f.pontos,
-          nivel: 10,
+          nivel: 17,
           classe: classe,
           equipamento: Equipamento.inicial(classe).com(arma),
         );
@@ -242,7 +242,7 @@ void main() {
       Atributo.estamina: .25,
     };
     for (final classe in Classe.values) {
-      for (final nivel in const [3, 6, 14]) {
+      for (final nivel in const [3, 7, 32]) {
         final f = ficha(nivel, igual, classe);
         double vitorias(Arma arma, int forca) {
           final armado = Ficha(
@@ -346,7 +346,7 @@ void main() {
 
   test('pontos livres em destreza aceleram qualquer classe', () {
     for (final c in Classe.values) {
-      for (final nivel in [2, 3, 6, 10]) {
+      for (final nivel in [2, 3, 7, 17]) {
         Resumo com(int livres) => lutar(
           Ficha(
             {Atributo.destreza: Progresso.valorInicial + livres},

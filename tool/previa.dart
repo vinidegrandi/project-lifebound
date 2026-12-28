@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Para abrir com outra classe, some `--dart-define=classe=samurai`, e para
 /// abrir na versão final, `--dart-define=final=true`. O endereço também escolhe:
-/// `?classe=samurai&nivel=25` abre a versão de teste no último refúgio dele, e
+/// `?classe=samurai&nivel=75` abre a versão de teste no último refúgio dele, e
 /// `?perfil=aposentado`, a rotina de quem não trabalha.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

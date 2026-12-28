@@ -463,6 +463,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     final depois = antes.comRegistro(tarefa, agora, raro: raro);
     final ficha = Ficha.de(antes, _avatar);
     final luta = Luta.simular(ficha, monstro, raro: raro);
+    final refugio = _salvo.abreCom(depois);
     _lutando = true;
     _mensagem = monstro.chegou(antes.nivel, raro: raro);
     _vencida = null;
@@ -476,17 +477,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (!mounted) return;
     final subiu = depois.nivel > antes.nivel;
     if (subiu) unawaited(arena.celebrar(depois.nivel));
-    final antigo = Refugio.doNivel(_avatar.classe, antes.nivel);
-    final novo = Refugio.doNivel(_avatar.classe, depois.nivel);
     setState(() {
       _visivel = depois;
       _lutando = false;
       _subida = subiu
-          ? (
-              antes: ficha,
-              depois: Ficha.de(depois, _avatar),
-              refugio: novo == antigo ? null : novo,
-            )
+          ? (antes: ficha, depois: Ficha.de(depois, _avatar), refugio: refugio)
           : null;
       _mensagem = monstro.caiu;
       _vencida = tarefa;
@@ -933,7 +928,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                     ),
                     _Lugar.refugios => PainelRefugios(
                       classe: _avatar.classe,
-                      nivel: _salvo.progresso.nivel,
+                      nivel: _salvo.nivelDosRefugios,
                       atual: _salvo.refugio,
                       aoEscolher: (r) => _irAoRefugio(_salvo.comRefugio(r)),
                       aoVoltar: () => _abrir(_origem),
@@ -999,7 +994,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   String get _recado {
     final proximo = Refugio.depoisDoNivel(
       _avatar.classe,
-      _salvo.progresso.nivel,
+      _salvo.nivelDosRefugios,
     );
     // Vem antes de tudo: o que falta dela se perde quando o dia vira.
     if (_agendaDaExpedicao.emAndamento case final j?) {
