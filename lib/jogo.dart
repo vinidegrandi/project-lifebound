@@ -18,10 +18,12 @@ import 'luta.dart';
 import 'painel_ajustes.dart';
 import 'painel_atributos.dart';
 import 'painel_boss.dart';
+import 'painel_expedicao.dart';
 import 'painel_heroi.dart';
 import 'painel_loja.dart';
 import 'painel_lutar.dart';
 import 'painel_menu.dart';
+import 'painel_nivel.dart';
 import 'painel_refugios.dart';
 import 'painel_santuario.dart';
 import 'pecas.dart';
@@ -78,7 +80,7 @@ class Jogo extends StatefulWidget {
 }
 
 class _JogoState extends State<Jogo> with WidgetsBindingObserver {
-  late Salvo _salvo = _semExpedicaoAntiga(widget.salvo);
+  late Salvo _salvo = _emDia(widget.salvo);
 
   /// O que a barra mostra. Só alcança o salvo quando o monstro cai.
   late Progresso _visivel = _salvo.progresso;
@@ -110,12 +112,21 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   /// A loja desce para o golpe especial aparecer na tela toda.
   bool _mostrandoGolpe = false;
-  bool _subiuDeNivel = false;
-  Refugio? _refugioNovo;
+
+  /// O nível que a última luta deu, até a pessoa ver o que ganhou.
+  ({Ficha antes, Ficha depois, Refugio? refugio})? _subida;
   String? _mensagem;
 
   /// A atividade da luta que acabou de ser vencida.
   Tarefa? _vencida;
+  bool _eraRaro = false;
+
+  /// De onde se abriram os atributos, se não foi do menu.
+  _Lugar? _voltaDosAtributos;
+
+  /// O dia que as telas mostram, e quem avisa que ele virou.
+  late DateTime _dia = _agora;
+  Timer? _virada;
 
   Santuario _refugio(double alturaPainel) => Santuario(
     alturaPainel: alturaPainel,
@@ -143,6 +154,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _esperarVirada();
+    // A troca tem data marcada. Sem salvar, ela seria adiada a cada abertura.
+    if (_salvo.troca != widget.salvo.troca) unawaited(_salvo.salvar());
     Som.jogo
       ..ligar(_salvo.som)
       ..preparar()
@@ -185,6 +199,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _virada?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -193,8 +208,41 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
-    setState(() {});
+    _conferirDia();
+    _esperarVirada();
+  }
+
+  void _esperarVirada() {
+    final relogio = DateTime.now();
+    var quando = DateTime(
+      relogio.year,
+      relogio.month,
+      relogio.day,
+      viradaDoDia,
+    );
+    if (!quando.isAfter(relogio)) {
+      quando = DateTime(quando.year, quando.month, quando.day + 1, viradaDoDia);
+    }
+    _virada?.cancel();
+    _virada = Timer(
+      quando.difference(relogio) + const Duration(seconds: 1),
+      () {
+        _conferirDia();
+        _esperarVirada();
+      },
+    );
+  }
+
+  /// O dia pode virar com qualquer tela aberta. A lista de lutas é refeita, com
+  /// o que abre hoje.
+  void _conferirDia() {
+    final agora = _agora;
+    final virou = diasAte(_dia, agora) != 0;
+    setState(() => _dia = agora);
     if (_lugar != _Lugar.expedicao) _encerrarExpedicaoAntiga();
+    if (virou && _lugar == _Lugar.lutar && !_lutando && _subida == null) {
+      _irLutar();
+    }
   }
 
   /// A expedição que ficou pela metade em outro dia já acabou: o herói voltou
@@ -204,6 +252,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       tempoDoJogo(DateTime.now(), pulados: s.diasPulados),
     ),
   );
+
+  /// O que foi salvo, já com as regras de hoje.
+  static Salvo _emDia(Salvo s) =>
+      _semExpedicaoAntiga(s)
+          .comUmHabito(tempoDoJogo(DateTime.now(), pulados: s.diasPulados));
 
   void _encerrarExpedicaoAntiga() {
     if (!_salvo.progresso.jornadas.any((j) => j.fim == null)) return;
@@ -262,6 +315,19 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   _Lugar get _origem => _doMenu ? _Lugar.menu : _Lugar.santuario;
 
+  /// Os atributos abertos no meio do caminho: depois deles, volta para onde a
+  /// pessoa estava.
+  void _distribuirAntes() => setState(() {
+    _voltaDosAtributos = _lugar;
+    _subida = null;
+    _lugar = _Lugar.atributos;
+  });
+
+  void _fecharAtributos(_Lugar senao) => setState(() {
+    _lugar = _voltaDosAtributos ?? senao;
+    _voltaDosAtributos = null;
+  });
+
   void _abrirMenu() => setState(() {
     _doMenu = true;
     _lugar = _Lugar.menu;
@@ -298,6 +364,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   });
 
   void _comprar(Item item) {
+    if (!_salvo.progresso.podeUsar(item, _avatar.classe)) return;
     final depois = _salvo.progresso.comCompra(item);
     if (!depois.tem(item)) return;
     _visivel = depois;
@@ -307,6 +374,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   }
 
   void _usar(Item item) {
+    if (!_salvo.progresso.podeUsar(item, _avatar.classe)) return;
     Som.jogo.tocar(Efeito.confirmar);
     _guardar(
       _salvo.com(avatar: _avatar.vestindo(_avatar.equipamento.com(item))),
@@ -351,7 +419,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
   });
 
   Semana _semana(Tarefa t) => Semana(
-    t,
+    _salvo.progresso.comoRende(t, _agora),
     _salvo.progresso.registros,
     _rotina.desde,
     _agora,
@@ -376,6 +444,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       _lugar = _Lugar.lutar;
       _mensagem = null;
       _vencida = null;
+      _subida = null;
     });
   }
 
@@ -385,30 +454,44 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     if (_lutando || arena is! Arena) return;
     // A lista ficou aberta enquanto a semana virou e a rotina mudou.
     if (!identical(_rotinaDaLista, _rotina)) return _irLutar();
-    if (_semana(tarefa).situacao != Situacao.aberta) return;
+    // Ou enquanto o dia virou.
+    if (_semana(tarefa).situacao != Situacao.aberta) return _irLutar();
     final antes = _salvo.progresso;
-    final monstro = tarefa.monstro;
-    final depois = antes.comRegistro(tarefa, agora);
-    final luta = Luta.simular(Ficha.de(antes, _avatar), monstro);
+    final (:monstro, :raro) = tarefa.encontro(
+      antes.registros.where((r) => r.tarefa == tarefa.id).length,
+    );
+    final depois = antes.comRegistro(tarefa, agora, raro: raro);
+    final ficha = Ficha.de(antes, _avatar);
+    final luta = Luta.simular(ficha, monstro, raro: raro);
     _lutando = true;
-    _subiuDeNivel = false;
-    _mensagem = monstro.chegou(antes.nivel);
+    _mensagem = monstro.chegou(antes.nivel, raro: raro);
     _vencida = null;
     // Salva antes da luta: fechar o app no meio não perde o registro.
     _guardar(_salvo.comProgresso(depois));
-    await arena.lutar(luta, monstro);
+    await arena.lutar(
+      luta,
+      monstro,
+      cores: raro ? coresDoPorte(Porte.raro) : null,
+    );
     if (!mounted) return;
+    final subiu = depois.nivel > antes.nivel;
+    if (subiu) unawaited(arena.celebrar(depois.nivel));
     final antigo = Refugio.doNivel(_avatar.classe, antes.nivel);
     final novo = Refugio.doNivel(_avatar.classe, depois.nivel);
     setState(() {
       _visivel = depois;
       _lutando = false;
-      _subiuDeNivel = depois.nivel > antes.nivel;
-      _refugioNovo = novo == antigo ? null : novo;
+      _subida = subiu
+          ? (
+              antes: ficha,
+              depois: Ficha.de(depois, _avatar),
+              refugio: novo == antigo ? null : novo,
+            )
+          : null;
       _mensagem = monstro.caiu;
       _vencida = tarefa;
+      _eraRaro = raro;
     });
-    if (_subiuDeNivel) Som.jogo.tocar(Efeito.nivel, volume: .8);
   }
 
   AgendaDoBoss get _agendaDoBoss => AgendaDoBoss(_salvo, _agora);
@@ -472,7 +555,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
     setState(() {
       _cena = _refugio(_cena.alturaPainel);
       _lugar = _origem;
-      _subiuDeNivel = false;
+      _subida = null;
     });
   }
 
@@ -485,8 +568,8 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
 
   void _distribuir(Map<Atributo, int> pontos) {
     _visivel = _salvo.progresso.comPontos(pontos);
-    _doMenu = false;
-    _lugar = _Lugar.santuario;
+    if (_voltaDosAtributos == null) _doMenu = false;
+    _fecharAtributos(_Lugar.santuario);
     _guardar(_salvo.com(progresso: _visivel));
     Som.jogo.tocar(Efeito.confirmar);
   }
@@ -509,9 +592,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       outro = outro.semDiasPulados(DateTime.now());
     }
     _daOutraVersao = atual;
-    final novo = _semExpedicaoAntiga(
-      outro.com(som: atual.som, rapido: atual.rapido),
-    );
+    final novo = _emDia(outro.com(som: atual.som, rapido: atual.rapido));
     _visivel = novo.progresso;
     _guardar(novo);
     setState(() {
@@ -661,6 +742,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           _Lugar.atributos => PainelAtributos.altura,
           _Lugar.refugios => PainelRefugios.altura,
           _Lugar.loja => PainelLoja.altura(alturaDaTela),
+          _Lugar.lutar when _subida != null => PainelNivel.altura,
           _Lugar.lutar => PainelLutar.altura(alturaDaTela),
           _Lugar.boss when _agendaDoBoss.aberta == null && _duelo == null =>
             PainelBoss.alturaDaEspera,
@@ -738,9 +820,6 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
-                // Encostado na barra, para não cobrir o herói que comemora.
-                if (_subiuDeNivel)
-                  _SubiuDeNivel(nivel: _visivel.nivel, refugio: _refugioNovo),
               ],
             ),
           ),
@@ -850,7 +929,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       progresso: _salvo.progresso,
                       avatar: _avatar,
                       aoConfirmar: _distribuir,
-                      aoVoltar: () => _abrir(_origem),
+                      aoVoltar: () => _fecharAtributos(_origem),
                     ),
                     _Lugar.refugios => PainelRefugios(
                       classe: _avatar.classe,
@@ -868,6 +947,14 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoUsar: _usar,
                       aoVoltar: _fecharHeroi,
                     ),
+                    _Lugar.lutar when _subida != null => PainelNivel(
+                      antes: _subida!.antes,
+                      depois: _subida!.depois,
+                      pontosLivres: _salvo.progresso.pontosLivres,
+                      refugio: _subida!.refugio,
+                      aoDistribuir: _distribuirAntes,
+                      aoContinuar: () => setState(() => _subida = null),
+                    ),
                     _Lugar.lutar => PainelLutar(
                       semanas: [for (final t in _tarefas) _semana(t)],
                       agora: _agora,
@@ -876,6 +963,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
                       aoMudarPressa: _alternarPressa,
                       mensagem: _mensagem,
                       vencida: _vencida,
+                      eraRaro: _eraRaro,
                       aoEscolher: _registrar,
                       aoVoltar: _voltar,
                     ),
@@ -899,7 +987,9 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       boss: _fichaDoBoss(agenda),
       heroi: Ficha.de(_salvo.progresso, _avatar),
       lutando: _lutando,
+      pontosLivres: _salvo.progresso.pontosLivres,
       resultado: _duelo,
+      aoDistribuir: _distribuirAntes,
       aoEnfrentar: _enfrentar,
       aoVoltar: _voltar,
     );
@@ -911,6 +1001,11 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       _avatar.classe,
       _salvo.progresso.nivel,
     );
+    // Vem antes de tudo: o que falta dela se perde quando o dia vira.
+    if (_agendaDaExpedicao.emAndamento case final j?) {
+      return 'A expedição parou na sala ${j.sala}. A masmorra espera seu herói '
+          'até as ${viradaDoDia}h.';
+    }
     final agenda = _agendaDoBoss;
     if (agenda.aberta case final visita?) {
       final fim = diasAte(agenda.hoje, visita.fim) == 0
@@ -1095,61 +1190,5 @@ class _DialogoDoNomeState extends State<_DialogoDoNome> {
       Botao(rotulo: 'Agora não', aoTocar: () => Navigator.pop(context)),
       Botao(rotulo: 'Salvar', principal: true, aoTocar: _salvar),
     ],
-  );
-}
-
-class _SubiuDeNivel extends StatelessWidget {
-  const _SubiuDeNivel({required this.nivel, required this.refugio});
-
-  final int nivel;
-
-  /// Refúgio que se abriu com este nível, se houver.
-  final Refugio? refugio;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: duracao(context, 420),
-    curve: Curves.easeOutCubic,
-    builder: (context, t, filho) => Transform.scale(
-      scaleY: t,
-      alignment: Alignment.topCenter,
-      child: filho,
-    ),
-    child: ColoredBox(
-      color: Cores.contorno,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: umPixel),
-        child: ColoredBox(
-          color: Cores.ouroEscuro,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: umPixel),
-            child: ColoredBox(
-              color: Cores.painel,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
-                child: Column(
-                  children: [
-                    Text(
-                      'Você chegou ao nível $nivel!',
-                      textAlign: TextAlign.center,
-                      style: Letras.nome.copyWith(color: Cores.ouroClaro),
-                    ),
-                    Text(
-                      refugio == null
-                          ? '+${Progresso.pontosPorNivel} pontos de atributo'
-                          : '+${Progresso.pontosPorNivel} pontos. '
-                                'Novo refúgio: ${refugio!.nome}',
-                      textAlign: TextAlign.center,
-                      style: Letras.texto.copyWith(color: Cores.osso),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
   );
 }

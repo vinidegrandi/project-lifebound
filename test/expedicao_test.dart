@@ -101,8 +101,8 @@ void main() {
     for (final classe in Classe.values) {
       final f = heroi(classe);
       final (bem, mal) = (
-        vitorias([for (var n = 0; n < 40; n++) jogar(f, n, atento)]),
-        vitorias([for (var n = 0; n < 40; n++) jogar(f, n, aoAcaso)]),
+        vitorias([for (var n = 0; n < 200; n++) jogar(f, n, atento)]),
+        vitorias([for (var n = 0; n < 200; n++) jogar(f, n, aoAcaso)]),
       );
       expect(bem, greaterThan(.45), reason: classe.nome);
       expect(mal, inInclusiveRange(0, bem - .3), reason: classe.nome);
@@ -110,7 +110,7 @@ void main() {
       // Dia após dia, ela desce até a pessoa vencer perto da metade.
       var p = const Progresso([]);
       final lista = <Expedicao>[];
-      for (var d = 0; d < 90; d++) {
+      for (var d = 0; d < 240; d++) {
         final quando = DateTime(2027, 1, 4 + d, 12);
         final funda = AgendaDaExpedicao(p, quando).profundidade;
         final e = jogar(f, d, atento, quando: quando, profundidade: funda);
@@ -126,7 +126,7 @@ void main() {
       // A masmorra dura mais que a luta dele, e por isso paga um pouco mais.
       final porDia =
           lista.fold(0, (soma, e) => soma + e.moedasLevadas) / lista.length;
-      expect(porDia, inInclusiveRange(9, 15), reason: classe.nome);
+      expect(porDia, inInclusiveRange(8.5, 15), reason: classe.nome);
     }
   });
 

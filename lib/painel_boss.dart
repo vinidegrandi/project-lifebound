@@ -102,8 +102,10 @@ class PainelBoss extends StatelessWidget {
     required this.agenda,
     required this.boss,
     required this.heroi,
+    required this.pontosLivres,
     required this.lutando,
     required this.resultado,
+    required this.aoDistribuir,
     required this.aoEnfrentar,
     required this.aoVoltar,
   });
@@ -119,10 +121,14 @@ class PainelBoss extends StatelessWidget {
   final AgendaDoBoss agenda;
   final FichaDoBoss boss;
   final Ficha heroi;
+
+  /// Os que a pessoa ainda não distribuiu.
+  final int pontosLivres;
   final bool lutando;
 
   /// A luta desta visita, se já aconteceu.
   final Duelo? resultado;
+  final VoidCallback aoDistribuir;
   final VoidCallback aoEnfrentar;
   final VoidCallback aoVoltar;
 
@@ -144,9 +150,11 @@ class PainelBoss extends StatelessWidget {
     final proxima = agenda.proxima;
     final colheita = agenda.colheita;
     String s(int n) => n == 1 ? '' : 's';
+    // Só há uma tentativa: ninguém deve lutar sem saber que tem pontos parados.
+    final parados = aberta != null && pontosLivres > 0;
     return [
       Cabecalho(
-        lugar: boss.boss.nome,
+        lugar: boss.boss.titulo,
         volta: 'Voltar ao refúgio',
         aoVoltar: aoVoltar,
       ),
@@ -169,24 +177,45 @@ class PainelBoss extends StatelessWidget {
       Expanded(
         child: _Cabe(
           Text(
-            colheita.atividades == 0
+            parados
+                ? 'Você tem $pontosLivres ponto${s(pontosLivres)} '
+                      'parado${s(pontosLivres)}. Distribua antes de lutar, para '
+                      'chegar mais forte.'
+                : colheita.atividades == 0
                 ? 'Registre atividades para chegar mais forte.'
                 : '${_jaLutou ? 'Desde o último boss' : 'Nesta semana'}: '
                       '${colheita.atividades} atividade'
                       '${s(colheita.atividades)}, '
                       '+${colheita.xp}\u00A0XP e '
                       '+${colheita.pontos}\u00A0ponto${s(colheita.pontos)}.',
-            style: Letras.texto.copyWith(color: Cores.bom),
+            style: Letras.texto.copyWith(
+              color: parados ? Cores.osso : Cores.bom,
+            ),
           ),
           alinhamento: Alignment.centerLeft,
         ),
       ),
       if (aberta != null)
-        Botao(
-          rotulo: 'Enfrentar',
-          desenho: Desenhos.espadas,
-          principal: true,
-          aoTocar: aoEnfrentar,
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(
+              child: Botao(
+                rotulo: 'Enfrentar',
+                desenho: Desenhos.espadas,
+                principal: !parados,
+                aoTocar: aoEnfrentar,
+              ),
+            ),
+            if (parados)
+              Expanded(
+                child: Botao(
+                  rotulo: 'Distribuir',
+                  principal: true,
+                  aoTocar: aoDistribuir,
+                ),
+              ),
+          ],
         ),
       const SizedBox(height: 14),
     ];

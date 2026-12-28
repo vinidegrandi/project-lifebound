@@ -7,6 +7,7 @@ library;
 import 'dart:math';
 
 import 'atividades.dart';
+import 'ficha.dart';
 import 'progresso.dart';
 import 'rotina.dart';
 
@@ -27,7 +28,7 @@ enum Boss {
     'A Hidra Negra',
     golpe: 'Três Presas',
     dica: 'Morde fraco, mas não para nunca.',
-    vida: 340,
+    vida: 335,
     ataque: 48,
     velocidade: 110,
     feminino: true,
@@ -36,8 +37,8 @@ enum Boss {
     'O Dragão das Cinzas',
     golpe: 'Sopro de Cinzas',
     dica: 'O fogo dele fica mais forte a cada vez.',
-    vida: 330,
-    ataque: 70,
+    vida: 350,
+    ataque: 72,
     velocidade: 72,
     golpesAtePesado: 2,
     pesado: 1.3,
@@ -47,7 +48,7 @@ enum Boss {
     'O Ceifador',
     golpe: 'Última Badalada',
     dica: 'Tem muita vida e cansa você aos poucos.',
-    vida: 420,
+    vida: 410,
     ataque: 53,
     velocidade: 80,
   );
@@ -67,6 +68,9 @@ enum Boss {
 
   /// Já com o artigo.
   final String nome;
+
+  /// Sem o artigo: na letra gótica dos títulos, o "O" sozinho parece um "D".
+  String get titulo => nome.substring(2);
 
   /// O golpe pesado, que sai a cada [golpesAtePesado].
   final String golpe;
@@ -127,7 +131,7 @@ class FichaDoBoss {
     final (nivel, xp) = Progresso.nivelComXp(forca);
     final parte = xp / Progresso.xpDoNivel(nivel);
     final meio = nivel == 1 ? 1 + parte / 2 : nivel + parte - .5;
-    return meio * meio + 4;
+    return (meio * meio + 4) * folegoDoInimigo(meio);
   }
 
   int get vida => (_porte * 18 * boss.vida / 100).round();
@@ -235,6 +239,7 @@ class AgendaDoBoss {
         0,
         (soma, r) =>
             soma +
+            r.atividade.livresEm(r.atributo) +
             r.atividade.pontosEm(r.atributo).values.fold(0, (a, b) => a + b),
       ),
     );
@@ -263,8 +268,8 @@ class AgendaDoBoss {
     return perto ? null : visita;
   }
 
-  /// O que decide a folga: o trabalho e o estudo ou, para quem não tem nenhum
-  /// dos dois, os treinos.
+  /// O que decide a folga: o trabalho, a casa, o estudo e os afazeres ou, para
+  /// quem não tem nenhum deles, os treinos.
   static List<Tarefa> _principais(Rotina rotina) {
     List<Tarefa> de(Set<Atividade> atividades) => [
       for (final t in rotina.tarefas)
@@ -273,7 +278,9 @@ class AgendaDoBoss {
     final obrigacoes = de({
       Atividade.trabalho,
       Atividade.procura,
-      Atividade.estudo,
+      Atividade.casa,
+      Atividade.afazer,
+      Atividade.estudoInteiro,
     });
     return obrigacoes.isNotEmpty
         ? obrigacoes
@@ -350,16 +357,13 @@ class AgendaDoBoss {
 }
 
 /// XP de uma semana inteira da [rotina], sem nenhuma falta.
-int xpDaSemana(Rotina rotina) => rotina.tarefas.fold(
-  0,
-  (soma, t) => soma + t.agenda.porSemana * t.atividade.xp,
-);
+int xpDaSemana(Rotina rotina) => rotina.xpDaSemana;
 
 /// A força do boss da [visita], em XP: é quanto um herói do tamanho dele teria
 /// acumulado.
 ///
 /// O primeiro equivale ao herói depois de uma semana sem nenhuma falta. Cada
-/// vitória traz outro com 1,4 semana a mais. Quem perde encontra o mesmo, e a
+/// vitória traz outro com 1,2 semana a mais. Quem perde encontra o mesmo, e a
 /// partir da terceira derrota seguida ele volta mais fraco. Assim, o que a
 /// pessoa faz na semana decide a luta em qualquer nível.
 ///
@@ -378,7 +382,7 @@ int forcaDoBoss(Salvo salvo, Visita visita) {
             .fold(0, (soma, r) => soma + r.atividade.xp);
   }
   final ultimo = duelos.last;
-  if (ultimo.venceu) return ultimo.forca + semana * 7 ~/ 5;
+  if (ultimo.venceu) return ultimo.forca + semana * 6 ~/ 5;
   final derrotas = duelos.reversed.takeWhile((d) => !d.venceu).length;
   return derrotas < 3 ? ultimo.forca : max(0, ultimo.forca - semana);
 }

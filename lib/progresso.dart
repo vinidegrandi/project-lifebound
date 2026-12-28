@@ -30,6 +30,9 @@ typedef Registro = ({
   DateTime quando,
   String tarefa,
   Atributo? atributo,
+
+  /// O monstro era um raro, que paga mais.
+  bool raro,
 });
 
 /// Guarda o preço pago, para uma mudança na tabela não mexer no saldo.
@@ -48,6 +51,7 @@ class Progresso {
     this.jornadas = const [],
     this.xpDeTeste,
     this.pontosDeTeste = const {},
+    this.livresDeTeste = 0,
   });
 
   static const valorInicial = 5;
@@ -74,6 +78,9 @@ class Progresso {
   /// rendido. Não é salvo, porque sai da rotina.
   final Map<Atributo, int> pontosDeTeste;
 
+  /// Os livres que as mesmas atividades teriam rendido.
+  final int livresDeTeste;
+
   /// Na versão de teste, tudo da loja é da pessoa, e as tochas não acabam. Os
   /// pontos são os que ela teria naquele nível.
   bool get teste => xpDeTeste != null;
@@ -87,6 +94,7 @@ class Progresso {
     List<Jornada>? jornadas,
     int? xpDeTeste,
     Map<Atributo, int>? pontosDeTeste,
+    int? livresDeTeste,
   }) => Progresso(
     registros ?? this.registros,
     distribuidos: distribuidos ?? this.distribuidos,
@@ -95,6 +103,7 @@ class Progresso {
     jornadas: jornadas ?? this.jornadas,
     xpDeTeste: xpDeTeste ?? this.xpDeTeste,
     pontosDeTeste: pontosDeTeste ?? this.pontosDeTeste,
+    livresDeTeste: livresDeTeste ?? this.livresDeTeste,
   );
 
   int get xpTotal =>
@@ -120,32 +129,32 @@ class Progresso {
   /// deram.
   Progresso comPontosDoNivel(Rotina? rotina) {
     final extra = xpDeTeste ?? 0;
-    final feitos = {for (final a in Atributo.values) a: _dosRegistros(a)};
-    final porXp = extra < 0
-        // Desce tirando um pouco de cada registro.
-        ? {
-            for (final a in Atributo.values)
-              a: feitos[a]! / (xpTotal - extra), //
-          }
-        : (rotina?.pontosPorXp ?? const <Atributo, double>{});
-    final limite = pontosPorNivel * (nivel - 1);
-    final aplicados = distribuidos.values.fold(0, (soma, n) => soma + n);
-    return _com(
+    // Para descer, tira um pouco de cada registro.
+    double porXp(int feitos, double? daRotina) =>
+        extra < 0 ? feitos / (xpTotal - extra) : daRotina ?? 0;
+    final daRotina = rotina?.pontosPorXp;
+    final novo = _com(
       pontosDeTeste: {
-        for (final MapEntry(:key, :value) in porXp.entries)
-          key: (extra * value).round(),
+        for (final a in Atributo.values)
+          a: (extra * porXp(_dosRegistros(a), daRotina?[a])).round(),
       },
-      distribuidos: aplicados <= limite
-          ? null
-          : {
+      livresDeTeste: (extra * porXp(_livresDosRegistros, rotina?.livresPorXp))
+          .round(),
+    );
+    final limite = max(0, novo._livresGanhos);
+    final aplicados = _aplicados;
+    return aplicados <= limite
+        ? novo
+        : novo._com(
+            distribuidos: {
               for (final MapEntry(:key, :value) in distribuidos.entries)
                 key: value * limite ~/ aplicados,
             },
-    );
+          );
   }
 
   /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
-  /// de 550, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
+  /// de 500, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
   /// meses.
   static int xpDoNivel(int nivel) => 150 * nivel;
 
@@ -176,18 +185,34 @@ class Progresso {
     (soma, r) => soma + (r.atividade.pontosEm(r.atributo)[a] ?? 0),
   );
 
-  /// Pontos ganhos ao subir de nível que ainda não foram aplicados.
-  int get pontosLivres => max(
-    0,
-    pontosPorNivel * (nivel - 1) -
-        distribuidos.values.fold(0, (soma, n) => soma + n),
-  );
+  /// Os que as atividades deixam para a pessoa pôr onde quiser.
+  int get _livresDosRegistros =>
+      registros.fold(0, (soma, r) => soma + r.atividade.livresEm(r.atributo));
+
+  /// Todos os pontos livres até hoje, dos níveis e das atividades.
+  int get _livresGanhos =>
+      pontosPorNivel * (nivel - 1) + _livresDosRegistros + livresDeTeste;
+
+  int get _aplicados => distribuidos.values.fold(0, (soma, n) => soma + n);
+
+  /// Os que ainda não foram aplicados. Se a pessoa já aplicou mais do que tem
+  /// hoje, só volta a ter depois de passar dessa conta.
+  int get pontosLivres => max(0, _livresGanhos - _aplicados);
+
+  /// Se o herói da [classe] tem o que o [item] pede.
+  bool podeUsar(Item item, Classe classe) => faltaPara(item, classe) == 0;
+
+  /// Quantos pontos faltam no atributo que o [item] pede.
+  int faltaPara(Item item, Classe classe) {
+    final (:atributo, valor: pedido) = item.requisitoPara(classe);
+    return max(0, pedido - valor(atributo));
+  }
 
   /// Moedas de todos os registros, também os de antes de a loja existir, dos
   /// bosses vencidos e das expedições, menos o que já foi gasto.
   int get moedas => max(
     0,
-    registros.fold(0, (soma, r) => soma + r.atividade.moedas) +
+    registros.fold(0, (soma, r) => soma + r.atividade.moedasDe(raro: r.raro)) +
         duelos.where((d) => d.venceu).length * Boss.premio +
         jornadas.fold<int>(0, (soma, j) => soma + j.moedasLevadas) -
         compras.fold(0, (soma, c) => soma + c.preco),
@@ -239,6 +264,7 @@ class Progresso {
           quando: data(r.quando),
           tarefa: r.tarefa,
           atributo: r.atributo,
+          raro: r.raro,
         ),
     ],
     duelos: [
@@ -267,14 +293,29 @@ class Progresso {
     );
   }
 
-  Progresso comRegistro(Tarefa t, DateTime agora) => _com(
+  /// A tarefa [t] com o que ela rende [agora]: só o primeiro estudo do dia rende
+  /// tudo.
+  Tarefa comoRende(Tarefa t, DateTime agora) {
+    final outroEstudo =
+        t.atividade == Atividade.estudoInteiro &&
+        registros.any(
+          (r) =>
+              r.atividade.deEstudo &&
+              r.tarefa != t.id &&
+              diasAte(r.quando, agora) == 0,
+        );
+    return outroEstudo ? t.naMetade : t;
+  }
+
+  Progresso comRegistro(Tarefa t, DateTime agora, {bool raro = false}) => _com(
     registros: [
       ...registros,
       (
-        atividade: t.atividade,
+        atividade: comoRende(t, agora).atividade,
         quando: agora,
         tarefa: t.id,
         atributo: t.atributo,
+        raro: raro,
       ),
     ],
   );
@@ -434,6 +475,28 @@ class Salvo {
     );
   }
 
+  /// Quem respondeu o formulário quando cabiam vários hábitos fica com um só a
+  /// partir da próxima segunda-feira: o que mais registrou. Até lá, nada muda, e
+  /// dá para escolher outro em "Minha rotina". O que já foi ganho continua.
+  Salvo comUmHabito(DateTime agora) {
+    final atual = rotinaEm(agora);
+    if (atual == null) return this;
+    final (rotina: ultima, :inicio) = switch (troca) {
+      final troca? when agora.isBefore(troca.inicio) => troca,
+      _ => (rotina: atual, inicio: proximaSegunda(agora)),
+    };
+    if (ultima.habitos.length <= 1) return this;
+    int vezes(Atividade h) =>
+        progresso.registros.where((r) => r.atividade == h).length;
+    final preferido = ultima.habitos.reduce(
+      (a, b) => vezes(b) > vezes(a) ? b : a,
+    );
+    return com(
+      rotina: atual,
+      troca: () => (rotina: ultima.comHabito(preferido), inicio: inicio),
+    );
+  }
+
   /// Desfaz os dias pulados pelo botão de teste e volta ao dia do [relogio].
   ///
   /// Ninguém perde o que ganhou, mas nada pode ficar com data no futuro: os
@@ -551,6 +614,7 @@ class Salvo {
                 quando: DateTime.parse(r['quando']),
                 tarefa: r['tarefa'] as String? ?? atividade.name,
                 atributo: atributos[r['atributo']],
+                raro: r['raro'] as bool? ?? false,
               ),
         ],
         distribuidos: {
@@ -615,6 +679,7 @@ class Salvo {
             'quando': r.quando.toIso8601String(),
             'tarefa': r.tarefa,
             if (r.atributo != null) 'atributo': r.atributo!.name,
+            if (r.raro) 'raro': true,
           },
       ],
       'pontos': {

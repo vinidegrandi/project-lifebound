@@ -10,6 +10,7 @@ import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/ficha.dart';
 import 'package:lifebound/luta.dart';
 import 'package:lifebound/painel_boss.dart';
@@ -28,6 +29,7 @@ Rotina rotina({
   Agenda? treino,
   Treino tipo = Treino.musculacao,
   Agenda? estudo,
+  List<Pratica> afazeres = const [],
   Set<Atividade> habitos = const {},
   int desde = 0,
 }) => Rotina(
@@ -37,6 +39,7 @@ Rotina rotina({
     if (trabalho != null)
       (nome: 'Tecnologia', atributo: Atributo.inteligencia, agenda: trabalho),
   ],
+  afazeres: afazeres,
   treino: treino == null ? Treino.nenhum : tipo,
   agendaDoTreino: treino,
   estudos: {Estudo.lingua: ?estudo},
@@ -81,7 +84,7 @@ Salvo comDuelo(
 
 /// Uma conta rápida de quanto um herói vale na luta, para escolher compras.
 double poder(Ficha f) =>
-    f.dano * f.vida * f.velocidade * (100 + f.critico).toDouble();
+    f.dano * f.vida * f.ritmo * (100 + f.critico).toDouble();
 
 void main() {
   group('o boss vem na folga de cada pessoa', () {
@@ -105,6 +108,31 @@ void main() {
         quando(rotina(trabalho: const Agenda(todosOsDias))),
         '......B ......B',
       );
+    });
+
+    test('os afazeres de quem não trabalha contam como trabalho', () {
+      final r = rotina(
+        trabalho: null,
+        afazeres: const [
+          (
+            nome: 'Trabalho voluntário',
+            atributo: Atributo.estamina,
+            agenda: Agenda({5, 6, 7, 1}),
+          ),
+        ],
+        treino: const Agenda({3}),
+      );
+      expect(quando(r, dias: 21), '....... .BBB... .BBB...');
+    });
+
+    test('cuidar da casa também conta como trabalho', () {
+      final r = Rotina(
+        desde: dia(0),
+        ocupacao: Ocupacao.casa,
+        treino: Treino.cardio,
+        agendaDoTreino: const Agenda({1, 6, 7}),
+      );
+      expect(quando(r), '.....BB .....BB');
     });
 
     test('sem trabalho nem estudo, valem os treinos', () {
@@ -259,7 +287,7 @@ void main() {
 
     test('sobe com a vitória, fica na derrota e cai na terceira seguida', () {
       var s = comDuelo(Salvo(rotina: r), 5, venceu: true);
-      expect(forcaDoBoss(s, sabado(1)), 1000 + semana * 7 ~/ 5);
+      expect(forcaDoBoss(s, sabado(1)), 1000 + semana * 6 ~/ 5);
       s = comDuelo(s, 12, venceu: false);
       expect(forcaDoBoss(s, sabado(2)), 1000);
       s = comDuelo(s, 19, venceu: false);
@@ -340,7 +368,7 @@ void main() {
       var vitorias = 0;
       for (final c in Classe.values) {
         for (var i = 0; i < 200; i++) {
-          final boss = FichaDoBoss(Boss.values[i % Boss.values.length], 1900);
+          final boss = FichaDoBoss(Boss.values[i % Boss.values.length], 1350);
           final luta = Luta.contraBoss(heroi(c), boss, sorte: Random(i));
           final golpes = luta.golpes;
           final doBoss = golpes.where((g) => !g.doHeroi).toList();
@@ -405,7 +433,25 @@ void main() {
         trabalho: null,
         estudo: util,
         treino: const Agenda({2, 4, 6}),
-        habitos: {Atividade.sono, Atividade.alimentacao},
+        habitos: {Atividade.sono},
+      ),
+      rotina(
+        trabalho: null,
+        afazeres: const [
+          (
+            nome: 'Horta ou jardim',
+            atributo: Atributo.forca,
+            agenda: Agenda({1, 3, 5}),
+          ),
+          (
+            nome: 'Xadrez ou cartas',
+            atributo: Atributo.inteligencia,
+            agenda: Agenda({2, 4}),
+          ),
+        ],
+        treino: const Agenda({1, 3, 5}),
+        tipo: Treino.cardio,
+        habitos: {Atividade.leitura},
       ),
     ];
     const semanas = 26;
@@ -423,7 +469,7 @@ void main() {
         avatar: Avatar(classe: classe),
       );
       final usados = [
-        classe.atributoDoDano,
+        Equipamento.inicial(classe).arma.tipo.atributoDoDano,
         Atributo.destreza,
         Atributo.estamina, //
       ];
@@ -434,6 +480,14 @@ void main() {
           if (semana.situacao == Situacao.aberta &&
               sorte.nextDouble() < parte) {
             s = s.com(progresso: s.progresso.comRegistro(t, dia(d)));
+            // Com a tocha, quase sempre vem uma expedição.
+            if (sorte.nextDouble() < .7) {
+              s = s.com(
+                progresso: s.progresso.comJornada(
+                  Jornada(quando: dia(d), moedas: 13, fim: Fim.voltou),
+                ),
+              );
+            }
           }
         }
         final visita = AgendaDoBoss(s, dia(d)).aberta;
@@ -450,7 +504,11 @@ void main() {
           (double, Item)? melhor;
           for (final vaga in Vaga.values) {
             for (final item in itensDaLoja(classe, vaga)) {
-              if (p.tem(item) || item.preco > p.moedas) continue;
+              if (p.tem(item) ||
+                  item.preco > p.moedas ||
+                  !p.podeUsar(item, classe)) {
+                continue;
+              }
               final ganho =
                   poder(Ficha.de(p, s.avatar!.vestindo(veste.com(item)))) /
                       poder(Ficha.de(p, s.avatar!.vestindo(veste))) -
@@ -542,6 +600,7 @@ void main() {
       int d, {
       double largura = 390,
       bool lutando = false,
+      int parados = 0,
     }) async {
       final agenda = AgendaDoBoss(s, dia(d));
       toques.clear();
@@ -558,8 +617,10 @@ void main() {
                   agenda: agenda,
                   boss: FichaDoBoss(agenda.boss, 1200),
                   heroi: Ficha.de(s.progresso, const Avatar()),
+                  pontosLivres: parados,
                   lutando: lutando,
                   resultado: agenda.feito,
+                  aoDistribuir: () => toques.add('distribuir'),
                   aoEnfrentar: () => toques.add('enfrentar'),
                   aoVoltar: () => toques.add('voltar'),
                 ),
@@ -585,6 +646,16 @@ void main() {
       expect(find.textContaining('Fica até domingo.'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Enfrentar'));
       expect(toques, ['enfrentar']);
+      // Com pontos parados, ele avisa antes da única tentativa.
+      for (final n in [1, 125]) {
+        await abrir(s, 5, largura: largura, parados: n);
+        expect(find.textContaining('Você tem $n ponto'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Distribuir'));
+        await tester.tap(find.bySemanticsLabel('Enfrentar'));
+        expect(toques, ['distribuir', 'enfrentar']);
+      }
+      await abrir(s, 3, largura: largura, parados: 5);
+      expect(find.text('Distribuir'), findsNothing);
       await abrir(s, 6, largura: largura);
       expect(find.textContaining('Só até hoje.'), findsOneWidget);
       await abrir(s, 6, largura: largura, lutando: true);
@@ -606,7 +677,7 @@ void main() {
         // Perdeu na semana anterior: agora é a revanche.
         final volta = comDuelo(s, -2, venceu: false, boss: boss);
         await abrir(volta, 3, largura: largura);
-        expect(find.text(boss.nome), findsOneWidget);
+        expect(find.text(boss.titulo), findsOneWidget);
         expect(find.textContaining(boss.dica), findsOneWidget);
         await abrir(
           comDuelo(volta, 5, venceu: true, boss: boss),

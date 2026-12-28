@@ -64,8 +64,7 @@ class PortaDeMonstro extends Porta {
 
   String get nome => switch ((porte, monstro.feminino)) {
     (Porte.comum || Porte.chefe, _) => monstro.nome,
-    (Porte.raro, false) => '${monstro.nome} raro',
-    (Porte.raro, true) => '${monstro.nome} rara',
+    (Porte.raro, _) => monstro.nomeRaro,
     (Porte.guardiao, false) => '${monstro.nome} guardião',
     (Porte.guardiao, true) => '${monstro.nome} guardiã',
   };

@@ -94,6 +94,30 @@ class _VaoState extends State<_Vao> {
   };
 
   /// O pedaço da imagem que aparece, em pixels da arte.
+  /// Onde começam o rosto e o peito do monstro, que olha para a esquerda.
+  static Offset _rosto(Monstro monstro) => switch (monstro) {
+    Monstro.minotauro => const Offset(28, 4),
+    Monstro.arauto => const Offset(22, 8),
+    Monstro.cavaleiro => const Offset(30, 4),
+    Monstro.ferreiro => const Offset(28, 8),
+    Monstro.barqueiro => const Offset(32, 10),
+    Monstro.olho => const Offset(32, 18),
+    Monstro.espantalho => const Offset(36, 10),
+    Monstro.lodo => const Offset(26, 34),
+    Monstro.coruja => const Offset(36, 14),
+    Monstro.grimorio => const Offset(24, 14),
+    Monstro.javali => const Offset(14, 40),
+    Monstro.mariposa => const Offset(28, 14),
+    // O focinho do lobo fica bem à frente do corpo.
+    Monstro.lobo => Offset(8, max(0, 90 - monstro.altura)),
+    // As velas da coroa sobem bem acima do rosto.
+    Monstro.necromante => Offset(32, 98 - monstro.altura),
+    // A coroa também, e a cabeça da aranha fica bem abaixo do novelo.
+    Monstro.rei => Offset(32, max(0, 90 - monstro.altura) + 10),
+    Monstro.aranha => Offset(32, max(0, 90 - monstro.altura) + 27),
+    _ => Offset(32, max(0, 90 - monstro.altura)),
+  };
+
   Rect get _recorte => switch (widget.porta) {
     PortaDeMonstro(monstro: Monstro.carcereiro) => const Rect.fromLTWH(
       50,
@@ -101,19 +125,7 @@ class _VaoState extends State<_Vao> {
       92,
       42,
     ),
-    // O rosto e o peito do monstro, que olha para a esquerda.
-    PortaDeMonstro(:final monstro) => Rect.fromLTWH(
-      // O focinho do lobo fica bem à frente do corpo.
-      monstro == Monstro.lobo ? 8 : 32,
-      max(0, 90 - monstro.altura) +
-          switch (monstro) {
-            // As velas da coroa sobem bem acima do rosto.
-            Monstro.necromante => 8,
-            _ => 0,
-          },
-      56,
-      42,
-    ),
+    PortaDeMonstro(:final monstro) => _rosto(monstro) & const Size(56, 42),
     PortaDaFogueira() => const Rect.fromLTWH(-8, 13, 56, 42),
     PortaDeEvento(evento: Evento.mercador) => const Rect.fromLTWH(0, 9, 56, 42),
     PortaDeEvento() => const Rect.fromLTWH(0, 5, 56, 42),

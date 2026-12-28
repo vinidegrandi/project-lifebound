@@ -624,9 +624,10 @@ class Botao extends StatelessWidget {
                     ? Alignment.center
                     : Alignment.centerLeft,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: figura == null ? 10 : 6,
-                  ),
+                  // O número no canto não pode cobrir o fim do nome.
+                  padding: figura == null
+                      ? const EdgeInsets.symmetric(horizontal: 10)
+                      : EdgeInsets.fromLTRB(6, 0, selo > 0 ? 15 : 6, 0),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Row(
@@ -871,6 +872,44 @@ abstract final class Desenhos {
     '.#..#.#..#.',
     '.#..#.#..#.',
     '.####.####.',
+  ];
+  static const broto = [
+    '.##.....##.',
+    '####...####',
+    '#####.#####',
+    '.####.####.',
+    '..###.###..',
+    '....###....',
+    '.....#.....',
+    '.....#.....',
+    '..#######..',
+    '..#######..',
+    '...#####...',
+  ];
+  static const novelo = [
+    '#........#.',
+    '.#......#..',
+    '..#.##.#...',
+    '..######...',
+    '.##.##.##..',
+    '##.##.##.#.',
+    '#.##.##.##.',
+    '.##.##.###.',
+    '##.##.####.',
+    '.########..',
+    '...####..##',
+  ];
+  static const peao = [
+    '...###...',
+    '..#####..',
+    '..#####..',
+    '...###...',
+    '..#####..',
+    '...###...',
+    '...###...',
+    '..#####..',
+    '.#######.',
+    '#########',
   ];
   static const lupa = [
     '..####.....',

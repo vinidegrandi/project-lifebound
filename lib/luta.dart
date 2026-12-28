@@ -160,11 +160,16 @@ class Luta {
   /// O herói sempre vence: quem fez a atividade já ganhou essa batalha na vida
   /// real. A força do monstro decide só o quanto a luta é apertada. Perder fica
   /// reservado ao boss da semana.
-  factory Luta.simular(Ficha ficha, Monstro monstro, {Random? sorte}) {
+  factory Luta.simular(
+    Ficha ficha,
+    Monstro monstro, {
+    bool raro = false,
+    Random? sorte,
+  }) {
     final rival = FichaDoMonstro(monstro, ficha.nivel);
     return Luta._sorteada(ficha, (
-      vida: rival.vida,
-      dano: rival.dano,
+      vida: raro ? rival.vida * 5 ~/ 4 : rival.vida,
+      dano: raro ? rival.dano * 6 ~/ 5 : rival.dano,
       velocidade: rival.velocidade,
     ), sorte ?? Random());
   }
@@ -232,7 +237,7 @@ class Luta {
     var heroi = vida ?? cheia;
     var inimigo = rival.vida;
     final velocidade =
-        ficha.velocidade * (100 + vantagens.velocidade) ~/ rival.velocidade;
+        ficha.ritmo * (100 + vantagens.velocidade) ~/ rival.velocidade;
     // Cada ataque do herói gasta 100 de fôlego, e cada vez do monstro devolve a
     // velocidade. O começo é sorteado para que qualquer ponto de destreza valha,
     // mesmo numa luta curta, mas o primeiro golpe é sempre do herói.
