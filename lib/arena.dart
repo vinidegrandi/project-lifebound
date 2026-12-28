@@ -360,7 +360,7 @@ class Arena extends Cena {
       alturaBarra: tipo.altura,
       larguraDaSombra: tipo.grande ? 66 : 40,
       poses: const {
-        // Só o chefe da masmorra usa: segura a arma no alto e a solta.
+        // Só os chefes da masmorra usam: seguram a arma no alto e a soltam.
         PoseDoBoss.prepara: (de: 11, ate: 11, tempo: 1, repete: false),
         PoseDoBoss.lanca: (de: 12, ate: 15, tempo: .13, repete: false),
         Pose.parado: (de: 0, ate: 3, tempo: .22, repete: true),
@@ -411,6 +411,7 @@ class Arena extends Cena {
     final barra = BarraDoBoss(
       nome: '${boss!.nome}, nível $nivel',
       vida: () => monstro.fracaoDaVida,
+      estado: monstro.estado,
       cena: this,
     );
     camera.viewport.add(barra);
@@ -443,6 +444,7 @@ class Arena extends Cena {
       ..position.y = chaoY
       ..pose(Gesto.derrota);
     monstro
+      ..estado.limpar()
       ..tinta = null
       ..treme = 0;
     escurecer(.45);
@@ -594,7 +596,11 @@ class Arena extends Cena {
     final doBoss = boss == null ? null : GolpesDoBoss(this);
     // Quem tem mais destreza também se mexe mais depressa.
     final agilidade = (1 + (luta.velocidade - 100) / 200).clamp(.85, 1.5);
+    // Fica à vista a luta toda, para o dano menor não parecer um erro.
+    monstro.estado.contra = luta.contra;
     for (final g in luta.golpes) {
+      // No golpe extra, o monstro ainda não perdeu a vez.
+      if (g.condicao == null && !g.extra) monstro.estado.descongelar();
       if (g.virada || g.extra) {
         numero(
           g.virada ? 'Última força!' : 'Golpe extra!',
@@ -845,6 +851,7 @@ class Arena extends Cena {
     Monstro.aranha: (Efeito.gosma, 1.5),
     Monstro.troll: (Efeito.rugido, .75),
     Monstro.rei: (Efeito.sino, .8),
+    Monstro.condenado: (Efeito.rugido, .85),
   };
 }
 

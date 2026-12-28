@@ -9,12 +9,11 @@ import 'expedicao.dart';
 import 'pecas.dart';
 import 'visual.dart';
 
-/// Os raros são violeta e os guardiões, vermelhos: o mesmo desenho do monstro,
-/// com outra luz. O chefe tem o seu próprio desenho.
+/// Os raros são violeta: o mesmo desenho do monstro, com outra luz. Os chefes têm
+/// o seu próprio desenho.
 List<double>? coresDoPorte(Porte porte) => switch (porte) {
   Porte.comum || Porte.chefe => null,
   Porte.raro => _luz(.72, .95, .72, 1.75),
-  Porte.guardiao => _luz(.74, 1.85, .5, .52),
 };
 
 /// Troca [quanto] da cor de cada ponto por um tom só, conforme o brilho dele.
@@ -36,7 +35,7 @@ List<double> _luz(double quanto, double r, double g, double b) {
 Color corDoPorte(Porte porte) => switch (porte) {
   Porte.raro => const Color(0xFFB79BFF),
   Porte.chefe => Cores.bronze,
-  _ => const Color(0xFFFF5F5F),
+  Porte.comum => Cores.osso,
 };
 
 List<String> desenhoDaBencao(Bencao b) => switch (b) {
@@ -121,6 +120,12 @@ class _VaoState extends State<_Vao> {
   Rect get _recorte => switch (widget.porta) {
     PortaDeMonstro(monstro: Monstro.carcereiro) => const Rect.fromLTWH(
       50,
+      31,
+      92,
+      42,
+    ),
+    PortaDeMonstro(monstro: Monstro.condenado) => const Rect.fromLTWH(
+      42,
       31,
       92,
       42,
@@ -232,7 +237,7 @@ class PainelDasPortas extends StatelessWidget {
     required this.aoSair,
   });
 
-  static const altura = 376.0;
+  static const altura = 392.0;
 
   final Expedicao expedicao;
 
@@ -250,7 +255,7 @@ class PainelDasPortas extends StatelessWidget {
       children: [
         Cabecalho.recado(
           e.noFim
-              ? 'Três guardiões. Vença um.'
+              ? 'Falta só o Carcereiro.'
               : e.noChefe
               ? 'Só há um caminho.'
               : 'Por qual porta você vai?',
@@ -345,6 +350,10 @@ class _LadrilhoDaPorta extends StatelessWidget {
       PortaDeEvento() => ('Encontro', Cores.inteligencia),
     };
     final completo = switch (porta) {
+      final PortaDeMonstro p when p.contra < 0 =>
+        '${p.nome}, resiste à sua arma',
+      final PortaDeMonstro p when p.contra > 0 =>
+        '${p.nome}, sua arma tira mais',
       final PortaDeMonstro p => p.nome,
       _ => nome,
     };
@@ -369,6 +378,8 @@ class _LadrilhoDaPorta extends StatelessWidget {
                   top: -6,
                   child: Icone(Desenhos.gema, cor: corDoPorte(porte), pixel: 3),
                 ),
+              if (porta case PortaDeMonstro(:final contra) when contra != 0)
+                Positioned(right: 0, bottom: 2, child: _Selo(contra)),
             ],
           ),
           SizedBox(
@@ -394,6 +405,27 @@ class _LadrilhoDaPorta extends StatelessWidget {
       ),
     );
   }
+}
+
+/// O que a arma do herói faz com o monstro da porta: um escudo, se ele resiste
+/// a ela, ou um alvo, se é fraco.
+class _Selo extends StatelessWidget {
+  const _Selo(this.contra);
+
+  final int contra;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(2 * umPixel),
+    decoration: const ShapeDecoration(
+      shape: BordaPixel(),
+      color: Color(0xF01D1830),
+    ),
+    child: Icone(
+      contra < 0 ? Desenhos.escudo : Desenhos.alvo,
+      cor: contra < 0 ? Cores.perigo : Cores.bom,
+    ),
+  );
 }
 
 /// O que se sabe da porta tocada.
@@ -437,12 +469,14 @@ class _Detalhe extends StatelessWidget {
                 Text(switch ((p.porte, p.monstro.feminino)) {
                   (Porte.raro, true) => 'Rara',
                   (Porte.raro, false) => 'Raro',
-                  (Porte.chefe, _) => 'Chefe da quinta sala',
-                  (_, true) => 'Guardiã',
-                  _ => 'Guardião',
+                  _ =>
+                    expedicao.noFim
+                        ? 'Chefe da última sala'
+                        : 'Chefe da quinta sala',
                 }, style: Letras.texto.copyWith(color: corDoPorte(p.porte))),
               if (p.porte != Porte.chefe) Text(_jeito(p), style: Letras.texto),
               Moedas(p.premio),
+              if (expedicao.noFim) const Chaves(1),
             ],
           ),
           Text(
@@ -452,6 +486,27 @@ class _Detalhe extends StatelessWidget {
                       'da vida${p.risco.grau == 2 ? ', e dá para cair' : ''}.',
             style: Letras.texto,
           ),
+          if (p.monstro.resiste case final tipo?)
+            Text.rich(
+              TextSpan(
+                children: [
+                  if (p.contra < 0) ...[
+                    TextSpan(text: 'Resiste a ${tipo.nome}: '),
+                    TextSpan(
+                      text: 'você tira ${-p.contra}% menos.',
+                      style: const TextStyle(color: Cores.perigo),
+                    ),
+                  ] else ...[
+                    TextSpan(text: 'Fraqueza: ${tipo.outro.nome}. '),
+                    TextSpan(
+                      text: 'Você tira ${p.contra}% mais.',
+                      style: const TextStyle(color: Cores.bom),
+                    ),
+                  ],
+                ],
+              ),
+              style: Letras.texto,
+            ),
           if (p.monstro.pesado case final golpe?)
             Text(
               'A cada ${golpe.cada} golpes, um é muito mais forte.',

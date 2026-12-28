@@ -265,8 +265,10 @@ void main() {
     expect(p.valor(Atributo.destreza), Progresso.valorInicial + 1);
     expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 1);
     // Cada atributo tem o seu monstro, e nenhum deles é o de um trabalho.
+    // Nenhum dá sorte, que só vem do sono, da calça e dos pontos livres.
+    final deles = Atributo.values.toSet()..remove(Atributo.sorte);
     final monstros = {
-      for (final a in Atributo.values)
+      for (final a in deles)
         Tarefa(
           atividade: Atividade.afazer,
           atributo: a,
@@ -279,9 +281,7 @@ void main() {
       Monstro.rei,
       Monstro.troll,
     });
-    for (final a in Atributo.values) {
-      expect(afazeres.values.any((g) => g.$1 == a), isTrue);
-    }
+    expect({for (final (a, _) in afazeres.values) a}, deles);
     // A rotina é salva com eles, e a de antes deles ainda abre.
     final json = aposentado.paraJson();
     Rotina ler() =>
@@ -412,16 +412,16 @@ void main() {
   test('os refúgios se abrem com o nível', () {
     const guerreiro = Classe.guerreiro;
     expect(Refugio.doNivel(guerreiro, 1), Refugio.ruinas);
-    expect(Refugio.doNivel(guerreiro, 7), Refugio.ruinas);
-    expect(Refugio.doNivel(guerreiro, 8), Refugio.clareira);
+    expect(Refugio.doNivel(guerreiro, 24), Refugio.ruinas);
+    expect(Refugio.doNivel(guerreiro, 25), Refugio.clareira);
     expect(Refugio.doNivel(guerreiro, 99), Refugio.castelo);
-    expect(Refugio.depoisDoNivel(guerreiro, 8), Refugio.taverna);
-    expect(Refugio.depoisDoNivel(guerreiro, 25), isNull);
+    expect(Refugio.depoisDoNivel(guerreiro, 25), Refugio.taverna);
+    expect(Refugio.depoisDoNivel(guerreiro, 75), isNull);
   });
 
   test('cada classe tem quatro refúgios, nos mesmos níveis e com arte', () {
     for (final c in Classe.values) {
-      expect([for (final r in Refugio.da(c)) r.nivel], [1, 8, 16, 25]);
+      expect([for (final r in Refugio.da(c)) r.nivel], [1, 25, 50, 75]);
     }
     expect(Refugio.doNivel(Classe.rogue, 1), Refugio.gruta);
     expect(Refugio.doNivel(Classe.feiticeiro, 1), Refugio.biblioteca);
@@ -438,22 +438,22 @@ void main() {
     Salvo no(int nivel, [Salvo antes = const Salvo()]) =>
         antes.comProgresso(antes.progresso.paraTeste.comNivel(nivel, null));
     // Sem escolha, vale o mais novo. O que ainda não se abriu não muda nada.
-    var s = no(16);
+    var s = no(50);
     expect(s.refugio, Refugio.taverna);
     expect(s.comRefugio(Refugio.castelo).refugio, Refugio.taverna);
 
     s = s.comRefugio(Refugio.ruinas);
     expect(s.refugio, Refugio.ruinas);
-    expect(no(17, s).refugio, Refugio.ruinas);
+    expect(no(51, s).refugio, Refugio.ruinas);
     expect(s.comRefugio(Refugio.clareira).refugios, {Refugio.clareira});
     expect(s.comRefugio(Refugio.taverna).refugios, isEmpty);
 
     // Um refúgio novo leva o herói para lá, e dá para voltar.
-    final subiu = no(25, s);
+    final subiu = no(75, s);
     expect(subiu.refugio, Refugio.castelo);
     expect(subiu.comRefugio(Refugio.ruinas).refugio, Refugio.ruinas);
     // Na versão de teste dá para descer: o que se fechou deixa de valer.
-    expect(no(8, s.comRefugio(Refugio.clareira)).refugio, Refugio.clareira);
+    expect(no(25, s.comRefugio(Refugio.clareira)).refugio, Refugio.clareira);
     expect(no(1, s.comRefugio(Refugio.clareira)).refugio, Refugio.ruinas);
 
     // Cada classe guarda a sua escolha.
@@ -466,6 +466,65 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
     await dois.salvar();
     expect((await Salvo.carregarTeste())!.refugios, dois.refugios);
+  });
+
+  test('ninguém fica meses sem subir de nível', () {
+    // O XP de cada semana, de quem só treina três vezes a quem cumpre tudo.
+    for (final (semana, maisLonga) in [(120, 28), (336, 10), (480, 7)]) {
+      var (nivel, subiu) = (1, 0);
+      for (var d = 1; d <= 3 * 365; d++) {
+        final agora = Progresso.nivelComXp(semana * d ~/ 7).$1;
+        if (agora == nivel) continue;
+        expect(d - subiu, lessThanOrEqualTo(maisLonga), reason: '$semana, $d');
+        (nivel, subiu) = (agora, d);
+      }
+    }
+  });
+
+  test(
+    'os refúgios abertos com os níveis de antes continuam abertos',
+    () async {
+      // 105 treinos dão 4200 de XP: era o nível 8, e a Clareira se abria nele.
+      final antes = Salvo(progresso: comTreinos(105));
+      expect(antes.progresso.nivel, lessThan(25));
+      expect(antes.refugio, Refugio.ruinas);
+      for (final (treinos, refugio) in [
+        (104, Refugio.ruinas),
+        (105, Refugio.clareira),
+        (450, Refugio.taverna),
+      ]) {
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.empty();
+        final guardado = SharedPreferencesAsync();
+        await Salvo(progresso: comTreinos(treinos)).salvar();
+        final json = jsonDecode((await guardado.getString('lifebound.v1'))!);
+        (json as Map).remove('refugiosDeAntes');
+        await guardado.setString('lifebound.v1', jsonEncode(json));
+        final lido = await Salvo.carregar();
+        expect(lido.refugio, refugio);
+        expect(lido.comRefugio(Refugio.ruinas).refugio, Refugio.ruinas);
+        // Continua assim depois de salvar no formato novo, e em outra classe.
+        await lido.salvar();
+        final outro = (await Salvo.carregar()).com(
+          avatar: const Avatar(classe: Classe.rogue),
+        );
+        expect(outro.nivelDosRefugios, lido.nivelDosRefugios);
+        expect(lido.abreCom(comTreinos(treinos + 12)), isNull);
+      }
+      // Quem começou depois abre pelo nível novo.
+      await antes.salvar();
+      expect((await Salvo.carregar()).refugio, Refugio.ruinas);
+    },
+  );
+
+  test('o nível de teste de antes não passa do máximo', () async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    // O nível 99 custava isto.
+    const p = Progresso([], xpDeTeste: 727650);
+    await const Salvo(progresso: p).salvar();
+    final lido = (await Salvo.carregarTeste())!.progresso;
+    expect((lido.nivel, lido.xp), (Progresso.nivelMaximoDeTeste, 0));
   });
 
   testWidgets('o painel dos refúgios só leva aos que já se abriram', (
@@ -490,7 +549,7 @@ void main() {
                   height: PainelRefugios.altura - 20,
                   child: PainelRefugios(
                     classe: classe,
-                    nivel: 8,
+                    nivel: 25,
                     atual: segundo,
                     aoEscolher: escolhas.add,
                     aoVoltar: () {},
@@ -502,12 +561,12 @@ void main() {
         );
         await tester.tap(find.bySemanticsLabel(primeiro.nome));
         await tester.tap(
-          find.bySemanticsLabel('${terceiro.nome}, abre no nível 16'),
+          find.bySemanticsLabel('${terceiro.nome}, abre no nível 50'),
         );
         await tester.pump();
         expect(escolhas, [primeiro]);
-        expect(find.text('Nível 16'), findsOneWidget);
-        expect(find.text('Nível 25'), findsOneWidget);
+        expect(find.text('Nível 50'), findsOneWidget);
+        expect(find.text('Nível 75'), findsOneWidget);
       }
     }
   });
@@ -762,6 +821,64 @@ void main() {
     ]);
   });
 
+  test('os pontos postos na inteligência antes da sorte voltam', () async {
+    String salvo(String pontos) =>
+        '{"registros":[${[for (var i = 10; i < 30; i++) '{"atividade":"academia","quando":"2026-12-${i}T07:00:00.000"}'].join(',')}],"diasPulados":0,"pontos":{$pontos}}';
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'lifebound.v1': salvo('"forca":3,"inteligencia":7,"estamina":2'),
+        });
+    final lido = await Salvo.carregar();
+    final p = lido.progresso;
+    expect(lido.devolvidos, 7);
+    expect(p.distribuidos[Atributo.inteligencia], 0);
+    expect(p.distribuidos[Atributo.forca], 3);
+    expect(p.distribuidos[Atributo.estamina], 2);
+    // Nenhum ponto se perde, e dá para pôr de volta no mesmo lugar.
+    final total = p.pontosLivres;
+    expect(total, greaterThanOrEqualTo(7));
+    final deNovo = p.comPontos({Atributo.inteligencia: 4});
+    expect(deNovo.pontosLivres, total - 4);
+    await lido.com(progresso: deNovo).salvar();
+    // Depois de salvo, não volta nem avisa outra vez.
+    final depois = await Salvo.carregar();
+    expect(depois.devolvidos, 0);
+    expect(depois.progresso.distribuidos[Atributo.inteligencia], 4);
+    expect(depois.progresso.pontosLivres, total - 4);
+
+    // Quem tem uma arma mágica também recebe de volta os da força, que ela não
+    // usa mais, e o que pagou por ela. O cajado já era de inteligência.
+    for (final (arma, volta) in [
+      (Arma.espadaFlamejante, 10),
+      (Arma.cimitarra, 7),
+      (Arma.cajadoDeFogo, 7),
+    ]) {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'lifebound.v1': salvo('"forca":3,"inteligencia":7,"estamina":2')
+                .replaceFirst(
+                  '"pontos"',
+                  '"compras":[{"item":"${arma.id}","preco":60}],"pontos"',
+                ),
+          });
+      final dela = await Salvo.carregar();
+      expect(dela.devolvidos, volta, reason: arma.nome);
+      final magica = arma == Arma.espadaFlamejante;
+      expect(dela.moedasDevolvidas, magica ? 60 : 0);
+      expect(dela.progresso.tem(arma), isTrue);
+      expect(dela.progresso.moedas, p.moedas - (magica ? 0 : 60));
+      expect(dela.progresso.distribuidos[Atributo.forca], 10 - volta);
+      expect(dela.progresso.distribuidos[Atributo.estamina], 2);
+    }
+
+    // Quem não tinha nada lá não recebe aviso.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'lifebound.v1': salvo('"forca":3'),
+        });
+    expect((await Salvo.carregar()).devolvidos, 0);
+  });
+
   test('o progresso da primeira versão continua valendo', () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -959,7 +1076,14 @@ void main() {
     for (final classe in Classe.values) {
       for (final vaga in Vaga.values) {
         final itens = itensDaLoja(classe, vaga);
-        expect(itens.length, vaga == Vaga.arma ? 8 : 6);
+        // Dez armas físicas a mais, onde só havia mágicas.
+        expect(itens.length, switch ((vaga, classe)) {
+          (Vaga.arma, Classe.feiticeiro) => 8,
+          (Vaga.arma, Classe.rogue) => 9,
+          (Vaga.arma, Classe.guerreiro) => 11,
+          (Vaga.arma, _) => 10,
+          _ => 6,
+        });
         expect(itens.where((i) => i.inicial).single, itens.first);
         expect(itens.first.preco, 0);
         for (var i = 1; i < itens.length; i++) {
@@ -972,7 +1096,7 @@ void main() {
         ids.addAll(itens.map((i) => i.id));
       }
     }
-    expect(ids.length, Classe.values.length * (8 + 4 * 6));
+    expect(ids.length, Classe.values.length * (8 + 4 * 6) + 10);
   });
 
   test('os registros rendem moedas, que compram itens uma vez só', () {
@@ -1013,10 +1137,10 @@ void main() {
       expect(efeitos.isNotEmpty, aparece, reason: arma.name);
       expect(efeitos.every((g) => g.condicao == arma.condicao), isTrue);
     }
-    // 25% a mais de dano, e 18% a mais de vida, mais um décimo disso porque a
+    // 30% a mais de dano, e 18% a mais de vida, mais um décimo disso porque a
     // couraça é pesada.
     expect(com(Arma.espada).dano, 25);
-    expect(com(Arma.montante).dano, 31);
+    expect(com(Arma.montante).dano, 33);
     expect(com(Arma.espada).vida, 210);
     expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 252);
   });
@@ -1037,10 +1161,10 @@ void main() {
             final daMesma = cara.conjunto.classe == barata.conjunto.classe;
             if (cara.atributo != barata.atributo) continue;
             expect(
-              cara.valorCom(arma),
+              cara.valor,
               daMesma
-                  ? greaterThan(barata.valorCom(arma))
-                  : greaterThanOrEqualTo(barata.valorCom(arma)),
+                  ? greaterThan(barata.valor)
+                  : greaterThanOrEqualTo(barata.valor),
               reason: '${cara.nome} e ${barata.nome}, com ${arma.name}',
             );
           }
@@ -1063,12 +1187,12 @@ void main() {
             Vaga.cabeca when classe == Classe.feiticeiro =>
               Atributo.inteligencia,
             Vaga.cabeca => Atributo.forca,
-            Vaga.pernas => Atributo.inteligencia,
+            Vaga.pernas => Atributo.sorte,
             Vaga.pes => Atributo.destreza,
             _ => Atributo.estamina,
           };
           expect(item.atributo, atributo, reason: item.nome);
-          final valor = item.valorCom(inicial.arma.tipo);
+          final valor = item.valor;
           expect(valor, item.inicial ? 0 : greaterThan(0));
           if (item.inicial) continue;
           // E muda na luta só o que é dele.
@@ -1081,13 +1205,8 @@ void main() {
           };
           expect(muda, switch (atributo) {
             Atributo.forca => {'dano'},
-            // Na primeira peça do feiticeiro, o crítico pode ficar só no
-            // arredondamento.
-            Atributo.inteligencia when f.usaMagia => {
-              'dano',
-              if (f.critico > antes.critico) 'crítico',
-            },
-            Atributo.inteligencia => {'crítico'},
+            Atributo.inteligencia => {'dano'},
+            Atributo.sorte => {'crítico'},
             Atributo.destreza => {'velocidade'},
             Atributo.estamina => {'vida'},
           }, reason: item.nome);
@@ -1866,16 +1985,16 @@ void main() {
       ),
     );
     final por = find.bySemanticsLabel('Pôr ponto em Inteligência');
-    expect(find.textContaining('Magia 34'), findsOneWidget);
-    expect(find.textContaining('Não muda a magia'), findsOneWidget);
+    expect(find.textContaining('Dano Mágico 34'), findsOneWidget);
+    expect(find.text('Dano Físico'), findsOneWidget);
     for (var i = 0; i < 7; i++) {
       await tester.tap(por);
       await tester.pump();
     }
     await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
     await tester.pump();
-    // 21 de base, mais 4,5 pelos 6 pontos, com 30% da classe e 25% do cajado.
-    expect(find.textContaining('Magia 41'), findsOneWidget);
+    // 21 de base, mais os 6 pontos, com 30% da classe e 25% do cajado.
+    expect(find.textContaining('Dano Mágico 44'), findsOneWidget);
     expect(find.text('3 pontos livres'), findsOneWidget);
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));

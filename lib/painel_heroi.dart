@@ -380,9 +380,14 @@ class _Valores extends StatelessWidget {
       children: [
         for (final (nome, atributo, quanto, sufixo) in [
           ('Vida', Atributo.estamina, (Ficha f) => f.vida, ''),
-          ('Dano', fichas[classe]!.atributoDoDano, (Ficha f) => f.dano, ''),
+          (
+            fichas[classe]!.causa == TipoDeDano.magico ? 'Magia' : 'Dano',
+            fichas[classe]!.atributoDoDano,
+            (Ficha f) => f.dano,
+            '',
+          ),
           ('Velocidade', Atributo.destreza, (Ficha f) => f.velocidade, ''),
-          ('Crítico', Atributo.inteligencia, (Ficha f) => f.critico, '%'),
+          ('Crítico', Atributo.sorte, (Ficha f) => f.critico, '%'),
         ])
           _linha(
             nome,

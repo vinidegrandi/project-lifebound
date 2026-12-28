@@ -86,6 +86,7 @@ class Luta {
     this.vidaMonstro,
     this.golpes, {
     this.velocidade = 100,
+    this.contra = 0,
     int? vidaNoComeco,
   }) : vidaNoComeco = vidaNoComeco ?? vidaHeroi;
 
@@ -99,6 +100,9 @@ class Luta {
 
   /// Ataques do herói a cada 100 do monstro.
   final int velocidade;
+
+  /// Quanto o monstro muda o dano do herói, em porcento: ver [Ficha.contra].
+  final int contra;
 
   /// Só o boss e os monstros da expedição podem derrotar o herói.
   bool get venceu => golpes.last.doHeroi;
@@ -132,6 +136,10 @@ class Luta {
   /// veneno a ganharia sozinho.
   static const dosesNoBoss = 8;
 
+  /// Quanto cada golpe com [Condicao.corrente] enfraquece os do monstro, e até
+  /// onde, em porcento. O especial prende de uma vez.
+  static const elo = 10, elosNoMaximo = 50;
+
   /// Uma luta só com o golpe especial da arma, para mostrar como ele é.
   factory Luta.amostra(Equipamento equipamento) {
     final arma = equipamento.arma;
@@ -150,12 +158,17 @@ class Luta {
         doHeroi: true,
         dano: condicao == Condicao.gelo ? 0 : dano ~/ 2,
         vidaRestante: 0,
-        condicao: condicao == Condicao.raio ? null : condicao,
+        condicao: const {Condicao.raio, Condicao.corrente}.contains(condicao)
+            ? null
+            : condicao,
       ),
     ]);
   }
 
   /// Luta de um treino contra um [monstro] do mesmo nível.
+  ///
+  /// As resistências não contam: o monstro vem da atividade, e a pessoa não o
+  /// escolheu.
   ///
   /// O herói sempre vence: quem fez a atividade já ganhou essa batalha na vida
   /// real. A força do monstro decide só o quanto a luta é apertada. Perder fica
@@ -184,6 +197,7 @@ class Luta {
         (vida: boss.vida, dano: boss.dano, velocidade: boss.boss.velocidade),
         sorte ?? Random(),
         boss: boss.boss,
+        contra: ficha.contraBoss(boss.boss),
       );
 
   /// Uma luta da expedição, contra um [monstro] com [forca] porcento da força
@@ -209,6 +223,7 @@ class Luta {
       vida: vida,
       vidaMaxima: vidaMaxima,
       vantagens: vantagens,
+      contra: ficha.contra(monstro),
       temVirada: vantagens.ultimaForca,
       pesado: monstro.pesado,
     );
@@ -222,15 +237,16 @@ class Luta {
     int? vida,
     int? vidaMaxima,
     Vantagens vantagens = const Vantagens(),
+    int contra = 0,
     bool? temVirada,
-    ({int cada, double forca})? pesado,
+    ({String nome, int cada, double forca})? pesado,
   }) {
     final noBoss = boss != null;
     final podeVirar = temVirada ?? !noBoss;
     final cheia = vidaMaxima ?? ficha.vida;
     final arma = ficha.equipamento?.arma;
     final condicao = arma?.condicao;
-    final comum = ficha.dano * (100 + vantagens.dano) ~/ 100;
+    final comum = ficha.dano * (100 + vantagens.dano) * (100 + contra) ~/ 10000;
     // Os golpes de uma luta não saem todos iguais.
     int varia(int dano) =>
         max(1, (dano * (.85 + .3 * rng.nextDouble())).round());
@@ -258,6 +274,7 @@ class Luta {
       rival.vida,
       golpes,
       velocidade: velocidade,
+      contra: contra,
       vidaNoComeco: heroi,
     );
     // A cada ataque. Quem ataca mais vezes não congela mais vezes, e o boss é
@@ -365,6 +382,17 @@ class Luta {
           );
         }
       }
+      // A primeira vez e a do especial aparecem; as outras só pesam na conta.
+      if (condicao == Condicao.corrente && (rodada == 1 || especial)) {
+        golpes.add(
+          Golpe(
+            doHeroi: true,
+            dano: 0,
+            vidaRestante: inimigo,
+            condicao: condicao,
+          ),
+        );
+      }
       folego -= 100;
       deNovo = folego >= 100;
       while (folego < 100 && !virada) {
@@ -379,10 +407,21 @@ class Luta {
         final forca = !forte
             ? 1.0
             : boss?.forcaDoPesado(golpesDele ~/ cada) ?? pesado!.forca;
+        final preso = condicao != Condicao.corrente
+            ? 0
+            : marcado
+            ? elosNoMaximo
+            : min(elo * rodada, elosNoMaximo);
         final contra = golpesDele == 1 && vantagens.casca
             ? 0
             : varia(
-                (rival.dano * forca * (100 - vantagens.escudo) / 100).round(),
+                (rival.dano *
+                        forca *
+                        (100 - vantagens.escudo) /
+                        100 *
+                        (100 - preso) /
+                        100)
+                    .round(),
               );
         // Por um fio, o herói junta as últimas forças e encerra a luta. Contra
         // o boss e na expedição, não: ali ele cai.

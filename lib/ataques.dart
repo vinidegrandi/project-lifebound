@@ -120,7 +120,11 @@ abstract class Coreografia {
         critico ? '$dano!' : '$dano',
         x + entre(-5, 8),
         y - 12 - 4 * forca,
-        critico ? 0xffdf83 : 0xffffff,
+        critico
+            ? 0xffdf83
+            : arena.avatar.equipamento.arma.magica
+            ? 0xa8d4ff
+            : 0xffffff,
         tamanho: (critico ? 21 : 16) + (forca - 1) * 4,
       );
     }
@@ -132,14 +136,23 @@ abstract class Coreografia {
     if (empurra && forca >= 1) empurrar(2 + 2 * forca);
   }
 
-  /// Um aviso acima da barra de vida do monstro.
-  void avisar(String texto, int cor) => arena.numero(
-    texto,
-    mx,
-    monstro.position.y - arena.alturaDoMonstro - 12,
-    cor,
-    fixo: true,
-  );
+  /// Correntes que saem do chão e seguram o monstro.
+  void acorrentar({double dura = .8, int quantas = 4}) {
+    som(Efeito.faca, .5, .6);
+    final cor = Tintas.elo;
+    for (var i = 0; i < quantas; i++) {
+      final lado = i.isEven ? -1 : 1;
+      fx.add(
+        Grilhao(
+          (mx + lado * (26 + i * 7), chao),
+          (mx - lado * 4, my + 10 - i * 8),
+          cor,
+          dura: dura,
+        ),
+      );
+    }
+    fx.faiscas(mx, my, 8, cor, forca: 90);
+  }
 
   /// O monstro escorrega para trás e volta depois.
   void empurrar(double quanto) {
@@ -217,6 +230,8 @@ abstract class Coreografia {
         );
       case Gesto.golpe1:
         fx.add(Corte(x, y, c, raio: raio, largura: largura, de: -150, ate: 66));
+      case Gesto.golpe2 when arma.curva:
+        fx.add(Corte(x, y, c, raio: raio, largura: largura, de: -120, ate: 40));
       case Gesto.golpe2:
         fx.add(Corte(x, y, c, raio: raio, largura: largura, de: 80, ate: -128));
       case Gesto.golpe3 when tipo == TipoDeArma.espada:
@@ -502,7 +517,7 @@ class Ataques extends Coreografia {
   /// O monstro avança, bate no herói e volta.
   Future<void> doMonstro(Golpe g) async {
     if (monstro.congelado) monstro.congelado = false;
-    if (g.especial) return _trancada(g);
+    if (g.especial) return _pesado(g);
     final braco = arena.tipo.grande ? 66.0 : 48.0;
     final casa = heroi.position.x;
     monstro.irPara(casa + braco, (mx - casa - braco) / 200, Pose.correndo);
@@ -533,8 +548,9 @@ class Ataques extends Coreografia {
     heroi.position.x = casa;
   }
 
-  /// O golpe pesado do Carcereiro: a chave desce com todo o peso dele.
-  Future<void> _trancada(Golpe g) async {
+  /// O golpe pesado dos chefes da masmorra: a chave ou a bola de ferro desce com
+  /// todo o peso deles.
+  Future<void> _pesado(Golpe g) async {
     final casa = heroi.position.x, de = monstro.position.x, ate = casa + 66;
     monstro
       // Passa na frente do herói.
@@ -545,7 +561,7 @@ class Ataques extends Coreografia {
     arena
       ..escurecer(.45)
       ..numero(
-        'Trancada!',
+        '${arena.tipo.pesado!.nome}!',
         arena.vista.center.dx,
         chao - 140,
         0xf2ab5c,
@@ -578,6 +594,11 @@ class Ataques extends Coreografia {
     final condicao = g.condicao!;
     final cor = rampaDaCondicao(condicao);
     monstro.vida = g.vidaRestante;
+    // Antes do golpe especial, cada ferida abre e logo fecha.
+    monstro.estado.mostrar(
+      condicao,
+      dura: condicao == Condicao.sangramento ? 1.6 : double.infinity,
+    );
     switch (condicao) {
       case Condicao.veneno:
         som(Efeito.gosma, .4, 1.4);
@@ -615,10 +636,10 @@ class Ataques extends Coreografia {
             ),
           );
         }
+      case Condicao.corrente:
+        acorrentar(dura: .55);
     }
-    if (condicao == Condicao.gelo) {
-      avisar('Congelado!', cor[2]);
-    } else {
+    if (condicao != Condicao.gelo && condicao != Condicao.corrente) {
       arena.numero('${g.dano}', mx + 4, my - 10, cor[2]);
     }
     if (g.cura > 0) {

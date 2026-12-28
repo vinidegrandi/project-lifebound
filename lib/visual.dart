@@ -41,6 +41,7 @@ abstract final class Cores {
   static const destreza = Color(0xFF8CCB7A);
   static const inteligencia = Color(0xFF8FB8E8);
   static const estamina = Color(0xFFE8705A);
+  static const sorte = Color(0xFFC79BF0);
 
   static Color daRaridade(Raridade r) => switch (r) {
     Raridade.comum => texto,
@@ -55,6 +56,7 @@ abstract final class Cores {
     Atributo.destreza => destreza,
     Atributo.inteligencia => inteligencia,
     Atributo.estamina => estamina,
+    Atributo.sorte => sorte,
   };
 }
 
@@ -374,10 +376,17 @@ class _ApertavelState extends State<Apertavel> {
 
   void _segurar() {
     setState(() => _apertado = true);
-    _tocar();
-    _repeticao = Timer.periodic(
-      const Duration(milliseconds: 90),
-      (_) => _tocar(),
+    _repetir(1);
+  }
+
+  /// Começa devagar, para dar para acertar um número, e depois dispara: quem
+  /// volta ao jogo pode ter centenas de pontos para distribuir.
+  void _repetir(int vez) {
+    final rapido = vez > 20;
+    _tocar(comSom: !rapido || vez % 4 == 0);
+    _repeticao = Timer(
+      Duration(milliseconds: rapido ? 20 : 90),
+      () => _repetir(vez + 1),
     );
   }
 
@@ -391,12 +400,14 @@ class _ApertavelState extends State<Apertavel> {
     _repeticao = null;
   }
 
-  void _tocar() {
-    Som.jogo.tocar(
-      widget.som,
-      volume: widget.volume,
-      velocidade: widget.velocidade,
-    );
+  void _tocar({bool comSom = true}) {
+    if (comSom) {
+      Som.jogo.tocar(
+        widget.som,
+        volume: widget.volume,
+        velocidade: widget.velocidade,
+      );
+    }
     widget.aoTocar?.call();
   }
 
@@ -789,6 +800,19 @@ abstract final class Desenhos {
     '....###....',
     '.....#.....',
   ];
+  static const trevo = [
+    '..##...##..',
+    '.####.####.',
+    '.####.####.',
+    '..###.###..',
+    '....#.#....',
+    '..###.###..',
+    '.####.####.',
+    '.####.####.',
+    '..##.#.##..',
+    '.....##....',
+    '......##...',
+  ];
   static const lapis = [
     '......##.',
     '.....#.##',
@@ -1129,6 +1153,14 @@ abstract final class Desenhos {
     '#########',
     '#########',
   ];
+  static const chave = [
+    '.###.......',
+    '##.##......',
+    '#...#######',
+    '#...#######',
+    '##.##..#.##',
+    '.###...#.##',
+  ];
   static const punhal = [
     '.......##',
     '......###',
@@ -1229,6 +1261,37 @@ class _PintorIcone extends CustomPainter {
   @override
   bool shouldRepaint(_PintorIcone antigo) =>
       antigo.desenho != desenho || antigo.cor != cor || antigo.pixel != pixel;
+}
+
+/// Quantas chaves da masmorra, no azul das tochas do Carcereiro.
+class Chaves extends StatelessWidget {
+  const Chaves(this.quantas, {super.key, this.tamanho, this.cor});
+
+  static const _azul = Color(0xFF8FD0DC);
+
+  final int quantas;
+
+  /// Nulo usa o tamanho dos textos comuns.
+  final double? tamanho;
+  final Color? cor;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      Icone(Desenhos.chave, cor: cor ?? _azul),
+      Text(
+        '$quantas',
+        semanticsLabel: quantas == 1 ? '1 chave' : '$quantas chaves',
+        style: Letras.texto.copyWith(
+          fontSize: tamanho,
+          height: 1,
+          color: cor ?? _azul,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Quantia com a moeda do jogo.

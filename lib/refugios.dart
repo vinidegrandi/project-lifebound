@@ -61,19 +61,19 @@ enum Assento {
 }
 
 /// Cenários do hub. Cada classe tem os seus: um já vem aberto, e os outros se
-/// abrem bem longe um do outro, nos níveis 8, 16 e 25. Com uma rotina comum, são
-/// perto de dois meses, oito meses e um ano e meio.
+/// abrem bem longe um do outro, nos níveis 25, 50 e 75. Para quem cumpre a rotina
+/// toda, são perto de cinco meses, dez meses e um ano e quatro meses.
 ///
 /// A arte sai de tool/refugio_*.py, com um arquivo por classe. O `name` de cada
 /// valor é gravado no aparelho: não renomeie.
 enum Refugio {
   ruinas('Santuário em Ruínas', Classe.guerreiro, 1, Assento.coluna),
-  clareira('Clareira', Classe.guerreiro, 8, Assento.tronco),
-  taverna('Taverna', Classe.guerreiro, 16, Assento.banco, Fogo.lareira),
+  clareira('Clareira', Classe.guerreiro, 25, Assento.tronco),
+  taverna('Taverna', Classe.guerreiro, 50, Assento.banco, Fogo.lareira),
   castelo(
     'Salão do Castelo',
     Classe.guerreiro,
-    25,
+    75,
     Assento.cadeiraDoRei,
     Fogo.lareira,
   ),
@@ -82,18 +82,18 @@ enum Refugio {
   telhados(
     'Telhados da Cidade',
     Classe.rogue,
-    8,
+    25,
     Assento.caixote,
     Fogo.braseiro,
   ),
   cais(
     'Cais dos Contrabandistas',
     Classe.rogue,
-    16,
+    50,
     Assento.barril,
     Fogo.braseiro,
   ),
-  guilda('Salão da Guilda', Classe.rogue, 25, Assento.poltrona, Fogo.lareira),
+  guilda('Salão da Guilda', Classe.rogue, 75, Assento.poltrona, Fogo.lareira),
 
   biblioteca(
     'Biblioteca Antiga',
@@ -105,31 +105,31 @@ enum Refugio {
   laboratorio(
     'Laboratório de Alquimia',
     Classe.feiticeiro,
-    8,
+    25,
     Assento.banquinho,
   ),
   observatorio(
     'Observatório',
     Classe.feiticeiro,
-    16,
+    50,
     Assento.cadeiraDeBronze,
     Fogo.braseiroAzul,
   ),
   torre(
     'Torre Arcana',
     Classe.feiticeiro,
-    25,
+    75,
     Assento.cristal,
     Fogo.braseiroRoxo,
   ),
 
   neve('Acampamento na Neve', Classe.barbaro, 1, Assento.troncoComPele),
-  ossada('Ossada do Gigante', Classe.barbaro, 8, Assento.vertebra),
-  casaComunal('Casa do Clã', Classe.barbaro, 16, Assento.bancoComPele),
+  ossada('Ossada do Gigante', Classe.barbaro, 25, Assento.vertebra),
+  casaComunal('Casa do Clã', Classe.barbaro, 50, Assento.bancoComPele),
   tronoDoNorte(
     'Salão do Rei do Norte',
     Classe.barbaro,
-    25,
+    75,
     Assento.tronoDePeles,
     Fogo.braseiro,
   ),
@@ -138,32 +138,32 @@ enum Refugio {
   casaNaArvore(
     'Casa na Árvore',
     Classe.arqueiro,
-    8,
+    25,
     Assento.toco,
     Fogo.braseiro,
   ),
   cabana(
     'Cabana da Patrulha',
     Classe.arqueiro,
-    16,
+    50,
     Assento.cadeira,
     Fogo.lareira,
   ),
   cidadela(
     'Cidadela Élfica',
     Classe.arqueiro,
-    25,
+    75,
     Assento.marmore,
     Fogo.braseiro,
   ),
 
   montanha('Portal da Montanha', Classe.samurai, 1, Assento.dobravel),
-  bambuzal('Bambuzal', Classe.samurai, 8, Assento.rocha),
-  dojo('Dojô', Classe.samurai, 16, Assento.almofada),
+  bambuzal('Bambuzal', Classe.samurai, 25, Assento.rocha),
+  dojo('Dojô', Classe.samurai, 50, Assento.almofada),
   xogum(
     'Castelo do Xogum',
     Classe.samurai,
-    25,
+    75,
     Assento.almofadaDoXogum,
     Fogo.braseiro,
   );
@@ -187,6 +187,14 @@ enum Refugio {
   /// O arquivo tem o nome da função que o desenha, em Python.
   String get arquivo =>
       'refugio_${name.replaceAllMapped(RegExp('[A-Z]'), (l) => '_${l[0]!.toLowerCase()}')}.png';
+
+  /// Os níveis em que eles se abrem, iguais em toda classe.
+  static final niveis = [for (final r in da(Classe.guerreiro)) r.nivel];
+
+  /// Quantos já estavam abertos com este [xp] até 28/12/2026, quando eles se
+  /// abriam nos níveis 8, 16 e 25, e chegar a eles pedia isto de XP.
+  static int abertosAntes(int xp) =>
+      1 + const [4200, 18000, 45000].where((pedido) => xp >= pedido).length;
 
   static Iterable<Refugio> da(Classe classe) =>
       values.where((r) => r.classe == classe);

@@ -21,6 +21,7 @@ part 'especiais/feiticeiro.dart';
 part 'especiais/barbaro.dart';
 part 'especiais/arqueiro.dart';
 part 'especiais/samurai.dart';
+part 'especiais/carcereiro.dart';
 
 /// O golpe especial da arma: um por arma, com a cena que a condição dela pede.
 /// Quanto mais rara a arma, maior o preparo, o cenário e o estrago.
@@ -138,9 +139,12 @@ class Especial extends Coreografia {
     Arma.maca => _quebraElmo(),
     Arma.cimitarra => _dancaDoDeserto(),
     Arma.marteloDeGuerra => _abalo(),
+    Arma.bastarda => _guardaQuebrada(),
     Arma.espadaGlacial => _invernoSubito(),
     Arma.espadaFlamejante => _corteEmBrasa(),
+    Arma.mataGigantes => _quedaDoTita(),
     Arma.laminaDoTrovao => _juizoDoTrovao(),
+    Arma.juramento => _promessaCumprida(),
     Arma.devoradora => _banqueteDeAlmas(),
     // Rogue
     Arma.adagaEnvenenada => _beijoVenenoso(),
@@ -150,6 +154,7 @@ class Especial extends Coreografia {
     Arma.krisDaVibora => _boteDaVibora(),
     Arma.presaDeGelo => _mordidaDoInverno(),
     Arma.foiceRubra => _colheitaRubra(),
+    Arma.viuvaNegra => _teiaDaViuva(),
     Arma.sussurro => _milSussurros(),
     // Feiticeiro
     Arma.cajado => _estilhacoArcano(),
@@ -167,7 +172,9 @@ class Especial extends Coreografia {
     Arma.marreta => _rachaChao(),
     Arma.montante => _furiaDoCla(),
     Arma.machadoDoInverno => _avalanche(),
+    Arma.quebraOssos => _fomeDeLobo(),
     Arma.marretaVulcanica => _erupcao(),
+    Arma.primeiroRei => _terraPartida(),
     Arma.furiaDoTrovao => _marteloDosCeus(),
     // Arqueiro
     Arma.arco => _tiroCerteiro(),
@@ -176,17 +183,28 @@ class Especial extends Coreografia {
     Arma.arcoRecurvo => _rajada(),
     Arma.arcoDaVibora => _ninhoDeViboras(),
     Arma.arcoDoInverno => _nevasca(),
+    Arma.arcoDeMarfim => _cacadaFinal(),
     Arma.arcoDaFenix => _vooDaFenix(),
+    Arma.olhoDaAguia => _mergulhoDaAguia(),
     Arma.arcoDaTempestade => _ceuPartido(),
     // Samurai
     Arma.katana => _saqueVeloz(),
     Arma.bokken => _licaoDoMestre(),
     Arma.naginata => _moinhoDeVento(),
     Arma.uchigatana => _lirioVermelho(),
+    Arma.tachi => _corteDoVento(),
     Arma.katanaDaGeada => _primeiraNeve(),
     Arma.nodachiDoDragao => _dragaoAscendente(),
+    Arma.odachiDoCorvo => _revoada(),
     Arma.muramasa => _cemDemonios(),
     Arma.cerejeira => _ultimaPrimavera(),
+    // Do Carcereiro
+    Arma.chaveMestra => _trancafiar(),
+    Arma.gazua => _arrombamento(),
+    Arma.lanternaDaCela => _luzDaMasmorra(),
+    Arma.bolaDeFerro => _penaPerpetua(),
+    Arma.arcoDosGrilhoes => _milElos(),
+    Arma.rompeGrades => _grandeFuga(),
   };
 
   Future<void> _encerrar() async {
@@ -206,22 +224,26 @@ class Especial extends Coreografia {
   void _marcar() {
     // Contra o boss, o especial sai duas vezes.
     fx.marcas.clear();
-    switch (arma.condicao) {
+    final condicao = arma.condicao;
+    if (condicao != null) monstro.estado.mostrar(condicao);
+    switch (condicao) {
       case Condicao.veneno:
-        avisar('Envenenado!', cor[2]);
         monstro.tinta = Color(cor[1] | 0xFF000000).withValues(alpha: .3);
         fx.marcas.add(() {
           if (entre(0, 1) < .3) fx.bolhas(mx, my + 8, 1, cor);
         });
       case Condicao.sangramento:
-        avisar('Sangrando!', cor[2]);
         fx.marcas.add(() => fx.sangue(mx - 4, my, 1, forca: 40));
       case Condicao.fogo:
-        avisar('Em chamas!', cor[2]);
         fx.marcas.add(() {
           fx
             ..chamas(mx, chao - 6, 2, largura: 15)
             ..chamas(mx, my + 4, 1, largura: 16);
+        });
+      case Condicao.corrente:
+        monstro.tinta = Color(cor[1] | 0xFF000000).withValues(alpha: .25);
+        fx.marcas.add(() {
+          if (entre(0, 1) < .12) fx.faiscas(mx, my, 1, cor, forca: 50);
         });
       case _:
         break;
@@ -423,6 +445,7 @@ class Especial extends Coreografia {
   /// Prende o monstro no gelo por [dura] segundos.
   void _congelar(double dura) {
     monstro
+      ..estado.mostrar(Condicao.gelo)
       ..congelado = true
       ..tinta = const Color(0x885CADE3);
     fx.add(
@@ -436,7 +459,6 @@ class Especial extends Coreografia {
       ),
     );
     som(Efeito.gelo, .6);
-    avisar('Congelado!', Tintas.gelo[2]);
   }
 
   /// O gelo se parte em volta do monstro.

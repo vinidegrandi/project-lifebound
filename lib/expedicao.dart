@@ -24,7 +24,7 @@ enum Bencao {
   folego('Fôlego', 'Cada vitória devolve 12% da vida'),
   ultima('Última Força', 'Uma vez, se fosse cair, você vence a luta'),
   casca('Casca Grossa', 'O primeiro golpe de cada monstro não fere'),
-  cacador('Caçador', 'Mais 30% de dano em raros e guardas'),
+  cacador('Caçador', 'Mais 30% de dano em raros e chefes'),
   vigilia('Vigília', 'Cada sala nova devolve 5% da vida'),
   brasa('Brasa Viva', 'As fogueiras curam a vida toda'),
   bolsa('Bolsa Funda', 'Mais 50% de moedas nas próximas salas');
@@ -37,8 +37,8 @@ enum Bencao {
 
 /// Quanto o monstro é forte e quanto ele paga.
 ///
-/// O chefe é o do meio da masmorra, e os guardiões ficam no fim.
-enum Porte { comum, raro, chefe, guardiao }
+/// Há dois chefes: o do meio da masmorra e o da última sala.
+enum Porte { comum, raro, chefe }
 
 /// O que há atrás de uma porta.
 sealed class Porta {
@@ -52,6 +52,7 @@ class PortaDeMonstro extends Porta {
     required this.forca,
     required this.premio,
     required this.risco,
+    this.contra = 0,
   });
 
   final Monstro monstro;
@@ -62,12 +63,10 @@ class PortaDeMonstro extends Porta {
   final int premio;
   final Risco risco;
 
-  String get nome => switch ((porte, monstro.feminino)) {
-    (Porte.comum || Porte.chefe, _) => monstro.nome,
-    (Porte.raro, _) => monstro.nomeRaro,
-    (Porte.guardiao, false) => '${monstro.nome} guardião',
-    (Porte.guardiao, true) => '${monstro.nome} guardiã',
-  };
+  /// Quanto o monstro muda o dano do herói, em porcento: ver [Ficha.contra].
+  final int contra;
+
+  String get nome => porte == Porte.raro ? monstro.nomeRaro : monstro.nome;
 }
 
 class PortaDaFogueira extends Porta {
@@ -272,8 +271,8 @@ class AgendaDaExpedicao {
   }();
 
   /// Vencer deixa a masmorra um degrau mais funda, com monstros mais fortes, e
-  /// cair a deixa um degrau mais rasa. Desistir na porta do guardião conta como
-  /// vencer: senão, bastaria nunca lutar com ele para tudo continuar fácil.
+  /// cair a deixa um degrau mais rasa. Desistir na porta do último chefe conta
+  /// como vencer: senão, bastaria nunca lutar com ele para tudo continuar fácil.
   /// Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa.
   late final int profundidade = progresso.jornadas.fold(
     1,
@@ -346,8 +345,9 @@ class Expedicao {
 
   static const salas = 10;
 
-  /// Onde fica o chefe, que é a única porta da sala.
-  static const salaDoChefe = 5;
+  /// Onde fica o primeiro chefe. O outro guarda a última sala, e cada um é a
+  /// única porta da sala dele.
+  static const salaDoMeio = 5;
 
   /// Quanto da vida cheia a fogueira devolve, em porcento.
   static const curaDaFogueira = 40;
@@ -364,8 +364,8 @@ class Expedicao {
   /// O quanto os monstros ficam mais fortes a cada [profundidade], em porcento.
   static const porProfundidade = 5;
 
-  /// Cada degrau de [profundidade] também dá uma moeda a mais no guardião, até
-  /// este tanto.
+  /// Cada degrau de [profundidade] também dá uma moeda a mais no último
+  /// chefe, até este tanto.
   static const maximoDoFundo = 6;
 
   /// Em cada sala, a força dos monstros em porcento, na profundidade 1, e o que
@@ -378,8 +378,8 @@ class Expedicao {
     (81, 1), (91, 2), (101, 2), (112, 2), (0, 0), //
     (127, 2), (141, 3), (155, 3), (170, 3), (0, 0),
   ];
-  static const _chefe = (98, 3);
-  static const _guardiao = (178, 6);
+  static const _chefeDoMeio = (100, 3);
+  static const _chefeDoFim = (133, 6);
 
   final Ficha ficha;
   final DateTime quando;
@@ -404,7 +404,7 @@ class Expedicao {
 
   bool get caiu => fim == Fim.caiu;
 
-  /// Derrotou o guardião da última sala.
+  /// Derrotou o Carcereiro, na última sala.
   bool get venceu => fim == Fim.venceu;
 
   late List<Porta> portas = _sortearPortas();
@@ -416,7 +416,9 @@ class Expedicao {
       ficha.vida * (bencaos.contains(Bencao.urso) ? 125 : 100) ~/ 100;
 
   bool get noFim => sala == salas;
-  bool get noChefe => sala == salaDoChefe;
+
+  /// Em uma sala de chefe, a do meio ou a última.
+  bool get noChefe => noFim || sala == salaDoMeio;
 
   /// Ainda na porta da primeira sala.
   bool get nadaFeito => sala == 1 && !salaFeita;
@@ -473,27 +475,29 @@ class Expedicao {
     final sorte = _sorteDe(_dasPortas);
     final monstros = [...Monstro.comuns]..shuffle(sorte);
     PortaDeMonstro monstro(Porte porte) {
-      final quem = porte == Porte.chefe
+      final quem = porte != Porte.chefe
+          ? monstros.removeLast()
+          : noFim
           ? Monstro.carcereiro
-          : monstros.removeLast();
+          : Monstro.condenado;
       final (base, premio) = switch (porte) {
         Porte.comum => _comuns[sala - 1],
         Porte.raro => _raros[sala - 1],
-        Porte.chefe => _chefe,
-        Porte.guardiao => _guardiao,
+        Porte.chefe => noFim ? _chefeDoFim : _chefeDoMeio,
       };
       // A masmorra mais funda paga mais no fim: jogar bem precisa valer a pena.
-      final fundo = porte == Porte.guardiao
-          ? min(profundidade, maximoDoFundo)
-          : 0;
+      final fundo = noFim ? min(profundidade, maximoDoFundo) : 0;
       final forca = base * (100 + porProfundidade * (profundidade - 1)) ~/ 100;
+      final contra = ficha.contra(quem);
+      var paga = premio + fundo;
+      // Quem encara o que resiste à própria arma ganha metade a mais.
+      if (contra < 0) paga = (paga * 3 / 2).ceil();
       return PortaDeMonstro(
         quem,
         porte,
         forca: forca,
-        premio: bencaos.contains(Bencao.bolsa)
-            ? (premio + fundo) * 3 ~/ 2
-            : premio + fundo,
+        premio: bencaos.contains(Bencao.bolsa) ? paga * 3 ~/ 2 : paga,
+        contra: contra,
         risco: _medir(quem, porte, forca, Random(semente)),
       );
     }
@@ -508,29 +512,23 @@ class Expedicao {
       return PortaDeEvento(possiveis[sorte.nextInt(possiveis.length)]);
     }
 
-    // Por ele, todo mundo passa.
+    // Pelos chefes, todo mundo passa.
     if (noChefe) return [monstro(Porte.chefe)];
     return [
-      if (noFim) ...[
-        monstro(Porte.guardiao),
-        monstro(Porte.guardiao),
-        monstro(Porte.guardiao),
-      ] else ...[
-        monstro(Porte.comum),
-        // Depois de uma sala sem luta, só há monstros. Senão, daria para chegar
-        // ao guardião quase sem lutar, e esse seria sempre o melhor caminho.
-        if (sala == 1 || _semLuta)
-          monstro(Porte.comum)
-        else if (sala == 2 || sala == 7)
-          evento()
-        else
-          const PortaDaFogueira(),
-        // Antes do chefe e dos guardiões, às vezes não há raro.
-        if ((sala == 4 || sala == 9) && !_semLuta && sorte.nextBool())
-          evento()
-        else
-          monstro(Porte.raro),
-      ],
+      monstro(Porte.comum),
+      // Depois de uma sala sem luta, só há monstros. Senão, daria para chegar
+      // ao fim quase sem lutar, e esse seria sempre o melhor caminho.
+      if (sala == 1 || _semLuta)
+        monstro(Porte.comum)
+      else if (sala == 2 || sala == 7)
+        evento()
+      else
+        const PortaDaFogueira(),
+      // Antes dos chefes, às vezes não há raro.
+      if ((sala == 4 || sala == 9) && !_semLuta && sorte.nextBool())
+        evento()
+      else
+        monstro(Porte.raro),
     ]..shuffle(sorte);
   }
 

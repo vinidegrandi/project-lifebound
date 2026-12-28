@@ -7,6 +7,7 @@ library;
 import 'dart:math';
 
 import 'atividades.dart';
+import 'equipamento.dart' show TipoDeDano;
 import 'ficha.dart';
 import 'progresso.dart';
 import 'rotina.dart';
@@ -20,6 +21,7 @@ enum Boss {
     'O Urso Ancestral',
     golpe: 'Queda do Gigante',
     dica: 'Bate devagar, mas cai com todo o peso.',
+    resiste: TipoDeDano.fisico,
     vida: 340,
     ataque: 68,
     velocidade: 80,
@@ -28,6 +30,7 @@ enum Boss {
     'A Hidra Negra',
     golpe: 'Três Presas',
     dica: 'Morde fraco, mas não para nunca.',
+    resiste: TipoDeDano.magico,
     vida: 335,
     ataque: 48,
     velocidade: 110,
@@ -37,6 +40,7 @@ enum Boss {
     'O Dragão das Cinzas',
     golpe: 'Sopro de Cinzas',
     dica: 'O fogo dele fica mais forte a cada vez.',
+    resiste: TipoDeDano.fisico,
     vida: 350,
     ataque: 72,
     velocidade: 72,
@@ -48,6 +52,7 @@ enum Boss {
     'O Ceifador',
     golpe: 'Última Badalada',
     dica: 'Tem muita vida e cansa você aos poucos.',
+    resiste: TipoDeDano.magico,
     vida: 410,
     ataque: 53,
     velocidade: 80,
@@ -57,6 +62,7 @@ enum Boss {
     this.nome, {
     required this.golpe,
     required this.dica,
+    required this.resiste,
     required this.vida,
     required this.ataque,
     required this.velocidade,
@@ -77,6 +83,10 @@ enum Boss {
 
   /// Como ele luta, para a pessoa se preparar durante a semana.
   final String dica;
+
+  /// O tipo de dano que tira menos dele. O outro tira mais. A tela dele avisa
+  /// antes, para a pessoa escolher a arma.
+  final TipoDeDano resiste;
 
   /// Em relação a um monstro comum do mesmo nível, em porcento.
   final int vida, ataque, velocidade;
@@ -131,7 +141,7 @@ class FichaDoBoss {
     final (nivel, xp) = Progresso.nivelComXp(forca);
     final parte = xp / Progresso.xpDoNivel(nivel);
     final meio = nivel == 1 ? 1 + parte / 2 : nivel + parte - .5;
-    return (meio * meio + 4) * folegoDoInimigo(meio);
+    return baseDoNivel(meio) * folegoDoInimigo(meio);
   }
 
   int get vida => (_porte * 18 * boss.vida / 100).round();

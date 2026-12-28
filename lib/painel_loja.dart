@@ -6,6 +6,7 @@ import 'arte_itens.dart';
 import 'avatar.dart';
 import 'avatar_arte.dart';
 import 'equipamento.dart';
+import 'ficha.dart';
 import 'golpes.dart';
 import 'miniatura.dart';
 import 'pecas.dart';
@@ -153,7 +154,12 @@ class _PainelLojaState extends State<PainelLoja> {
                 for (final secao in secoesDaLoja(classe, _vaga)) ...[
                   _Titulo(
                     secao.titulo,
-                    _jeito(secao.itens.first, daClasse: secao.classe == classe),
+                    secao.classe == null
+                        ? _chaves
+                        : _jeito(
+                            secao.itens.first,
+                            daClasse: secao.classe == classe,
+                          ),
                     daClasse: secao.classe == classe,
                   ),
                   for (var i = 0; i < secao.itens.length; i += _colunas)
@@ -166,7 +172,7 @@ class _PainelLojaState extends State<PainelLoja> {
                             Expanded(
                               child: _Vitrine(
                                 item: item,
-                                poder: _poder(item, classe, _prova.arma),
+                                poder: _poder(item),
                                 avatar: widget.avatar,
                                 provando: item == _escolhido,
                                 usando:
@@ -176,11 +182,17 @@ class _PainelLojaState extends State<PainelLoja> {
                                   item,
                                   classe,
                                 ),
-                                cabeNoBolso:
-                                    item.preco <= widget.progresso.moedas,
+                                cabeNoBolso: widget.progresso.podeComprar(item),
                                 aoTocar: () => _provar(item),
                               ),
                             ),
+                          // Os da última fileira ficam do tamanho dos outros.
+                          for (
+                            var n = secao.itens.length;
+                            n < i + _colunas;
+                            n++
+                          )
+                            const Spacer(),
                         ],
                       ),
                     ),
@@ -198,6 +210,7 @@ class _PainelLojaState extends State<PainelLoja> {
             children: [
               _Descricao(
                 item,
+                poder: _poder(item),
                 classe: classe,
                 arma: _prova.arma,
                 progresso: widget.progresso,
@@ -232,15 +245,52 @@ class _PainelLojaState extends State<PainelLoja> {
     );
   }
 
+  /// O que o item faz pelo herói. Nas armas, é o dano com ela e o de agora: só a
+  /// porcentagem não diria em relação a quê.
+  String _poder(Item item) => switch (item) {
+    final Arma a when a == widget.avatar.equipamento.arma =>
+      'Dano ${_danoCom(a)}',
+    final Arma a =>
+      'Dano ${_danoCom(a)} '
+          '(agora ${_danoCom(widget.avatar.equipamento.arma)})',
+    Peca(inicial: true) => 'Sem bônus',
+    final Peca p =>
+      '+${p.valor}% '
+          '${p.atributo == Atributo.estamina ? 'vida' : p.atributo.nome}',
+    _ => '',
+  };
+
+  int _danoCom(Arma arma) => Ficha.de(
+    widget.progresso,
+    widget.avatar.vestindo(widget.avatar.equipamento.com(arma)),
+  ).dano;
+
+  /// As chaves da expedição, que pagam as relíquias.
+  String get _chaves => switch (widget.progresso.chaves) {
+    1 => 'Você tem 1 chave',
+    final n => 'Você tem $n chaves',
+  };
+
+  /// O que falta para trocar uma relíquia, ou nulo se não falta nada.
+  String? _faltaPara(Item item) {
+    final p = widget.progresso;
+    if (!item.reliquia || p.tem(item) || p.podeComprar(item)) return null;
+    final n = Arma.chaves - p.chaves;
+    return n == 1 ? 'Falta 1 chave' : 'Faltam $n chaves';
+  }
+
   Widget _acao() {
     final item = _escolhido;
     final falta = item.preco - widget.progresso.moedas;
     if (item == widget.avatar.equipamento.em(_vaga)) {
       return const Botao(rotulo: 'Em uso', aoTocar: null);
     }
+    if (_faltaPara(item) case final falta?) {
+      return Botao(rotulo: falta, aoTocar: null);
+    }
     final semPontos = widget.progresso.faltaPara(item, widget.avatar.classe);
     if (semPontos > 0) {
-      final (:atributo, valor: _) = item.requisitoPara(widget.avatar.classe);
+      final atributo = item.requisitoPara(widget.avatar.classe).atributo;
       return Botao(
         rotulo:
             '${semPontos == 1 ? 'Falta' : 'Faltam'} $semPontos '
@@ -262,7 +312,9 @@ class _PainelLojaState extends State<PainelLoja> {
       );
     }
     return Botao(
-      rotulo: 'Comprar por ${item.preco}',
+      rotulo: item.reliquia
+          ? 'Trocar por ${Arma.chaves} chaves'
+          : 'Comprar por ${item.preco}',
       principal: true,
       aoTocar: () => widget.aoComprar(item),
     );
@@ -447,7 +499,17 @@ class _Vitrine extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Ladrilho(
+  Widget build(BuildContext context) {
+    final cor = cabeNoBolso
+        ? null
+        // Em cima da brasa, o cinza precisa de mais luz.
+        : provando
+        ? Cores.texto
+        : Cores.apagado;
+    return _ladrilho(context, cor);
+  }
+
+  Widget _ladrilho(BuildContext context, Color? cor) => Ladrilho(
     rotulo:
         '${item.nome}, ${item.raridade.nome}, $poder, '
         '${podeUsar || usando ? '' : '${_pede(item, avatar.classe)}, '}'
@@ -455,6 +517,8 @@ class _Vitrine extends StatelessWidget {
             ? 'Em uso'
             : dela
             ? 'Já é sua'
+            : item.reliquia
+            ? '${Arma.chaves} chaves'
             : '${item.preco} moedas'}',
     marcado: provando,
     halo: _figura / 2,
@@ -500,15 +564,9 @@ class _Vitrine extends StatelessWidget {
                   )
                 : FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Moedas(
-                      item.preco,
-                      cor: cabeNoBolso
-                          ? null
-                          // Em cima da brasa, o cinza precisa de mais luz.
-                          : provando
-                          ? Cores.texto
-                          : Cores.apagado,
-                    ),
+                    child: item.reliquia
+                        ? Chaves(Arma.chaves, cor: cor)
+                        : Moedas(item.preco, cor: cor),
                   ),
           ),
         ),
@@ -516,17 +574,6 @@ class _Vitrine extends StatelessWidget {
     ),
   );
 }
-
-/// Quanto o item soma para um herói da [classe], com a [arma] que está usando.
-String _poder(Item item, Classe classe, Arma arma) => switch (item) {
-  final Arma a when a.danoPara(classe) == 0 => 'Sem bônus',
-  final Arma a => '${comSinal(a.danoPara(classe))}% dano',
-  Peca(inicial: true) => 'Sem bônus',
-  final Peca p =>
-    '+${p.valorCom(arma.tipo)}% '
-        '${p.atributo == Atributo.estamina ? 'vida' : p.atributo.nome}',
-  _ => '',
-};
 
 /// Vazio, se o item não pede nada.
 String _pede(Item item, Classe classe) {
@@ -536,14 +583,15 @@ String _pede(Item item, Classe classe) {
 
 /// O atributo que a peça sempre fortalece, e o que ele faz na luta.
 (String, String) _paraQue(Peca peca, Arma arma) => switch (peca.atributo) {
-  Atributo.forca when arma.tipo.magia => ('Força', 'não muda a magia'),
+  Atributo.forca when arma.magica => ('Força', 'não muda arma mágica'),
   Atributo.forca => ('Força', 'aumenta o dano'),
   Atributo.destreza => ('Destreza', 'ataca mais vezes'),
-  Atributo.inteligencia when arma.tipo.magia => (
+  Atributo.inteligencia when arma.magica => (
     'Inteligência',
-    'mais magia e críticos',
+    'aumenta o dano mágico',
   ),
-  Atributo.inteligencia => ('Inteligência', 'mais golpes críticos'),
+  Atributo.inteligencia => ('Inteligência', 'só muda arma mágica'),
+  Atributo.sorte => ('Sorte', 'mais golpes críticos'),
   Atributo.estamina => ('Vida', 'aguenta mais golpes'),
 };
 
@@ -552,12 +600,14 @@ String _pede(Item item, Classe classe) {
 class _Descricao extends StatelessWidget {
   const _Descricao(
     this.item, {
+    required this.poder,
     required this.classe,
     required this.arma,
     required this.progresso,
   });
 
   final Item item;
+  final String poder;
   final Classe classe;
 
   /// A que está na mão do herói.
@@ -593,7 +643,12 @@ class _Descricao extends StatelessWidget {
                 text: item.raridade.nome,
                 style: TextStyle(color: Cores.daRaridade(item.raridade)),
               ),
-              TextSpan(text: '   ${_poder(item, classe, arma)}'),
+              TextSpan(text: '   $poder'),
+              if (item case Arma(magica: true))
+                const TextSpan(
+                  text: '   Mágica',
+                  style: TextStyle(color: Cores.inteligencia),
+                ),
               if (item case Peca(:final conjunto))
                 TextSpan(text: '   ${conjunto.peso.nome}'),
             ],

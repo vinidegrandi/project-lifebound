@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'equipamento.dart';
 import 'progresso.dart';
 
 /// O que a pessoa faz na vida real e o monstro que isso enfrenta.
@@ -90,7 +91,7 @@ enum Atividade {
   ),
   sono(
     'Dormir bem',
-    pontos: {Atributo.inteligencia: 2},
+    pontos: {Atributo.sorte: 2},
     xp: 30,
     moedas: 8,
     monstro: Monstro.alma,
@@ -170,8 +171,16 @@ enum Monstro {
     ataque: 90,
     velocidade: 90,
     feminino: true,
+    resiste: TipoDeDano.magico,
   ),
-  golem('Golem da Muralha', altura: 77, vida: 135, ataque: 110, velocidade: 70),
+  golem(
+    'Golem da Muralha',
+    altura: 77,
+    vida: 135,
+    ataque: 110,
+    velocidade: 70,
+    resiste: TipoDeDano.magico,
+  ),
   andarilho(
     'Morto Errante',
     altura: 80,
@@ -207,16 +216,17 @@ enum Monstro {
     ataque: 85,
     velocidade: 115,
     feminino: true,
+    resiste: TipoDeDano.fisico,
   ),
 
-  /// Não vem de nenhuma atividade: guarda o meio da masmorra.
+  /// Não vem de nenhuma atividade: guarda a última sala da masmorra.
   carcereiro(
     'Carcereiro',
     altura: 104,
     vida: 170,
     ataque: 100,
     velocidade: 75,
-    pesado: (cada: 3, forca: 1.8),
+    pesado: (nome: 'Trancada', cada: 3, forca: 1.8),
   ),
 
   // Os que se revezam com os primeiros. Veja [par].
@@ -228,6 +238,7 @@ enum Monstro {
     vida: 125,
     ataque: 100,
     velocidade: 85,
+    resiste: TipoDeDano.magico,
   ),
   ferreiro(
     'Ferreiro Maldito',
@@ -242,10 +253,32 @@ enum Monstro {
     vida: 110,
     ataque: 100,
     velocidade: 90,
+    resiste: TipoDeDano.fisico,
   ),
-  olho('Olho Vigilante', altura: 83, vida: 95, ataque: 100, velocidade: 105),
-  espantalho('Espantalho', altura: 83, vida: 105, ataque: 90, velocidade: 100),
-  lodo('Lodo Voraz', altura: 78, vida: 150, ataque: 85, velocidade: 75),
+  olho(
+    'Olho Vigilante',
+    altura: 83,
+    vida: 95,
+    ataque: 100,
+    velocidade: 105,
+    resiste: TipoDeDano.magico,
+  ),
+  espantalho(
+    'Espantalho',
+    altura: 83,
+    vida: 105,
+    ataque: 90,
+    velocidade: 100,
+    resiste: TipoDeDano.fisico,
+  ),
+  lodo(
+    'Lodo Voraz',
+    altura: 78,
+    vida: 150,
+    ataque: 85,
+    velocidade: 75,
+    resiste: TipoDeDano.fisico,
+  ),
   coruja(
     'Coruja Sombria',
     altura: 80,
@@ -260,6 +293,7 @@ enum Monstro {
     vida: 110,
     ataque: 95,
     velocidade: 95,
+    resiste: TipoDeDano.magico,
   ),
   javali('Javali Infernal', altura: 62, vida: 110, ataque: 85, velocidade: 80),
   mariposa(
@@ -289,8 +323,25 @@ enum Monstro {
     velocidade: 125,
     feminino: true,
   ),
-  troll('Troll da Ponte', altura: 84, vida: 140, ataque: 105, velocidade: 70),
-  rei('Rei Esquecido', altura: 90, vida: 100, ataque: 115, velocidade: 90);
+  troll(
+    'Troll da Ponte',
+    altura: 84,
+    vida: 140,
+    ataque: 105,
+    velocidade: 70,
+    resiste: TipoDeDano.fisico,
+  ),
+  rei('Rei Esquecido', altura: 90, vida: 100, ataque: 115, velocidade: 90),
+
+  /// Também não vem de nenhuma atividade: guarda o meio da masmorra.
+  condenado(
+    'Condenado',
+    altura: 104,
+    vida: 150,
+    ataque: 85,
+    velocidade: 95,
+    pesado: (nome: 'Peso da Culpa', cada: 4, forca: 2),
+  );
 
   const Monstro(
     this.nome, {
@@ -299,11 +350,15 @@ enum Monstro {
     required this.ataque,
     required this.velocidade,
     this.feminino = false,
+    this.resiste,
     this.pesado,
   });
 
   /// Os que lutam com quem registra uma atividade.
-  static final comuns = [...values]..remove(carcereiro);
+  static final comuns = [
+    for (final m in values)
+      if (!m.grande) m,
+  ];
 
   final String nome;
   String get nomeRaro => '$nome ${feminino ? 'rara' : 'raro'}';
@@ -332,11 +387,15 @@ enum Monstro {
   final int vida, ataque, velocidade;
   final bool feminino;
 
-  /// Tem uma folha de quadros maior.
-  bool get grande => this == carcereiro;
+  /// O dano que pouco o fere. Ao outro tipo, ele é fraco. Só vale na expedição:
+  /// ver [Luta.daExpedicao]. A maioria não resiste a nada.
+  final TipoDeDano? resiste;
+
+  /// Os dois chefes da masmorra, que têm uma folha de quadros maior.
+  bool get grande => this == carcereiro || this == condenado;
 
   /// De quantos em quantos golpes sai um mais forte, e quanto, em golpes comuns.
-  final ({int cada, double forca})? pesado;
+  final ({String nome, int cada, double forca})? pesado;
 
   String get arquivo => '$name.png';
   String chegou(int nivel, {bool raro = false}) =>

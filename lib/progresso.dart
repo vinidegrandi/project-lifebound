@@ -16,7 +16,8 @@ enum Atributo {
   forca('força'),
   destreza('destreza'),
   inteligencia('inteligência'),
-  estamina('estamina');
+  estamina('estamina'),
+  sorte('sorte');
 
   const Atributo(this.nome);
 
@@ -153,10 +154,13 @@ class Progresso {
           );
   }
 
+  /// O nível em que o custo para de crescer.
+  static const nivelDoTeto = 3;
+
   /// XP para sair do [nivel] e chegar ao próximo. Uma semana comum rende perto
-  /// de 500, então leva ao nível 3. O 5 vem em três semanas e o 10, em três
-  /// meses.
-  static int xpDoNivel(int nivel) => 150 * nivel;
+  /// de 480 e leva ao nível 3. Dali em diante, todos custam o mesmo: quem mantém
+  /// a rotina sobe perto de um por semana, sempre.
+  static int xpDoNivel(int nivel) => 150 * min(nivel, nivelDoTeto);
 
   /// O nível de quem juntou [xp] ao todo e o que sobra dentro dele.
   static (int nivel, int xp) nivelComXp(int xp) {
@@ -202,7 +206,7 @@ class Progresso {
   /// Se o herói da [classe] tem o que o [item] pede.
   bool podeUsar(Item item, Classe classe) => faltaPara(item, classe) == 0;
 
-  /// Quantos pontos faltam no atributo que o [item] pede.
+  /// Quantos pontos faltam para usar o [item].
   int faltaPara(Item item, Classe classe) {
     final (:atributo, valor: pedido) = item.requisitoPara(classe);
     return max(0, pedido - valor(atributo));
@@ -221,8 +225,25 @@ class Progresso {
   bool tem(Item item) =>
       teste || item.inicial || compras.any((c) => c.item == item.id);
 
-  /// Compra o [item], ou não muda nada se já for da pessoa ou faltar moeda.
-  Progresso comCompra(Item item) => tem(item) || item.preco > moedas
+  /// Cada vez que o Carcereiro cai, na última sala da expedição, deixa uma, e
+  /// elas se trocam pelas armas dele. As expedições vencidas quando a última sala
+  /// tinha outros guardiões também contam.
+  int get chaves =>
+      jornadas.where((j) => j.fim == Fim.venceu).length -
+      Arma.chaves *
+          compras
+              .where(
+                (c) => Arma.values.any((a) => a.reliquia && a.id == c.item),
+              )
+              .length;
+
+  /// Se o que a pessoa tem paga o [item].
+  bool podeComprar(Item item) =>
+      item.reliquia ? chaves >= Arma.chaves : item.preco <= moedas;
+
+  /// Compra o [item], ou não muda nada se já for da pessoa ou se faltar moeda
+  /// ou chave.
+  Progresso comCompra(Item item) => tem(item) || !podeComprar(item)
       ? this
       : _com(compras: [...compras, (item: item.id, preco: item.preco)]);
 
@@ -341,8 +362,11 @@ class Salvo {
     this.rapido = false,
     this.avatar,
     this.recuperado = false,
+    this.devolvidos = 0,
+    this.moedasDevolvidas = 0,
     this.bossDeTeste,
     this.refugios = const {},
+    this.refugiosDeAntes = 1,
   });
 
   final Progresso progresso;
@@ -371,12 +395,26 @@ class Salvo {
   /// serve para avisar a pessoa e não é gravado.
   final bool recuperado;
 
+  /// Os pontos que a pessoa tinha posto na inteligência, quando ela dava golpe
+  /// crítico, e que voltaram a ser livres. Os da força também voltam para quem
+  /// tem uma arma mágica, que antes a usava. Só serve para avisar, e não é
+  /// gravado.
+  final int devolvidos;
+
+  /// O que a pessoa tinha pagado pelas armas que eram de força e viraram
+  /// mágicas. Só serve para avisar, e não é gravado.
+  final int moedasDevolvidas;
+
   /// Só na versão de teste: o boss que espera o herói. Nulo é o de sempre.
   final Boss? bossDeTeste;
 
   /// Os refúgios que a pessoa escolheu no lugar do mais novo, um por classe no
   /// máximo.
   final Set<Refugio> refugios;
+
+  /// Quantos refúgios de cada classe a pessoa já tinha aberto quando eles se
+  /// abriam nos níveis 8, 16 e 25. Eles continuam abertos.
+  final int refugiosDeAntes;
 
   /// A versão de teste é outro jogo, salvo à parte: nada do que se faz nela mexe
   /// no de verdade.
@@ -411,14 +449,28 @@ class Salvo {
     avatar: avatar ?? this.avatar,
     bossDeTeste: bossDeTeste ?? this.bossDeTeste,
     refugios: refugios ?? this.refugios,
+    refugiosDeAntes: refugiosDeAntes,
   );
 
   Classe get _classe => (avatar ?? const Avatar()).classe;
 
+  /// O nível que diz quais refúgios estão abertos.
+  int get nivelDosRefugios => _nivelDosRefugios(progresso);
+
+  int _nivelDosRefugios(Progresso p) =>
+      teste ? p.nivel : max(p.nivel, Refugio.niveis[refugiosDeAntes - 1]);
+
+  /// O refúgio que se abre se o progresso passar a ser o [novo], ou nulo.
+  Refugio? abreCom(Progresso novo) {
+    final depois = Refugio.doNivel(_classe, _nivelDosRefugios(novo));
+    final antes = Refugio.doNivel(_classe, nivelDosRefugios);
+    return depois.nivel > antes.nivel ? depois : null;
+  }
+
   /// Onde o herói descansa: o que a pessoa escolheu ou, sem escolha, o mais novo
   /// que ela abriu.
   Refugio get refugio {
-    final novo = Refugio.doNivel(_classe, progresso.nivel);
+    final novo = Refugio.doNivel(_classe, nivelDosRefugios);
     return refugios
             .where((r) => r.classe == _classe && r.nivel <= novo.nivel)
             .firstOrNull ??
@@ -427,24 +479,21 @@ class Salvo {
 
   /// Quem escolhe o mais novo continua recebendo os que se abrirem depois. Não
   /// muda nada se o nível ainda não abriu [escolhido].
-  Salvo comRefugio(Refugio escolhido) => escolhido.nivel > progresso.nivel
+  Salvo comRefugio(Refugio escolhido) => escolhido.nivel > nivelDosRefugios
       ? this
       : com(
           refugios: {
             for (final r in refugios)
               if (r.classe != escolhido.classe) r,
-            if (escolhido != Refugio.doNivel(escolhido.classe, progresso.nivel))
+            if (escolhido !=
+                Refugio.doNivel(escolhido.classe, nivelDosRefugios))
               escolhido,
           },
         );
 
   /// Com um [novo] progresso. Se ele abre um refúgio, o herói vai para lá.
-  Salvo comProgresso(Progresso novo) {
-    final abriu =
-        Refugio.doNivel(_classe, novo.nivel).nivel >
-        Refugio.doNivel(_classe, progresso.nivel).nivel;
-    return com(progresso: novo, refugios: abriu ? const {} : null);
-  }
+  Salvo comProgresso(Progresso novo) =>
+      com(progresso: novo, refugios: abreCom(novo) == null ? null : const {});
 
   Rotina? rotinaEm(DateTime agora) => switch (troca) {
     (:final rotina, :final inicio) when !agora.isBefore(inicio) => rotina,
@@ -554,8 +603,12 @@ class Salvo {
       final texto = await SharedPreferencesAsync().getString(_chaveDoTeste);
       if (texto == null) return null;
       final salvo = _ler(texto);
+      final p = salvo.progresso.paraTeste;
       return salvo.com(
-        progresso: salvo.progresso.paraTeste.comPontosDoNivel(salvo.rotina),
+        // Com os níveis mais baratos, um nível alto de antes passa do máximo.
+        progresso: p.nivel > Progresso.nivelMaximoDeTeste
+            ? p.comNivel(Progresso.nivelMaximoDeTeste, salvo.rotina)
+            : p.comPontosDoNivel(salvo.rotina),
       );
     } on Object {
       return null;
@@ -593,59 +646,94 @@ class Salvo {
     throw const ProgressoDanificado();
   }
 
+  /// As armas que eram de força e passaram a usar a inteligência.
+  static final _magicas = {
+    for (final a in Arma.values)
+      if (a.magica && !a.tipo.magia) a.id,
+  };
+
   static Salvo _ler(String texto, {bool recuperado = false}) {
     final json = jsonDecode(texto) as Map<String, dynamic>;
     // 'pontos', 'nome', 'som', 'rapido', 'rotina', 'troca', 'avatar',
-    // 'compras', 'duelos', 'expedicoes' e 'refugios' não existem no que as
-    // primeiras versões salvaram, nem 'tarefa' e 'atributo' nos registros delas.
-    // A destreza veio depois dos outros atributos e pode faltar em 'pontos'.
+    // 'compras', 'duelos', 'expedicoes', 'refugios' e 'refugiosDeAntes' não
+    // existem no que as primeiras versões salvaram, nem 'tarefa' e 'atributo'
+    // nos registros delas. A destreza veio depois dos outros atributos e pode
+    // faltar em 'pontos'. A sorte também, e a falta dela diz que a inteligência
+    // ainda era o golpe crítico: o que a pessoa pôs lá volta a ser livre. O que
+    // pôs na força também, se ela tem uma arma que agora usa a inteligência.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final bosses = Boss.values.asNameMap();
     final refugios = Refugio.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
+    final deAntes = !pontos.containsKey(Atributo.sorte.name);
+    // As armas de força que viraram mágicas continuam com a pessoa, mas o que ela
+    // pagou volta, para poder comprar outra que use a força.
+    final reembolsos = {
+      if (deAntes)
+        for (final c in json['compras'] as List? ?? const [])
+          if (_magicas.contains(c['item'])) c['item']: c['preco'] as int,
+    };
+    final devolve = {
+      if (deAntes) Atributo.inteligencia,
+      if (reembolsos.isNotEmpty) Atributo.forca,
+    };
+    final devolvidos = devolve.fold(
+      0,
+      (soma, a) => soma + (pontos[a.name] as int? ?? 0),
+    );
+    final progresso = Progresso(
+      [
+        for (final r in json['registros'] as List)
+          if (atividades[r['atividade']] case final atividade?)
+            (
+              atividade: atividade,
+              quando: DateTime.parse(r['quando']),
+              tarefa: r['tarefa'] as String? ?? atividade.name,
+              atributo: atributos[r['atributo']],
+              raro: r['raro'] as bool? ?? false,
+            ),
+      ],
+      distribuidos: {
+        for (final a in Atributo.values)
+          a: devolve.contains(a) ? 0 : pontos[a.name] as int? ?? 0,
+      },
+      compras: [
+        for (final c in json['compras'] as List? ?? const [])
+          (
+            item: c['item'] as String,
+            preco: reembolsos.containsKey(c['item']) ? 0 : c['preco'] as int,
+          ),
+      ],
+      duelos: [
+        for (final d in json['duelos'] as List? ?? const [])
+          if (bosses[d['boss']] case final boss?)
+            (
+              boss: boss,
+              quando: DateTime.parse(d['quando']),
+              forca: d['forca'] as int,
+              venceu: d['venceu'] as bool,
+              sobra: d['sobra'] as int,
+            ),
+      ],
+      jornadas: [
+        for (final j in json['expedicoes'] as List? ?? const [])
+          Jornada.deJson(j as Map<String, dynamic>),
+      ],
+      xpDeTeste: json['xpDeTeste'] as int?,
+    );
     return Salvo(
-      progresso: Progresso(
-        [
-          for (final r in json['registros'] as List)
-            if (atividades[r['atividade']] case final atividade?)
-              (
-                atividade: atividade,
-                quando: DateTime.parse(r['quando']),
-                tarefa: r['tarefa'] as String? ?? atividade.name,
-                atributo: atributos[r['atributo']],
-                raro: r['raro'] as bool? ?? false,
-              ),
-        ],
-        distribuidos: {
-          for (final a in Atributo.values) a: pontos[a.name] as int? ?? 0,
-        },
-        compras: [
-          for (final c in json['compras'] as List? ?? const [])
-            (item: c['item'] as String, preco: c['preco'] as int),
-        ],
-        duelos: [
-          for (final d in json['duelos'] as List? ?? const [])
-            if (bosses[d['boss']] case final boss?)
-              (
-                boss: boss,
-                quando: DateTime.parse(d['quando']),
-                forca: d['forca'] as int,
-                venceu: d['venceu'] as bool,
-                sobra: d['sobra'] as int,
-              ),
-        ],
-        jornadas: [
-          for (final j in json['expedicoes'] as List? ?? const [])
-            Jornada.deJson(j as Map<String, dynamic>),
-        ],
-        xpDeTeste: json['xpDeTeste'] as int?,
-      ),
+      progresso: progresso,
+      refugiosDeAntes:
+          json['refugiosDeAntes'] as int? ??
+          Refugio.abertosAntes(progresso.xpTotal),
       bossDeTeste: bosses[json['bossDeTeste']],
       refugios: {
         for (final r in json['refugios'] as List? ?? const []) ?refugios[r],
       },
       recuperado: recuperado,
+      devolvidos: devolvidos,
+      moedasDevolvidas: reembolsos.values.fold(0, (a, b) => a + b),
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
       rotina: switch (json['rotina']) {
@@ -712,6 +800,7 @@ class Salvo {
       'rapido': rapido,
       'avatar': avatar?.paraJson(),
       'refugios': [for (final r in refugios) r.name],
+      'refugiosDeAntes': refugiosDeAntes,
       if (teste) ...{
         'xpDeTeste': progresso.xpDeTeste,
         'bossDeTeste': bossDeTeste?.name,

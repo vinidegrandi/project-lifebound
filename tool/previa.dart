@@ -2,6 +2,7 @@ import 'package:lifebound/atividades.dart';
 import 'package:lifebound/avatar.dart';
 import 'package:lifebound/boss.dart';
 import 'package:lifebound/equipamento.dart';
+import 'package:lifebound/expedicao.dart';
 import 'package:lifebound/main.dart';
 import 'package:lifebound/progresso.dart';
 import 'package:lifebound/rotina.dart';
@@ -16,8 +17,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Para abrir com outra classe, some `--dart-define=classe=samurai`, e para
 /// abrir na versão final, `--dart-define=final=true`. O endereço também escolhe:
-/// `?classe=samurai&nivel=25` abre a versão de teste no último refúgio dele, e
+/// `?classe=samurai&nivel=75` abre a versão de teste no último refúgio dele, e
 /// `?perfil=aposentado`, a rotina de quem não trabalha.
+/// `--dart-define=nivel=25` escolhe o nível sem depender do endereço.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final jogo = progressoDaPrevia(tempoDoJogo(DateTime.now()));
@@ -25,7 +27,7 @@ void main() {
   final teste = jogo.com(
     progresso: _nivel == null
         ? deTeste
-        : deTeste.comNivel(_nivel!, jogo.rotina),
+        : _distribuido(deTeste.comNivel(_nivel!, jogo.rotina)),
   );
   runApp(
     const bool.fromEnvironment('final')
@@ -41,7 +43,9 @@ final _classe =
 final _aposentado = Uri.base.queryParameters['perfil'] == 'aposentado';
 
 /// Só na versão de teste. Sem ele, vale o das três semanas de jogo.
-final _nivel = int.tryParse(Uri.base.queryParameters['nivel'] ?? '');
+final _nivel = int.tryParse(
+  Uri.base.queryParameters['nivel'] ?? const String.fromEnvironment('nivel'),
+);
 
 /// Três semanas de jogo, a última sem nenhuma falta. Hoje é a revanche contra o
 /// boss do mês. Os outros já foram vencidos.
@@ -90,12 +94,7 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
     }
   }
   progresso = _quaseSubindo(progresso, rotina);
-  final livres = progresso.pontosLivres;
-  progresso = progresso.comPontos({
-    Atributo.forca: livres ~/ 3,
-    Atributo.destreza: livres ~/ 3,
-    Atributo.estamina: livres - 2 * (livres ~/ 3),
-  });
+  progresso = _distribuido(progresso);
   // Veste o que daria para comprar até aqui.
   final avatar = Avatar(classe: Classe.values.byName(_classe));
   final compras = [
@@ -128,8 +127,26 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
           if (b != boss) duelo(b, -60 + b.index * 7, venceu: true),
         duelo(boss, bossEm - 7, venceu: false),
       ],
+      // Falta uma chave para a primeira arma do Carcereiro.
+      jornadas: [
+        for (var n = 1; n < Arma.chaves; n++)
+          for (final fim in const [Fim.venceu, Fim.caiu])
+            Jornada(quando: dia(-60 - n), sala: 10, fim: fim),
+      ],
     ),
   );
+}
+
+/// Com todos os pontos livres repartidos entre os atributos que a classe usa.
+Progresso _distribuido(Progresso p) {
+  final arma = Equipamento.inicial(Classe.values.byName(_classe)).arma;
+  final parte = p.pontosLivres ~/ 4;
+  return p.comPontos({
+    arma.atributoDoDano: p.pontosLivres - 3 * parte,
+    Atributo.destreza: parte,
+    Atributo.estamina: parte,
+    Atributo.sorte: parte,
+  });
 }
 
 /// Tira os registros mais antigos até a leitura chegar a um monstro raro e

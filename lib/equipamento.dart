@@ -17,7 +17,7 @@ enum Raridade {
     veneno: 5,
     queima: 15,
     ferida: 40,
-    roupa: (golpe: 2, vida: 3, critico: 8, velocidade: 2, magia: 2),
+    roupa: (golpe: 2, vida: 3, critico: 2, velocidade: 2),
     precoDaArma: 60,
     precoDaRoupa: 40,
   ),
@@ -26,8 +26,8 @@ enum Raridade {
     dano: 15,
     veneno: 5,
     queima: 15,
-    ferida: 40,
-    roupa: (golpe: 4, vida: 5, critico: 12, velocidade: 3, magia: 3),
+    ferida: 35,
+    roupa: (golpe: 4, vida: 5, critico: 4, velocidade: 3),
     precoDaArma: 150,
     precoDaRoupa: 100,
   ),
@@ -37,7 +37,7 @@ enum Raridade {
     veneno: 7,
     queima: 18,
     ferida: 50,
-    roupa: (golpe: 6, vida: 8, critico: 16, velocidade: 5, magia: 4),
+    roupa: (golpe: 6, vida: 8, critico: 6, velocidade: 5),
     precoDaArma: 350,
     precoDaRoupa: 220,
   ),
@@ -47,7 +47,7 @@ enum Raridade {
     veneno: 8,
     queima: 25,
     ferida: 60,
-    roupa: (golpe: 8, vida: 12, critico: 22, velocidade: 7, magia: 6),
+    roupa: (golpe: 8, vida: 12, critico: 8, velocidade: 7),
     precoDaArma: 700,
     precoDaRoupa: 450,
   ),
@@ -57,7 +57,7 @@ enum Raridade {
     veneno: 9,
     queima: 30,
     ferida: 70,
-    roupa: (golpe: 12, vida: 18, critico: 30, velocidade: 9, magia: 8),
+    roupa: (golpe: 12, vida: 18, critico: 11, velocidade: 9),
     precoDaArma: 1400,
     precoDaRoupa: 900,
   );
@@ -85,9 +85,8 @@ enum Raridade {
   /// porcento do golpe.
   final int veneno, queima, ferida;
 
-  /// O que cada peça de roupa soma ao atributo dela, em porcento. A magia é a
-  /// das duas peças de inteligência do feiticeiro.
-  final ({int golpe, int vida, int critico, int velocidade, int magia}) roupa;
+  /// O que cada peça de roupa soma ao atributo dela, em porcento.
+  final ({int golpe, int vida, int critico, int velocidade}) roupa;
 }
 
 /// O que uma arma especial faz na luta. As regras estão em luta.dart.
@@ -97,11 +96,32 @@ enum Condicao {
   fogo('Fogo', 'todo golpe também queima'),
   gelo('Gelo', 'às vezes congela o monstro, que perde a vez'),
   raio('Raio', 'mais chance de golpe crítico'),
-  dreno('Dreno', 'rouba vida do monstro a cada golpe');
+  dreno('Dreno', 'rouba vida do monstro a cada golpe'),
+
+  /// Só nas armas do Carcereiro.
+  corrente('Corrente', 'o monstro bate cada vez mais fraco');
+
+  /// Uma arma com ela causa dano mágico, seja de que tipo for.
+  bool get magica => switch (this) {
+    fogo || gelo || raio || dreno => true,
+    veneno || sangramento || corrente => false,
+  };
 
   const Condicao(this.nome, this.descricao);
   final String nome;
   final String descricao;
+}
+
+/// O que a arma causa. Alguns monstros resistem a um e são fracos ao outro: ver
+/// [Monstro.resiste].
+enum TipoDeDano {
+  fisico('dano físico'),
+  magico('dano mágico');
+
+  const TipoDeDano(this.nome);
+  final String nome;
+
+  TipoDeDano get outro => this == fisico ? magico : fisico;
 }
 
 /// O [atributo] é o que cada tipo pede para ser usado.
@@ -145,9 +165,6 @@ enum TipoDeArma {
 
   /// Lança magia, em vez de bater.
   bool get magia => this == cajado;
-
-  /// De onde sai a força dos golpes, em qualquer classe.
-  Atributo get atributoDoDano => magia ? Atributo.inteligencia : Atributo.forca;
 
   /// Na fogueira, passa um pano na arma em vez de afiá-la.
   bool get limpa => alcance || this == katana;
@@ -213,6 +230,9 @@ abstract interface class Item {
   /// A pessoa já começa com ela.
   bool get inicial;
 
+  /// Não se compra com moedas: só com as chaves da expedição.
+  bool get reliquia;
+
   /// O que o item pede a um herói da [classe]. Os da própria classe pedem a
   /// metade, e os iniciais dela, nada.
   Requisito requisitoPara(Classe classe);
@@ -245,6 +265,7 @@ enum Arma implements Item {
     condicao: Condicao.sangramento,
   ),
   marteloDeGuerra('Martelo de Guerra', Classe.guerreiro, Raridade.incomum),
+  bastarda('Espada Bastarda', Classe.guerreiro, Raridade.raro),
   espadaGlacial(
     'Espada Glacial',
     Classe.guerreiro,
@@ -257,11 +278,23 @@ enum Arma implements Item {
     Raridade.raro,
     condicao: Condicao.fogo,
   ),
+  mataGigantes(
+    'Mata-Gigantes',
+    Classe.guerreiro,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
+  ),
   laminaDoTrovao(
     'Lâmina do Trovão',
     Classe.guerreiro,
     Raridade.epico,
     condicao: Condicao.raio,
+  ),
+  juramento(
+    'Último Juramento',
+    Classe.guerreiro,
+    Raridade.lendario,
+    condicao: Condicao.sangramento,
   ),
   devoradora(
     'Devoradora de Almas',
@@ -313,6 +346,12 @@ enum Arma implements Item {
     Classe.rogue,
     Raridade.epico,
     condicao: Condicao.sangramento,
+  ),
+  viuvaNegra(
+    'Viúva-Negra',
+    Classe.rogue,
+    Raridade.lendario,
+    condicao: Condicao.veneno,
   ),
   sussurro(
     'Sussurro da Meia-Noite',
@@ -378,12 +417,19 @@ enum Arma implements Item {
     Raridade.raro,
     condicao: Condicao.gelo,
   ),
+  quebraOssos(
+    'Quebra-Ossos',
+    Classe.barbaro,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
+  ),
   marretaVulcanica(
     'Marreta Vulcânica',
     Classe.barbaro,
     Raridade.epico,
     condicao: Condicao.fogo,
   ),
+  primeiroRei('Machado do Primeiro Rei', Classe.barbaro, Raridade.lendario),
   furiaDoTrovao(
     'Fúria do Trovão',
     Classe.barbaro,
@@ -413,12 +459,19 @@ enum Arma implements Item {
     Raridade.raro,
     condicao: Condicao.gelo,
   ),
+  arcoDeMarfim(
+    'Arco de Marfim',
+    Classe.arqueiro,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
+  ),
   arcoDaFenix(
     'Arco da Fênix',
     Classe.arqueiro,
     Raridade.epico,
     condicao: Condicao.fogo,
   ),
+  olhoDaAguia('Olho da Águia', Classe.arqueiro, Raridade.lendario),
   arcoDaTempestade(
     'Arco da Tempestade',
     Classe.arqueiro,
@@ -436,6 +489,7 @@ enum Arma implements Item {
     Raridade.incomum,
     condicao: Condicao.sangramento,
   ),
+  tachi('Tachi do Vento', Classe.samurai, Raridade.raro),
   katanaDaGeada(
     'Katana da Geada',
     Classe.samurai,
@@ -448,6 +502,12 @@ enum Arma implements Item {
     Raridade.raro,
     condicao: Condicao.fogo,
   ),
+  odachiDoCorvo(
+    'Odachi do Corvo',
+    Classe.samurai,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
+  ),
   muramasa(
     'Muramasa Maldita',
     Classe.samurai,
@@ -459,6 +519,39 @@ enum Arma implements Item {
     Classe.samurai,
     Raridade.lendario,
     condicao: Condicao.sangramento,
+  ),
+
+  // Do Carcereiro, da expedição
+  chaveMestra(
+    'Chave-Mestra',
+    Classe.guerreiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  gazua('Gazua', Classe.rogue, Raridade.lendario, condicao: Condicao.corrente),
+  lanternaDaCela(
+    'Lanterna da Cela',
+    Classe.feiticeiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  bolaDeFerro(
+    'Bola de Ferro',
+    Classe.barbaro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  arcoDosGrilhoes(
+    'Arco dos Grilhões',
+    Classe.arqueiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  rompeGrades(
+    'Rompe-Grades',
+    Classe.samurai,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
   );
 
   const Arma(
@@ -479,9 +572,18 @@ enum Arma implements Item {
   final bool inicial;
   final Condicao? condicao;
 
+  /// As do Carcereiro, que se trocam pelas chaves da expedição.
+  @override
+  bool get reliquia => condicao == Condicao.corrente;
+
+  /// Quantas chaves custa uma delas.
+  static const chaves = 70;
+
   @override
   Requisito requisitoPara(Classe classe) => (
-    atributo: tipo.atributo,
+    // A arma mágica pede só inteligência, seja de que tipo for: o samurai e o
+    // guerreiro mágicos não precisam de força.
+    atributo: magica ? Atributo.inteligencia : tipo.atributo,
     valor: _exige(raridade, inicial: inicial, daClasse: classe == this.classe),
   );
 
@@ -492,7 +594,7 @@ enum Arma implements Item {
 
   /// Lâmina curva, com o fio do lado de dentro. Golpeia de cima para baixo: de
   /// estocada, acertaria com as costas.
-  bool get curva => this == kukri || this == foiceRubra;
+  bool get curva => this == kukri || this == foiceRubra || this == gazua;
 
   /// Fica presa na cintura, e o samurai começa o golpe sacando.
   bool get saca => tipo == TipoDeArma.katana && this != naginata;
@@ -506,6 +608,15 @@ enum Arma implements Item {
     Classe.samurai => TipoDeArma.katana,
   };
 
+  /// Os cajados e as armas de fogo, gelo, raio e dreno, de qualquer tipo.
+  bool get magica => tipo.magia || (condicao?.magica ?? false);
+
+  TipoDeDano get causa => magica ? TipoDeDano.magico : TipoDeDano.fisico;
+
+  /// De onde sai a força dos golpes, em qualquer classe.
+  Atributo get atributoDoDano =>
+      magica ? Atributo.inteligencia : Atributo.forca;
+
   /// Se a condição é uma vantagem sobre a arma inicial da classe. No rogue, o
   /// veneno não é: a adaga inicial já é envenenada.
   bool get _condicaoAMais =>
@@ -516,6 +627,9 @@ enum Arma implements Item {
   /// rogue, ela bate mais: precisa compensar o veneno da adaga inicial.
   int get dano => inicial
       ? 0
+      : condicao == null
+      // Nas mais raras, as condições pesam mais, e a pancada pura acompanha.
+      ? raridade.dano + const [0, 0, 5, 5, 10][raridade.index]
       : !_condicaoAMais
       ? raridade.dano
       : classe == Classe.rogue
@@ -534,7 +648,7 @@ enum Arma implements Item {
 
   /// A condição encarece a arma em um quinto.
   @override
-  int get preco => inicial
+  int get preco => inicial || reliquia
       ? 0
       : _condicaoAMais
       ? raridade.precoDaArma * 6 ~/ 5
@@ -948,6 +1062,8 @@ class Peca implements Item {
   Raridade get raridade => conjunto.raridade;
   @override
   bool get inicial => conjunto.inicial;
+  @override
+  bool get reliquia => false;
 
   @override
   Requisito requisitoPara(Classe classe) => (
@@ -965,20 +1081,18 @@ class Peca implements Item {
   Atributo get atributo => switch (vaga) {
     Vaga.cabeca when classe == Classe.feiticeiro => Atributo.inteligencia,
     Vaga.cabeca => Atributo.forca,
-    Vaga.pernas => Atributo.inteligencia,
+    Vaga.pernas => Atributo.sorte,
     Vaga.pes => Atributo.destreza,
     _ => Atributo.estamina,
   };
 
-  /// Quanto aumenta o [atributo], em porcento, nas mãos de quem usa [arma].
-  int valorCom(TipoDeArma arma) {
+  /// Quanto aumenta o [atributo], em porcento.
+  int get valor {
     if (inicial) return 0;
     final roupa = raridade.roupa;
     final cheio = switch (atributo) {
-      // Com um cajado, a inteligência é dano e crítico ao mesmo tempo: cada
-      // porcento vale mais, e a peça dá menos.
-      Atributo.inteligencia => arma.magia ? roupa.magia : roupa.critico,
-      Atributo.forca => roupa.golpe,
+      Atributo.forca || Atributo.inteligencia => roupa.golpe,
+      Atributo.sorte => roupa.critico,
       Atributo.destreza => roupa.velocidade,
       Atributo.estamina => roupa.vida,
     };
@@ -1000,7 +1114,7 @@ class Peca implements Item {
 List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
     ? [
         for (final a in Arma.values)
-          if (a.classe == classe) a,
+          if (a.classe == classe && !a.reliquia) a,
       ]
     : [
         for (final c in Conjunto.values)
@@ -1008,23 +1122,40 @@ List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
       ];
 
 /// A loja inteira de uma [vaga], a mesma para todos: as armas por tipo e as
-/// roupas pela classe de onde vêm. Começa pelo que é da [classe] do herói.
-List<({String titulo, Classe classe, List<Item> itens})> secoesDaLoja(
+/// roupas pela classe de onde vêm. Começa pelo que é da [classe] do herói e,
+/// nas armas, pelas [reliquias], que não são de classe nenhuma.
+List<({String titulo, Classe? classe, List<Item> itens})> secoesDaLoja(
   Classe classe,
   Vaga vaga,
 ) => [
-  for (final c in [
-    classe,
-    for (final outra in Classe.values)
-      if (outra != classe) outra,
-  ])
-    (
-      titulo: vaga == Vaga.arma
-          ? (itensDaLoja(c, vaga).first as Arma).tipo.plural
-          : c.nome,
-      classe: c,
-      itens: itensDaLoja(c, vaga),
-    ),
+  _secao(classe, vaga),
+  if (vaga == Vaga.arma)
+    (titulo: 'Relíquias', classe: null, itens: reliquias(classe)),
+  for (final outra in Classe.values)
+    if (outra != classe) _secao(outra, vaga),
+];
+
+({String titulo, Classe? classe, List<Item> itens}) _secao(
+  Classe classe,
+  Vaga vaga,
+) {
+  final itens = itensDaLoja(classe, vaga);
+  return (
+    titulo: switch (itens.first) {
+      Arma(:final tipo) => tipo.plural,
+      _ => classe.nome,
+    },
+    classe: classe,
+    itens: itens,
+  );
+}
+
+/// As armas do Carcereiro, que não se compram com moedas. A do tipo da [classe]
+/// vem primeiro.
+List<Arma> reliquias(Classe classe) => [
+  for (final daClasse in const [true, false])
+    for (final a in Arma.values)
+      if (a.reliquia && (a.classe == classe) == daClasse) a,
 ];
 
 /// O que o herói está usando.
@@ -1075,8 +1206,7 @@ class Equipamento {
   /// Quanto as roupas aumentam o atributo [a], em porcento.
   int bonus(Atributo a) => [
     for (final vaga in Vaga.values)
-      if (em(vaga) case final Peca p when p.atributo == a)
-        p.valorCom(arma.tipo),
+      if (em(vaga) case final Peca p when p.atributo == a) p.valor,
   ].fold(0, (soma, n) => soma + n);
 
   @override

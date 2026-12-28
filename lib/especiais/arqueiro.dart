@@ -407,4 +407,131 @@ extension _DoArqueiro on Especial {
     _arremate(n, batida: Efeito.trovao);
     await espera(.75);
   }
+
+  /// Marca a presa em cinco lugares, e cada flecha sabe o seu.
+  Future<void> _cacadaFinal() async {
+    const n = 7;
+    const onde = [
+      (-8.0, -16.0),
+      (8.0, 10.0),
+      (-12.0, 6.0),
+      (10.0, -10.0),
+      (0.0, 18.0),
+      (0.0, -2.0),
+    ];
+    arena
+      ..escurecer(.8, 0x180509)
+      ..focoX = mx - 10
+      ..zoom = 1.12;
+    heroi.pose(Gesto.carrega);
+    for (final (dx, dy) in onde) {
+      fx.add(Mira(mx + dx, my + dy, cor, raio: 11, dura: 1.3));
+      som(Efeito.sino, .2, 1.5);
+      await espera(.07);
+    }
+    await espera(.2);
+    arena.zoom = 1;
+    for (final (i, (dx, dy)) in onde.indexed) {
+      final g = i.isEven ? Gesto.golpe1 : Gesto.golpe2;
+      heroi.pose(g);
+      await espera(.05);
+      fx.add(
+        Tiro(ponta(g, 2), (mx + dx, my + dy), cor, tamanho: 1.3, dura: .1),
+      );
+      som(Efeito.corda, .5, 1.1 + i * .05);
+      await espera(.1);
+      acertar(_dano(i, n), dx: dx, dy: dy, forca: .9, empurra: false);
+      fx.sangue(mx + dx, my + dy, 14, de: -60, ate: 60, forca: 150);
+    }
+    // A presa tenta fugir
+    monstro.treme = 1.6;
+    fx.add(Emissor(.5, .04, (_) => fx.sangue(mx, my, 3, forca: 90)));
+    heroi.pose(Gesto.carrega);
+    fx.add(Mira(mx, my, cor, raio: 40, dura: .55));
+    som(Efeito.carga, .5, .8);
+    await espera(.5);
+    monstro.treme = 0;
+    heroi.pose(Gesto.golpe3);
+    await espera(Gesto.golpe3.preparo);
+    await atirar(Gesto.golpe3, tamanho: 2.6, dura: .09);
+    fx.add(Risco(mx, my, 0, cor, comprimento: 100, largura: 8, dura: .45));
+    _arremate(n);
+    fx.sangue(mx + 6, my, 90, de: -70, ate: 50, forca: 260);
+    som(Efeito.gosma, .6, 1.2);
+    await espera(.55);
+  }
+
+  /// A flecha some no céu e volta com asas, três vezes, cada uma maior.
+  Future<void> _mergulhoDaAguia() async {
+    const n = 7;
+    const penas = [0x6b3d1c, 0xdca03f, 0xfff4d0, 0xffffff];
+    await _atirarParaCima(tamanho: 1.8);
+    final v = arena.vista;
+    final alto = max(v.top + 24, chao - 150);
+    arena
+      ..escurecer(.7, 0x101a30)
+      ..focoX = mx - 16;
+    som(Efeito.fantasma, .6, 1.8);
+    await espera(.25);
+    for (var i = 0; i < 2; i++) {
+      final esquerda = i.isEven;
+      final de = (esquerda ? v.left - 20 : v.right + 20, alto + 10);
+      final para = (esquerda ? v.right + 30 : v.left - 30, my - 10 + i * 14);
+      fx.add(Fenix(de, para, penas, tamanho: 1.1 + i * .3, dura: .5));
+      som(Efeito.vento, .9, 1.2 - i * .2);
+      await espera(.28);
+      for (var j = 0; j < 2; j++) {
+        final dy = (j * 2 - 1) * 9.0;
+        fx.add(
+          Risco(
+            mx,
+            my + dy,
+            esquerda ? 24 : 156,
+            penas,
+            comprimento: 60,
+            largura: 5,
+          ),
+        );
+        acertar(_dano(i * 2 + j, n), dy: dy, forca: 1, empurra: false);
+        fx.petalas(mx, my, 8, penas, forca: 120);
+        await espera(.08);
+      }
+      await espera(.12);
+    }
+    // As flechas seguram a presa no lugar
+    for (var i = 4; i < n - 1; i++) {
+      final g = i.isEven ? Gesto.golpe1 : Gesto.golpe2;
+      heroi.pose(g);
+      await espera(g.preparo);
+      await atirar(g, tamanho: 1.6, dura: .1, dy: i.isEven ? -8 : 8);
+      acertar(_dano(i, n), dy: i.isEven ? -8 : 8, empurra: false);
+    }
+    monstro.treme = 1.4;
+    heroi.pose(Gesto.conjura);
+    arena
+      ..escurecer(.92, 0x101a30)
+      ..zoom = 1.08;
+    fx.add(Mira(mx, chao - 20, penas, raio: 44, dura: .7));
+    som(Efeito.fantasma, .8, 1.5);
+    await espera(.5);
+    fx.add(
+      Fenix(
+        (mx - 60, alto - 40),
+        (mx, chao - 14),
+        penas, //
+        tamanho: 2.4,
+        dura: .3,
+      ),
+    );
+    som(Efeito.vento, 1, .6);
+    await espera(.28);
+    arena.zoom = 1;
+    monstro.treme = 0;
+    fx
+      ..add(Coluna(mx, chao, cor, largura: 60, dura: .7))
+      ..add(Onda(mx, chao - 24, penas[3], raio: 130, largura: 13, dura: .6));
+    _arremate(n);
+    fx.petalas(mx, my - 20, 60, penas, largura: 40, forca: 220);
+    await espera(.75);
+  }
 }

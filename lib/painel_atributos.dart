@@ -18,7 +18,7 @@ class PainelAtributos extends StatefulWidget {
     required this.aoVoltar,
   });
 
-  static const altura = 424.0;
+  static const altura = 484.0;
 
   final Progresso progresso;
 
@@ -46,12 +46,20 @@ class _PainelAtributosState extends State<PainelAtributos> {
 
   int get _gastos => _rascunho.values.fold(0, (soma, n) => soma + n);
 
-  void _mudar(Atributo a, int quanto) =>
-      setState(() => _rascunho[a] = _rascunho[a]! + quanto);
+  int get _restam => widget.progresso.pontosLivres - _gastos;
+
+  /// O limite é conferido aqui, e não só ao desenhar: com o botão seguro, dois
+  /// toques podem cair no mesmo quadro.
+  void _por(Atributo a) =>
+      setState(() => _rascunho[a] = _rascunho[a]! + min(_passo, _restam));
+
+  void _tirar(Atributo a) => setState(
+    () => _rascunho[a] = _rascunho[a]! - min(_passo, _daParaTirar(a)),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final restam = widget.progresso.pontosLivres - _gastos;
+    final restam = _restam;
     final mudou = _rascunho.values.any((n) => n != 0);
     final antes = Ficha.de(widget.progresso, widget.avatar);
     final ficha = Ficha.de(widget.progresso, widget.avatar, mais: _rascunho);
@@ -77,7 +85,7 @@ class _PainelAtributosState extends State<PainelAtributos> {
             ocupado: _Linha.ocupado,
             construir: (letraDoNome) => LetraIgual(
               textos: Atributo.values.map(
-                (a) => _texto(_efeitos(a, antes, ficha)),
+                (a) => _texto(a, _efeitos(a, antes, ficha)),
               ),
               estilo: Letras.texto,
               ocupado: _Linha.ocupado,
@@ -93,12 +101,8 @@ class _PainelAtributosState extends State<PainelAtributos> {
                         letraDoEfeito: letraDoEfeito,
                         ficha: ficha,
                         mudou: _rascunho[a] != 0,
-                        aoTirar: _daParaTirar(a) > 0
-                            ? () => _mudar(a, -min(_passo, _daParaTirar(a)))
-                            : null,
-                        aoPor: restam > 0
-                            ? () => _mudar(a, min(_passo, restam))
-                            : null,
+                        aoTirar: _daParaTirar(a) > 0 ? () => _tirar(a) : null,
+                        aoPor: restam > 0 ? () => _por(a) : null,
                       ),
                     ),
                   ],
@@ -136,6 +140,7 @@ String _nome(Atributo a) => switch (a) {
   Atributo.destreza => 'Destreza',
   Atributo.inteligencia => 'Inteligência',
   Atributo.estamina => 'Estamina',
+  Atributo.sorte => 'Sorte',
 };
 
 /// Um número da luta, o que ele muda com os pontos do rascunho e a unidade.
@@ -145,14 +150,9 @@ typedef _Efeito = ({String nome, int era, int vale, String unidade});
 List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
   return [
     if (a == ficha.atributoDoDano)
-      (
-        nome: ficha.usaMagia ? 'Magia' : 'Dano',
-        era: antes.dano,
-        vale: ficha.dano,
-        unidade: '',
-      ),
+      (nome: _dano(a), era: antes.dano, vale: ficha.dano, unidade: ''),
     ...switch (a) {
-      Atributo.forca => const [],
+      Atributo.forca || Atributo.inteligencia => const [],
       Atributo.destreza => [
         (
           nome: 'Velocidade',
@@ -161,7 +161,7 @@ List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
           unidade: '',
         ),
       ],
-      Atributo.inteligencia => [
+      Atributo.sorte => [
         (
           nome: 'Crítico',
           era: antes.critico,
@@ -177,15 +177,17 @@ List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
 }
 
 /// Os mesmos efeitos em texto corrido, para medir.
-String _texto(List<_Efeito> efeitos) => efeitos.isEmpty
-    ? _semEfeito
+String _texto(Atributo a, List<_Efeito> efeitos) => efeitos.isEmpty
+    ? _dano(a)
     : [
         for (final e in efeitos)
           '${e.nome} ${e.vale}${e.unidade}'
               '${e.vale > e.era ? ' +${e.vale - e.era}' : ''}',
       ].join('  ');
 
-const _semEfeito = 'Não muda a magia';
+/// O dano que sai da força ou da inteligência. Sem número, é o da outra arma: a
+/// de agora não o usa.
+String _dano(Atributo a) => a == Atributo.forca ? 'Dano Físico' : 'Dano Mágico';
 
 /// Um atributo: o que ele muda na luta, os pontos e o bônus da classe.
 class _Linha extends StatelessWidget {
@@ -218,7 +220,7 @@ class _Linha extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nome = _nome(atributo);
-    final bonus = ficha.classe!.bonus[atributo] ?? 0;
+    final bonus = ficha.bonusDaClasse(atributo);
     return Row(
       children: [
         SizedBox(
@@ -230,6 +232,7 @@ class _Linha extends StatelessWidget {
               Atributo.destreza => Desenhos.pena,
               Atributo.inteligencia => Desenhos.livro,
               Atributo.estamina => Desenhos.coracao,
+              Atributo.sorte => Desenhos.trevo,
             }, cor: Cores.de(atributo)),
           ),
         ),
@@ -242,7 +245,7 @@ class _Linha extends StatelessWidget {
               Text.rich(
                 TextSpan(
                   children: [
-                    if (efeitos.isEmpty) const TextSpan(text: _semEfeito),
+                    if (efeitos.isEmpty) TextSpan(text: _dano(atributo)),
                     for (final (i, e) in efeitos.indexed) ...[
                       TextSpan(text: '${i > 0 ? '  ' : ''}${e.nome} '),
                       TextSpan(

@@ -334,4 +334,155 @@ extension _DoGuerreiro on Especial {
       );
     }
   }
+
+  /// Quatro pancadas que abrem a guarda do monstro, cada uma mais pesada.
+  Future<void> _guardaQuebrada() async {
+    const n = 5;
+    await investir(mx - 46);
+    for (final (i, g) in const [
+      Gesto.golpe1,
+      Gesto.golpe2,
+      Gesto.golpe1,
+      Gesto.golpe2,
+    ].indexed) {
+      await _gesto(g, escala: 1.1 + i * .12);
+      acertar(
+        _dano(i, n),
+        dy: i.isEven ? 6 : -10,
+        forca: .9 + i * .2,
+        batida: i == 3 ? Efeito.pancada : Efeito.corteForte,
+      );
+      fx.faiscas(mx - 12, my, 10 + i * 6, cor, de: -150, ate: 10, forca: 200);
+      await espera(.15 - i * .01);
+    }
+    // A guarda se parte
+    final x = mx - 14;
+    fx
+      ..add(Estrela(x, my, 0xffffff, raio: 30, dura: .22))
+      ..add(Onda(x, my, cor[2], raio: 46, largura: 8));
+    som(Efeito.sino, .6, .8);
+    monstro.treme = 1.4;
+    heroi.pose(Gesto.carrega);
+    await espera(.34);
+    monstro.treme = 0;
+    await _atravessar(dy: 2);
+    fx.add(Risco(mx, my, -34, cor, comprimento: 84, largura: 9, dura: .45));
+    _arremate(n);
+    await espera(.4);
+    heroi.deCostas = false;
+  }
+
+  /// Sobe o mais alto que pode e desce com a espada do tamanho de um titã.
+  Future<void> _quedaDoTita() async {
+    const n = 3;
+    await investir(mx - 50);
+    await _gesto(Gesto.golpe2, escala: 1.6);
+    acertar(_dano(0, n), forca: 1.4, empurra: false, batida: Efeito.pancada);
+    unawaited(_lancar(40, dura: .5));
+    await _saltar(mx - 48, 96, dura: .36);
+    arena
+      ..escurecer(.82)
+      ..focoX = mx - 14
+      ..zoom = 1.1;
+    fx.add(
+      Emissor(.55, .03, (_) {
+        // As pedras do chão sobem com o peso que vem
+        fx.particula(
+          Particula(
+            mx + entre(-60, 60),
+            chao,
+            vy: -entre(40, 120),
+            freio: .4,
+            dura: entre(.4, .8),
+            tamanho: algum(const [1, 2, 3]),
+            cores: const [0x838d97, 0x5a626c, 0x3b4048],
+          ),
+        );
+      }),
+    );
+    await _armaDoCeu(escala: 3.6, dura: .62);
+    arena.zoom = 1;
+    acertar(_dano(1, n), empurra: false, batida: Efeito.estrondo);
+    await _cair(mx - 46);
+    fx
+      ..add(Rachadura(mx, chao, Tintas.pedra, quantas: 14, alcance: 60))
+      ..add(Coluna(mx, chao, cor, largura: 52, dura: .55))
+      ..pedras(mx, 26);
+    for (final (dx, h) in const [
+      (-40.0, 22.0),
+      (-24.0, 34.0),
+      (24.0, 36.0),
+      (40.0, 24.0),
+    ]) {
+      fx.add(
+        Estaca(
+          mx + dx,
+          chao,
+          Tintas.pedra,
+          altura: h,
+          largura: 10,
+          inclina: dx * .3,
+          firme: true,
+          dura: .8,
+        ),
+      );
+    }
+    _arremate(n, batida: Efeito.pancada);
+    fx.sangue(mx, my, 80, de: -180, ate: 0, forca: 240);
+    await espera(.6);
+  }
+
+  /// Seis cortes, um para cada palavra dada, e o último de joelhos, em ouro.
+  Future<void> _promessaCumprida() async {
+    const n = 8;
+    const luz = Tintas.ouro;
+    heroi.pose(Gesto.conjura);
+    final p = ponta(Gesto.conjura);
+    fx
+      ..add(Coluna(p.$1, chao, luz, largura: 26, dura: .7))
+      ..add(Estrela(p.$1, p.$2, 0xfff4d0, raio: 24, dura: .4));
+    som(Efeito.sino, .7, .7);
+    await espera(.45);
+    arena
+      ..focoX = mx
+      ..zoom = 1.12;
+    for (var i = 0; i < n - 2; i++) {
+      final dy = const [0.0, -12.0, 8.0, -6.0, 12.0, 2.0][i];
+      await _atravessar(dy: dy, dura: .07);
+      acertar(_dano(i, n), dy: dy, forca: .9, empurra: false);
+      fx.sangue(mx, my + dy, 12, de: -170, ate: -10, forca: 170);
+      await espera(.1 - i * .008);
+    }
+    heroi
+      ..deCostas = false
+      ..position.x = mx - 44
+      ..pose(Gesto.pouso);
+    monstro
+      ..pose(Pose.ferido)
+      ..treme = 1.4;
+    // As feridas se abrem em cruz
+    await espera(.3);
+    for (final a in const [0.0, 90.0]) {
+      fx.add(Risco(mx, my, a, luz, comprimento: 90, largura: 8, dura: .7));
+      som(Efeito.corte, .7, .8);
+      await espera(.12);
+    }
+    acertar(_dano(n - 2, n), forca: 1.4, empurra: false);
+    arena
+      ..zoom = 1
+      ..escurecer(.88, 0x1c0a10);
+    await _saltar(mx - 40, 78, dura: .3);
+    await _armaDoCeu(escala: 3.4, dura: .55);
+    await _cair(mx - 38);
+    monstro.treme = 0;
+    fx
+      ..add(Coluna(mx, chao, luz, largura: 62, dura: .8))
+      ..add(Onda(mx, chao - 30, luz[3], raio: 130, largura: 13, dura: .6));
+    _arremate(n);
+    fx
+      ..sangue(mx, my, 90, de: -180, ate: 0, forca: 250)
+      ..faiscas(mx, my, 60, luz, de: -170, ate: -10, forca: 280, dura: 1);
+    som(Efeito.gosma, .5, 1.3);
+    await espera(.7);
+  }
 }
