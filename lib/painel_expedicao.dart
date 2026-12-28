@@ -237,7 +237,7 @@ class PainelDasPortas extends StatelessWidget {
     required this.aoSair,
   });
 
-  static const altura = 376.0;
+  static const altura = 392.0;
 
   final Expedicao expedicao;
 
@@ -353,7 +353,7 @@ class _LadrilhoDaPorta extends StatelessWidget {
       final PortaDeMonstro p when p.contra < 0 =>
         '${p.nome}, resiste à sua arma',
       final PortaDeMonstro p when p.contra > 0 =>
-        '${p.nome}, sua arma é boa contra ele',
+        '${p.nome}, sua arma tira mais',
       final PortaDeMonstro p => p.nome,
       _ => nome,
     };

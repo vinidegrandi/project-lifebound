@@ -133,33 +133,55 @@ Pedido do autor em 24/12/2026. Aparece uma vez ao abrir o jogo, também para que
 
 Bônus de classe, pedido do autor em 24/12/2026: guerreiro com mais força e mais resistente, mago com mais inteligência e menos resistente, rogue e arqueiro com mais destreza e menos resistentes ainda. O rogue "vai dar ataques mais rápidos, mas não tão poderosos". Os números e as linhas do bárbaro e do samurai são sugestão do Claude. O samurai é o do golpe crítico: acerta mais críticos que todos, com pouco mais de força e de destreza, mas não aguenta muito.
 
-| Classe | Força | Destreza | Inteligência | Estamina |
-|---|---:|---:|---:|---:|
-| Guerreiro | +20% | −20% | −20% | +20% |
-| Rogue | −20% | +80% | | −30% |
-| Feiticeiro | | −10% | +30% | −20% |
-| Bárbaro | +50% | −25% | | |
-| Arqueiro | | +40% | +20% | −30% |
-| Samurai | +10% | +10% | +40% | −20% |
+| Classe | Força | Destreza | Inteligência | Estamina | Sorte |
+|---|---:|---:|---:|---:|---:|
+| Guerreiro | +20% | −20% | −20% | +20% | |
+| Rogue | −20% | +80% | −20% | −30% | |
+| Feiticeiro | | −10% | +30% | −20% | |
+| Bárbaro | +50% | −25% | | | |
+| Arqueiro | | +40% | | −30% | +5% |
+| Samurai | +10% | +10% | | −20% | +10% |
 
 As porcentagens valem sobre uma base que todo herói tem, como o autor pediu, e sobre os pontos da pessoa. No nível 1, sem equipamento, cada classe começa assim:
 
 | Classe | Vida | Dano | Velocidade | Crítico |
 |---|---:|---:|---:|---:|
-| Guerreiro | 180 | 22 | 12 | 12% |
+| Guerreiro | 180 | 22 | 12 | 15% |
 | Rogue | 105 | 16 | 27 | 15% |
-| Feiticeiro | 120 | 24 (magia) | 14 | 20% |
+| Feiticeiro | 120 | 24 (mágico) | 14 | 15% |
 | Bárbaro | 150 | 27 | 11 | 15% |
-| Arqueiro | 105 | 18 | 21 | 18% |
-| Samurai | 120 | 20 | 17 | 21% |
+| Arqueiro | 105 | 18 | 21 | 20% |
+| Samurai | 120 | 20 | 17 | 24% |
 
-- O dano vem da arma, em qualquer classe: a inteligência nos cajados e a força em todas as outras. Com um cajado, a força não muda a magia.
+- O dano vem da arma, em qualquer classe: ver "Dano mágico e sorte".
 - A velocidade é um número que só cresce, como a vida e o dano (27/12/2026). Antes, era uma porcentagem que caía a cada nível de quem não punha pontos em destreza.
-- **O rogue ganha pela quantidade de golpes,** e não pela força deles (pedido do autor em 26/12/2026). Por isso, nele cada ponto de destreza vale 20% a mais, e cada ponto de força vale metade. Assim, a destreza rende o dobro da força.
-- Com um cajado, cada ponto de inteligência vale três quartos, porque ela já dá dano e crítico ao mesmo tempo. Sem isso, o feiticeiro era a melhor classe, com folga, para quem trabalha com a cabeça ou estuda.
+- **O rogue ganha pela quantidade de golpes,** e não pela força deles (pedido do autor em 26/12/2026). Por isso, nele cada ponto de destreza vale 20% a mais, e cada ponto de força ou de inteligência vale metade. Assim, a destreza rende o dobro da força.
 - O bônus é em porcento, e não em pontos fixos, porque uma semana comum já rende uns 30 pontos: um "+3" sumiria logo.
 - Ele não muda os pontos da pessoa, e nada disso é salvo. O que mais deve acontecer ao trocar de classe ainda está em aberto.
 - "Meu herói" mostra a vida, o dano, a velocidade e o crítico de cada classe, em barras, com os pontos que a pessoa já tem.
+
+#### Dano mágico e sorte
+
+Decisão do autor em 28/12/2026, por voz: a inteligência vira dano mágico, e o golpe crítico passa para um atributo novo, a sorte. Antes, a inteligência era crítico para todos e magia só com cajado, e para quem não usava cajado ela valia bem menos que os outros atributos. A magia é de qualquer arma, e não só dos cajados. O resto é sugestão do Claude:
+
+- **Armas mágicas:** todo cajado e toda arma de fogo, gelo, raio ou dreno. As outras causam dano físico: sem condição, com veneno, com sangramento e as do Carcereiro, menos a Lanterna da Cela, que é um cajado.
+- **De onde sai o dano:** o físico, da força. O mágico, da inteligência. Fora os cajados, a arma mágica usa o que o herói tiver de mais forte entre os dois, e pede "força ou inteligência" (ou "destreza ou inteligência"). Assim, quem não tem jeito para a magia usa uma espada de fogo como antes, e quem trabalha com a cabeça luta bem de espada.
+- **Sorte:** a chance de crítico começa em 15% para todos, e a sorte soma até 60%. Os primeiros pontos rendem quase como os de força, e cada um rende menos que o anterior.
+- A sorte vem da calça, de "Dormir bem" e dos pontos livres. Nenhum afazer nem trabalho dá sorte.
+- **Quem já jogava:** os pontos que a pessoa tinha posto na inteligência voltam a ser livres, e um aviso conta isso uma vez, com o botão "Distribuir". O que veio do sono vira sorte, e o que veio do trabalho e do estudo continua na inteligência.
+- O número do dano mágico sai azul-claro na luta.
+- As classes ficaram a menos de 3% do que eram, na média de cinco rotinas em três níveis.
+
+**Resistências, só na expedição,** porque só ali a pessoa escolhe com quem luta. Cinco monstros resistem ao dano físico, cinco ao mágico, e os outros não ligam. Quem resiste a um é fraco ao outro:
+
+| Resiste a | Monstros |
+|---|---|
+| Dano físico | Alma Penada, Lodo Voraz, Barqueiro dos Mortos, Espantalho, Troll da Ponte |
+| Dano mágico | Golem da Muralha, Gárgula, Cavaleiro Negro, Grimório Faminto, Olho Vigilante |
+
+- Contra quem resiste, a arma tira 30% menos, e a porta paga metade a mais, para cima. Contra o fraco, tira 15% mais. Ninguém é imune.
+- A porta mostra um escudo vermelho ou um alvo verde, e o risco já conta a resistência. Na luta, o mesmo desenho fica em cima da barra de vida.
+- O Condenado e o Carcereiro não resistem a nada, porque não há outra porta para escolher. Os bosses da semana também não.
 
 ### Formulário inicial
 
@@ -201,7 +223,7 @@ A semana da pessoa (proposta do Claude, a pedido do autor):
 | Estudar, do segundo em diante | 1 de inteligência | 17 | 4 | Necromante |
 | Ler um livro | 2 de inteligência | 30 | 8 | Serpente Anciã |
 | Comer bem | 2 de força | 30 | 8 | Carniçal |
-| Dormir bem | 2 de inteligência | 30 | 8 | Alma Penada |
+| Dormir bem | 2 de sorte | 30 | 8 | Alma Penada |
 
 **Metade dos pontos é livre** (decisão do autor em 27/12/2026, depois de comparar com deixar todos livres): nas atividades de 2 pontos, 1 vai para o atributo da tabela, e o outro, a pessoa põe onde quiser. As de 1 ponto e o treino misto não têm livre. A base que todo herói tem continua. Vale também para o que já foi registrado: metade do que estava no atributo vira ponto livre.
 
@@ -309,10 +331,10 @@ Pedido do autor em 24/12/2026: os bichos não podem ser "incrivelmente fáceis d
 
 | Na luta | Conta |
 |---|---|
-| Dano | O valor da força ou, com um cajado, da inteligência, mais a porcentagem da arma e a da classe com ela |
+| Dano | O valor da força ou, com uma arma mágica, da inteligência, mais a porcentagem da arma e a da classe com ela |
 | Vida | 10 vezes o valor da estamina |
 | Velocidade | O valor da destreza. O monstro comum do nível tem o que todo herói tem sem pontos |
-| Crítico | 15% para quem tem só a base da inteligência, e mais na mesma proporção, até 90% |
+| Crítico | 15% para quem tem só a base da sorte, e até 60% a mais, cada vez mais devagar |
 
 O monstro tem sempre o nível do herói. Um monstro comum tem 17 bases de vida e tira 4,7 bases por golpe, tudo vezes 1,25 no nível 1 e mais 0,1 a cada ponto de porte, até o 16. É o que os pontos e o equipamento de uma rotina comum somam ao herói. Cada um tem o seu jeito:
 
@@ -366,7 +388,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 - **Depois do Condenado, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
 - **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 15, para sobrar escolha até a última sala.
 - **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
-- **Chaves:** o Carcereiro deixa uma cada vez que cai, e 80 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
+- **Chaves:** o Carcereiro deixa uma cada vez que cai, e 70 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
 - **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
 - **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o Carcereiro paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do Carcereiro conta como vencer, para ninguém ficar para sempre na parte fácil.
@@ -389,7 +411,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 A força é em relação ao monstro comum do nível do herói, na profundidade 1. O Condenado tem 150% da vida, 85% do ataque e 95% da velocidade de um monstro comum. O Carcereiro tem 170% da vida e 75% da velocidade. A fogueira e o frasco do mercador (3 moedas) curam 40% da vida, e a bênção dele custa 3. O baú tem 4 moedas, mas é armadilha uma vez em cada três. A armadilha e o altar custam 20% da vida.
 
 - No primeiro mês, quem escolhe com atenção vence um pouco mais da metade das vezes ou, com poucas expedições por semana, perto de 80%. Depois, a profundidade leva todo mundo para perto da metade. Quem abre portas ao acaso vence bem menos.
-- Uma expedição rende em média 13 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar tudo o que é da própria classe leva 33 semanas no primeiro caso e 23 no segundo.
+- Uma expedição rende em média 13 a 15 moedas. Com cinco salas, eram umas 10: a masmorra dobrou, mas os prêmios não, para a vida real continuar sendo o principal. Com todas as tochas gastas, quem cumpre 70% da rotina passa de umas 125 para umas 265 moedas por semana, e quem cumpre tudo, de umas 170 para umas 365. Comprar tudo o que é da própria classe leva 33 semanas no primeiro caso e 23 no segundo.
 - **As expedições antigas continuam valendo:** a que ficou pela metade, de cinco salas, segue da mesma sala na masmorra maior.
 
 ### Boss semanal
@@ -456,7 +478,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 
 **Requisitos** (pedido do autor em 27/12/2026): cada arma e cada roupa pede um tanto de um atributo, como no Dark Souls, e em troca toda classe pode usar todas. A ideia é diversificar: um mago de machado é possível, mas precisa dos pontos para isso. Os números são sugestão do Claude:
 
-- Espadas, maças, machados e marretas pedem força. Adagas, arcos e katanas, destreza. Cajados, inteligência.
+- Espadas, maças, machados e marretas pedem força. Adagas, arcos e katanas, destreza. Cajados, inteligência. As outras armas mágicas aceitam também a inteligência no lugar.
 - As roupas pedem força, conforme o peso: as pesadas (armaduras de metal), 80% do que pede uma arma do mesmo nível, as médias, 50%, e as leves (mantos e tecidos), 20%.
 - As da própria classe pedem metade, e as iniciais dela, nada.
 
@@ -473,18 +495,17 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - **A pesada protege mais, e a leve deixa mais solto:** a pesada dá um décimo a mais no elmo e no peitoral e um décimo a menos na calça e nas botas. A leve é o contrário. Na mesma classe, a peça de um nível é sempre melhor que a do nível abaixo, e `test/regras_test.dart` confere isso.
 - O que a pessoa já estava usando continua nela, mesmo sem os pontos. Para vestir de novo depois de tirar, precisa deles.
 
-**Cada lugar do corpo tem sempre o mesmo atributo** (pedido do autor em 26/12/2026): o elmo dá força, o peitoral dá vida, a calça dá inteligência e as botas dão destreza. Os números são sugestão do Claude.
+**Cada lugar do corpo tem sempre o mesmo atributo** (pedido do autor em 26/12/2026): o elmo dá força, o peitoral dá vida, a calça dá sorte e as botas dão destreza. Até 28/12/2026, a calça dava inteligência, que era o crítico. Os números são sugestão do Claude.
 
-| Nível | Dano da arma | Elmo: força | Peitoral: vida | Calça: inteligência | Botas: destreza | Preço da arma | Preço do peitoral |
+| Nível | Dano da arma | Elmo: força | Peitoral: vida | Calça: sorte | Botas: destreza | Preço da arma | Preço do peitoral |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Comum | +5% | +2% | +3% | +8% | +2% | 60 | 40 |
-| Incomum | +15% | +4% | +5% | +12% | +3% | 150 | 100 |
-| Raro | +25% | +6% | +8% | +16% | +5% | 350 | 220 |
-| Épico | +40% | +8% | +12% | +22% | +7% | 700 | 450 |
-| Lendário | +60% | +12% | +18% | +30% | +9% | 1400 | 900 |
+| Comum | +5% | +2% | +3% | +2% | +2% | 60 | 40 |
+| Incomum | +15% | +4% | +5% | +4% | +3% | 150 | 100 |
+| Raro | +25% | +6% | +8% | +6% | +5% | 350 | 220 |
+| Épico | +40% | +8% | +12% | +8% | +7% | 700 | 450 |
+| Lendário | +60% | +12% | +18% | +11% | +9% | 1400 | 900 |
 
-- A calça tem números maiores porque a inteligência só dá golpe crítico. Na luta, cada peça ajuda perto do que custa.
-- **Os chapéus do feiticeiro dão inteligência,** e não força, que não muda a magia (sugestão do Claude, falta o autor confirmar). Com um cajado na mão, a inteligência é dano e crítico, e por isso o chapéu e as calças dão menos: 2, 3, 4, 6 e 8%.
+- **Os chapéus do feiticeiro dão inteligência,** e não força, que não muda o cajado (sugestão do Claude, falta o autor confirmar).
 - A tabela é a da roupa de peso médio.
 - A loja mostra o atributo de cada peça e o que ele faz na luta. Nas armas, mostra o dano que o herói teria com ela e o de agora, como "Dano 312 (agora 264)". Antes era uma porcentagem, e o autor não sabia em relação a quê (28/12/2026, sugestão do Claude).
 
@@ -493,7 +514,7 @@ O equipamento também é em porcento, para uma arma boa continuar boa em qualque
 | Condição | O que faz na luta | No golpe especial, sempre |
 |---|---|---|
 | Veneno | Dano extra depois de cada golpe, maior a cada um. Cada dose tira de 5 a 9% do golpe, conforme a raridade | Envenena com 2 a 6 doses, conforme a raridade, e o monstro cai pelo veneno |
-| Sangramento | 35% de chance de tirar de 40 a 70% do dano a mais, conforme a raridade | Passa a sangrar em toda rodada |
+| Sangramento | 35% de chance de tirar de 35 a 70% do dano a mais, conforme a raridade | Passa a sangrar em toda rodada |
 | Fogo | Todo golpe queima, com 15 a 30% do dano a mais, conforme a raridade | O fogo dobra até o fim da luta |
 | Gelo | 15% de chance de o monstro perder a vez. No boss, 5%. Quem ataca mais rápido tem menos chance por golpe | Congela por uma vez |
 | Raio | 15% a mais de chance de crítico | É crítico |
@@ -501,7 +522,7 @@ O equipamento também é em porcento, para uma arma boa continuar boa em qualque
 
 **Um ícone no lugar do aviso escrito** (pedido do autor em 28/12/2026, por voz): em vez de "Sangrando!" no meio da tela, um ícone pequeno embaixo do nome do boss. A gota verde é o veneno, a gota vermelha, o sangramento, e o floco de neve, o congelamento. O resto é sugestão do Claude:
 
-- O fogo segue a mesma regra, com uma chama. Raio e dreno não deixam nada no monstro e não têm ícone.
+- O fogo segue a mesma regra, com uma chama, e a corrente, com dois elos. Raio e dreno não deixam nada no monstro e não têm ícone.
 - No boss, ele fica embaixo da barra de vida, à esquerda, porque o meio é do nome do golpe pesado. Nos outros monstros, que não têm nome na tela, em cima da barra.
 - O ícone fica enquanto o efeito durar e salta a cada vez que ele age. O sangramento, antes do golpe especial, abre e fecha em seguida, e o floco sai quando o monstro perde a vez.
 - As duas gotas também têm formas diferentes, para quem não distingue verde de vermelho: a verde solta uma bolha, e a vermelha pinga.
@@ -520,14 +541,14 @@ Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é 
 **Existe um "meta"?** O autor pediu para descobrir. A conta é de 26/12/2026, antes dos requisitos e dos pontos livres. Foram comparadas, contra os quatro bosses, as seis classes em três níveis e cinco rotinas, com 35 jeitos de dividir os pontos livres. A medida é o quanto o boss pode ser mais forte e ainda perder metade das lutas.
 
 - **Classe:** na média das rotinas, a diferença entre a melhor e a pior é de 5% sem equipamento e de 14% com tudo lendário, com o bárbaro e o feiticeiro na frente. O que pesa é a rotina: quem trabalha com a cabeça ou estuda rende mais de feiticeiro, e quem faz trabalho braçal, de bárbaro.
-- **Pontos livres:** pôr tudo em destreza é a melhor escolha, ou quase, em toda classe, mas só uns 5% acima de dividir entre os que a classe usa (no rogue, uns 10%). A pior é inteligência em quem não é feiticeiro.
+- **Pontos livres** (antes da sorte)**:** pôr tudo em destreza é a melhor escolha, ou quase, em toda classe, mas só uns 5% acima de dividir entre os que a classe usa (no rogue, uns 10%). A pior é inteligência em quem não é feiticeiro.
 - **Moedas:** a arma rende bem mais que a roupa pelo mesmo preço, então vale comprar a arma primeiro.
 
 ### Itens exclusivos
 
 Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de meio ano, a loja acaba, e faltava um motivo para lutar. São as "relíquias", que não se compram com moedas. Os nomes, os desenhos, os números e o jeito de ganhar são sugestão do Claude.
 
-**Armas do Carcereiro.** O Carcereiro, na última sala da expedição, deixa uma chave cada vez que cai. As expedições vencidas antes de ele ir para lá também contam. Na loja, 80 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
+**Armas do Carcereiro.** O Carcereiro, na última sala da expedição, deixa uma chave cada vez que cai. As expedições vencidas antes de ele ir para lá também contam. Na loja, 70 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
 
 - A condição delas é a **Corrente**: cada golpe do herói tira 10% da força dos golpes do monstro, até 50%. O especial prende de uma vez.
 
@@ -542,7 +563,7 @@ Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de m
 
 - Na loja, elas têm uma seção própria, logo depois das armas da classe do herói. Têm perto da força das lendárias, e `test/reliquias_test.dart` confere isso.
 - **Quantas chaves se ganha** (medido em 28/12/2026, a pedido do autor, em um ano simulado com as seis classes): 86% das expedições passam da quinta sala, 75% chegam à última e metade vence. Com o Carcereiro no fim e o Condenado no meio, os números ficaram iguais. No primeiro mês, são 44%. É quase igual em toda classe e em todo nível, porque a profundidade acompanha cada pessoa. São umas 3 chaves por semana para quem cumpre 70% da rotina.
-- **O preço era de 20 chaves,** que se juntavam em 7 semanas, muito antes de a pessoa ter os pontos para usar a arma. Com 80, as chaves e os pontos ficam prontos quase juntos: perto da semana 47, 33 ou 23 para quem cumpre 50%, 70% ou toda a rotina. Se o ritmo dos níveis mudar, confira este preço de novo.
+- **O preço era de 20 chaves,** que se juntavam em 7 semanas, muito antes de a pessoa ter os pontos para usar a arma. Com 70, as chaves e os pontos ficam prontos quase juntos: perto da semana 29 para quem cumpre 70% da rotina. Eram 80 antes de os níveis ficarem mais rápidos. Se o ritmo dos níveis mudar, confira este preço de novo.
 
 #### Guardadas para a torre: as armaduras dos bosses
 
@@ -625,7 +646,7 @@ Formulário, hub, atributos, loja e luta, com as atividades da tabela. Valores p
 
 - O dia do jogo vira às 4h, e não à meia-noite, para quem treina à noite e registra tarde não perder o dia (sugestão do Claude, 25/12/2026). Só o cenário segue o relógio do celular.
 - Cada registro dá os pontos da tabela, metade deles livre. Mudar a tabela vale também para os registros antigos. Os níveis estão em "Balanceamento".
-- Os quatro atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é a chance de golpe crítico e, com um cajado, o dano da magia, e estamina é a vida.
+- Os cinco atributos começam em 5. Força é o dano, destreza é a velocidade de ataque, inteligência é o dano das armas mágicas, estamina é a vida e sorte é a chance de golpe crítico.
 - Velocidade de ataque: sem pontos em destreza, um herói sem bônus de classe e um monstro comum se alternam. Com 50% a mais, o herói ataca três vezes a cada duas do monstro, com um "Golpe extra!" na tela. Abaixo disso, às vezes o monstro ataca duas vezes seguidas. A animação dos golpes também acelera.
 - Pontos confirmados não voltam. Segurar o botão põe ou tira vários de uma vez.
 - Na versão de teste, um botão dos ajustes pula para o dia seguinte. "Voltar para hoje", que só aparece com dias pulados, desfaz os pulos sem tirar nada do que foi ganho: o que ficou com data no futuro vai para antes da semana passada. 
@@ -660,7 +681,8 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
-- As armas do Carcereiro, com o preço em chaves, os nomes e os números: o autor gostou da ideia, mas o preço de 80 chaves é sugestão do Claude, falta o autor jogar e confirmar.
+- Dano mágico e sorte: quais armas são mágicas, o uso do atributo mais forte entre força e inteligência, de onde vem a sorte, os limites dela e quais monstros resistem são sugestão do Claude, falta o autor jogar e confirmar. Uma pergunta para depois: os bosses da semana também devem resistir a um tipo de dano, avisando antes?
+- As armas do Carcereiro, com o preço em chaves, os nomes e os números: o autor gostou da ideia, mas o preço de 70 chaves é sugestão do Claude, falta o autor jogar e confirmar.
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.
