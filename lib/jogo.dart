@@ -195,6 +195,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       unawaited(_nomear());
     }
     if (widget.salvo.recuperado) unawaited(_avisarDaCopia());
+    if (widget.salvo.devolvidos > 0) unawaited(_avisarDaSorte());
   }
 
   @override
@@ -302,6 +303,39 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
       ],
     ),
   );
+
+  /// Uma vez só, para quem tinha posto pontos na inteligência: ela mudou.
+  Future<void> _avisarDaSorte() async {
+    final n = widget.salvo.devolvidos;
+    final distribuir = await showDialog<bool>(
+      context: context,
+      builder: (context) => Janela(
+        titulo: 'Há um atributo novo: a sorte',
+        conteudo: Text(
+          'O golpe crítico agora vem da sorte. A inteligência virou dano '
+          'mágico, em qualquer arma mágica.\n\n'
+          '${n == 1 ? 'O ponto que você tinha posto na inteligência voltou' : 'Os $n pontos que você tinha posto na inteligência voltaram'} '
+          'para você escolher de novo.',
+          style: Letras.texto,
+        ),
+        botoes: [
+          Botao(
+            rotulo: 'Distribuir',
+            principal: true,
+            aoTocar: () => Navigator.pop(context, true),
+          ),
+          Botao(
+            rotulo: 'Agora não',
+            aoTocar: () => Navigator.pop(context, false),
+          ),
+        ],
+      ),
+    );
+    // Salva já sem eles na inteligência, para não avisar de novo.
+    if (!mounted) return;
+    _guardar(_salvo);
+    if (distribuir ?? false) _abrir(_Lugar.atributos);
+  }
 
   Future<void> _nomear() async {
     final nome = await showDialog<String>(

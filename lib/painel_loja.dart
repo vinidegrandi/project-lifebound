@@ -255,7 +255,7 @@ class _PainelLojaState extends State<PainelLoja> {
           '(agora ${_danoCom(widget.avatar.equipamento.arma)})',
     Peca(inicial: true) => 'Sem bônus',
     final Peca p =>
-      '+${p.valorCom(_prova.arma.tipo)}% '
+      '+${p.valor}% '
           '${p.atributo == Atributo.estamina ? 'vida' : p.atributo.nome}',
     _ => '',
   };
@@ -290,7 +290,7 @@ class _PainelLojaState extends State<PainelLoja> {
     }
     final semPontos = widget.progresso.faltaPara(item, widget.avatar.classe);
     if (semPontos > 0) {
-      final (:atributo, valor: _) = item.requisitoPara(widget.avatar.classe);
+      final atributo = widget.progresso.maisPertoDe(item, widget.avatar.classe);
       return Botao(
         rotulo:
             '${semPontos == 1 ? 'Falta' : 'Faltam'} $semPontos '
@@ -577,20 +577,23 @@ class _Vitrine extends StatelessWidget {
 
 /// Vazio, se o item não pede nada.
 String _pede(Item item, Classe classe) {
-  final (:atributo, :valor) = item.requisitoPara(classe);
-  return valor == 0 ? '' : 'pede $valor de ${atributo.nome}';
+  final (:atributos, :valor) = item.requisitoPara(classe);
+  return valor == 0
+      ? ''
+      : 'pede $valor de ${atributos.map((a) => a.nome).join(' ou ')}';
 }
 
 /// O atributo que a peça sempre fortalece, e o que ele faz na luta.
 (String, String) _paraQue(Peca peca, Arma arma) => switch (peca.atributo) {
-  Atributo.forca when arma.tipo.magia => ('Força', 'não muda a magia'),
+  Atributo.forca when arma.tipo.magia => ('Força', 'não muda o cajado'),
   Atributo.forca => ('Força', 'aumenta o dano'),
   Atributo.destreza => ('Destreza', 'ataca mais vezes'),
-  Atributo.inteligencia when arma.tipo.magia => (
+  Atributo.inteligencia when arma.magica => (
     'Inteligência',
-    'mais magia e críticos',
+    'aumenta o dano mágico',
   ),
-  Atributo.inteligencia => ('Inteligência', 'mais golpes críticos'),
+  Atributo.inteligencia => ('Inteligência', 'só muda arma mágica'),
+  Atributo.sorte => ('Sorte', 'mais golpes críticos'),
   Atributo.estamina => ('Vida', 'aguenta mais golpes'),
 };
 
@@ -629,7 +632,7 @@ class _Descricao extends StatelessWidget {
       ),
       _ => null,
     };
-    final (:atributo, valor: pedido) = item.requisitoPara(classe);
+    final (:atributos, valor: pedido) = item.requisitoPara(classe);
     final falta = progresso.faltaPara(item, classe);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -643,6 +646,11 @@ class _Descricao extends StatelessWidget {
                 style: TextStyle(color: Cores.daRaridade(item.raridade)),
               ),
               TextSpan(text: '   $poder'),
+              if (item case Arma(magica: true))
+                const TextSpan(
+                  text: '   Mágica',
+                  style: TextStyle(color: Cores.inteligencia),
+                ),
               if (item case Peca(:final conjunto))
                 TextSpan(text: '   ${conjunto.peso.nome}'),
             ],
@@ -667,14 +675,18 @@ class _Descricao extends StatelessWidget {
             TextSpan(
               children: [
                 const TextSpan(text: 'Pede '),
-                TextSpan(
-                  text: '$pedido de ${atributo.nome}',
-                  style: TextStyle(color: Cores.de(atributo)),
-                ),
+                for (final (i, a) in atributos.indexed) ...[
+                  if (i > 0) const TextSpan(text: ' ou '),
+                  TextSpan(
+                    text: i == 0 ? '$pedido de ${a.nome}' : a.nome,
+                    style: TextStyle(color: Cores.de(a)),
+                  ),
+                ],
                 if (falta > 0) ...[
                   const TextSpan(text: ': você tem '),
                   TextSpan(
-                    text: '${progresso.valor(atributo)}',
+                    text:
+                        '${progresso.valor(progresso.maisPertoDe(item, classe))}',
                     style: const TextStyle(color: Cores.perigo),
                   ),
                   if (progresso.pontosLivres > 0)

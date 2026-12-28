@@ -120,7 +120,11 @@ abstract class Coreografia {
         critico ? '$dano!' : '$dano',
         x + entre(-5, 8),
         y - 12 - 4 * forca,
-        critico ? 0xffdf83 : 0xffffff,
+        critico
+            ? 0xffdf83
+            : arena.avatar.equipamento.arma.magica
+            ? 0xa8d4ff
+            : 0xffffff,
         tamanho: (critico ? 21 : 16) + (forca - 1) * 4,
       );
     }

@@ -358,7 +358,7 @@ void main() {
 
   group('a luta', () {
     Ficha heroi(Classe c, {int nivel = 5}) => Ficha(
-      {for (final a in Atributo.values) a: 5 + 6 * nivel},
+      {for (final a in Atributo.values) a: 5 + 5 * nivel},
       nivel: nivel,
       classe: c,
       equipamento: Equipamento.inicial(c),
@@ -469,7 +469,7 @@ void main() {
         avatar: Avatar(classe: classe),
       );
       final usados = [
-        Equipamento.inicial(classe).arma.tipo.atributoDoDano,
+        Equipamento.inicial(classe).arma.atributosDoDano.single,
         Atributo.destreza,
         Atributo.estamina, //
       ];

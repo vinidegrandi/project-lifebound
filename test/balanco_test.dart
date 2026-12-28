@@ -53,7 +53,7 @@ Ficha ficha(int nivel, Rotina rotina, Classe classe, {bool gasta = true}) {
   };
   final livres = xp ~/ 35 + Progresso.pontosPorNivel * (nivel - 1);
   final usados = [
-    Equipamento.inicial(classe).arma.tipo.atributoDoDano,
+    Equipamento.inicial(classe).arma.atributosDoDano.single,
     Atributo.destreza,
     Atributo.estamina, //
   ];
@@ -279,29 +279,153 @@ void main() {
     }
   });
 
-  test('a magia sai da inteligência, e as armas, da força', () {
+  /// O herói do nível 5 com a [arma] e 50 pontos em [a].
+  Ficha com(Classe classe, Arma arma, [Atributo? a]) => Ficha(
+    {?a: 50},
+    nivel: 5,
+    classe: classe,
+    equipamento: Equipamento.inicial(classe).com(arma),
+  );
+
+  test('o dano mágico sai da inteligência, e o físico, da força', () {
     // Em qualquer classe: quem decide é a arma.
     for (final classe in Classe.values) {
       for (final arma in Arma.values) {
-        int dano([Atributo? a]) => Ficha(
-          {?a: 50},
-          nivel: 5,
-          classe: classe,
-          equipamento: Equipamento.inicial(classe).com(arma),
-        ).dano;
-        final magia = arma.tipo == TipoDeArma.cajado;
+        final cajado = arma.tipo == TipoDeArma.cajado;
+        final antes = com(classe, arma);
+        expect(antes.causa, arma.causa);
+        // Fora os cajados, a arma mágica usa também a força.
         for (final (atributo, conta) in [
-          (Atributo.forca, !magia),
-          (Atributo.inteligencia, magia),
+          (Atributo.forca, !cajado),
+          (Atributo.inteligencia, arma.magica),
+          (Atributo.destreza, false),
+          (Atributo.sorte, false),
         ]) {
+          // Se as classes têm bônus diferentes, vale o atributo mais forte, e
+          // o outro pode não ganhar de quem já o tem.
+          final depois = com(classe, arma, atributo);
           expect(
-            dano(atributo),
-            conta ? greaterThan(dano()) : dano(),
+            depois.dano,
+            conta ? greaterThan(antes.dano) : antes.dano,
             reason: '${classe.name}, ${arma.name}, ${atributo.name}',
           );
         }
       }
     }
+  });
+
+  test('são mágicos os cajados e as armas de fogo, gelo, raio e dreno', () {
+    for (final arma in Arma.values) {
+      final magica =
+          arma.tipo == TipoDeArma.cajado ||
+          const {
+            Condicao.fogo,
+            Condicao.gelo,
+            Condicao.raio,
+            Condicao.dreno,
+          }.contains(arma.condicao);
+      expect(arma.magica, magica, reason: arma.nome);
+      expect(arma.causa, magica ? TipoDeDano.magico : TipoDeDano.fisico);
+      expect(arma.atributosDoDano, switch (arma) {
+        _ when !magica => [Atributo.forca],
+        _ when arma.tipo == TipoDeArma.cajado => [Atributo.inteligencia],
+        _ => [Atributo.forca, Atributo.inteligencia],
+      });
+    }
+    // Toda classe tem com o que bater dos dois jeitos.
+    for (final classe in Classe.values.where((c) => c != Classe.feiticeiro)) {
+      final delas = itensDaLoja(classe, Vaga.arma).cast<Arma>();
+      expect({for (final a in delas) a.causa}, TipoDeDano.values.toSet());
+    }
+  });
+
+  test('a arma mágica usa o atributo mais forte, e não a soma', () {
+    int dano(Map<Atributo, int> pontos) => Ficha(
+      pontos,
+      nivel: 5,
+      classe: Classe.barbaro,
+      equipamento: Equipamento.inicial(Classe.barbaro).com(Arma.furiaDoTrovao),
+    ).dano;
+    expect(
+      dano({Atributo.forca: 90, Atributo.inteligencia: 60}),
+      dano({Atributo.forca: 90}),
+    );
+    expect(
+      dano({Atributo.forca: 5, Atributo.inteligencia: 300}),
+      greaterThan(dano({Atributo.forca: 90})),
+    );
+  });
+
+  test('a sorte aumenta o crítico, cada vez menos, até o máximo', () {
+    int critico(int sorte, [Arma arma = Arma.machado]) => Ficha(
+      {Atributo.sorte: sorte},
+      nivel: 5,
+      equipamento: Equipamento.inicial(Classe.barbaro).com(arma),
+    ).critico;
+    const comum = Progresso.valorInicial;
+    expect(critico(comum), Ficha.criticoComum);
+    expect(critico(comum, Arma.furiaDoTrovao), 15 + Ficha.criticoDoRaio);
+    final passos = [
+      for (var n = 0; n < 6; n++)
+        critico(comum + 20 * (n + 1)) - critico(comum + 20 * n),
+    ];
+    expect(passos.first, greaterThan(20));
+    for (var n = 1; n < passos.length; n++) {
+      expect(passos[n], lessThanOrEqualTo(passos[n - 1]));
+    }
+    expect(critico(5000), Ficha.criticoComum + Ficha.criticoDaSorte);
+    // E a inteligência não mexe mais nele.
+    expect(
+      com(Classe.guerreiro, Arma.espada, Atributo.inteligencia).critico,
+      com(Classe.guerreiro, Arma.espada).critico,
+    );
+  });
+
+  test('na expedição, a resistência pesa pouco e não decide a luta', () {
+    // Cada monstro resiste a um tipo só, e a maioria a nenhum.
+    final resistem = [
+      for (final m in Monstro.comuns)
+        if (m.resiste != null) m,
+    ];
+    for (final tipo in TipoDeDano.values) {
+      expect(resistem.where((m) => m.resiste == tipo), hasLength(5));
+    }
+    expect(Monstro.carcereiro.resiste, isNull);
+    for (final classe in Classe.values) {
+      for (final arma in itensDaLoja(classe, Vaga.arma).cast<Arma>()) {
+        final f = com(classe, arma);
+        for (final m in Monstro.values) {
+          expect(f.contra(m), switch (m.resiste) {
+            null => 0,
+            final r when r == arma.causa => Ficha.resistido,
+            _ => Ficha.vantagem,
+          });
+          // Na luta de um registro, o monstro não resiste a nada.
+          expect(Luta.simular(f, m, sorte: Random(1)).contra, 0);
+        }
+      }
+    }
+    // O golpe comum contra quem resiste, contra quem não liga e contra o fraco.
+    double golpe(Monstro m) {
+      final f = com(Classe.guerreiro, Arma.espada);
+      var soma = 0;
+      for (var i = 0; i < 600; i++) {
+        final g = Luta.daExpedicao(
+          f,
+          m,
+          forca: 3000,
+          vida: f.vida,
+          vidaMaxima: f.vida,
+          sorte: Random(i),
+        ).golpes.first;
+        soma += g.critico ? g.dano ~/ 2 : g.dano;
+      }
+      return soma / 600;
+    }
+
+    final neutro = golpe(Monstro.ogro);
+    expect(golpe(Monstro.alma) / neutro, closeTo(.7, .03));
+    expect(golpe(Monstro.golem) / neutro, closeTo(1.15, .03));
   });
 
   test('os monstros crescem com o nível e têm força própria', () {

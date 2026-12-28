@@ -86,6 +86,7 @@ class Luta {
     this.vidaMonstro,
     this.golpes, {
     this.velocidade = 100,
+    this.contra = 0,
     int? vidaNoComeco,
   }) : vidaNoComeco = vidaNoComeco ?? vidaHeroi;
 
@@ -99,6 +100,9 @@ class Luta {
 
   /// Ataques do herói a cada 100 do monstro.
   final int velocidade;
+
+  /// Quanto o monstro muda o dano do herói, em porcento: ver [Ficha.contra].
+  final int contra;
 
   /// Só o boss e os monstros da expedição podem derrotar o herói.
   bool get venceu => golpes.last.doHeroi;
@@ -163,6 +167,9 @@ class Luta {
 
   /// Luta de um treino contra um [monstro] do mesmo nível.
   ///
+  /// As resistências não contam: o monstro vem da atividade, e a pessoa não o
+  /// escolheu.
+  ///
   /// O herói sempre vence: quem fez a atividade já ganhou essa batalha na vida
   /// real. A força do monstro decide só o quanto a luta é apertada. Perder fica
   /// reservado ao boss da semana.
@@ -193,7 +200,8 @@ class Luta {
       );
 
   /// Uma luta da expedição, contra um [monstro] com [forca] porcento da força
-  /// comum. O herói entra com a [vida] que tem, e aqui também pode perder.
+  /// comum. O herói entra com a [vida] que tem, e aqui também pode perder. Só
+  /// aqui valem as resistências, porque só aqui a pessoa escolhe com quem luta.
   factory Luta.daExpedicao(
     Ficha ficha,
     Monstro monstro, {
@@ -215,6 +223,7 @@ class Luta {
       vida: vida,
       vidaMaxima: vidaMaxima,
       vantagens: vantagens,
+      contra: ficha.contra(monstro),
       temVirada: vantagens.ultimaForca,
       pesado: monstro.pesado,
     );
@@ -228,6 +237,7 @@ class Luta {
     int? vida,
     int? vidaMaxima,
     Vantagens vantagens = const Vantagens(),
+    int contra = 0,
     bool? temVirada,
     ({int cada, double forca})? pesado,
   }) {
@@ -236,7 +246,7 @@ class Luta {
     final cheia = vidaMaxima ?? ficha.vida;
     final arma = ficha.equipamento?.arma;
     final condicao = arma?.condicao;
-    final comum = ficha.dano * (100 + vantagens.dano) ~/ 100;
+    final comum = ficha.dano * (100 + vantagens.dano) * (100 + contra) ~/ 10000;
     // Os golpes de uma luta não saem todos iguais.
     int varia(int dano) =>
         max(1, (dano * (.85 + .3 * rng.nextDouble())).round());
@@ -264,6 +274,7 @@ class Luta {
       rival.vida,
       golpes,
       velocidade: velocidade,
+      contra: contra,
       vidaNoComeco: heroi,
     );
     // A cada ataque. Quem ataca mais vezes não congela mais vezes, e o boss é

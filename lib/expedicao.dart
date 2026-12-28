@@ -52,6 +52,7 @@ class PortaDeMonstro extends Porta {
     required this.forca,
     required this.premio,
     required this.risco,
+    this.contra = 0,
   });
 
   final Monstro monstro;
@@ -61,6 +62,9 @@ class PortaDeMonstro extends Porta {
   final int forca;
   final int premio;
   final Risco risco;
+
+  /// Quanto o monstro muda o dano do herói, em porcento: ver [Ficha.contra].
+  final int contra;
 
   String get nome => switch ((porte, monstro.feminino)) {
     (Porte.comum || Porte.chefe, _) => monstro.nome,
@@ -487,13 +491,16 @@ class Expedicao {
           ? min(profundidade, maximoDoFundo)
           : 0;
       final forca = base * (100 + porProfundidade * (profundidade - 1)) ~/ 100;
+      final contra = ficha.contra(quem);
+      var paga = premio + fundo;
+      // Quem encara o que resiste à própria arma ganha metade a mais.
+      if (contra < 0) paga = (paga * 3 / 2).ceil();
       return PortaDeMonstro(
         quem,
         porte,
         forca: forca,
-        premio: bencaos.contains(Bencao.bolsa)
-            ? (premio + fundo) * 3 ~/ 2
-            : premio + fundo,
+        premio: bencaos.contains(Bencao.bolsa) ? paga * 3 ~/ 2 : paga,
+        contra: contra,
         risco: _medir(quem, porte, forca, Random(semente)),
       );
     }

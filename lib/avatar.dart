@@ -93,8 +93,17 @@ enum Classe {
   rogue(
     'Rogue',
     'Roupa de tecido, capuz e adaga envenenada. Golpes fracos, mas muitos.',
-    bonus: {Atributo.destreza: 80, Atributo.forca: -20, Atributo.estamina: -30},
-    peso: {Atributo.destreza: 120, Atributo.forca: 50},
+    bonus: {
+      Atributo.destreza: 80,
+      Atributo.forca: -20,
+      Atributo.inteligencia: -20,
+      Atributo.estamina: -30,
+    },
+    peso: {
+      Atributo.destreza: 120,
+      Atributo.forca: 50,
+      Atributo.inteligencia: 50,
+    },
   ),
   feiticeiro(
     'Feiticeiro',
@@ -113,17 +122,13 @@ enum Classe {
   arqueiro(
     'Arqueiro',
     'Túnica, arco e aljava. Atira flechas de longe.',
-    bonus: {
-      Atributo.destreza: 40,
-      Atributo.inteligencia: 20,
-      Atributo.estamina: -30,
-    },
+    bonus: {Atributo.destreza: 40, Atributo.sorte: 5, Atributo.estamina: -30},
   ),
   samurai(
     'Samurai',
     'Armadura de laca e katana. Saca a espada num corte só, mortal.',
     bonus: {
-      Atributo.inteligencia: 40,
+      Atributo.sorte: 10,
       Atributo.forca: 10,
       Atributo.destreza: 10,
       Atributo.estamina: -20,

@@ -41,6 +41,7 @@ abstract final class Cores {
   static const destreza = Color(0xFF8CCB7A);
   static const inteligencia = Color(0xFF8FB8E8);
   static const estamina = Color(0xFFE8705A);
+  static const sorte = Color(0xFFC79BF0);
 
   static Color daRaridade(Raridade r) => switch (r) {
     Raridade.comum => texto,
@@ -55,6 +56,7 @@ abstract final class Cores {
     Atributo.destreza => destreza,
     Atributo.inteligencia => inteligencia,
     Atributo.estamina => estamina,
+    Atributo.sorte => sorte,
   };
 }
 
@@ -788,6 +790,19 @@ abstract final class Desenhos {
     '...#####...',
     '....###....',
     '.....#.....',
+  ];
+  static const trevo = [
+    '..##...##..',
+    '.####.####.',
+    '.####.####.',
+    '..###.###..',
+    '....#.#....',
+    '..###.###..',
+    '.####.####.',
+    '.####.####.',
+    '..##.#.##..',
+    '.....##....',
+    '......##...',
   ];
   static const lapis = [
     '......##.',

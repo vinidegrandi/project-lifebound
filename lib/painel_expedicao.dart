@@ -345,6 +345,10 @@ class _LadrilhoDaPorta extends StatelessWidget {
       PortaDeEvento() => ('Encontro', Cores.inteligencia),
     };
     final completo = switch (porta) {
+      final PortaDeMonstro p when p.contra < 0 =>
+        '${p.nome}, resiste à sua arma',
+      final PortaDeMonstro p when p.contra > 0 =>
+        '${p.nome}, fraco contra a sua arma',
       final PortaDeMonstro p => p.nome,
       _ => nome,
     };
@@ -369,6 +373,8 @@ class _LadrilhoDaPorta extends StatelessWidget {
                   top: -6,
                   child: Icone(Desenhos.gema, cor: corDoPorte(porte), pixel: 3),
                 ),
+              if (porta case PortaDeMonstro(:final contra) when contra != 0)
+                Positioned(right: 0, bottom: 2, child: _Selo(contra)),
             ],
           ),
           SizedBox(
@@ -394,6 +400,27 @@ class _LadrilhoDaPorta extends StatelessWidget {
       ),
     );
   }
+}
+
+/// O que a arma do herói faz com o monstro da porta: um escudo, se ele resiste
+/// a ela, ou um alvo, se é fraco.
+class _Selo extends StatelessWidget {
+  const _Selo(this.contra);
+
+  final int contra;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(2 * umPixel),
+    decoration: const ShapeDecoration(
+      shape: BordaPixel(),
+      color: Color(0xF01D1830),
+    ),
+    child: Icone(
+      contra < 0 ? Desenhos.escudo : Desenhos.alvo,
+      cor: contra < 0 ? Cores.perigo : Cores.bom,
+    ),
+  );
 }
 
 /// O que se sabe da porta tocada.
@@ -452,6 +479,26 @@ class _Detalhe extends StatelessWidget {
                       'da vida${p.risco.grau == 2 ? ', e dá para cair' : ''}.',
             style: Letras.texto,
           ),
+          if (p.monstro.resiste case final tipo?)
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: 'Resiste a ${tipo.nome}. '),
+                  p.contra < 0
+                      ? TextSpan(
+                          text:
+                              'Sua arma tira ${-p.contra}% menos, e ele paga '
+                              'mais.',
+                          style: const TextStyle(color: Cores.perigo),
+                        )
+                      : TextSpan(
+                          text: 'A sua tira ${p.contra}% mais.',
+                          style: const TextStyle(color: Cores.bom),
+                        ),
+                ],
+              ),
+              style: Letras.texto,
+            ),
           if (p.monstro.pesado case final golpe?)
             Text(
               'A cada ${golpe.cada} golpes, um é muito mais forte.',

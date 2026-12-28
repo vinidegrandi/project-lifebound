@@ -74,16 +74,27 @@ class Ficha {
   }
 
   /// Quanto vale cada ponto da pessoa, em porcento.
-  int _peso(Atributo a) =>
-      // Com um cajado, a inteligência já dá dano e crítico ao mesmo tempo.
-      a == Atributo.inteligencia && usaMagia ? 75 : classe?.peso[a] ?? 100;
+  int _peso(Atributo a) => classe?.peso[a] ?? 100;
 
-  /// O cajado lança magia, nas mãos de qualquer classe.
-  bool get usaMagia => equipamento?.arma.tipo.magia ?? false;
+  /// O que os golpes causam, conforme a arma.
+  TipoDeDano get causa => equipamento?.arma.causa ?? TipoDeDano.fisico;
 
-  /// De onde sai a força dos golpes.
+  /// De onde sai a força dos golpes: entre os que servem para a arma, o atributo
+  /// mais forte do herói.
   Atributo get atributoDoDano =>
-      usaMagia ? Atributo.inteligencia : Atributo.forca;
+      (equipamento?.arma.atributosDoDano ?? const [Atributo.forca]).reduce(
+        (a, b) => _valor(b) > _valor(a) ? b : a,
+      );
+
+  /// Quanto muda o dano contra um monstro que resiste ao que a arma causa, ou
+  /// que resiste ao outro tipo e por isso é fraco a ela, em porcento.
+  static const resistido = -30, vantagem = 15;
+
+  /// Quanto muda o dano contra o [monstro], em porcento.
+  int contra(Monstro monstro) => switch (monstro.resiste) {
+    null => 0,
+    final r => r == causa ? resistido : vantagem,
+  };
 
   /// De cada golpe comum.
   int get dano =>
@@ -97,12 +108,21 @@ class Ficha {
   /// O que o raio soma à chance de golpe crítico.
   static const criticoDoRaio = 15;
 
+  /// A chance de golpe crítico de quem não tem sorte a mais, e o máximo que a
+  /// sorte soma a ela, em porcento.
+  static const criticoComum = 15, criticoDaSorte = 60;
+
   /// Chance de golpe crítico, em porcento.
-  int get critico => min(
-    90,
-    (_valor(Atributo.inteligencia) * 15 / _base).round() +
-        (equipamento?.arma.condicao == Condicao.raio ? criticoDoRaio : 0),
-  );
+  ///
+  /// Os primeiros pontos de sorte valem perto do que valeriam em força. Depois,
+  /// cada um soma menos que o anterior, e a chance nunca chega ao máximo.
+  int get critico {
+    final aMais = _valor(Atributo.sorte) / _base - 1;
+    return (criticoComum +
+            criticoDaSorte * (1 - exp(-aMais * 100 / criticoDaSorte)) +
+            (equipamento?.arma.condicao == Condicao.raio ? criticoDoRaio : 0))
+        .round();
+  }
 
   /// A velocidade, para mostrar à pessoa. Como o dano e a vida, só cresce: quem
   /// a compara com a dos monstros do nível é [ritmo].

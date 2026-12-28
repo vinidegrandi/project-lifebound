@@ -17,7 +17,7 @@ enum Raridade {
     veneno: 5,
     queima: 15,
     ferida: 40,
-    roupa: (golpe: 2, vida: 3, critico: 8, velocidade: 2, magia: 2),
+    roupa: (golpe: 2, vida: 3, critico: 2, velocidade: 2),
     precoDaArma: 60,
     precoDaRoupa: 40,
   ),
@@ -26,8 +26,8 @@ enum Raridade {
     dano: 15,
     veneno: 5,
     queima: 15,
-    ferida: 40,
-    roupa: (golpe: 4, vida: 5, critico: 12, velocidade: 3, magia: 3),
+    ferida: 35,
+    roupa: (golpe: 4, vida: 5, critico: 4, velocidade: 3),
     precoDaArma: 150,
     precoDaRoupa: 100,
   ),
@@ -37,7 +37,7 @@ enum Raridade {
     veneno: 7,
     queima: 18,
     ferida: 50,
-    roupa: (golpe: 6, vida: 8, critico: 16, velocidade: 5, magia: 4),
+    roupa: (golpe: 6, vida: 8, critico: 6, velocidade: 5),
     precoDaArma: 350,
     precoDaRoupa: 220,
   ),
@@ -47,7 +47,7 @@ enum Raridade {
     veneno: 8,
     queima: 25,
     ferida: 60,
-    roupa: (golpe: 8, vida: 12, critico: 22, velocidade: 7, magia: 6),
+    roupa: (golpe: 8, vida: 12, critico: 8, velocidade: 7),
     precoDaArma: 700,
     precoDaRoupa: 450,
   ),
@@ -57,7 +57,7 @@ enum Raridade {
     veneno: 9,
     queima: 30,
     ferida: 70,
-    roupa: (golpe: 12, vida: 18, critico: 30, velocidade: 9, magia: 8),
+    roupa: (golpe: 12, vida: 18, critico: 11, velocidade: 9),
     precoDaArma: 1400,
     precoDaRoupa: 900,
   );
@@ -85,9 +85,8 @@ enum Raridade {
   /// porcento do golpe.
   final int veneno, queima, ferida;
 
-  /// O que cada peça de roupa soma ao atributo dela, em porcento. A magia é a
-  /// das duas peças de inteligência do feiticeiro.
-  final ({int golpe, int vida, int critico, int velocidade, int magia}) roupa;
+  /// O que cada peça de roupa soma ao atributo dela, em porcento.
+  final ({int golpe, int vida, int critico, int velocidade}) roupa;
 }
 
 /// O que uma arma especial faz na luta. As regras estão em luta.dart.
@@ -102,9 +101,25 @@ enum Condicao {
   /// Só nas armas do Carcereiro.
   corrente('Corrente', 'o monstro bate cada vez mais fraco');
 
+  /// Uma arma com ela causa dano mágico, seja de que tipo for.
+  bool get magica => switch (this) {
+    fogo || gelo || raio || dreno => true,
+    veneno || sangramento || corrente => false,
+  };
+
   const Condicao(this.nome, this.descricao);
   final String nome;
   final String descricao;
+}
+
+/// O que a arma causa. Alguns monstros resistem a um e são fracos ao outro: ver
+/// [Monstro.resiste].
+enum TipoDeDano {
+  fisico('dano físico'),
+  magico('dano mágico');
+
+  const TipoDeDano(this.nome);
+  final String nome;
 }
 
 /// O [atributo] é o que cada tipo pede para ser usado.
@@ -149,9 +164,6 @@ enum TipoDeArma {
   /// Lança magia, em vez de bater.
   bool get magia => this == cajado;
 
-  /// De onde sai a força dos golpes, em qualquer classe.
-  Atributo get atributoDoDano => magia ? Atributo.inteligencia : Atributo.forca;
-
   /// Na fogueira, passa um pano na arma em vez de afiá-la.
   bool get limpa => alcance || this == katana;
 }
@@ -185,8 +197,8 @@ enum Peso {
   };
 }
 
-/// O que a pessoa precisa ter para usar um item.
-typedef Requisito = ({Atributo atributo, int valor});
+/// O que a pessoa precisa ter para usar um item, em um dos atributos.
+typedef Requisito = ({List<Atributo> atributos, int valor});
 
 /// Lugar do corpo que cada item ocupa.
 enum Vaga {
@@ -523,11 +535,15 @@ enum Arma implements Item {
   bool get reliquia => condicao == Condicao.corrente;
 
   /// Quantas chaves custa uma delas.
-  static const chaves = 80;
+  static const chaves = 70;
 
   @override
   Requisito requisitoPara(Classe classe) => (
-    atributo: tipo.atributo,
+    // Uma arma mágica também se abre para quem tem inteligência.
+    atributos: [
+      tipo.atributo,
+      if (magica && !tipo.magia) Atributo.inteligencia,
+    ],
     valor: _exige(raridade, inicial: inicial, daClasse: classe == this.classe),
   );
 
@@ -551,6 +567,19 @@ enum Arma implements Item {
     Classe.arqueiro => TipoDeArma.arco,
     Classe.samurai => TipoDeArma.katana,
   };
+
+  /// Os cajados e as armas de fogo, gelo, raio e dreno, de qualquer tipo.
+  bool get magica => tipo.magia || (condicao?.magica ?? false);
+
+  TipoDeDano get causa => magica ? TipoDeDano.magico : TipoDeDano.fisico;
+
+  /// De onde pode sair a força dos golpes, em qualquer classe: vale o atributo
+  /// mais forte do herói. Assim, a arma mágica serve a quem tem inteligência sem
+  /// deixar para trás quem tem força.
+  List<Atributo> get atributosDoDano => [
+    if (!tipo.magia) Atributo.forca,
+    if (magica) Atributo.inteligencia,
+  ];
 
   /// Se a condição é uma vantagem sobre a arma inicial da classe. No rogue, o
   /// veneno não é: a adaga inicial já é envenenada.
@@ -999,7 +1028,7 @@ class Peca implements Item {
 
   @override
   Requisito requisitoPara(Classe classe) => (
-    atributo: Peso.atributo,
+    atributos: const [Peso.atributo],
     valor: _exige(
       raridade,
       inicial: inicial,
@@ -1013,20 +1042,18 @@ class Peca implements Item {
   Atributo get atributo => switch (vaga) {
     Vaga.cabeca when classe == Classe.feiticeiro => Atributo.inteligencia,
     Vaga.cabeca => Atributo.forca,
-    Vaga.pernas => Atributo.inteligencia,
+    Vaga.pernas => Atributo.sorte,
     Vaga.pes => Atributo.destreza,
     _ => Atributo.estamina,
   };
 
-  /// Quanto aumenta o [atributo], em porcento, nas mãos de quem usa [arma].
-  int valorCom(TipoDeArma arma) {
+  /// Quanto aumenta o [atributo], em porcento.
+  int get valor {
     if (inicial) return 0;
     final roupa = raridade.roupa;
     final cheio = switch (atributo) {
-      // Com um cajado, a inteligência é dano e crítico ao mesmo tempo: cada
-      // porcento vale mais, e a peça dá menos.
-      Atributo.inteligencia => arma.magia ? roupa.magia : roupa.critico,
-      Atributo.forca => roupa.golpe,
+      Atributo.forca || Atributo.inteligencia => roupa.golpe,
+      Atributo.sorte => roupa.critico,
       Atributo.destreza => roupa.velocidade,
       Atributo.estamina => roupa.vida,
     };
@@ -1140,8 +1167,7 @@ class Equipamento {
   /// Quanto as roupas aumentam o atributo [a], em porcento.
   int bonus(Atributo a) => [
     for (final vaga in Vaga.values)
-      if (em(vaga) case final Peca p when p.atributo == a)
-        p.valorCom(arma.tipo),
+      if (em(vaga) case final Peca p when p.atributo == a) p.valor,
   ].fold(0, (soma, n) => soma + n);
 
   @override

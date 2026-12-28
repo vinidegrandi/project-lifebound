@@ -16,7 +16,8 @@ enum Atributo {
   forca('força'),
   destreza('destreza'),
   inteligencia('inteligência'),
-  estamina('estamina');
+  estamina('estamina'),
+  sorte('sorte');
 
   const Atributo(this.nome);
 
@@ -205,11 +206,17 @@ class Progresso {
   /// Se o herói da [classe] tem o que o [item] pede.
   bool podeUsar(Item item, Classe classe) => faltaPara(item, classe) == 0;
 
-  /// Quantos pontos faltam no atributo que o [item] pede.
-  int faltaPara(Item item, Classe classe) {
-    final (:atributo, valor: pedido) = item.requisitoPara(classe);
-    return max(0, pedido - valor(atributo));
-  }
+  /// Quantos pontos faltam em [maisPertoDe] para usar o [item].
+  int faltaPara(Item item, Classe classe) => max(
+    0,
+    item.requisitoPara(classe).valor - valor(maisPertoDe(item, classe)),
+  );
+
+  /// Dos atributos que servem para o [item], aquele em que a pessoa tem mais.
+  Atributo maisPertoDe(Item item, Classe classe) => item
+      .requisitoPara(classe)
+      .atributos
+      .reduce((a, b) => valor(b) > valor(a) ? b : a);
 
   /// Moedas de todos os registros, também os de antes de a loja existir, dos
   /// bosses vencidos e das expedições, menos o que já foi gasto.
@@ -360,6 +367,7 @@ class Salvo {
     this.rapido = false,
     this.avatar,
     this.recuperado = false,
+    this.devolvidos = 0,
     this.bossDeTeste,
     this.refugios = const {},
     this.refugiosDeAntes = 1,
@@ -390,6 +398,10 @@ class Salvo {
   /// Se o progresso não abriu e este é a cópia da última vez que ele abriu. Só
   /// serve para avisar a pessoa e não é gravado.
   final bool recuperado;
+
+  /// Os pontos que a pessoa tinha posto na inteligência quando ela dava golpe
+  /// crítico, e que voltaram a ser livres. Só serve para avisar, e não é gravado.
+  final int devolvidos;
 
   /// Só na versão de teste: o boss que espera o herói. Nulo é o de sempre.
   final Boss? bossDeTeste;
@@ -638,12 +650,16 @@ class Salvo {
     // 'compras', 'duelos', 'expedicoes', 'refugios' e 'refugiosDeAntes' não
     // existem no que as primeiras versões salvaram, nem 'tarefa' e 'atributo'
     // nos registros delas. A destreza veio depois dos outros atributos e pode
-    // faltar em 'pontos'.
+    // faltar em 'pontos'. A sorte também, e a falta dela diz que a inteligência
+    // ainda era o golpe crítico: o que a pessoa pôs lá volta a ser livre.
     final atividades = Atividade.values.asNameMap();
     final atributos = Atributo.values.asNameMap();
     final bosses = Boss.values.asNameMap();
     final refugios = Refugio.values.asNameMap();
     final pontos = json['pontos'] as Map<String, dynamic>? ?? const {};
+    final devolvidos = pontos.containsKey(Atributo.sorte.name)
+        ? 0
+        : pontos[Atributo.inteligencia.name] as int? ?? 0;
     final progresso = Progresso(
       [
         for (final r in json['registros'] as List)
@@ -657,7 +673,10 @@ class Salvo {
             ),
       ],
       distribuidos: {
-        for (final a in Atributo.values) a: pontos[a.name] as int? ?? 0,
+        for (final a in Atributo.values)
+          a: a == Atributo.inteligencia && devolvidos > 0
+              ? 0
+              : pontos[a.name] as int? ?? 0,
       },
       compras: [
         for (final c in json['compras'] as List? ?? const [])
@@ -690,6 +709,7 @@ class Salvo {
         for (final r in json['refugios'] as List? ?? const []) ?refugios[r],
       },
       recuperado: recuperado,
+      devolvidos: devolvidos,
       diasPulados: json['diasPulados'] as int,
       nome: json['nome'] as String?,
       rotina: switch (json['rotina']) {

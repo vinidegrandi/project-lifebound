@@ -65,7 +65,7 @@ void main() {
     final pontos = {for (final a in Atributo.values) a: 60};
     final f = Ficha(
       pontos,
-      nivel: 10,
+      nivel: 17,
       classe: Classe.guerreiro,
       equipamento: e,
     );
@@ -101,7 +101,7 @@ void main() {
   int alcance(Classe classe, Equipamento e) {
     final f = Ficha(
       {for (final a in Atributo.values) a: 170},
-      nivel: 18,
+      nivel: 53,
       classe: classe,
       equipamento: e,
     );

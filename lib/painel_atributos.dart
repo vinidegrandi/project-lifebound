@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'avatar.dart';
+import 'equipamento.dart';
 import 'ficha.dart';
 import 'pecas.dart';
 import 'progresso.dart';
@@ -18,7 +19,7 @@ class PainelAtributos extends StatefulWidget {
     required this.aoVoltar,
   });
 
-  static const altura = 424.0;
+  static const altura = 484.0;
 
   final Progresso progresso;
 
@@ -77,7 +78,7 @@ class _PainelAtributosState extends State<PainelAtributos> {
             ocupado: _Linha.ocupado,
             construir: (letraDoNome) => LetraIgual(
               textos: Atributo.values.map(
-                (a) => _texto(_efeitos(a, antes, ficha)),
+                (a) => _texto(a, _efeitos(a, antes, ficha), ficha),
               ),
               estilo: Letras.texto,
               ocupado: _Linha.ocupado,
@@ -136,6 +137,7 @@ String _nome(Atributo a) => switch (a) {
   Atributo.destreza => 'Destreza',
   Atributo.inteligencia => 'Inteligência',
   Atributo.estamina => 'Estamina',
+  Atributo.sorte => 'Sorte',
 };
 
 /// Um número da luta, o que ele muda com os pontos do rascunho e a unidade.
@@ -146,13 +148,13 @@ List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
   return [
     if (a == ficha.atributoDoDano)
       (
-        nome: ficha.usaMagia ? 'Magia' : 'Dano',
+        nome: ficha.causa == TipoDeDano.magico ? 'Dano mágico' : 'Dano',
         era: antes.dano,
         vale: ficha.dano,
         unidade: '',
       ),
     ...switch (a) {
-      Atributo.forca => const [],
+      Atributo.forca || Atributo.inteligencia => const [],
       Atributo.destreza => [
         (
           nome: 'Velocidade',
@@ -161,7 +163,7 @@ List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
           unidade: '',
         ),
       ],
-      Atributo.inteligencia => [
+      Atributo.sorte => [
         (
           nome: 'Crítico',
           era: antes.critico,
@@ -177,15 +179,22 @@ List<_Efeito> _efeitos(Atributo a, Ficha antes, Ficha ficha) {
 }
 
 /// Os mesmos efeitos em texto corrido, para medir.
-String _texto(List<_Efeito> efeitos) => efeitos.isEmpty
-    ? _semEfeito
+String _texto(Atributo a, List<_Efeito> efeitos, Ficha ficha) => efeitos.isEmpty
+    ? _semEfeito(a, ficha)
     : [
         for (final e in efeitos)
           '${e.nome} ${e.vale}${e.unidade}'
               '${e.vale > e.era ? ' +${e.vale - e.era}' : ''}',
       ].join('  ');
 
-const _semEfeito = 'Não muda a magia';
+/// Por que a força ou a inteligência não muda nada com a arma de agora. Na arma
+/// mágica que aceita as duas, vale a maior.
+String _semEfeito(Atributo a, Ficha ficha) =>
+    ficha.equipamento!.arma.atributosDoDano.contains(a)
+    ? 'Sua ${_nome(ficha.atributoDoDano).toLowerCase()} vale mais'
+    : a == Atributo.forca
+    ? 'Não muda o cajado'
+    : 'Só com arma mágica';
 
 /// Um atributo: o que ele muda na luta, os pontos e o bônus da classe.
 class _Linha extends StatelessWidget {
@@ -230,6 +239,7 @@ class _Linha extends StatelessWidget {
               Atributo.destreza => Desenhos.pena,
               Atributo.inteligencia => Desenhos.livro,
               Atributo.estamina => Desenhos.coracao,
+              Atributo.sorte => Desenhos.trevo,
             }, cor: Cores.de(atributo)),
           ),
         ),
@@ -242,7 +252,8 @@ class _Linha extends StatelessWidget {
               Text.rich(
                 TextSpan(
                   children: [
-                    if (efeitos.isEmpty) const TextSpan(text: _semEfeito),
+                    if (efeitos.isEmpty)
+                      TextSpan(text: _semEfeito(atributo, ficha)),
                     for (final (i, e) in efeitos.indexed) ...[
                       TextSpan(text: '${i > 0 ? '  ' : ''}${e.nome} '),
                       TextSpan(

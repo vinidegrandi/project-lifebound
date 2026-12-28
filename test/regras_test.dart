@@ -265,8 +265,10 @@ void main() {
     expect(p.valor(Atributo.destreza), Progresso.valorInicial + 1);
     expect(p.valor(Atributo.inteligencia), Progresso.valorInicial + 1);
     // Cada atributo tem o seu monstro, e nenhum deles é o de um trabalho.
+    // Nenhum dá sorte, que só vem do sono, da calça e dos pontos livres.
+    final deles = Atributo.values.toSet()..remove(Atributo.sorte);
     final monstros = {
-      for (final a in Atributo.values)
+      for (final a in deles)
         Tarefa(
           atividade: Atividade.afazer,
           atributo: a,
@@ -279,9 +281,7 @@ void main() {
       Monstro.rei,
       Monstro.troll,
     });
-    for (final a in Atributo.values) {
-      expect(afazeres.values.any((g) => g.$1 == a), isTrue);
-    }
+    expect({for (final (a, _) in afazeres.values) a}, deles);
     // A rotina é salva com eles, e a de antes deles ainda abre.
     final json = aposentado.paraJson();
     Rotina ler() =>
@@ -1096,10 +1096,10 @@ void main() {
             final daMesma = cara.conjunto.classe == barata.conjunto.classe;
             if (cara.atributo != barata.atributo) continue;
             expect(
-              cara.valorCom(arma),
+              cara.valor,
               daMesma
-                  ? greaterThan(barata.valorCom(arma))
-                  : greaterThanOrEqualTo(barata.valorCom(arma)),
+                  ? greaterThan(barata.valor)
+                  : greaterThanOrEqualTo(barata.valor),
               reason: '${cara.nome} e ${barata.nome}, com ${arma.name}',
             );
           }
@@ -1122,12 +1122,12 @@ void main() {
             Vaga.cabeca when classe == Classe.feiticeiro =>
               Atributo.inteligencia,
             Vaga.cabeca => Atributo.forca,
-            Vaga.pernas => Atributo.inteligencia,
+            Vaga.pernas => Atributo.sorte,
             Vaga.pes => Atributo.destreza,
             _ => Atributo.estamina,
           };
           expect(item.atributo, atributo, reason: item.nome);
-          final valor = item.valorCom(inicial.arma.tipo);
+          final valor = item.valor;
           expect(valor, item.inicial ? 0 : greaterThan(0));
           if (item.inicial) continue;
           // E muda na luta só o que é dele.
@@ -1140,13 +1140,8 @@ void main() {
           };
           expect(muda, switch (atributo) {
             Atributo.forca => {'dano'},
-            // Na primeira peça do feiticeiro, o crítico pode ficar só no
-            // arredondamento.
-            Atributo.inteligencia when f.usaMagia => {
-              'dano',
-              if (f.critico > antes.critico) 'crítico',
-            },
-            Atributo.inteligencia => {'crítico'},
+            Atributo.inteligencia => {'dano'},
+            Atributo.sorte => {'crítico'},
             Atributo.destreza => {'velocidade'},
             Atributo.estamina => {'vida'},
           }, reason: item.nome);
@@ -1925,16 +1920,16 @@ void main() {
       ),
     );
     final por = find.bySemanticsLabel('Pôr ponto em Inteligência');
-    expect(find.textContaining('Magia 34'), findsOneWidget);
-    expect(find.textContaining('Não muda a magia'), findsOneWidget);
+    expect(find.textContaining('Dano mágico 34'), findsOneWidget);
+    expect(find.textContaining('Não muda o cajado'), findsOneWidget);
     for (var i = 0; i < 7; i++) {
       await tester.tap(por);
       await tester.pump();
     }
     await tester.tap(find.bySemanticsLabel('Tirar ponto de Inteligência'));
     await tester.pump();
-    // 21 de base, mais 4,5 pelos 6 pontos, com 30% da classe e 25% do cajado.
-    expect(find.textContaining('Magia 41'), findsOneWidget);
+    // 21 de base, mais os 6 pontos, com 30% da classe e 25% do cajado.
+    expect(find.textContaining('Dano mágico 44'), findsOneWidget);
     expect(find.text('3 pontos livres'), findsOneWidget);
     expect(confirmado, isNull);
     await tester.tap(find.bySemanticsLabel('Confirmar'));
