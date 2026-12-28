@@ -27,7 +27,7 @@ void main() {
   final teste = jogo.com(
     progresso: _nivel == null
         ? deTeste
-        : deTeste.comNivel(_nivel!, jogo.rotina),
+        : _distribuido(deTeste.comNivel(_nivel!, jogo.rotina)),
   );
   runApp(
     const bool.fromEnvironment('final')
@@ -94,12 +94,7 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
     }
   }
   progresso = _quaseSubindo(progresso, rotina);
-  final livres = progresso.pontosLivres;
-  progresso = progresso.comPontos({
-    Atributo.forca: livres ~/ 3,
-    Atributo.destreza: livres ~/ 3,
-    Atributo.estamina: livres - 2 * (livres ~/ 3),
-  });
+  progresso = _distribuido(progresso);
   // Veste o que daria para comprar até aqui.
   final avatar = Avatar(classe: Classe.values.byName(_classe));
   final compras = [
@@ -142,6 +137,16 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
       ],
     ),
   );
+}
+
+/// Com todos os pontos livres repartidos entre o que a maioria das classes usa.
+Progresso _distribuido(Progresso p) {
+  final livres = p.pontosLivres;
+  return p.comPontos({
+    Atributo.forca: livres ~/ 3,
+    Atributo.destreza: livres ~/ 3,
+    Atributo.estamina: livres - 2 * (livres ~/ 3),
+  });
 }
 
 /// Tira os registros mais antigos até a leitura chegar a um monstro raro e
