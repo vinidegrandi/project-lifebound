@@ -320,7 +320,7 @@ class _JogoState extends State<Jogo> with WidgetsBindingObserver {
           'mágico. As armas de fogo, gelo, raio e dreno e os cajados usam só '
           'ela, e as outras, a força.'
           '${n == 0 ? '' : '\n\n${n == 1 ? '1 ponto que você já tinha distribuído voltou' : '$n pontos que você já tinha distribuído voltaram'} para você escolher de novo.'}'
-          '${moedas == 0 ? '' : '\n\nSua arma mágica continua sua, e as $moedas moedas dela voltaram. Se preferir a força, dá para comprar uma física.'}',
+          '${moedas == 0 ? '' : '\n\nSua arma mágica continua sua, e as $moedas moedas dela voltaram. Se preferir a força, a loja tem armas físicas novas.'}',
           style: Letras.texto,
         ),
         botoes: [

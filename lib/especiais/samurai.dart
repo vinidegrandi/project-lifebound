@@ -473,4 +473,121 @@ extension _DoSamurai on Especial {
     som(Efeito.gosma, .5, 1.3);
     await espera(1);
   }
+
+  /// Corta de longe. O vento leva o fio até o monstro.
+  Future<void> _corteDoVento() async {
+    const n = 5;
+    const vento = Tintas.prata;
+    for (var i = 0; i < 3; i++) {
+      final g = i.isEven ? Gesto.golpe2 : Gesto.golpe1;
+      await _gesto(g, escala: 1.1);
+      final de = heroi.position.x + 30, y = my + const [4.0, -10.0, 8.0][i];
+      // A lâmina de ar, que cresce no caminho
+      unawaited(
+        anima(.2, (k) {
+          fx.add(
+            Corte(
+              de + (mx - 12 - de) * k,
+              y,
+              vento,
+              raio: 16 + 14 * k,
+              largura: 7,
+              de: -70,
+              ate: 70,
+              dura: .1,
+            ),
+          );
+        }),
+      );
+      som(Efeito.vento, .7, 1.5 - i * .1);
+      await espera(.2);
+      acertar(_dano(i, n), dy: y - my, forca: .9, empurra: false);
+      fx.poeira(mx, 6);
+      await espera(.06);
+    }
+    fx.add(Redemoinho(mx, chao, vento, dura: 1.1));
+    som(Efeito.vento, 1, .6);
+    monstro.treme = 1.2;
+    heroi.pose(Gesto.carrega);
+    await _fio(.4);
+    monstro.treme = 0;
+    await _atravessar(dy: -4, dura: .06);
+    acertar(_dano(3, n), dy: -4, empurra: false);
+    await _embainhar(calma: .22);
+    for (final a in const [-24.0, 12.0]) {
+      fx.add(Risco(mx, my, a, vento, comprimento: 92, largura: 6, dura: .45));
+    }
+    fx.add(Onda(mx, my, vento[3], raio: 70, largura: 7));
+    _arremate(n);
+    await espera(.45);
+  }
+
+  /// Some numa nuvem de penas pretas. Os corvos cortam antes dele.
+  Future<void> _revoada() async {
+    const n = 8;
+    const penas = [0x100e18, 0x1f1b2c, 0x353047, 0x6a6290];
+    final v = arena.vista;
+    arena
+      ..escurecer(.74, 0x200812)
+      ..focoX = mx - 10;
+    heroi.pose(Gesto.carrega);
+    fx.petalas(heroi.position.x, chao - 30, 50, penas, forca: 160);
+    som(Efeito.fantasma, .7, 1.3);
+    await espera(.3);
+    heroi.visivel = false;
+    fx.add(
+      Emissor(1.5, .03, (_) {
+        fx.petalas(
+          v.center.dx,
+          v.top + 20,
+          2,
+          penas,
+          largura: v.width / 2,
+          forca: 30,
+        );
+      }),
+    );
+    for (var i = 0; i < n - 2; i++) {
+      final esquerda = i.isEven;
+      final dy = const [-14.0, 6.0, -4.0, 12.0, -10.0, 2.0][i];
+      fx.add(
+        Fenix(
+          (mx + (esquerda ? -90 : 90), my + dy - 50),
+          (mx + (esquerda ? 70 : -70), my + dy + 24),
+          const [0x100e18, 0x1f1b2c, 0x57506e, 0xe04048],
+          tamanho: .55,
+          dura: .26,
+        ),
+      );
+      await espera(.12);
+      fx
+        ..add(
+          Risco(
+            mx,
+            my + dy,
+            esquerda ? 26 : 154,
+            cor,
+            comprimento: 54,
+            largura: 4.5,
+          ),
+        )
+        ..sangue(mx, my + dy, 12, de: -170, ate: -10, forca: 160);
+      acertar(_dano(i, n), dy: dy, forca: .9, empurra: false);
+      som(Efeito.vento, .4, 1.5);
+      await espera(.06);
+    }
+    _aparecer(mx - 46);
+    heroi.pose(Gesto.carrega);
+    await _fio(.26);
+    await _atravessar(dy: 2, dura: .06);
+    acertar(_dano(n - 2, n), dy: 2, empurra: false);
+    await _embainhar(calma: .26);
+    fx.add(Risco(mx, my, -18, cor, comprimento: 120, largura: 9, dura: .5));
+    _arremate(n);
+    fx
+      ..petalas(mx, my, 60, penas, largura: 20, forca: 220)
+      ..sangue(mx, my, 90, de: -180, ate: 0, forca: 240);
+    som(Efeito.gosma, .5, 1.3);
+    await espera(.65);
+  }
 }

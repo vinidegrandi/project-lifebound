@@ -395,4 +395,92 @@ extension _DoRogue on Especial {
       ..pose(Gesto.golpe2)
       ..piscar(Color(cor[1] | 0xFF000000), .2);
   }
+
+  /// Estica a teia de ponta a ponta, prende o monstro nela e desce no meio.
+  Future<void> _teiaDaViuva() async {
+    const n = 8;
+    const seda = [0x56506e, 0x9a8fb8, 0xe2e4ec, 0xffffff];
+    arena
+      ..escurecer(.88, 0x07120a)
+      ..focoX = mx
+      ..zoom = 1.1;
+    await espera(.15);
+    // Cada passagem deixa um fio
+    for (var i = 0; i < 4; i++) {
+      await _atravessar(dy: const [-14.0, 10.0, -4.0, 16.0][i], dura: .06);
+      fx.add(
+        Risco(
+          mx,
+          my,
+          i * 45.0,
+          seda,
+          comprimento: 74,
+          largura: 1.6,
+          dura: 2.6 - i * .15,
+        ),
+      );
+      acertar(_dano(i, n), forca: .7, empurra: false, batida: Efeito.faca);
+      await espera(.07);
+    }
+    heroi.visivel = false;
+    monstro
+      ..pose(Pose.ferido)
+      ..treme = 1.2;
+    for (final r in const [20.0, 38.0, 56.0]) {
+      fx.add(Mira(mx, my, seda, raio: r, dura: 1.3));
+      som(Efeito.corda, .5, 1.6 - r * .01);
+      await espera(.08);
+    }
+    // A viúva escolhe onde morder
+    for (var i = 4; i < n - 1; i++) {
+      final atras = i.isOdd;
+      _aparecer(mx + (atras ? 36 : -36), deCostas: atras);
+      heroi.pose(Gesto.golpe1);
+      final dy = const [-16.0, 12.0, 0.0][i - 4];
+      fx.add(Estrela(mx, my + dy, cor[3], raio: 12));
+      acertar(
+        _dano(i, n),
+        dy: dy,
+        forca: .9,
+        empurra: false,
+        batida: Efeito.mastigar,
+      );
+      fx.bolhas(mx, my + dy, 8, cor);
+      await espera(.15);
+      heroi.visivel = false;
+    }
+    await espera(.2);
+    // Desce do teto pelo próprio fio
+    final v = arena.vista;
+    heroi
+      ..deCostas = false
+      ..position.x = mx - 10
+      ..position.y = max(v.top + 40, chao - 150)
+      ..visivel = true
+      ..pose(Gesto.queda);
+    fx.add(Grilhao((mx - 10, v.top), (mx - 10, chao - 60), seda, dura: .6));
+    som(Efeito.vento, .8, .8);
+    await espera(.22);
+    arena.zoom = 1;
+    monstro.treme = 0;
+    await _cair(mx - 34, dura: .13);
+    _nuvemDeVeneno();
+    for (var i = 0; i < 8; i++) {
+      fx.add(
+        Risco(
+          mx,
+          my,
+          i * 22.5,
+          i.isEven ? cor : seda,
+          comprimento: entre(80, 110),
+          largura: entre(3, 6),
+          dura: entre(.4, .6),
+        ),
+      );
+    }
+    fx.add(Coluna(mx, chao, cor, largura: 46, dura: .6));
+    _arremate(n, batida: Efeito.gosma);
+    fx.bolhas(mx, my, 40, cor, largura: 40);
+    await espera(.6);
+  }
 }

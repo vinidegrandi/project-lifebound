@@ -485,7 +485,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - **Moedas:** cada registro rende as da tabela de atividades, também os de antes de a loja existir. Uma semana comum rende perto de 130, e vencer o boss, mais 50. As expedições somam umas 13 por tocha gasta.
 - **Loja:** fica no santuário. É uma só, com as armas e as roupas de todas as classes: as da classe do herói vêm primeiro, e as outras, mais embaixo. É uma vitrine com todos os itens da peça escolhida, cada um com o preço, uma gema na cor da raridade e, se faltam pontos para usá-lo, um cadeado. Tocar em um item o veste no herói sem comprar, para provar. Comprar já equipa. Nada é vendido de volta.
 - Na arma escolhida, o botão "Ver golpe" mostra o especial na tela toda, também antes de comprar (sugestão do Claude).
-- **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
+- **Itens:** cada classe tem de 8 a 11 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 58 armas e 144 peças, em `lib/equipamento.dart`, sem contar as do Carcereiro.
 - **Mistura:** as peças de todos os conjuntos combinam entre si, também as de classes diferentes. As armas e as roupas iniciais das outras classes também são de graça.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
 - O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri, a Foice Rubra e a Gazua cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24 e 28/12/2026).
@@ -549,6 +549,21 @@ O equipamento também é em porcento, para uma arma boa continuar boa em qualque
 | Bárbaro | Peles, Pintura de Guerra, Lobo, Urso, Xamã, Rei do Norte |
 | Arqueiro | Bosque, Caçador, Patrulheiro, Deserto, Élfico, Falcão |
 | Samurai | Laca, Ronin, Monge, Raposa, Oni, Xogum |
+
+**Dez armas físicas** (28/12/2026, sugestão do Claude, falta o autor confirmar). Quando a magia passou a usar só a inteligência, quem luta com força ficou sem arma forte para comprar: as melhores eram quase todas mágicas, e o guerreiro de força vencia 66% dos bosses, contra 86% do mágico. Agora, do raro ao lendário, toda classe menos o feiticeiro tem uma física em cada nível, e as sem condição ganharam de 5 a 10% a mais de dano.
+
+| Classe | Arma | Nível | Condição | Especial |
+|---|---|---|---|---|
+| Guerreiro | Espada Bastarda | Raro | | Guarda Quebrada |
+| Guerreiro | Mata-Gigantes | Épico | Sangramento | Queda do Titã |
+| Guerreiro | Último Juramento | Lendário | Sangramento | Promessa Cumprida |
+| Rogue | Viúva-Negra | Lendário | Veneno | Teia da Viúva |
+| Bárbaro | Quebra-Ossos | Épico | Sangramento | Fome de Lobo |
+| Bárbaro | Machado do Primeiro Rei | Lendário | | Terra Partida |
+| Arqueiro | Arco de Marfim | Épico | Sangramento | Caçada Final |
+| Arqueiro | Olho da Águia | Lendário | | Mergulho da Águia |
+| Samurai | Tachi do Vento | Raro | | Corte do Vento |
+| Samurai | Odachi do Corvo | Épico | Sangramento | Revoada |
 
 Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é melhor que qualquer uma do nível abaixo. Antes, o gelo raro vencia armas épicas, e a Cerejeira Eterna empatava com a Muramasa. `test/balanco_test.dart` confere isso.
 
@@ -614,12 +629,12 @@ Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atua
 
 | Classe | Especiais, na ordem das armas da loja |
 |---|---|
-| Guerreiro | Lua Crescente, Quebra-Elmo, Dança do Deserto, Abalo, Inverno Súbito, Corte em Brasa, Juízo do Trovão, Banquete de Almas |
-| Rogue | Beijo Venenoso, Pelas Costas, Marca do Caçador, Estocada Perfeita, Bote da Víbora, Mordida do Inverno, Colheita Rubra, Mil Sussurros |
+| Guerreiro | Lua Crescente, Quebra-Elmo, Dança do Deserto, Abalo, Guarda Quebrada, Inverno Súbito, Corte em Brasa, Queda do Titã, Juízo do Trovão, Promessa Cumprida, Banquete de Almas |
+| Rogue | Beijo Venenoso, Pelas Costas, Marca do Caçador, Estocada Perfeita, Bote da Víbora, Mordida do Inverno, Colheita Rubra, Teia da Viúva, Mil Sussurros |
 | Feiticeiro | Estilhaço Arcano, Faísca Travessa, Bola de Fogo, Lanças de Gelo, Abraço da Serpente, Chamado da Tempestade, Sol do Meio-Dia, Fim da Luz |
-| Bárbaro | Giro do Norte, Pancada Bruta, Talho Fundo, Racha-Chão, Fúria do Clã, Avalanche, Erupção, Martelo dos Céus |
-| Arqueiro | Tiro Certeiro, Flecha Perfurante, Chuva de Espinhos, Rajada, Ninho de Víboras, Nevasca, Voo da Fênix, Céu Partido |
-| Samurai | Saque Veloz, Lição do Mestre, Moinho de Vento, Lírio Vermelho, Primeira Neve, Dragão Ascendente, Cem Demônios, Última Primavera |
+| Bárbaro | Giro do Norte, Pancada Bruta, Talho Fundo, Racha-Chão, Fúria do Clã, Avalanche, Fome de Lobo, Erupção, Terra Partida, Martelo dos Céus |
+| Arqueiro | Tiro Certeiro, Flecha Perfurante, Chuva de Espinhos, Rajada, Ninho de Víboras, Nevasca, Caçada Final, Voo da Fênix, Mergulho da Águia, Céu Partido |
+| Samurai | Saque Veloz, Lição do Mestre, Moinho de Vento, Lírio Vermelho, Corte do Vento, Primeira Neve, Dragão Ascendente, Revoada, Cem Demônios, Última Primavera |
 
 Se o celular pede menos movimento, a câmera não treme nem se aproxima, e os clarões ficam fracos.
 

@@ -265,6 +265,7 @@ enum Arma implements Item {
     condicao: Condicao.sangramento,
   ),
   marteloDeGuerra('Martelo de Guerra', Classe.guerreiro, Raridade.incomum),
+  bastarda('Espada Bastarda', Classe.guerreiro, Raridade.raro),
   espadaGlacial(
     'Espada Glacial',
     Classe.guerreiro,
@@ -277,11 +278,23 @@ enum Arma implements Item {
     Raridade.raro,
     condicao: Condicao.fogo,
   ),
+  mataGigantes(
+    'Mata-Gigantes',
+    Classe.guerreiro,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
+  ),
   laminaDoTrovao(
     'Lâmina do Trovão',
     Classe.guerreiro,
     Raridade.epico,
     condicao: Condicao.raio,
+  ),
+  juramento(
+    'Último Juramento',
+    Classe.guerreiro,
+    Raridade.lendario,
+    condicao: Condicao.sangramento,
   ),
   devoradora(
     'Devoradora de Almas',
@@ -333,6 +346,12 @@ enum Arma implements Item {
     Classe.rogue,
     Raridade.epico,
     condicao: Condicao.sangramento,
+  ),
+  viuvaNegra(
+    'Viúva-Negra',
+    Classe.rogue,
+    Raridade.lendario,
+    condicao: Condicao.veneno,
   ),
   sussurro(
     'Sussurro da Meia-Noite',
@@ -398,12 +417,19 @@ enum Arma implements Item {
     Raridade.raro,
     condicao: Condicao.gelo,
   ),
+  quebraOssos(
+    'Quebra-Ossos',
+    Classe.barbaro,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
+  ),
   marretaVulcanica(
     'Marreta Vulcânica',
     Classe.barbaro,
     Raridade.epico,
     condicao: Condicao.fogo,
   ),
+  primeiroRei('Machado do Primeiro Rei', Classe.barbaro, Raridade.lendario),
   furiaDoTrovao(
     'Fúria do Trovão',
     Classe.barbaro,
@@ -433,12 +459,19 @@ enum Arma implements Item {
     Raridade.raro,
     condicao: Condicao.gelo,
   ),
+  arcoDeMarfim(
+    'Arco de Marfim',
+    Classe.arqueiro,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
+  ),
   arcoDaFenix(
     'Arco da Fênix',
     Classe.arqueiro,
     Raridade.epico,
     condicao: Condicao.fogo,
   ),
+  olhoDaAguia('Olho da Águia', Classe.arqueiro, Raridade.lendario),
   arcoDaTempestade(
     'Arco da Tempestade',
     Classe.arqueiro,
@@ -456,6 +489,7 @@ enum Arma implements Item {
     Raridade.incomum,
     condicao: Condicao.sangramento,
   ),
+  tachi('Tachi do Vento', Classe.samurai, Raridade.raro),
   katanaDaGeada(
     'Katana da Geada',
     Classe.samurai,
@@ -467,6 +501,12 @@ enum Arma implements Item {
     Classe.samurai,
     Raridade.raro,
     condicao: Condicao.fogo,
+  ),
+  odachiDoCorvo(
+    'Odachi do Corvo',
+    Classe.samurai,
+    Raridade.epico,
+    condicao: Condicao.sangramento,
   ),
   muramasa(
     'Muramasa Maldita',
@@ -587,6 +627,9 @@ enum Arma implements Item {
   /// rogue, ela bate mais: precisa compensar o veneno da adaga inicial.
   int get dano => inicial
       ? 0
+      : condicao == null
+      // Nas mais raras, as condições pesam mais, e a pancada pura acompanha.
+      ? raridade.dano + const [0, 0, 5, 5, 10][raridade.index]
       : !_condicaoAMais
       ? raridade.dano
       : classe == Classe.rogue

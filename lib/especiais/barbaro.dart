@@ -446,4 +446,157 @@ extension _DoBarbaro on Especial {
     fx.faiscas(mx, chao - 20, 90, cor, de: -180, ate: 0, forca: 340, dura: 1);
     await espera(.75);
   }
+
+  /// O uivo chama a alcateia, que morde antes do machado.
+  Future<void> _fomeDeLobo() async {
+    const n = 7;
+    heroi.pose(Gesto.conjura);
+    arena
+      ..escurecer(.78, 0x180509)
+      ..focoX = mx - 16;
+    som(Efeito.rugido, .8, 1.25);
+    fx
+      ..add(Onda(heroi.position.x, chao - 40, cor[2], raio: 80, largura: 6))
+      ..add(Onda(heroi.position.x, chao - 40, cor[1], raio: 54, largura: 5));
+    arena.tremer(.5, 1.4);
+    await espera(.45);
+    monstro.treme = 1.2;
+    for (var i = 0; i < 3; i++) {
+      final dx = const [-14.0, 12.0, 0.0][i];
+      final boca = Mandibula(
+        mx + dx,
+        my + const [8.0, -8.0, 0.0][i],
+        cor,
+        largura: 28 + i * 9,
+        dura: .55 + i * .08,
+      );
+      fx.add(boca);
+      await espera(boca.dura * Mandibula.fecha);
+      acertar(
+        _dano(i, n),
+        dx: dx,
+        forca: 1.1 + i * .2,
+        batida: Efeito.mastigar,
+        empurra: false,
+      );
+      fx.sangue(mx + dx, my, 22 + i * 10, de: -180, ate: 0, forca: 190);
+      await espera(.05);
+    }
+    monstro.treme = 0;
+    await _girar(mx - 48, 3, n, raio: 56);
+    await _saltar(mx - 46, 72, dura: .3);
+    await _cair(mx - 44);
+    fx.add(
+      Corte(
+        mx - 26,
+        chao - 44,
+        cor,
+        raio: 72,
+        largura: 38,
+        de: -150,
+        ate: 70,
+        dura: .5,
+      ),
+    );
+    _arremate(n);
+    fx.sangue(mx, my, 100, de: -180, ate: 0, forca: 250);
+    som(Efeito.gosma, .7, 1.1);
+    await espera(.6);
+  }
+
+  /// Três golpes no chão. No terceiro, o chão se abre e devolve o do rei.
+  Future<void> _terraPartida() async {
+    const n = 7;
+    const terra = Tintas.pedra;
+    for (var i = 0; i < 2; i++) {
+      final x = heroi.position.x;
+      await _saltar(x + 12, 46 + i * 16, dura: .26);
+      await _cair(x + 16);
+      final de = heroi.position.x + 20;
+      som(Efeito.estrondo, .9, .9 - i * .1);
+      arena
+        ..tremer(.35, 2.6 + i)
+        ..pausa = .06;
+      fx
+        ..add(Rachadura(de, chao, cor, quantas: 9 + i * 3, alcance: 40))
+        ..add(Onda.rasteira(de, chao, cor[3], raio: 70 + i * 20))
+        ..pedras(de, 14);
+      await _fileira(
+        de + 8,
+        mx,
+        terra,
+        altura: 20 + i * 8,
+        firme: true,
+        dura: .5,
+      );
+      acertar(
+        _dano(i, n),
+        dy: 8,
+        forca: 1.2,
+        batida: Efeito.pancada,
+        empurra: false,
+      );
+      await espera(.12);
+    }
+    arena
+      ..escurecer(.9, 0x140a04)
+      ..focoX = mx - 12;
+    heroi.pose(Gesto.conjura);
+    som(Efeito.rugido, .8, .7);
+    // O ouro sobe pelas fendas
+    fx.add(
+      Emissor(1.1, .025, (_) {
+        fx.particula(
+          Particula(
+            mx + entre(-56, 56),
+            chao,
+            vy: -entre(60, 190),
+            freio: .4,
+            dura: entre(.4, .9),
+            tamanho: algum(const [1, 2, 2, 3]),
+            cores: [cor[3], cor[2], cor[1], cor[0]],
+          ),
+        );
+      }),
+    );
+    arena.tremer(1.1, 1.8);
+    monstro.treme = 2;
+    for (var i = 2; i < n - 1; i++) {
+      final dx = const [-22.0, 20.0, -8.0, 8.0][i - 2];
+      fx
+        ..add(
+          Estaca(
+            mx + dx,
+            chao,
+            i.isEven ? terra : cor,
+            altura: 34 + i * 5,
+            largura: 11,
+            inclina: dx * .4,
+            firme: true,
+            dura: .9,
+          ),
+        )
+        ..pedras(mx + dx, 6);
+      acertar(
+        _dano(i, n),
+        dx: dx * .5,
+        forca: 1,
+        batida: Efeito.golpe,
+        empurra: false,
+      );
+      await espera(.17);
+    }
+    arena.zoom = 1.08;
+    await _armaDoCeu(escala: 4, dura: .7);
+    arena.zoom = 1;
+    monstro.treme = 0;
+    fx
+      ..add(Rachadura(mx, chao, cor, quantas: 18, alcance: 76))
+      ..add(Coluna(mx, chao, cor, largura: 70, dura: .8))
+      ..add(Onda(mx, chao - 24, cor[3], raio: 140, largura: 15, dura: .6))
+      ..pedras(mx, 34, forca: 1.5);
+    _arremate(n, batida: Efeito.pancada);
+    fx.faiscas(mx, chao - 20, 70, cor, de: -180, ate: 0, forca: 320, dura: 1);
+    await espera(.75);
+  }
 }

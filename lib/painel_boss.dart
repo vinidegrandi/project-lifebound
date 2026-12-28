@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'boss.dart';
-import 'equipamento.dart' show TipoDeDano;
 import 'ficha.dart';
 import 'pecas.dart';
 import 'rotina.dart';
@@ -368,10 +367,7 @@ class _Resistencia extends StatelessWidget {
                   style: const TextStyle(color: Cores.osso),
                 ),
                 TextSpan(
-                  text: resiste
-                      ? 'Sua arma é ${_genero(boss.resiste)} e tira '
-                            '${-muda}% menos.'
-                      : 'Sua arma tira $muda% mais.',
+                  text: 'Sua arma: ${resiste ? '−' : '+'}${muda.abs()}%.',
                   style: TextStyle(color: cor),
                 ),
               ],
@@ -382,11 +378,6 @@ class _Resistencia extends StatelessWidget {
       ],
     );
   }
-
-  static String _genero(TipoDeDano t) => switch (t) {
-    TipoDeDano.fisico => 'física',
-    TipoDeDano.magico => 'mágica',
-  };
 }
 
 /// O herói e o boss lado a lado.

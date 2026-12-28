@@ -1076,7 +1076,14 @@ void main() {
     for (final classe in Classe.values) {
       for (final vaga in Vaga.values) {
         final itens = itensDaLoja(classe, vaga);
-        expect(itens.length, vaga == Vaga.arma ? 8 : 6);
+        // Dez armas físicas a mais, onde só havia mágicas.
+        expect(itens.length, switch ((vaga, classe)) {
+          (Vaga.arma, Classe.feiticeiro) => 8,
+          (Vaga.arma, Classe.rogue) => 9,
+          (Vaga.arma, Classe.guerreiro) => 11,
+          (Vaga.arma, _) => 10,
+          _ => 6,
+        });
         expect(itens.where((i) => i.inicial).single, itens.first);
         expect(itens.first.preco, 0);
         for (var i = 1; i < itens.length; i++) {
@@ -1089,7 +1096,7 @@ void main() {
         ids.addAll(itens.map((i) => i.id));
       }
     }
-    expect(ids.length, Classe.values.length * (8 + 4 * 6));
+    expect(ids.length, Classe.values.length * (8 + 4 * 6) + 10);
   });
 
   test('os registros rendem moedas, que compram itens uma vez só', () {
@@ -1130,10 +1137,10 @@ void main() {
       expect(efeitos.isNotEmpty, aparece, reason: arma.name);
       expect(efeitos.every((g) => g.condicao == arma.condicao), isTrue);
     }
-    // 25% a mais de dano, e 18% a mais de vida, mais um décimo disso porque a
+    // 30% a mais de dano, e 18% a mais de vida, mais um décimo disso porque a
     // couraça é pesada.
     expect(com(Arma.espada).dano, 25);
-    expect(com(Arma.montante).dano, 31);
+    expect(com(Arma.montante).dano, 33);
     expect(com(Arma.espada).vida, 210);
     expect(com(const Peca(Conjunto.dragao, Vaga.torso)).vida, 252);
   });

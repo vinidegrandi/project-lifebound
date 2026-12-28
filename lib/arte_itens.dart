@@ -71,7 +71,10 @@ double comprimentoDaArma(Arma a) => switch (a) {
   Arma.chaveMestra => 23,
   Arma.gazua => 17,
   Arma.montante => 27,
+  Arma.mataGigantes || Arma.juramento || Arma.bastarda => 22,
+  Arma.viuvaNegra => 16,
   Arma.nodachiDoDragao => 27,
+  Arma.odachiDoCorvo => 26,
   Arma.naginata => 28,
   Arma.cerejeira => 25,
   Arma.bokken => 21,
@@ -85,6 +88,8 @@ double comprimentoDaArma(Arma a) => switch (a) {
 /// O brilho da arma: o da condição ou, sem ela, o da magia ou do metal.
 Rampa brilhoDaArma(Arma a) => switch (a) {
   Arma.cerejeira => Tintas.flor,
+  Arma.primeiroRei || Arma.olhoDaAguia => Tintas.ouro,
+  Arma.tachi => Tintas.prata,
   Arma(:final condicao?) => rampaDaCondicao(condicao),
   Arma.varinha => Tintas.veneno,
   Arma(tipo: TipoDeArma.cajado) => Tintas.cristal,
@@ -95,8 +100,10 @@ Rampa brilhoDaArma(Arma a) => switch (a) {
 Rampa? bainhaDaArma(Arma a) => switch (a) {
   Arma.katana => Tintas.breu,
   Arma.uchigatana => Tintas.vinho,
+  Arma.tachi => Tintas.verdeEscuro,
   Arma.katanaDaGeada => Tintas.azul,
   Arma.nodachiDoDragao => Tintas.lava,
+  Arma.odachiDoCorvo => Tintas.ferro,
   Arma.muramasa => Tintas.purpura,
   Arma.cerejeira => Tintas.branco,
   Arma.rompeGrades => Tintas.ferro,
@@ -1508,6 +1515,13 @@ void desenharArma(
       barra(16, 4, 16, 8, 1.8, .4, Tintas.lamina);
       barra(16, -5.8, 16, -5.8, 3.2, 3.2, Tintas.ferro);
       barra(18, 0, 21, 0, 1.2, .4, Tintas.lamina);
+    case Arma.bastarda:
+      lamina(const [(3, 0, 2.2), (18, 0, 1.9), (23, 0, .4)], Tintas.lamina);
+      barra(4, 0, 15, 0, .7, .5, Tintas.acoEscuro);
+      barra(2.4, 4.6, 3.6, 0, 1, 1.1, Tintas.ferro);
+      barra(2.4, -4.6, 3.6, 0, 1, 1.1, Tintas.ferro);
+      barra(1, 0, -4.4, 0, 1.1, 1.1, Tintas.vinho);
+      bola(-5, 1.5, Tintas.ferro);
     case Arma.espadaGlacial:
       forma(
         const [(3, 2), (9, 2.6), (10, 1.6), (17, 2.4), (22, 0), (3, 0)],
@@ -1531,11 +1545,44 @@ void desenharArma(
         p(d, l, Tintas.fogo[2]);
         p(d + 1, l, Tintas.fogo[1]);
       }
+    case Arma.mataGigantes:
+      // Uma chapa de ferro, mais larga que o braço, com o fio lascado
+      forma(
+        const [(4, 4), (20, 4.4), (23.6, -1), (21, -5), (4, -4.4)],
+        Tintas.ferro,
+        .1,
+      );
+      forma(
+        const [(4, -2), (22, -2), (23.6, -1), (21, -5.4), (4, -4.8)],
+        Tintas.lamina,
+        0,
+      );
+      for (final d in const [9.0, 16.0]) {
+        p(d, -4.8, Tintas.ferro[1]);
+        p(d + 1, -4.8, Tintas.ferro[1]);
+      }
+      barra(7, 1.6, 17, 1.6, .6, .6, Tintas.breu);
+      barra(3, 4.4, 3, -4.6, 1.2, 1.2, Tintas.ouro);
+      barra(1, 0, -5, 0, 1.2, 1.3, Tintas.couro);
+      bola(-5.6, 1.5, Tintas.ouro);
     case Arma.laminaDoTrovao:
       lamina(const [(3, 0, 2), (17, 0, 1.7), (22, 0, .4)], Tintas.marinho);
       barra(4, 0, 19, 0, .7, .5, Tintas.raio);
       punho(Tintas.raio, cabo: Tintas.marinho, largura: 4);
       raios(6, 20);
+    case Arma.juramento:
+      lamina(const [(3, 0, 2.2), (17, 0, 1.9), (23, 0, .4)], Tintas.branco);
+      barra(4, 0, 18, 0, .7, .5, Tintas.ouro);
+      // As asas da guarda e a fita da promessa, amarrada nela
+      for (final l in const [1.0, -1.0]) {
+        barra(2.6, 1.4 * l, 4.4, 5 * l, 1.3, .7, Tintas.ouro);
+        barra(2, 1.4 * l, 2.4, 4.4 * l, .9, .5, Tintas.ouro);
+      }
+      barra(0, 0, -3.4, 0, 1.1, 1.2, Tintas.vermelho);
+      bola(2.6, 1.7, Tintas.sangue);
+      barra(-3.4, 0, -7, 2.4, .9, .7, Tintas.sangue);
+      barra(-3.4, 0, -8, -1, .9, .5, Tintas.sangue);
+      gotas(Tintas.sangue, const [13, 19]);
     case Arma.devoradora:
       lamina(const [(3, 0, 2.5), (18, 0, 2.2), (23, 0, .4)], Tintas.breu);
       for (final d in const [7.0, 11.0, 15.0]) {
@@ -1602,6 +1649,19 @@ void desenharArma(
       barra(14, 1, 16.6, -1.4, .5, .5, Tintas.lamina);
       barra(16.6, -1.4, 17.6, -5.6, .5, .5, Tintas.lamina);
       barra(17.6, -5.6, 16.2, -9, .5, .4, Tintas.lamina);
+    case Arma.viuvaNegra:
+      lamina(const [(3, 0, 2.1), (10, 0, 1.8), (17, 0, .4)], Tintas.breu);
+      barra(12, 0, 16, 0, .6, .4, Tintas.veneno);
+      // A ampulheta vermelha e as pernas da aranha, que fazem a guarda
+      forma(const [(5, 1.6), (5, -1.6), (7.4, 0)], Tintas.sangue, .5);
+      forma(const [(10, 1.6), (10, -1.6), (7.4, 0)], Tintas.sangue, .2);
+      for (final l in const [1.0, -1.0]) {
+        barra(2, l, 4.6, 4.4 * l, .8, .6, Tintas.breu);
+        barra(4.6, 4.4 * l, 7.4, 4.6 * l, .6, .3, Tintas.breu);
+        barra(1.4, l, .6, 4.6 * l, .8, .3, Tintas.breu);
+      }
+      barra(1, 0, -3, 0, 1.2, 1.5, Tintas.vinho);
+      gotas(Tintas.veneno, const [11, 15]);
     case Arma.sussurro:
       lamina(const [(3, 0, 2), (11, 0, 1.7), (16.5, 0, .4)], Tintas.vazio);
       barra(4, -1, 10, -1, .6, .5, Tintas.breu);
@@ -1740,6 +1800,23 @@ void desenharArma(
       barra(18, 0, 24, 0, 1.4, .4, Tintas.gelo);
       p(8, -11, Tintas.gelo[3]);
       p(20, -11.6, Tintas.gelo[2]);
+    case Arma.quebraOssos:
+      // O cabo é um fêmur, e a lâmina, uma mandíbula com os dentes para fora
+      barra(-10, 0, 19, 0, 1.3, 1.4, Tintas.osso);
+      bola(-10.6, 1.7, Tintas.osso, 1.2);
+      bola(-10.6, 1.7, Tintas.osso, -1.2);
+      forma(
+        const [(19, -1), (22, -5), (20, -9), (9, -9.6), (7, -6), (12, -1)],
+        Tintas.osso,
+        .2,
+      );
+      for (final d in const [9.0, 12.6, 16.2, 19.8]) {
+        barra(d, -8.8, d, -12, 1.4, .3, Tintas.branco);
+      }
+      barra(9, -9.4, 20, -8.8, .6, .6, Tintas.sangue);
+      barra(14, 1, 15, 5, 1.6, .5, Tintas.osso);
+      barra(11.6, 1.6, 17, -1.6, .8, .8, Tintas.couro);
+      gotas(Tintas.sangue, const [11, 17]);
     case Arma.marretaVulcanica:
       barra(-10, 0, 15, 0, 1.2, 1.2, Tintas.breu);
       forma(
@@ -1771,6 +1848,26 @@ void desenharArma(
       }
       for (final (d, l) in const [(24.0, -4.0), (25.0, 3.0), (22.0, 9.0)]) {
         p(d, l, Tintas.fogo[2]);
+      }
+    case Arma.primeiroRei:
+      barra(-10, 0, 21, 0, 1.3, 1.3, Tintas.breu);
+      folhaDeMachado(1, Tintas.ouro, tamanho: 1.15);
+      folhaDeMachado(-1, Tintas.ouro, tamanho: 1.15);
+      // As runas gravadas nas duas folhas
+      for (final l in const [6.0, -6.0]) {
+        barra(11.4, l, 16.6, l, .5, .5, Tintas.lava);
+        p(14, l + 1.6, Tintas.fogo[2]);
+        p(14, l - 1.6, Tintas.fogo[2]);
+        barra(9.6, l * 1.5, 18.4, l * 1.5, .8, .8, Tintas.osso);
+      }
+      // A coroa, no alto do cabo
+      barra(20, 2.6, 20, -2.6, 1, 1, Tintas.ouro);
+      for (final l in const [-2.6, 0.0, 2.6]) {
+        barra(20, l, l == 0 ? 25 : 23.6, l * 1.2, .9, .3, Tintas.ouro);
+      }
+      bola(14, 2, Tintas.sangue);
+      for (final d in const [-7.0, -4.0, 4.0]) {
+        barra(d, 1.2, d, -1.2, .6, .6, Tintas.ouro);
       }
     case Arma.furiaDoTrovao:
       barra(-10, 0, 14, 0, 1.2, 1.2, Tintas.marinho);
@@ -1820,6 +1917,16 @@ void desenharArma(
       barra(7, -.8, 18, -.4, .5, .6, Tintas.sangue);
       cabo(Tintas.ferro, Tintas.sangue);
       gotas(Tintas.sangue, const [12, 18]);
+    case Arma.tachi:
+      katana(24, 1.4, Tintas.prata);
+      barra(6, .8, 19, 1.2, .4, .4, Tintas.petroleo);
+      cabo(Tintas.prata, Tintas.verdeEscuro, largura: 2.8);
+      // O vento que a lâmina deixa
+      for (final (d, l) in const [(11.0, -3.6), (17.0, -4.0)]) {
+        for (var i = 0; i < 4; i++) {
+          p(d + i, l - (i == 3 ? 1 : 0), Tintas.prata[i < 2 ? 2 : 3]);
+        }
+      }
     case Arma.katanaDaGeada:
       katana(23, 1.5, Tintas.gelo);
       for (final (d, l) in const [(8.0, 2.6), (13.0, 3.2), (18.0, 4.0)]) {
@@ -1837,6 +1944,16 @@ void desenharArma(
         p(d, l, Tintas.fogo[2]);
         p(d + 1, l - 1, Tintas.fogo[1]);
       }
+    case Arma.odachiDoCorvo:
+      katana(26, 1.9, Tintas.acoEscuro);
+      barra(5, -1.4, 22, -1, .5, .5, Tintas.sangue);
+      cabo(Tintas.breu, Tintas.breu, largura: 3);
+      // As penas presas no cabo
+      for (final (d, l) in const [(-9.0, 3.6), (-10.6, 1.0), (-9.6, -1.8)]) {
+        barra(-6.4, 0, d, l, 1.2, .4, Tintas.breu);
+      }
+      p(-6, 0, Tintas.sangue[2]);
+      gotas(Tintas.sangue, const [14, 21]);
     case Arma.muramasa:
       katana(24, 1.6, Tintas.breu);
       barra(4, -.6, 20, -.4, .6, .5, Tintas.vazio);
@@ -1947,7 +2064,9 @@ void desenharArco(Tela t, Arma arma, Ponto m, double a, Ponto? puxada) {
     Arma.arcoDeEspinhos => (Tintas.vinho, Tintas.sangue, 14.0),
     Arma.arcoDaVibora => (Tintas.verde, Tintas.veneno, 14.0),
     Arma.arcoDoInverno => (Tintas.gelo, Tintas.gelo, 14.0),
+    Arma.arcoDeMarfim => (Tintas.osso, Tintas.sangue, 14.0),
     Arma.arcoDaFenix => (Tintas.ouro, Tintas.fogo, 14.0),
+    Arma.olhoDaAguia => (Tintas.marrom, Tintas.branco, 15.0),
     Arma.arcoDaTempestade => (Tintas.marinho, Tintas.raio, 15.0),
     Arma.arcoDosGrilhoes => (Tintas.ferro, Tintas.elo, 14.0),
     _ => (Tintas.madeira, Tintas.osso, 14.0),
@@ -1984,6 +2103,18 @@ void desenharArco(Tela t, Arma arma, Ponto m, double a, Ponto? puxada) {
         for (final d in const [6.0, 11.0]) {
           t.membro(em(l * d), em(l * (d + 2.6), 4.6), 1.4, .3, Tintas.gelo);
         }
+      case Arma.arcoDeMarfim:
+        // Duas presas nas pontas, com fitas vermelhas
+        t.membro(em(l * meio), em(l * (meio + 3), 5), 1.7, .4, Tintas.branco);
+        for (final d in const [5.0, 6.4, 10.0]) {
+          t.membro(em(l * d, -1), em(l * d, 1.4), .7, .7, Tintas.sangue);
+        }
+      case Arma.olhoDaAguia:
+        // As asas abertas, com as pontas de ouro
+        for (final (d, f) in const [(4.0, 3.4), (8.0, 5.0), (12.0, 6.0)]) {
+          t.membro(em(l * d), em(l * (d + 3), f), 1.7, .5, Tintas.branco);
+        }
+        t.membro(em(l * meio), em(l * (meio + 2), 4), 1.5, .4, Tintas.ouro);
       case Arma.arcoDaFenix:
         for (final (d, f) in const [(5.0, 4.0), (9.0, 6.0), (13.0, 6.6)]) {
           t.membro(em(l * d), em(l * (d + 2), f), 1.6, .3, Tintas.fogo);

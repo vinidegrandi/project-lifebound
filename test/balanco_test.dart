@@ -341,10 +341,18 @@ void main() {
         _ => Atributo.forca,
       });
     }
-    // Toda classe tem com o que bater dos dois jeitos.
+    // Toda classe tem com o que bater dos dois jeitos, até o fim da loja: em
+    // cada nível a partir do raro, há uma arma física.
     for (final classe in Classe.values.where((c) => c != Classe.feiticeiro)) {
       final delas = itensDaLoja(classe, Vaga.arma).cast<Arma>();
       expect({for (final a in delas) a.causa}, TipoDeDano.values.toSet());
+      for (final raridade in Raridade.values) {
+        expect(
+          delas.where((a) => a.raridade == raridade && !a.magica),
+          isNotEmpty,
+          reason: '${classe.name}, ${raridade.name}',
+        );
+      }
     }
   });
 
