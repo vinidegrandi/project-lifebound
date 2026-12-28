@@ -137,13 +137,15 @@ Salvo progressoDaPrevia(DateTime agora, {int bossEm = 0, bool? aposentado}) {
   );
 }
 
-/// Com todos os pontos livres repartidos entre o que a maioria das classes usa.
+/// Com todos os pontos livres repartidos entre os atributos que a classe usa.
 Progresso _distribuido(Progresso p) {
-  final livres = p.pontosLivres;
+  final arma = Equipamento.inicial(Classe.values.byName(_classe)).arma;
+  final parte = p.pontosLivres ~/ 4;
   return p.comPontos({
-    Atributo.forca: livres ~/ 3,
-    Atributo.destreza: livres ~/ 3,
-    Atributo.estamina: livres - 2 * (livres ~/ 3),
+    arma.atributosDoDano.first: p.pontosLivres - 3 * parte,
+    Atributo.destreza: parte,
+    Atributo.estamina: parte,
+    Atributo.sorte: parte,
   });
 }
 

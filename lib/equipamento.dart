@@ -120,6 +120,8 @@ enum TipoDeDano {
 
   const TipoDeDano(this.nome);
   final String nome;
+
+  TipoDeDano get outro => this == fisico ? magico : fisico;
 }
 
 /// O [atributo] é o que cada tipo pede para ser usado.

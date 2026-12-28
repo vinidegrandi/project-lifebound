@@ -353,7 +353,7 @@ class _LadrilhoDaPorta extends StatelessWidget {
       final PortaDeMonstro p when p.contra < 0 =>
         '${p.nome}, resiste à sua arma',
       final PortaDeMonstro p when p.contra > 0 =>
-        '${p.nome}, fraco contra a sua arma',
+        '${p.nome}, sua arma é boa contra ele',
       final PortaDeMonstro p => p.nome,
       _ => nome,
     };
@@ -490,18 +490,19 @@ class _Detalhe extends StatelessWidget {
             Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: 'Resiste a ${tipo.nome}. '),
-                  p.contra < 0
-                      ? TextSpan(
-                          text:
-                              'Sua arma tira ${-p.contra}% menos, e ele paga '
-                              'mais.',
-                          style: const TextStyle(color: Cores.perigo),
-                        )
-                      : TextSpan(
-                          text: 'A sua tira ${p.contra}% mais.',
-                          style: const TextStyle(color: Cores.bom),
-                        ),
+                  if (p.contra < 0) ...[
+                    TextSpan(text: 'Resiste a ${tipo.nome}: '),
+                    TextSpan(
+                      text: 'você tira ${-p.contra}% menos.',
+                      style: const TextStyle(color: Cores.perigo),
+                    ),
+                  ] else ...[
+                    TextSpan(text: 'Fraqueza: ${tipo.outro.nome}. '),
+                    TextSpan(
+                      text: 'Você tira ${p.contra}% mais.',
+                      style: const TextStyle(color: Cores.bom),
+                    ),
+                  ],
                 ],
               ),
               style: Letras.texto,
