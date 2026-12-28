@@ -141,6 +141,24 @@ abstract class Coreografia {
     fixo: true,
   );
 
+  /// Correntes que saem do chão e seguram o monstro.
+  void acorrentar({double dura = .8, int quantas = 4}) {
+    som(Efeito.faca, .5, .6);
+    final cor = Tintas.elo;
+    for (var i = 0; i < quantas; i++) {
+      final lado = i.isEven ? -1 : 1;
+      fx.add(
+        Grilhao(
+          (mx + lado * (26 + i * 7), chao),
+          (mx - lado * 4, my + 10 - i * 8),
+          cor,
+          dura: dura,
+        ),
+      );
+    }
+    fx.faiscas(mx, my, 8, cor, forca: 90);
+  }
+
   /// O monstro escorrega para trás e volta depois.
   void empurrar(double quanto) {
     final x = monstro.position.x, volta = arena.casaDoMonstro;
@@ -217,6 +235,8 @@ abstract class Coreografia {
         );
       case Gesto.golpe1:
         fx.add(Corte(x, y, c, raio: raio, largura: largura, de: -150, ate: 66));
+      case Gesto.golpe2 when arma.curva:
+        fx.add(Corte(x, y, c, raio: raio, largura: largura, de: -120, ate: 40));
       case Gesto.golpe2:
         fx.add(Corte(x, y, c, raio: raio, largura: largura, de: 80, ate: -128));
       case Gesto.golpe3 when tipo == TipoDeArma.espada:
@@ -615,9 +635,13 @@ class Ataques extends Coreografia {
             ),
           );
         }
+      case Condicao.corrente:
+        acorrentar(dura: .55);
     }
     if (condicao == Condicao.gelo) {
       avisar('Congelado!', cor[2]);
+    } else if (condicao == Condicao.corrente) {
+      avisar('Preso!', cor[2]);
     } else {
       arena.numero('${g.dano}', mx + 4, my - 10, cor[2]);
     }

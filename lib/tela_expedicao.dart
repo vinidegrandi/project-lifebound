@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'arena.dart';
 import 'avatar.dart';
+import 'equipamento.dart';
 import 'expedicao.dart';
 import 'ficha.dart';
 import 'lutador.dart';
@@ -644,6 +645,16 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
                       ),
                     ),
                     Moedas(levou, tamanho: Letras.titulo.fontSize),
+                    if (venceu) ...[
+                      Text(
+                        '  +',
+                        style: Letras.titulo.copyWith(
+                          height: 1,
+                          color: Cores.osso,
+                        ),
+                      ),
+                      Chaves(1, tamanho: Letras.titulo.fontSize),
+                    ],
                   ],
                 ),
                 Text(
@@ -668,6 +679,15 @@ class _TelaExpedicaoState extends State<TelaExpedicao> {
                   [
                     if (_e.caiu)
                       'XP, nível, itens e as moedas de antes não mudam.',
+                    if (venceu && !widget.agenda.progresso.teste)
+                      switch (widget.agenda.progresso.chaves) {
+                        final n when n < Arma.chaves =>
+                          'O guardião deixou uma chave. Com ${Arma.chaves}, '
+                              'você abre uma arma do Carcereiro: já tem $n.',
+                        final n =>
+                          'Você tem $n chaves: troque ${Arma.chaves} por uma '
+                              'arma do Carcereiro, na loja.',
+                      },
                     // A jornada que acabou de terminar já conta na agenda.
                     if (widget.agenda.profundidade != _e.profundidade)
                       'Da próxima vez, a masmorra estará '

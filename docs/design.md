@@ -364,6 +364,7 @@ O autor pediu, em 25/12/2026, algo no dia a dia além de "registrar uma atividad
 - **Depois dele, a masmorra é outra:** pedra fria e tochas de fogo azul. A sexta sala sempre tem uma fogueira.
 - **Cada vitória dá uma bênção,** à escolha entre três, que vale até o fim da expedição. São 15, para sobrar escolha até a última sala.
 - **Dá para ir para casa** em qualquer porta, com tudo o que foi achado. Quem cai perde metade das moedas que achou ali, e nada mais. A expedição não rende XP.
+- **Chaves:** cada guardião vencido deixa uma, e 80 se trocam por uma arma do Carcereiro: ver "Itens exclusivos".
 - **Tochas:** cada atividade registrada dá uma, e entrar gasta uma. Ficam guardadas até três, para os dias de folga.
 - **Só as tochas limitam:** dá para gastar as três de uma vez (decisão do autor em 26/12/2026; antes, era uma expedição por dia). Com outra tocha guardada, a tela do fim tem o botão "De novo".
 - **Profundidade:** vencer deixa a masmorra um degrau mais funda, com monstros 5% mais fortes, e o guardião paga 1 moeda a mais, até a profundidade 6. Cair a deixa um degrau mais rasa. Assim ela acompanha o equipamento, a classe e o jeito de cada pessoa. Desistir na porta do guardião conta como vencer, para ninguém ficar para sempre na parte fácil.
@@ -449,7 +450,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - **Itens:** cada classe tem 8 armas e 6 conjuntos de 4 peças, contando os iniciais, que são de graça. São 48 armas e 144 peças, em `lib/equipamento.dart`.
 - **Mistura:** as peças de todos os conjuntos combinam entre si, também as de classes diferentes. As armas e as roupas iniciais das outras classes também são de graça.
 - No feiticeiro, a calça é a saia do manto, para aparecer.
-- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri e a Foice Rubra cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24/12/2026).
+- O fio das armas de um lado só, como os machados simples do bárbaro, fica virado para o monstro. O Kukri, a Foice Rubra e a Gazua cortam de cima para baixo, com a curva de dentro (pedidos do autor em 24 e 28/12/2026).
 
 **Requisitos** (pedido do autor em 27/12/2026): cada arma e cada roupa pede um tanto de um atributo, como no Dark Souls, e em troca toda classe pode usar todas. A ideia é diversificar: um mago de machado é possível, mas precisa dos pontos para isso. Os números são sugestão do Claude:
 
@@ -483,7 +484,7 @@ Pedido do autor em 24/12/2026: moedas por atividade, várias armas de níveis de
 - A calça tem números maiores porque a inteligência só dá golpe crítico. Na luta, cada peça ajuda perto do que custa.
 - **Os chapéus do feiticeiro dão inteligência,** e não força, que não muda a magia (sugestão do Claude, falta o autor confirmar). Com um cajado na mão, a inteligência é dano e crítico, e por isso o chapéu e as calças dão menos: 2, 3, 4, 6 e 8%.
 - A tabela é a da roupa de peso médio.
-- A loja mostra o atributo de cada peça e o que ele faz na luta.
+- A loja mostra o atributo de cada peça e o que ele faz na luta. Nas armas, mostra o dano que o herói teria com ela e o de agora, como "Dano 312 (agora 264)". Antes era uma porcentagem, e o autor não sabia em relação a quê (28/12/2026, sugestão do Claude).
 
 O equipamento também é em porcento, para uma arma boa continuar boa em qualquer nível. Os itens iniciais não somam nada. A arma com condição tem 5% a menos e custa um quinto a mais. No rogue, o veneno é o normal, porque a adaga inicial já é envenenada: ele não tira dano nem encarece, e as armas com outra condição têm um terço de dano a mais, para compensar o veneno que perdem. O Punhal de Ferro e o Florete também são envenenados, senão deixariam o herói mais fraco (corrigido em 25/12/2026). Em relação ao torso, a cabeça custa 70%, a calça 60% e as botas 50%.
 
@@ -513,6 +514,42 @@ Acerto de 26/12/2026, pedido pelo autor: em toda classe, a arma de um nível é 
 - **Pontos livres:** pôr tudo em destreza é a melhor escolha, ou quase, em toda classe, mas só uns 5% acima de dividir entre os que a classe usa (no rogue, uns 10%). A pior é inteligência em quem não é feiticeiro.
 - **Moedas:** a arma rende bem mais que a roupa pelo mesmo preço, então vale comprar a arma primeiro.
 
+### Itens exclusivos
+
+Aprovado pelo autor em 27/12/2026, a partir do relatório de testes: depois de meio ano, a loja acaba, e faltava um motivo para lutar. São as "relíquias", que não se compram com moedas. Os nomes, os desenhos, os números e o jeito de ganhar são sugestão do Claude.
+
+**Armas do Carcereiro.** Cada guardião da expedição vencido, na décima sala, deixa uma chave, também os de antes. Na loja, 80 chaves se trocam por uma arma. Há uma por classe, com o dano de uma lendária com condição, o mesmo requisito e um golpe especial só dela.
+
+- A condição delas é a **Corrente**: cada golpe do herói tira 10% da força dos golpes do monstro, até 50%. O especial prende de uma vez.
+
+| Classe | Arma | Especial |
+|---|---|---|
+| Guerreiro | Chave-Mestra | Trancafiar |
+| Rogue | Gazua | Arrombamento |
+| Feiticeiro | Lanterna da Cela | Luz da Masmorra |
+| Bárbaro | Bola de Ferro | Pena Perpétua |
+| Arqueiro | Arco dos Grilhões | Mil Elos |
+| Samurai | Rompe-Grades | Grande Fuga |
+
+- Na loja, elas têm uma seção própria, logo depois das armas da classe do herói. Têm perto da força das lendárias, e `test/reliquias_test.dart` confere isso.
+- **Quantas chaves se ganha** (medido em 28/12/2026, a pedido do autor, em um ano simulado com as seis classes): 86% das expedições passam do Carcereiro, 75% chegam à última sala e metade vence o guardião. No primeiro mês, são 44%. É quase igual em toda classe e em todo nível, porque a profundidade acompanha cada pessoa. São umas 3 chaves por semana para quem cumpre 70% da rotina.
+- **O preço era de 20 chaves,** que se juntavam em 7 semanas, muito antes de a pessoa ter os pontos para usar a arma. Com 80, as chaves e os pontos ficam prontos quase juntos: perto da semana 47, 33 ou 23 para quem cumpre 50%, 70% ou toda a rotina. Se o ritmo dos níveis mudar, confira este preço de novo.
+
+#### Guardadas para a torre: as armaduras dos bosses
+
+Decisão do autor em 28/12/2026: elas só entram no jogo junto com a torre de bosses. Estão prontas, com desenhos, efeitos e testes, mas fora do jogo. Para trazer de volta, desfaça com `git revert` o commit "Guarda as armaduras dos bosses para a torre".
+
+- **Cada peça é um drop bem raro,** de 1 a 2% por vitória contra o boss, e nunca garantida: "é para elas serem um recurso raro de endgame". O que está guardado usa 2%, sem peça repetida, e as vitórias antigas não contam (sugestão do Claude).
+- **Na torre,** os bosses de hoje voltam em vários andares, como inimigos de passagem, porque virão outros mais fortes. Ela terá uma tocha ou chave própria, e com isso as peças ficam "um pouco mais farmáveis". Só com o boss da semana, 2% daria menos de uma peça por ano.
+- São lendárias, servem para qualquer classe e pedem metade da força, como as da própria classe. Com a mesma arma, deixam o herói até 16% mais forte que o conjunto lendário da classe. Com as quatro peças do mesmo boss, ele luta um pouco como ele:
+
+| Armadura | Peso | Efeito com as quatro peças |
+|---|---|---|
+| Urso Ancestral | Pesada | Hibernação: uma vez por luta, abaixo de 30% da vida, recupera 35% |
+| Hidra Negra | Média | Três Cabeças: a cada três ataques, uma mordida que vale um golpe comum |
+| Dragão das Cinzas | Pesada | Cinzas Vivas: cada ataque sai 4% mais forte que o anterior, até 32% |
+| Ceifador | Leve | Badalada Final: derruba na hora quem tem até 30% da vida. Nas lutas comuns, espera o especial |
+
 ### Golpes e golpes especiais
 
 Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atual: lutas com golpes animados em todas as classes e um golpe especial para cada arma.
@@ -520,7 +557,7 @@ Pedido do autor em 24/12/2026, depois de comparar outros estilos e manter o atua
 - O especial é da arma, e não da roupa nem do nível. Ele segue a condição dela: arma de gelo, golpe de gelo; lâmina que sangra, sai sangue; adaga envenenada, "tem que envenenar garantido".
 - Quanto mais rara a arma, "melhor e mais legal": o golpe é mais forte, mais longo e muda mais o cenário. A partir das raras, uma faixa com o rosto do herói mostra o nome do golpe.
 - No Lua Crescente, a lua é mesmo crescente. A lua cheia do cenário some enquanto isso (pedido do autor).
-- Kukri e Foice Rubra cortam sempre de cima para baixo, com o lado de dentro da curva.
+- Kukri, Foice Rubra e Gazua cortam sempre de cima para baixo, com o lado de dentro da curva, em todos os golpes, também no segundo da sequência. Na corrida, elas vão na frente do corpo (corrigido em 28/12/2026, a pedido do autor).
 - Os nomes, os números e as cenas são sugestão do Claude: o especial sai uma vez por luta, no terceiro ataque ou antes, quando o monstro está fraco. O jogo guarda um terço da vida do monstro para ele.
 
 | Raridade | Força, em golpes comuns | Sem condição |
@@ -595,7 +632,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 **Ideias do autor em 25/12/2026, ainda sem data:**
 
-- Uma torre ou dungeon no estilo boss rush, para o fim do jogo: um boss por andar, cada vez mais difícil.
+- Uma torre ou dungeon no estilo boss rush, para o fim do jogo: um boss por andar, cada vez mais difícil. Em 28/12/2026, o autor completou: os bosses de hoje se repetem em vários andares, a entrada pede uma tocha ou chave própria, e é ali que caem as peças das armaduras dos bosses (ver "Itens exclusivos").
 - Um ranking geral e, talvez, PvP. O autor não tem certeza do PvP. Os dois precisam de servidor e login, que a primeira versão não tem.
 - A loja deve crescer sempre, com mais armas.
 - O dia a dia precisa de algo além de registrar e assistir a uma luta que sempre se vence. Virou a "Expedição do dia".
@@ -614,6 +651,7 @@ A expedição do dia também foi adiantada, a pedido do autor, em 26/12/2026.
 
 ## Em aberto
 
+- As armas do Carcereiro, com o preço em chaves, os nomes e os números: o autor gostou da ideia, mas o preço de 80 chaves é sugestão do Claude, falta o autor jogar e confirmar.
 - Os afazeres de quem não trabalha, com os atributos e os quatro monstros: são sugestão do Claude, falta o autor confirmar.
 - Nome: em 26/12/2026 não havia nada igual a Strivebound na App Store (Brasil e EUA), na Google Play (EUA), na Steam, no itch.io, na web nem nos registros de marca do Brasil (INPI), dos EUA (USPTO) e da União Europeia (EUIPO). Falta a busca por marcas parecidas, com um advogado, antes de publicar nas lojas. O strivebound.com já tem dono.
 - Os atributos das atividades são sugestão; falta o autor confirmar.

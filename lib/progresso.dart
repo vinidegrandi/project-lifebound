@@ -224,8 +224,24 @@ class Progresso {
   bool tem(Item item) =>
       teste || item.inicial || compras.any((c) => c.item == item.id);
 
-  /// Compra o [item], ou não muda nada se já for da pessoa ou faltar moeda.
-  Progresso comCompra(Item item) => tem(item) || item.preco > moedas
+  /// Cada guardião da expedição vencido deixa uma, e elas se trocam pelas armas
+  /// do Carcereiro.
+  int get chaves =>
+      jornadas.where((j) => j.fim == Fim.venceu).length -
+      Arma.chaves *
+          compras
+              .where(
+                (c) => Arma.values.any((a) => a.reliquia && a.id == c.item),
+              )
+              .length;
+
+  /// Se o que a pessoa tem paga o [item].
+  bool podeComprar(Item item) =>
+      item.reliquia ? chaves >= Arma.chaves : item.preco <= moedas;
+
+  /// Compra o [item], ou não muda nada se já for da pessoa ou se faltar moeda
+  /// ou chave.
+  Progresso comCompra(Item item) => tem(item) || !podeComprar(item)
       ? this
       : _com(compras: [...compras, (item: item.id, preco: item.preco)]);
 

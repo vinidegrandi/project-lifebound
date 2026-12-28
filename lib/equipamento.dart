@@ -97,7 +97,10 @@ enum Condicao {
   fogo('Fogo', 'todo golpe também queima'),
   gelo('Gelo', 'às vezes congela o monstro, que perde a vez'),
   raio('Raio', 'mais chance de golpe crítico'),
-  dreno('Dreno', 'rouba vida do monstro a cada golpe');
+  dreno('Dreno', 'rouba vida do monstro a cada golpe'),
+
+  /// Só nas armas do Carcereiro.
+  corrente('Corrente', 'o monstro bate cada vez mais fraco');
 
   const Condicao(this.nome, this.descricao);
   final String nome;
@@ -212,6 +215,9 @@ abstract interface class Item {
 
   /// A pessoa já começa com ela.
   bool get inicial;
+
+  /// Não se compra com moedas: só com as chaves da expedição.
+  bool get reliquia;
 
   /// O que o item pede a um herói da [classe]. Os da própria classe pedem a
   /// metade, e os iniciais dela, nada.
@@ -459,6 +465,39 @@ enum Arma implements Item {
     Classe.samurai,
     Raridade.lendario,
     condicao: Condicao.sangramento,
+  ),
+
+  // Do Carcereiro, da expedição
+  chaveMestra(
+    'Chave-Mestra',
+    Classe.guerreiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  gazua('Gazua', Classe.rogue, Raridade.lendario, condicao: Condicao.corrente),
+  lanternaDaCela(
+    'Lanterna da Cela',
+    Classe.feiticeiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  bolaDeFerro(
+    'Bola de Ferro',
+    Classe.barbaro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  arcoDosGrilhoes(
+    'Arco dos Grilhões',
+    Classe.arqueiro,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
+  ),
+  rompeGrades(
+    'Rompe-Grades',
+    Classe.samurai,
+    Raridade.lendario,
+    condicao: Condicao.corrente,
   );
 
   const Arma(
@@ -479,6 +518,13 @@ enum Arma implements Item {
   final bool inicial;
   final Condicao? condicao;
 
+  /// As do Carcereiro, que se trocam pelas chaves da expedição.
+  @override
+  bool get reliquia => condicao == Condicao.corrente;
+
+  /// Quantas chaves custa uma delas.
+  static const chaves = 80;
+
   @override
   Requisito requisitoPara(Classe classe) => (
     atributo: tipo.atributo,
@@ -492,7 +538,7 @@ enum Arma implements Item {
 
   /// Lâmina curva, com o fio do lado de dentro. Golpeia de cima para baixo: de
   /// estocada, acertaria com as costas.
-  bool get curva => this == kukri || this == foiceRubra;
+  bool get curva => this == kukri || this == foiceRubra || this == gazua;
 
   /// Fica presa na cintura, e o samurai começa o golpe sacando.
   bool get saca => tipo == TipoDeArma.katana && this != naginata;
@@ -534,7 +580,7 @@ enum Arma implements Item {
 
   /// A condição encarece a arma em um quinto.
   @override
-  int get preco => inicial
+  int get preco => inicial || reliquia
       ? 0
       : _condicaoAMais
       ? raridade.precoDaArma * 6 ~/ 5
@@ -948,6 +994,8 @@ class Peca implements Item {
   Raridade get raridade => conjunto.raridade;
   @override
   bool get inicial => conjunto.inicial;
+  @override
+  bool get reliquia => false;
 
   @override
   Requisito requisitoPara(Classe classe) => (
@@ -1000,7 +1048,7 @@ class Peca implements Item {
 List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
     ? [
         for (final a in Arma.values)
-          if (a.classe == classe) a,
+          if (a.classe == classe && !a.reliquia) a,
       ]
     : [
         for (final c in Conjunto.values)
@@ -1008,23 +1056,40 @@ List<Item> itensDaLoja(Classe classe, Vaga vaga) => vaga == Vaga.arma
       ];
 
 /// A loja inteira de uma [vaga], a mesma para todos: as armas por tipo e as
-/// roupas pela classe de onde vêm. Começa pelo que é da [classe] do herói.
-List<({String titulo, Classe classe, List<Item> itens})> secoesDaLoja(
+/// roupas pela classe de onde vêm. Começa pelo que é da [classe] do herói e,
+/// nas armas, pelas [reliquias], que não são de classe nenhuma.
+List<({String titulo, Classe? classe, List<Item> itens})> secoesDaLoja(
   Classe classe,
   Vaga vaga,
 ) => [
-  for (final c in [
-    classe,
-    for (final outra in Classe.values)
-      if (outra != classe) outra,
-  ])
-    (
-      titulo: vaga == Vaga.arma
-          ? (itensDaLoja(c, vaga).first as Arma).tipo.plural
-          : c.nome,
-      classe: c,
-      itens: itensDaLoja(c, vaga),
-    ),
+  _secao(classe, vaga),
+  if (vaga == Vaga.arma)
+    (titulo: 'Relíquias', classe: null, itens: reliquias(classe)),
+  for (final outra in Classe.values)
+    if (outra != classe) _secao(outra, vaga),
+];
+
+({String titulo, Classe? classe, List<Item> itens}) _secao(
+  Classe classe,
+  Vaga vaga,
+) {
+  final itens = itensDaLoja(classe, vaga);
+  return (
+    titulo: switch (itens.first) {
+      Arma(:final tipo) => tipo.plural,
+      _ => classe.nome,
+    },
+    classe: classe,
+    itens: itens,
+  );
+}
+
+/// As armas do Carcereiro, que não se compram com moedas. A do tipo da [classe]
+/// vem primeiro.
+List<Arma> reliquias(Classe classe) => [
+  for (final daClasse in const [true, false])
+    for (final a in Arma.values)
+      if (a.reliquia && (a.classe == classe) == daClasse) a,
 ];
 
 /// O que o herói está usando.

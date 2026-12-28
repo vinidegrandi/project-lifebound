@@ -1129,6 +1129,14 @@ abstract final class Desenhos {
     '#########',
     '#########',
   ];
+  static const chave = [
+    '.###.......',
+    '##.##......',
+    '#...#######',
+    '#...#######',
+    '##.##..#.##',
+    '.###...#.##',
+  ];
   static const punhal = [
     '.......##',
     '......###',
@@ -1229,6 +1237,37 @@ class _PintorIcone extends CustomPainter {
   @override
   bool shouldRepaint(_PintorIcone antigo) =>
       antigo.desenho != desenho || antigo.cor != cor || antigo.pixel != pixel;
+}
+
+/// Quantas chaves da masmorra, no azul das tochas do Carcereiro.
+class Chaves extends StatelessWidget {
+  const Chaves(this.quantas, {super.key, this.tamanho, this.cor});
+
+  static const _azul = Color(0xFF8FD0DC);
+
+  final int quantas;
+
+  /// Nulo usa o tamanho dos textos comuns.
+  final double? tamanho;
+  final Color? cor;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      Icone(Desenhos.chave, cor: cor ?? _azul),
+      Text(
+        '$quantas',
+        semanticsLabel: quantas == 1 ? '1 chave' : '$quantas chaves',
+        style: Letras.texto.copyWith(
+          fontSize: tamanho,
+          height: 1,
+          color: cor ?? _azul,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Quantia com a moeda do jogo.

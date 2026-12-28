@@ -132,6 +132,10 @@ class Luta {
   /// veneno a ganharia sozinho.
   static const dosesNoBoss = 8;
 
+  /// Quanto cada golpe com [Condicao.corrente] enfraquece os do monstro, e até
+  /// onde, em porcento. O especial prende de uma vez.
+  static const elo = 10, elosNoMaximo = 50;
+
   /// Uma luta só com o golpe especial da arma, para mostrar como ele é.
   factory Luta.amostra(Equipamento equipamento) {
     final arma = equipamento.arma;
@@ -150,7 +154,9 @@ class Luta {
         doHeroi: true,
         dano: condicao == Condicao.gelo ? 0 : dano ~/ 2,
         vidaRestante: 0,
-        condicao: condicao == Condicao.raio ? null : condicao,
+        condicao: const {Condicao.raio, Condicao.corrente}.contains(condicao)
+            ? null
+            : condicao,
       ),
     ]);
   }
@@ -365,6 +371,17 @@ class Luta {
           );
         }
       }
+      // A primeira vez e a do especial aparecem; as outras só pesam na conta.
+      if (condicao == Condicao.corrente && (rodada == 1 || especial)) {
+        golpes.add(
+          Golpe(
+            doHeroi: true,
+            dano: 0,
+            vidaRestante: inimigo,
+            condicao: condicao,
+          ),
+        );
+      }
       folego -= 100;
       deNovo = folego >= 100;
       while (folego < 100 && !virada) {
@@ -379,10 +396,21 @@ class Luta {
         final forca = !forte
             ? 1.0
             : boss?.forcaDoPesado(golpesDele ~/ cada) ?? pesado!.forca;
+        final preso = condicao != Condicao.corrente
+            ? 0
+            : marcado
+            ? elosNoMaximo
+            : min(elo * rodada, elosNoMaximo);
         final contra = golpesDele == 1 && vantagens.casca
             ? 0
             : varia(
-                (rival.dano * forca * (100 - vantagens.escudo) / 100).round(),
+                (rival.dano *
+                        forca *
+                        (100 - vantagens.escudo) /
+                        100 *
+                        (100 - preso) /
+                        100)
+                    .round(),
               );
         // Por um fio, o herói junta as últimas forças e encerra a luta. Contra
         // o boss e na expedição, não: ali ele cai.
